@@ -1,7 +1,7 @@
 # Running ThemeForge in Docker
 
 ThemeForge is a CSS package, not an application: you install it into your own
-app by copying the `ui-theme/` folder (see [Install](../../README.md#install) in the README). The
+app by copying the `ui-theme/` folder (see the [install guide](../install.md)). The
 container exists for one job: **serve the specimen page**, which shows every
 component in every theme, so you can look at it without installing anything.
 
@@ -13,7 +13,7 @@ docker compose -f deploy/compose/compose.yml up -d
 ```
 
 To use ThemeForge in an app, do **not** use this image: follow the
-[Install section](../../README.md#install) (`update.py --dest static/ui-theme`), or point an AI agent at
+[install guide](../install.md) (`update.py --dest static/ui-theme`), or point an AI agent at
 [`AGENTS.md`](../../AGENTS.md).
 
 ## Ports

@@ -79,7 +79,7 @@ Flask templates take `filename=`:
 (and the same for the other files, in the order above). A complete FastAPI app is in
 [`examples/fastapi-jinja/`](../examples/fastapi-jinja/).
 
-With the `themeforge` package (import `forgeui`; installed from a release tag as in the README until
+With the `themeforge` package (import `forgeui`; installed from a release tag as in [the install guide](install.md) until
 it is on PyPI) the mount and the head block are one line each, and the folder served is the
 wheel's, so there is nothing to copy:
 
