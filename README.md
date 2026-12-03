@@ -90,15 +90,15 @@ Python 3.9 or newer to install (the theme itself needs none). Works in current C
 
 As of December 2026, from each project's own documentation.
 
-| | ThemeForge | Pico CSS | Open Props |
-|---|---|---|---|
-| What it is | Themes, tokens, components, icons | Styles for HTML elements | CSS custom properties |
-| Ready-made components | Yes | Styles the elements themselves | No components (a normalize sheet is included) |
-| Light and dark mode | Automatic from the OS, plus 13 themes | Light and dark, automatic from the OS | The normalize sheet supports both |
-| Build step needed | No | No for the basic setup | No |
-| Works without classes | No, uses `ui-` classes | Yes, class-less version | Not applicable |
+| | ThemeForge | Bootstrap | Pico CSS | Open Props |
+|---|---|---|---|---|
+| What it is | Themes, tokens, components, icons | CSS and JavaScript toolkit with dozens of components | Styles for HTML elements | CSS custom properties |
+| Ready-made components | Yes | Yes | Styles the elements themselves | No components (a normalize sheet is included) |
+| Light and dark mode | Automatic from the OS, plus 13 themes | Both; dark is switched on with a `data-bs-theme` attribute | Light and dark, automatic from the OS | The normalize sheet supports both |
+| Build step needed | No | No, a CDN link works | No for the basic setup | No |
+| Works without classes | No, uses `ui-` classes | No, components use classes | Yes, class-less version | Not applicable |
 
-Pico CSS is the better pick when you want clean styling of plain semantic HTML with little markup. Open Props is the better pick when you want only design tokens and will write every component yourself. Choose ThemeForge when you want many themes, a theme picker and matching components and icons. A utility-first tool such as Tailwind CSS suits you better when you would rather style each element in your markup.
+Bootstrap is the better pick when you want dozens of components with their JavaScript, started from a CDN link. Pico CSS is the better pick when you want clean styling of plain semantic HTML with little markup. Open Props is the better pick when you want only design tokens and will write every component yourself. Choose ThemeForge when you want many themes, a theme picker and matching components and icons. A utility-first tool such as Tailwind CSS suits you better when you would rather style each element in your markup.
 
 ## License and contact
 
