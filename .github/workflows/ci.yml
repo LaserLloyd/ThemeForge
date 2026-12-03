@@ -68,7 +68,8 @@ jobs:
           python tools/selftest_forgeui.py --wheel $wheel
 
   updater-on-oldest-python:
-    runs-on: ubuntu-latest
+    # Python 3.9 is not offered on the newest runner image; this job exists to test the oldest supported Python.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
