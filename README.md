@@ -94,7 +94,8 @@ As of December 2026, from each project's own documentation.
 |---|---|---|---|---|---|
 | What it is | Themes, tokens, components, icons | CSS and JavaScript toolkit with dozens of components | Styles for HTML elements | CSS custom properties | Component plugin for Tailwind CSS |
 | Ready-made components | Yes | Yes | Styles the elements themselves | No components (a normalize sheet is included) | Yes, 68 |
-| Light and dark mode | Automatic from the OS, plus 13 themes | Both; dark is switched on with a `data-bs-theme` attribute | Light and dark, automatic from the OS | The normalize sheet supports both | 35 built-in themes; light and dark are on by default, and a theme can be flagged as the default for the OS dark setting |
+| Themes included | 13, with a theme picker | Light and dark; custom colour modes are possible | Light and dark, and 20 theme colours in its version picker | Not applicable | 35 |
+| Light and dark mode | Automatic from the OS, plus 13 themes | Both; dark is switched on with a `data-bs-theme` attribute | Light and dark, automatic from the OS | The normalize sheet supports both | Light and dark are on by default, and a theme can be flagged as the default for the OS dark setting |
 | Build step needed | No | No, a CDN link works | No for the basic setup | No | No with its CDN files, which load Tailwind's browser script; otherwise Node.js and Tailwind CSS |
 | Works without classes | No, uses `ui-` classes | No, components use classes | Yes, class-less version | Not applicable | No, class names such as `btn` |
 
