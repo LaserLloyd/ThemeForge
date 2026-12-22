@@ -545,6 +545,19 @@ class HighContrastTests(unittest.TestCase):
         self.assertFalse([k for k in own if k.startswith("--z-")], "layers are never overridden by a theme")
 
 
+class ForcedColoursTests(unittest.TestCase):
+    """Marks drawn with a background colour vanish under forced colours unless a rule gives
+    them a system colour. Every such mark of the components has one."""
+
+    def test_colour_only_marks_have_a_forced_colours_rule(self):
+        css = (sync.CSS / "components.css").read_text(encoding="utf-8")
+        block = css[css.index("@media (forced-colors: active)"):]
+        for sel in (".ui-typing > span", ".ui-item[data-unread] .ui-item__head::after",
+                    ".ui-separator--unread::before", ".ui-reaction[aria-pressed=\"true\"]",
+                    ".ui-tabbar__item[aria-current]", ".ui-dialog__handle::before", ".ui-dot"):
+            self.assertIn(sel, block, sel)
+
+
 class LintTests(unittest.TestCase):
     def test_self_test(self):
         code, out = quiet(lint.main, ["--self-test"])

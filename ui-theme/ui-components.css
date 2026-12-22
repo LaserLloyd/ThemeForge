@@ -1,7 +1,7 @@
 /* GENERATED component layer: ThemeForge 2.1.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 15b3c28f45e782fc */
+   body sha256: 3b26f3a7f5c76b04 */
 /* ============================================================================
    components.css — the component layer. Theme-agnostic.
    ----------------------------------------------------------------------------
@@ -2627,6 +2627,7 @@ html[data-motion="reduce"] .ui-typing > span { animation: none; }
   .ui-progress-row[data-state] { border-inline-start-color: CanvasText; }
   .ui-dot, .ui-count { forced-color-adjust: none; background: CanvasText; color: Canvas; }
   .ui-skeleton { background: GrayText; }
+  .ui-typing > span { forced-color-adjust: none; background: CanvasText; }
   [data-ui-tooltip]::after { border: 1px solid CanvasText; }
 }
 

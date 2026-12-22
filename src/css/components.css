@@ -2623,5 +2623,6 @@ html[data-motion="reduce"] .ui-typing > span { animation: none; }
   .ui-progress-row[data-state] { border-inline-start-color: CanvasText; }
   .ui-dot, .ui-count { forced-color-adjust: none; background: CanvasText; color: Canvas; }
   .ui-skeleton { background: GrayText; }
+  .ui-typing > span { forced-color-adjust: none; background: CanvasText; }
   [data-ui-tooltip]::after { border: 1px solid CanvasText; }
 }
