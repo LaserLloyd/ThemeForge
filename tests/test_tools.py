@@ -833,7 +833,10 @@ class UpdateTests(unittest.TestCase):
         for rel in newer:
             if rel != "files.json":
                 manifest["files"][rel] = update.digest(newer[rel].encode("utf-8"))
-        manifest["hash"] = "111111111111"
+        # A real newer build: its own stamp, in VERSION and in files.json.
+        manifest["hash"] = update.bundle_hash({k: v.encode("utf-8") for k, v in newer.items()})
+        newer["VERSION"] = f"ThemeForge {manifest['version']} {manifest['hash']}\n"
+        manifest["files"]["VERSION"] = update.digest(newer["VERSION"].encode("utf-8"))
         newer["files.json"] = json.dumps(manifest)
         self.archive.write_bytes(repo_tarball(newer))
         real_write, calls = update.write_file, []
@@ -891,6 +894,8 @@ class UpdateTests(unittest.TestCase):
 
         def fetch(url):
             urls.append(url)
+            if url.endswith("/files.json"):
+                return self.bundle["files.json"].encode("utf-8")
             return f"ThemeForge {latest} abc123def456\n".encode() if "raw.githubusercontent" in url else archive
 
         real, update.fetch = update.fetch, fetch
@@ -923,9 +928,97 @@ class UpdateTests(unittest.TestCase):
         self.assertIn("update available", out)
         self.assertIn("1.4.0 -> 2.0.0 is a major release", out)
         self.assertIn("--ref v2.0.0", out)
-        self.set_installed("2.0.0", "abc123def456")
-        code, out, _ = self.run_latest("--check")
-        self.assertEqual((code, "major" in out), (0, False), out)
+        shutil.rmtree(self.dest)
+        self.run_update()
+        code, out, _ = self.run_latest("--check", latest=self.version)
+        self.assertEqual((code, "major" in out, "up to date" in out), (0, False, True), out)
+
+    # -- the copy itself: "up to date" and "whole" are never said of a copy that is not
+
+    @property
+    def version(self):
+        return json.loads(self.bundle["files.json"])["version"]
+
+    def assertDamaged(self, what):
+        """Every way of asking says no: offline, against GitHub, and against an archive."""
+        for name, (code, out) in {
+            "--verify": quiet(update.main, ["--dest", str(self.dest), "--verify"]),
+            "--check": self.run_latest("--check", latest=self.version)[:2],
+            "--check --source": self.run_update("--check"),
+        }.items():
+            with self.subTest(what=what, asked=name):
+                self.assertEqual(code, 1, out)
+                self.assertNotIn("up to date", out)
+                self.assertNotIn("whole and unaltered", out)
+
+    def test_a_whole_copy_verifies_without_the_network(self):
+        self.run_update()
+        code, out = quiet(update.main, ["--dest", str(self.dest), "--verify"])
+        self.assertEqual((code, "whole and unaltered" in out), (0, True), out)
+        code, out = quiet(update.main, ["--dest", str(self.base / "nowhere"), "--verify"])
+        self.assertEqual(code, 1, out)
+
+    def test_a_half_copied_bundle_is_never_up_to_date_and_a_rerun_completes_it(self):
+        self.run_update()
+        (self.dest / "ui-components.css").unlink()
+        shutil.rmtree(self.dest / "locales")
+        self.assertDamaged("two parts missing")
+        code, out = self.run_update()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("already up to date", out)
+        self.assertEqual(sync.folder_drift(self.dest, self.bundle), [])
+
+    def test_an_altered_file_is_found_even_when_files_json_was_altered_to_match(self):
+        self.run_update()
+        css = self.dest / "ui-theme.css"
+        css.write_text(css.read_text(encoding="utf-8") + "/* altered */\n", encoding="utf-8")
+        self.assertDamaged("altered")
+        manifest = json.loads((self.dest / "files.json").read_text(encoding="utf-8"))
+        manifest["files"]["ui-theme.css"] = update.digest(css.read_bytes())
+        (self.dest / "files.json").write_text(json.dumps(manifest), encoding="utf-8")
+        self.assertDamaged("altered, table rewritten")
+        code, out = self.run_update()
+        self.assertEqual(code, 1, out)
+        self.assertIn("edited by hand: ui-theme.css", out)
+        self.assertEqual(self.run_update("--force")[0], 0)
+        self.assertEqual(sync.folder_drift(self.dest, self.bundle), [])
+
+    def test_two_versions_mixed_do_not_verify(self):
+        self.run_update()
+        (self.dest / "VERSION").write_text("ThemeForge 2.0.0 5df07280a9fe\n", encoding="utf-8")
+        manifest = json.loads((self.dest / "files.json").read_text(encoding="utf-8"))
+        manifest["files"]["VERSION"] = update.digest((self.dest / "VERSION").read_bytes())
+        (self.dest / "files.json").write_text(json.dumps(manifest), encoding="utf-8")
+        self.assertDamaged("VERSION from another release")
+
+    def test_a_copy_with_chosen_adapters_is_whole(self):
+        self.run_update()
+        for path in (self.dest / "adapters").iterdir():
+            path.unlink()
+        manifest = json.loads((self.dest / "files.json").read_text(encoding="utf-8"))
+        manifest["files"] = {k: v for k, v in manifest["files"].items() if not k.startswith("adapters/")}
+        manifest["subset"] = {"adapters": []}
+        (self.dest / "files.json").write_text(json.dumps(manifest), encoding="utf-8")
+        self.assertEqual(quiet(update.main, ["--dest", str(self.dest), "--verify"])[0], 0)
+        self.assertEqual(self.run_latest("--check", latest=self.version)[0], 0)
+        self.assertEqual(self.run_update("--check")[0], 0)
+
+    def test_a_download_cut_short_or_oversized_is_a_plain_error(self):
+        whole = self.archive.read_bytes()
+        for size in (10, len(whole) // 2):
+            with self.subTest(size=size):
+                self.archive.write_bytes(whole[:size])
+                code, out = self.run_update()
+                self.assertEqual(code, 2, out)
+                self.assertIn("error:", out)
+                self.assertFalse(self.dest.exists() and any(self.dest.iterdir()), "nothing may be written")
+        self.archive.write_bytes(whole)
+        real, update.MAX_BYTES = update.MAX_BYTES, 1000
+        try:
+            code, out = self.run_update()
+        finally:
+            update.MAX_BYTES = real
+        self.assertEqual((code, "refusing it" in out), (2, True), out)
 
     def test_an_explicit_ref_or_source_is_the_yes_to_a_major(self):
         self.run_update()

@@ -32,7 +32,9 @@ What it guarantees, the same model as ``ui-theme/update.py``:
   own. They are never appended to a bundle file, so ``files.json`` keeps proving the bundle.
 * ``VERSION`` is written last: a copy that failed part way never claims the new version.
 * ``--check`` exits 1 on any drift: a different version, a stale, edited or missing file, a
-  missing or changed overlay, or settings that name a theme the bundle does not have.
+  ``files.json`` that is missing or does not describe the source, a missing or changed overlay,
+  or settings that name a theme the bundle does not have. "ok" means every byte of the bundle in
+  the copy is the source's.
 
 Standard library only; Python 3.9 or newer.
 """
@@ -50,6 +52,7 @@ import tarfile
 import tempfile
 import time
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Dict, List, Optional, Tuple
@@ -70,6 +73,16 @@ class VendorError(Exception):
 def digest(data: bytes) -> str:
     """sha256 over LF line endings, as the bundle's files.json is computed."""
     return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def bundle_hash(files: Dict[str, bytes]) -> str:
+    """The short hash a build stamps into VERSION and files.json, computed again from the
+    contents of every other file (tools/sync_theme.py bundle_files writes it)."""
+    total = hashlib.sha256()
+    for rel in sorted(files):
+        if rel not in (FILES, VERSION):
+            total.update(rel.encode("utf-8") + b"\0" + files[rel].replace(b"\r\n", b"\n") + b"\0")
+    return total.hexdigest()[:12]
 
 
 def _safe_rel(text: str, what: str) -> str:
@@ -271,7 +284,7 @@ def verify(files: Dict[str, bytes]) -> dict:
         manifest = json.loads(files[FILES].decode("utf-8"))
     except ValueError as exc:
         raise VendorError(f"the source's {FILES} is not valid JSON: {exc}") from exc
-    listed = manifest.get("files")
+    listed = manifest.get("files") if isinstance(manifest, dict) else None
     if not isinstance(listed, dict) or not listed:
         raise VendorError(f"the source's {FILES} has no files table")
     for rel in listed:
@@ -279,9 +292,23 @@ def verify(files: Dict[str, bytes]) -> dict:
     problems = [f"missing {rel}" for rel in listed if rel not in files]
     problems += [f"corrupt {rel}" for rel, h in listed.items() if rel in files and digest(files[rel]) != h]
     problems += [f"unlisted {rel}" for rel in files if rel not in listed and rel != FILES]
+    if not problems:
+        problems = stamp_problems(files, manifest)
     if problems:
         raise VendorError("the source failed verification: " + "; ".join(problems))
     return manifest
+
+
+def stamp_problems(files: Dict[str, bytes], manifest: dict) -> List[str]:
+    """files.json, VERSION and the contents must tell one story. A folder where files of two
+    versions were mixed and the table was written again to match still fails here."""
+    words = files.get(VERSION, b"").decode("utf-8", "replace").split()
+    version, stamp = str(manifest.get("version", "")), str(manifest.get("hash", ""))
+    if len(words) != 3 or words[1:] != [version, stamp]:
+        return [f"{VERSION} says {' '.join(words) or 'nothing'}, {FILES} says {version} {stamp}"]
+    if "subset" not in manifest and bundle_hash(files) != stamp:
+        return [f"the contents do not hash to the stamp {stamp}"]
+    return []
 
 
 def load_source(spec: Optional[str]) -> Source:
@@ -303,8 +330,8 @@ def load_source(spec: Optional[str]) -> Source:
         elif path.is_file():
             try:
                 files, origin = _from_archive(path.read_bytes(), path.name), str(path)
-            except (zipfile.BadZipFile, tarfile.TarError) as exc:
-                raise VendorError(f"{path} is not a readable archive: {exc}") from exc
+            except (zipfile.BadZipFile, tarfile.TarError, zlib.error, EOFError) as exc:
+                raise VendorError(f"{path} is not a readable archive (cut short?): {exc}") from exc
         else:
             raise VendorError(f"source {spec} not found")
     return Source(files=files, manifest=verify(files), origin=origin)
@@ -387,6 +414,15 @@ class State:
     foreign: List[str] = field(default_factory=list)     # not ours: left alone
     removable: List[str] = field(default_factory=list)   # owned by the old bundle, dropped by the new
     installed: Optional[dict] = None
+    table: Optional[str] = None                          # what is wrong with the copy's files.json
+
+
+def table_problem(installed: Optional[dict], expected: dict) -> Optional[str]:
+    """None when the copy's files.json says what the source's would; else what differs."""
+    if installed is None:
+        return "missing"
+    keys = ("version", "hash", "files", "subset")
+    return None if all(installed.get(k) == expected.get(k) for k in keys) else "differs from the source"
 
 
 def inspect(manifest: Manifest, source: Source, chosen: Dict[str, bytes]) -> State:
@@ -400,7 +436,12 @@ def inspect(manifest: Manifest, source: Source, chosen: Dict[str, bytes]) -> Sta
         if strangers:
             raise VendorError(f"{dest} is not empty and is not a copy of the ui-theme bundle (no "
                               f"{FILES}/{VERSION}); point dest at the folder itself, e.g. static/ui-theme")
+    state.table = table_problem(state.installed, json.loads(dest_manifest_text(source, chosen, manifest.adapters)))
     old = (state.installed or {}).get("files", {})
+    # The copy claims to be this very build, so a file that differs was changed here, whatever
+    # its own files.json has been made to say.
+    same_build = bool(state.installed) and all(
+        state.installed.get(k) == source.manifest.get(k) for k in ("version", "hash"))
     for rel, data in chosen.items():
         if rel == FILES:
             continue
@@ -411,7 +452,9 @@ def inspect(manifest: Manifest, source: Source, chosen: Dict[str, bytes]) -> Sta
         have = digest(path.read_bytes())
         if have == digest(data):
             continue
-        if rel in old and have != old[rel]:
+        if rel == VERSION:  # written last: an older one is a run that stopped just before it
+            state.stale.append(rel)
+        elif rel in old and (have != old[rel] or same_build):
             state.edited.append(rel)
         elif rel in old:
             state.stale.append(rel)
@@ -552,6 +595,8 @@ def apply(manifest: Manifest, source: Source, chosen: Dict[str, bytes], state: S
     for rel in sorted(state.removable):
         _within(dest, rel, "removed file").unlink()
         changed.append(f"{rel} (removed)")
+    if state.table and state.installed is not None and not changed:
+        changed.append(FILES)
     write_file(dest / FILES, dest_manifest_text(source, chosen, manifest.adapters).encode("utf-8"))
     version = dest / VERSION
     if not version.is_file() or digest(version.read_bytes()) != digest(chosen[VERSION]):
@@ -596,8 +641,10 @@ def run(manifest_path: Path, *, source: Optional[str] = None, version: Optional[
         installed_version = (state.installed or {}).get("version")
         if state.installed is None and not manifest.dest.exists():
             drift.append("the folder does not exist: run python -m forgeui vendor")
-        elif installed_version != src.version and not drift:
+        elif state.installed is not None and installed_version != src.version and not drift:
             drift.append(f"version {installed_version} differs from the source {src.version}")
+        if state.table and not drift:
+            drift.append(f"{FILES} {state.table}: run python -m forgeui vendor")
         drift += [f"settings: {p}" for p in bad]
         for line in drift:
             out(f"DRIFT {line}")

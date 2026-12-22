@@ -281,6 +281,65 @@ class VendorTests(Base):
         self.assertEqual(code, 1)
         self.assertIn("edited  ui-theme.css", out)
 
+    def test_check_is_not_ok_when_files_json_is_missing_or_rewritten(self):
+        self.manifest()
+        run_vendor(cwd=self.repo)
+        table = self.dest / "files.json"
+        whole = table.read_text(encoding="utf-8")
+        # Gone (an ignore rule for *.json, a half-finished copy by hand).
+        table.unlink()
+        code, out = run_vendor("--check", cwd=self.repo)
+        self.assertEqual((code, "DRIFT files.json missing" in out), (1, True), out)
+        # A file altered and the table altered to match: still an edit, and still refused.
+        css = self.dest / "ui-theme.css"
+        good = css.read_bytes()
+        css.write_bytes(good + b"/* altered */\n")
+        data = json.loads(whole)
+        data["files"]["ui-theme.css"] = vendor.digest(css.read_bytes())
+        table.write_text(json.dumps(data), encoding="utf-8")
+        code, out = run_vendor("--check", cwd=self.repo)
+        self.assertEqual((code, "edited  ui-theme.css" in out), (1, True), out)
+        code, out = run_vendor(cwd=self.repo)
+        self.assertEqual((code, "refusing to overwrite" in out), (1, True), out)
+        # Only the table altered: no file differs, yet the copy is not the source's.
+        css.write_bytes(good)
+        code, out = run_vendor("--check", cwd=self.repo)
+        self.assertEqual((code, "DRIFT files.json differs" in out), (1, True), out)
+        code, out = run_vendor(cwd=self.repo)
+        self.assertEqual((code, "changed: files.json" in out), (0, True), out)
+        self.assertEqual(table.read_text(encoding="utf-8"), whole)
+        self.assertEqual(run_vendor("--check", cwd=self.repo)[0], 0)
+
+    def test_a_run_stopped_between_files_json_and_version_resumes(self):
+        self.manifest()
+        run_vendor(cwd=self.repo)
+        (self.dest / "VERSION").write_text("ThemeForge 2.0.1 5df07280a9fe\n", encoding="utf-8")
+        code, out = run_vendor("--check", cwd=self.repo)
+        self.assertEqual((code, "stale   VERSION" in out), (1, True), out)
+        code, out = run_vendor(cwd=self.repo)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(run_vendor("--check", cwd=self.repo)[0], 0)
+
+    def test_a_source_of_two_mixed_versions_or_cut_short_is_refused(self):
+        self.manifest()
+        mixed = Path(self.tmp.name) / "mixed"
+        shutil.copytree(BUNDLE, mixed)
+        with open(mixed / "ui-theme.css", "a", encoding="utf-8") as fh:
+            fh.write("/* from another build */\n")
+        data = json.loads((mixed / "files.json").read_text(encoding="utf-8"))
+        data["files"]["ui-theme.css"] = vendor.digest((mixed / "ui-theme.css").read_bytes())
+        (mixed / "files.json").write_text(json.dumps(data), encoding="utf-8")
+        code, out = run_vendor("--source", str(mixed), cwd=self.repo)
+        self.assertEqual((code, "do not hash to the stamp" in out), (2, True), out)
+        archive = Path(self.tmp.name) / "short.tar.gz"
+        import tarfile
+        with tarfile.open(archive, "w:gz") as tar:
+            tar.add(BUNDLE, arcname="ThemeForge/ui-theme")
+        archive.write_bytes(archive.read_bytes()[:20000])
+        code, out = run_vendor("--source", str(archive), cwd=self.repo)
+        self.assertEqual((code, out.startswith("error:")), (2, True), out)
+        self.assertFalse(self.dest.exists())
+
     def test_hand_edit_is_refused_then_forced(self):
         self.manifest()
         run_vendor(cwd=self.repo)
