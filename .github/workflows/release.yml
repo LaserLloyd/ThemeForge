@@ -60,7 +60,7 @@ jobs:
           python -m build
           python tools/release_zip.py --out dist
           python tools/release_zip.py --notes > notes.md
-          printf '\n---\nFor an AI agent: download ThemeForge.zip, unzip it, and have the agent follow AGENTS.md in it (copy its ui-theme/ folder into the app, or run `python3 ThemeForge-%s/ui-theme/update.py --source ThemeForge-%s/ui-theme --dest static/ui-theme`). Always the newest: https://github.com/%s/releases/latest/download/ThemeForge.zip\n' \
+          printf '\n---\nTo install with a coding agent: download ThemeForge.zip, unzip it, and point your agent at the AGENTS.md inside (copy its ui-theme/ folder into the app, or run `python3 ThemeForge-%s/ui-theme/update.py --source ThemeForge-%s/ui-theme --dest static/ui-theme`). Always the newest: https://github.com/%s/releases/latest/download/ThemeForge.zip\n' \
             "${{ steps.v.outputs.version }}" "${{ steps.v.outputs.version }}" "${{ github.repository }}" >> notes.md
           ls -l dist
       - name: Tag and publish
