@@ -22,7 +22,7 @@ A CSS theme system for web apps: thirteen themes, a theme picker, design tokens,
 **One verified copy per app.** `python -m forgeui vendor` writes the folder from a `forgeui.json` manifest and `vendor --check` exits 1 on drift, so CI can fail when a copy is edited or stale. Apps without pip use `update.py`, which checks every file against a checksum list.
 
 **Additionally:**
-- 105 outline icons in one sprite that follow the theme colours: [icons](docs/ICONS.md)
+- 107 outline icons in one sprite that follow the theme colours: [icons](docs/ICONS.md)
 - Themed `confirm()`, `alert()`, `prompt()` and toasts, in eight languages: [components](docs/COMPONENTS.md)
 - Every theme as W3C design tokens for design tools: [`tokens/`](tokens/)
 - TypeScript declarations for `window.UITheme` and `window.UIComponents`
@@ -39,12 +39,12 @@ Run from the app's root folder (Python 3.9 or newer; change `static/ui-theme` to
 you chose):
 
 ```
-python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/main/ui-theme/update.py').read())"
+python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.1.0/ui-theme/update.py').read())"
 ```
 
 On Windows use `python` (or `py`) instead of `python3`; the line is the same in PowerShell,
-cmd and bash. It downloads the installer, which fetches the latest release from GitHub,
-checks every file against its checksum list and writes the folder. Later updates are
+cmd and bash. It runs the installer from the tagged release v2.1.0, which fetches the latest
+release from GitHub, checks every file against its checksum list and writes the folder. Later updates are
 `python3 static/ui-theme/update.py`. Offline: download a release archive (`.tar.gz`) elsewhere,
 then run `python3 update.py --source <archive> --dest static/ui-theme` with the `update.py` from
 its `ui-theme/` folder. If you were handed `ThemeForge.zip` (the release zip), unzip it and copy its

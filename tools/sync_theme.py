@@ -909,6 +909,12 @@ THEMES_BLOCK = re.compile(r"<!-- themes:start -->.*?<!-- themes:end -->", re.S)
 GROUND_LABEL = {"oled": "OLED", "dark": "dark", "light": "light"}
 MD_LINK = re.compile(r"\]\(([^)\s]+)\)")
 PINNED = re.compile(r"ThemeForge@v(\d+\.\d+\.\d+)|/ThemeForge/v(\d+\.\d+\.\d+)/|ui-theme#v(\d+\.\d+\.\d+)")
+#: A raw GitHub URL into this repository; its ref must be a release tag (code run from it is pinned).
+RAW_REF = re.compile(r"raw\.githubusercontent\.com/LaserLloyd/ThemeForge/([^/\s'\"]+)/")
+#: The installer one-liner's URL, which build stamps with the current version.
+BOOTSTRAP = re.compile(r"(raw\.githubusercontent\.com/LaserLloyd/ThemeForge/)v\d+\.\d+\.\d+(/ui-theme/update\.py)")
+#: "107 icons", "107 outline icons": must equal the number in src/icons/icons.json.
+ICON_COUNT = re.compile(r"\b(\d+) (?:outline )?icons\b")
 USED_BY = re.compile(r"^#{2,3}\s+Used by\s*$.*?(?=^#{1,3}\s|\Z)", re.S | re.M)
 #: Repositories that are never a valid link target, even in a "Used by" list.
 DEAD_SLUGS = {"laserlloyd/unifyingtheme"}
@@ -991,6 +997,23 @@ def repo_link_problems(text: str, rel: str) -> list[str]:
     return problems
 
 
+def stamp_bootstrap(data: dict) -> list[str]:
+    """Put the current version into the installer one-liner's URL in README.md,
+    AGENTS.md and docs/install.md. Returns the files it changed."""
+    changed = []
+    for rel in ("README.md", "AGENTS.md", "docs/install.md"):
+        path = ROOT / rel
+        if not path.is_file():
+            continue
+        text = read(path)
+        new = BOOTSTRAP.sub(lambda m: f"{m.group(1)}v{data['version']}{m.group(2)}", text)
+        if new != text:
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(lf(new))
+            changed.append(rel)
+    return changed
+
+
 def doc_consistency(data: dict) -> list[str]:
     """README and AGENTS.md carry the same install block; pinned versions in
     the docs are the current one; every GitHub link names this repository;
@@ -1001,6 +1024,7 @@ def doc_consistency(data: dict) -> list[str]:
         problems.append("README.md and AGENTS.md must hold one identical <!-- install:start/end --> block")
     docs = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "CONTRIBUTING.md", SRC / "bundle-README.md",
             *sorted((ROOT / "docs").rglob("*.md")), *sorted((ROOT / "examples").rglob("*.md"))]
+    icon_count = len(load_icons()["icons"])
     for path in docs:
         if not path.is_file():
             continue
@@ -1010,6 +1034,13 @@ def doc_consistency(data: dict) -> list[str]:
             pinned = m.group(1) or m.group(2) or m.group(3)
             if pinned != data["version"]:
                 problems.append(f"{rel}: pins v{pinned}, the version is {data['version']}")
+        for ref in RAW_REF.findall(text):
+            if not re.fullmatch(r"v\d+\.\d+\.\d+", ref):
+                problems.append(f"{rel}: fetches from the {ref!r} ref of the repository; "
+                                f"use the release tag v{data['version']}")
+        for count in ICON_COUNT.findall(text):
+            if int(count) != icon_count:
+                problems.append(f"{rel}: says {count} icons, src/icons/icons.json has {icon_count}")
         problems += repo_link_problems(text, rel)
     for path in docs + [ROOT / "CHANGELOG.md", ROOT / "CLAUDE.md"]:
         if not path.is_file():
@@ -1112,6 +1143,8 @@ def cmd_build(args) -> int:
             write_all(folder, files, args.quiet)
     if refresh_theme_system(data):
         print(f"docs/{THEME_SYSTEM} (theme list refreshed)")
+    for rel in stamp_bootstrap(data):
+        print(f"{rel} (installer URL stamped with v{data['version']})")
     for problem in doc_consistency(data):
         print("WARN", problem)
     print(open(BUNDLE / "VERSION", encoding="utf-8").read().strip())

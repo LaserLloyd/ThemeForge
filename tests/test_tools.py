@@ -20,6 +20,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -312,6 +313,50 @@ class DocGateTests(unittest.TestCase):
 
     def test_the_readme_passes_the_gate(self):
         self.assertEqual([p for p in sync.doc_consistency(sync.load_registry()) if "links" in p], [])
+
+    def problems_with_readme(self, edit):
+        """doc_consistency() with README.md read through `edit`."""
+        real = sync.read
+        readme = sync.ROOT / "README.md"
+        def read(path):
+            text = real(path)
+            return edit(text) if Path(path) == readme else text
+        with mock.patch.object(sync, "read", read):
+            return sync.doc_consistency(sync.load_registry())
+
+    def test_the_installer_one_liner_is_pinned_to_the_release(self):
+        version = sync.load_registry()["version"]
+        url = f"raw.githubusercontent.com/LaserLloyd/ThemeForge/v{version}/ui-theme/update.py"
+        for name in ("README.md", "AGENTS.md", "docs/install.md"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn(url, text, name)
+            self.assertNotIn("ThemeForge/main/", text, name)
+        self.assertEqual(self.problems_with_readme(lambda t: t), [])
+
+    def test_a_branch_or_stale_installer_url_fails_check(self):
+        version = sync.load_registry()["version"]
+        on_main = self.problems_with_readme(lambda t: t.replace(f"ThemeForge/v{version}/ui-theme", "ThemeForge/main/ui-theme"))
+        self.assertTrue([p for p in on_main if "'main' ref" in p], on_main)
+        stale = self.problems_with_readme(lambda t: t.replace(f"ThemeForge/v{version}/ui-theme", "ThemeForge/v1.9.0/ui-theme"))
+        self.assertTrue([p for p in stale if "pins v1.9.0" in p], stale)
+
+    def test_build_stamps_the_installer_url(self):
+        version = sync.load_registry()["version"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            line = "exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v1.9.0/ui-theme/update.py').read())\n"
+            for name in ("README.md", "AGENTS.md", "docs/install.md"):
+                (root / name).write_text(line, encoding="utf-8")
+            with mock.patch.object(sync, "ROOT", root):
+                self.assertEqual(sorted(sync.stamp_bootstrap({"version": version})), ["AGENTS.md", "README.md", "docs/install.md"])
+                self.assertEqual(sync.stamp_bootstrap({"version": version}), [], "a second run changes nothing")
+            self.assertIn(f"/v{version}/ui-theme/update.py", (root / "README.md").read_text(encoding="utf-8"))
+
+    def test_an_icon_count_that_disagrees_with_icons_json_fails_check(self):
+        count = len(sync.load_icons()["icons"])
+        problems = self.problems_with_readme(lambda t: t.replace(f"{count} outline icons", f"{count - 2} outline icons", 1))
+        self.assertTrue([p for p in problems if f"says {count - 2} icons" in p], problems)
 
 
 class LocaleTests(unittest.TestCase):
@@ -946,8 +991,8 @@ class ExampleTests(unittest.TestCase):
 
 class PreviewImageTests(unittest.TestCase):
     def test_the_preview_redirect_does_not_name_the_container_port(self) -> None:
-        """System test 2026-10-18: `/` redirected to http://127.0.0.1:8080/specimen/ even when the
-        container was published on another host port (8080 is a different service on the rig)."""
+        """`/` must redirect with a relative Location (/specimen/), so the redirect keeps working
+        when the container's port 8080 is published on a different host port."""
         dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
         self.assertIn("absolute_redirect off;", dockerfile)
         self.assertIn("location = / { return 302 /specimen/; }", dockerfile)

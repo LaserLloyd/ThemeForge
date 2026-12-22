@@ -111,6 +111,10 @@ lists each visible change and how to keep the 2.0 look where you want it.
 - No `style` attributes anywhere: `ui-components.js` uses the CSSOM, and the sprite's symbols
   no longer carry one (the stroke width comes from `.ui-icon { stroke-width: var(--icon-stroke,
   2) }`), so pages with a strict Content-Security-Policy (no `'unsafe-inline'` for styles) work.
+- The installer one-liner in the README, `AGENTS.md` and `docs/install.md` runs `update.py` from
+  the release tag (`.../ThemeForge/v2.1.0/ui-theme/update.py`) instead of the `main` branch;
+  `build` stamps the version into it and `check` fails on a branch URL or a stale version.
+  `docs/install.md` shows how to download the file and read it before running it.
 - `ui-components.js` loaded twice keeps the first copy instead of wiring every listener twice.
 - `UITheme.color()` gives back a value the browser does not know as a colour unchanged, not black.
 - `tests/run_browser_tests.py` reads the page over the DevTools pipe in real time: full Chrome no

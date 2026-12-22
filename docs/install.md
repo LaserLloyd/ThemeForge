@@ -3,6 +3,19 @@
 ThemeForge is a package you add to your own web app, not a program you run. Pick your platform below; in each,
 method 1 is the simplest. "Installing" means putting the `ui-theme/` folder into your app, then linking it from your pages.
 
+The one-line installer runs `update.py` straight from the tagged release (`v2.1.0`), not from a
+branch. To read the code before it runs, download the file first and run it locally:
+
+```
+curl -fsSLO https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.1.0/ui-theme/update.py
+python3 update.py --dest static/ui-theme
+```
+
+Without `--ref`, `update.py` installs the newest release: it reads the version number from the
+repository's `VERSION` file on `main` (a version string, not code), then downloads that release's
+tag and checks every file against the tag's checksum list. `--ref v2.1.0` installs exactly that
+release.
+
 Ports: none for the package. Only the optional Docker specimen preview listens, on host port 8185 (container port 8080).
 
 ### Windows
@@ -17,7 +30,7 @@ Choose this when you want the folder in your app and nothing else: it needs Pyth
 winget install --id Python.Python.3.12 -e --source winget
 # close and reopen PowerShell, then go to your app's root folder:
 cd C:\path\to\your\app
-py -3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/main/ui-theme/update.py').read())"
+py -3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.1.0/ui-theme/update.py').read())"
 Get-Content static\ui-theme\VERSION     # prints: ThemeForge <version> <hash>
 ```
 
@@ -98,7 +111,7 @@ Choose this when you want the folder in your app and nothing else. A bare Ubuntu
 ```bash
 sudo apt-get update && sudo apt-get install -y python3 ca-certificates
 cd /path/to/your/app
-python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/main/ui-theme/update.py').read())"
+python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.1.0/ui-theme/update.py').read())"
 cat static/ui-theme/VERSION     # prints: ThemeForge <version> <hash>
 ```
 
@@ -176,7 +189,7 @@ Use Terminal; the package is plain Python and CSS, so nothing is macOS-specific.
 ```bash
 xcode-select --install     # skip if python3 and git already work; accept the dialog, wait, then continue
 cd /path/to/your/app
-python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/main/ui-theme/update.py').read())"
+python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.1.0/ui-theme/update.py').read())"
 cat static/ui-theme/VERSION     # prints: ThemeForge <version> <hash>
 ```
 
@@ -221,12 +234,12 @@ Run from the app's root folder (Python 3.9 or newer; change `static/ui-theme` to
 you chose):
 
 ```
-python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/main/ui-theme/update.py').read())"
+python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.1.0/ui-theme/update.py').read())"
 ```
 
 On Windows use `python` (or `py`) instead of `python3`; the line is the same in PowerShell,
-cmd and bash. It downloads the installer, which fetches the latest release from GitHub,
-checks every file against its checksum list and writes the folder. Later updates are
+cmd and bash. It runs the installer from the tagged release v2.1.0, which fetches the latest
+release from GitHub, checks every file against its checksum list and writes the folder. Later updates are
 `python3 static/ui-theme/update.py`. Offline: download a release archive (`.tar.gz`) elsewhere,
 then run `python3 update.py --source <archive> --dest static/ui-theme` with the `update.py` from
 its `ui-theme/` folder. If you were handed `ThemeForge.zip` (the release zip), unzip it and copy its
