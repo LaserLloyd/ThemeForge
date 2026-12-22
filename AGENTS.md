@@ -288,7 +288,8 @@ Do not:
   (`--notes-sidebar-w: 280px`); aliasing a token is fine (`--notes-brand: var(--accent)`).
 - Make text quieter with `opacity` or `color-mix()`; it becomes unreadable in the dim themes.
 - Name a theme slug or `[data-palette]` in component CSS. Purple is the absence of
-  `data-palette`, not a value of it.
+  `data-palette` on `<html>`, not a value of it. (To show a theme inside a container, such as a
+  preview card, put `data-palette="<slug>"` on the container; `purple` works there too.)
 - Change a `--z-*` value, or edit anything inside `ui-theme/` (it is replaced on update).
 - Use emoji as icons in app chrome; use `icons.svg` (an emoji in a message someone typed is
   fine). If no icon fits, ask for one to be added to ThemeForge rather than adding an icon set.

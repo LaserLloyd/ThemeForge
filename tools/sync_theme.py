@@ -533,6 +533,22 @@ def public_registry(data: dict) -> str:
                       ensure_ascii=False) + "\n"
 
 
+def base_scope(tokens: str) -> str:
+    """CSS that lets a container show any theme inside a page in another (a preview card).
+    1. Tokens the base theme derives from others (`--surface-raised: var(--surface-3)`) are
+       declared again on every [data-palette] element, so they are computed from that
+       container's theme rather than inherited from the page's. A theme that sets one itself
+       still wins: its block comes later.
+    2. The base theme's colours again under [data-palette="<base>"]: every other theme has
+       such a selector, the base theme's values were on :root only."""
+    body = root_blocks(tokens)[0]
+    derived = [f"  {n}: {v.strip()};" for n, v in DECLARATION.findall(COMMENT.sub("", body)) if "var(" in v]
+    return ("\n/* Theme previews in a container (generated from the first :root block above):\n"
+            "   derived tokens recomputed on every themed element, and the base theme by name. */\n"
+            "[data-palette] {\n" + "\n".join(derived) + "\n}\n"
+            f"[data-palette=\"{BASE_SLUG}\"] {{{body}}}\n")
+
+
 def bundle_files(data: dict) -> dict[str, str]:
     """Every file of the drop-in bundle, relative to ui-theme/."""
     version = data["version"]
@@ -541,7 +557,7 @@ def bundle_files(data: dict) -> dict[str, str]:
     runtime = render_runtime(data)
     icons = load_icons()
     base_body = layer + "\n" + read(CSS / "text.css")
-    css_body = tokens + themes_css + "\n" + locale
+    css_body = tokens + base_scope(tokens) + themes_css + "\n" + locale
     components = read(CSS / "components.css") + mirror_css(icons)
     files = {
         "ui-theme.js": header("theme runtime", runtime, version) + runtime,

@@ -20,6 +20,11 @@ lists each visible change and how to keep the 2.0 look where you want it.
 - `UITheme.color()` returned `oklch()` and other syntaxes unchanged; it now always returns `rgb()`
   or `rgba()`.
 - The chip's remove button was an 18px target; it is 24px.
+- A container with `data-palette="purple"` on a page in another theme kept the page's colours,
+  because Purple's values lived on `:root` only; and in any themed container, tokens derived from
+  others (`--selected`, the chart ramps, the new surface roles and washes) kept the page's
+  values. Every theme, the base one included, can now be shown inside a container (a theme
+  preview card).
 
 **Accessibility**
 

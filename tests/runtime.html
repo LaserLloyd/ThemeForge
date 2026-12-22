@@ -1099,6 +1099,20 @@
     check('toast: log and event keep every toast', [U.toastLog ? U.toastLog().map((e) => e.message) : null, seen], [['Saved', 'After', 'Deleted', 'Hold me'], ['Saved', 'After', 'Deleted', 'Hold me']]);
   }
 
+  // 43p. 2.1: any theme previews inside a container, the base theme included.
+  {
+    const f = await comp('<div id="pv" data-palette="purple"><span id="pvs" class="ui-btn">x</span></div>' +
+      '<div id="pd" data-palette="daylight"></div><div id="pm" data-palette="midnight-gold"></div>',
+      { head: '<script>document.documentElement.setAttribute("data-palette", "daylight")<\/script>' });
+    const w = f.contentWindow, d = f.contentDocument;
+    const v = (id, p) => w.getComputedStyle(d.getElementById(id)).getPropertyValue(p).trim();
+    check('preview: a Purple container on a Daylight page has Purple colours',
+          [v('pv', '--surface-0'), v('pv', 'color-scheme'), v('pd', '--surface-0') !== v('pv', '--surface-0')],
+          ['#0e0e1b', 'dark', true]);
+    check('preview: derived tokens follow the container\'s theme, not the page\'s',
+          [v('pm', '--surface-raised'), v('pm', '--surface-raised') === v('pm', '--surface-3'), v('pv', '--surface-raised')],
+          ['#19140c', true, v('pv', '--surface-3')]);
+  }
   // 43n. 2.1: right-to-left icons, phone sheet, density, motion and colour.
   {
     const f = await comp(`<p id="ic"><svg class="ui-icon" aria-hidden="true"><use href="#arrow-right"/></svg>` +

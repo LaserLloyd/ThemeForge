@@ -75,7 +75,8 @@ for each theme, and how to add one, are in [THEMES.md](THEMES.md).
    when on. State comes from native attributes (`disabled`, `checked`, `aria-pressed`,
    `aria-selected`, `aria-current`, `aria-invalid`, `aria-busy`), not from extra classes.
 7. **Component CSS never names a theme.** No slug and no `[data-palette]`: Purple is the absence
-   of `data-palette`, and a component must work in a theme that does not exist yet.
+   of `data-palette`, and a component must work in a theme that does not exist yet. (A container
+   may carry `data-palette="<slug>"`, `purple` included, to show one theme inside a page in another.)
 8. **Icons, not emoji, in app chrome.** A button, tab, menu or status line draws an icon from
    `ui-theme/icons.svg` (`currentColor`, so it takes the theme); emoji are for what people type.
    The set is what the apps draw (an icon is added when an app needs one and nothing already
