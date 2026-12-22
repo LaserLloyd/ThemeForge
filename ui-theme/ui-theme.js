@@ -1,7 +1,7 @@
 /* GENERATED theme runtime: ThemeForge 2.1.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 8f29f1cae6cb95ac */
+   body sha256: 9ee2fdc48205eadf */
 /* ============================================================================
    ui-theme.js — the theme runtime · ThemeForge
    ----------------------------------------------------------------------------
@@ -60,7 +60,7 @@
     {"slug": "midnight-gold", "name": "Midnight Gold", "family": "midnight-gold", "ground": "oled", "colorScheme": "dark", "themeColor": "#000000", "set": "core", "swatch": "#e3bf5a", "fonts": ["Inter", "JetBrains Mono"], "contrastProfile": "standard"},
     {"slug": "glacier", "name": "Glacier", "family": "glacier", "ground": "oled", "colorScheme": "dark", "themeColor": "#000000", "set": "core", "swatch": "#7fe0f2", "fonts": ["Inter", "JetBrains Mono"], "contrastProfile": "standard"},
     {"slug": "forest", "name": "Forest", "family": "forest", "ground": "oled", "colorScheme": "dark", "themeColor": "#000000", "set": "core", "swatch": "#b5d59b", "fonts": ["Inter", "JetBrains Mono"], "contrastProfile": "standard"},
-    {"slug": "paper", "name": "Paper", "family": "paper", "ground": "light", "colorScheme": "light", "themeColor": "#e6d2a8", "set": "core", "swatch": "#a3241c", "fonts": ["Inter", "JetBrains Mono"], "contrastProfile": "standard"},
+    {"slug": "paper", "name": "Paper", "family": "paper", "ground": "light", "colorScheme": "light", "themeColor": "#e6d2a8", "set": "core", "swatch": "#2b3a66", "fonts": ["Inter", "JetBrains Mono"], "contrastProfile": "standard"},
     {"slug": "daylight", "name": "Daylight", "family": "daylight", "ground": "light", "colorScheme": "light", "themeColor": "#ffffff", "set": "core", "swatch": "#2c56c9", "fonts": ["Inter", "JetBrains Mono"], "contrastProfile": "standard"},
     {"slug": "slate", "name": "Slate", "family": "slate", "ground": "dark", "colorScheme": "dark", "themeColor": "#0f1318", "set": "core", "swatch": "#2f6db3", "fonts": ["Inter", "JetBrains Mono"], "contrastProfile": "standard"},
     {"slug": "high-contrast", "name": "High Contrast", "family": "high-contrast", "ground": "dark", "colorScheme": "dark", "themeColor": "#000000", "set": "core", "swatch": "#ffd400", "fonts": ["Inter", "JetBrains Mono"], "contrastProfile": "high"},
@@ -396,7 +396,11 @@
   // Any other syntax the browser computes (oklch(), lab(), color(display-p3 ...)):
   // paint one pixel and read it back as sRGB.
   var pixel = null;
+  // Not a colour the browser knows: give it back unchanged rather than a silent black.
+  // (Canvas readback can be noised by anti-fingerprinting modes; the value is then a few
+  // units off.)
   function viaCanvas(value) {
+    if (global.CSS && global.CSS.supports && !global.CSS.supports('color', value)) return value;
     try {
       if (!pixel) {
         var canvas = doc.createElement('canvas');

@@ -1,7 +1,7 @@
 /* GENERATED component helpers: ThemeForge 2.1.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 00b14a9cc623031c */
+   body sha256: 19360ff9c0670e0c */
 /* ============================================================================
    ui-components.js — behaviour for the component layer (optional) · ThemeForge
    ----------------------------------------------------------------------------
@@ -62,6 +62,9 @@
    ============================================================================ */
 (function (global) {
   'use strict';
+  // Loaded twice (two script tags, a bundler and a tag): keep the first copy, or every
+  // document listener would run twice.
+  if (global.UIComponents) return;
 
   var doc = global.document;
   var script = doc.currentScript;
@@ -279,7 +282,21 @@
     }
     region.textContent = '';
     global.clearTimeout(liveTimer);
-    liveTimer = global.setTimeout(function () { region.textContent = String(message); }, 30);
+    // A region that has just been added is not yet watched by every screen reader: give
+    // it time before the words go in, and never add and fill it in one step.
+    var fresh = !region.__uiSeen;
+    region.__uiSeen = true;
+    liveTimer = global.setTimeout(function () { region.textContent = String(message); }, fresh ? 250 : 30);
+  }
+
+  // The page's live region, added once and kept, so the first message is heard too.
+  function ensureLive() {
+    if (!doc.body) return;
+    if (!live || !live.isConnected) {
+      live = liveNode();
+      doc.body.appendChild(live);
+    }
+    if (!live.__uiSeen) global.setTimeout(function () { live.__uiSeen = true; }, 250);
   }
 
   /* ---- Dialogs ---------------------------------------------------------- */
@@ -327,6 +344,9 @@
       actions.appendChild(ok);
       form.appendChild(actions);
       dialog.appendChild(form);
+      var dialogLive = liveNode();  // so a message while it is open is spoken from inside it
+      dialog.appendChild(dialogLive);
+      global.setTimeout(function () { dialogLive.__uiSeen = true; }, 250);
 
       var previous = doc.activeElement;
       dialog.addEventListener('close', function () {
@@ -375,16 +395,28 @@
     } catch (e) { /* not in a document */ }
   }
 
+  // A dialog drawn as a bottom sheet (its bottom edge on the viewport's) has its buttons
+  // where toasts go: the toasts move to the top edge while it is open.
+  // Layout box, not the painted one: the sheet may still be sliding in (or overshooting on
+  // its spring) when the first toast comes.
+  function isSheet(d) {
+    if (!d || d === doc.body || typeof d.offsetHeight !== 'number') return false;
+    return d.offsetHeight > 0 && d.offsetTop + d.offsetHeight >= doc.documentElement.clientHeight - 2;
+  }
+
   function placeRegion(host) {
     if (region.parentNode !== host) host.appendChild(region);
+    if (isSheet(host)) region.setAttribute('data-ui-at', 'top'); else region.removeAttribute('data-ui-at');
     showRegion();
   }
 
   function toastRegion() {
     if (!region || !region.isConnected) {
       region = el('div', 'ui-toasts');
-      region.setAttribute('role', 'status');
-      region.setAttribute('aria-live', 'polite');
+      // Not a live region: it appears, hides and moves between dialogs, and a live region
+      // that appears with its text is often not read. toast() speaks through announce().
+      region.setAttribute('role', 'region');
+      region.setAttribute('aria-label', t('notifications'));
       if (canPopover) region.setAttribute('popover', 'manual');
     }
     var stale = region.parentNode && region.parentNode.closest && region.parentNode.closest('dialog:not([open])');
@@ -442,11 +474,12 @@
 
   // toast(message[, { kind, timeout, action: { label, onClick }, close }])
   //   kind     info | success | warning | danger: a coloured edge and an icon
-  //   timeout  ms before it goes (4000; 8000 with an action; 0 keeps it until closed)
+  //   timeout  ms before it goes (4000; 0, the default with an action, keeps it until it is
+  //            acted on or closed, so a keyboard or switch user can reach the button in time)
   //   action   one button (Undo, Retry, View); clicking it runs onClick and closes the toast
   //   close    false leaves out the close button
   // The timer waits while the pointer is over the toast or focus is in it. Every toast is
-  // kept in toastLog() and announced through the region (role="status"). Returns the node;
+  // kept in toastLog() and spoken through the page's live region. Returns the node;
   // UIComponents.dismissToast(node) closes it early.
   function toast(message, opts) {
     var o = opts || {};
@@ -475,12 +508,13 @@
     }
     node.__uiReturn = doc.activeElement;
     host.appendChild(node);
+    announce(String(message == null ? '' : message) + (action ? ' ' + action.label : ''), host);
     var entry = { message: String(message == null ? '' : message), kind: kind || 'info', time: Date.now() };
     log.push(entry);
     if (log.length > LOG_MAX) log.shift();
     try { doc.dispatchEvent(new global.CustomEvent('ui-toast', { detail: entry })); } catch (e) { /* old browser */ }
 
-    var timeout = o.timeout == null ? (action ? 8000 : 4000) : o.timeout;
+    var timeout = o.timeout == null ? (action ? 0 : 4000) : o.timeout;
     if (timeout > 0) {
       var left = timeout;
       var started = 0;
@@ -947,7 +981,7 @@
   // Where the browser has no CSS anchor positioning: below the button, aligned with its
   // start edge, flipped above or to the other side when there is no room.
   function placeBy(pop, anchor) {
-    if (anchorCSS || !anchor || !anchor.getBoundingClientRect) return;
+    if (!anchor || !anchor.getBoundingClientRect) return;
     var a = anchor.getBoundingClientRect();
     var st = pop.style;
     pop.setAttribute('data-ui-placed', '');
@@ -975,14 +1009,45 @@
     if (inv) lastInvoker = inv;
   }, true);
 
+  var POP = '.ui-menu[popover], .ui-popover[popover]';
+  var PLACE_PROPS = ['top', 'left', 'right', 'bottom', 'inset', 'inset-block', 'inset-inline',
+    'inset-block-start', 'inset-block-end', 'inset-inline-start', 'inset-inline-end', 'position-area'];
+
+  // True when the app positions the popover itself: inline coordinates, or a rule of its
+  // own that moves it off the browser's default (inset 0, centred), or a position-area.
+  function appPlaced(pop) {
+    for (var i = 0; i < PLACE_PROPS.length; i++) {
+      if (pop.style.getPropertyValue(PLACE_PROPS[i])) return true;
+    }
+    var cs = global.getComputedStyle(pop);
+    if (cs.positionArea && cs.positionArea !== 'none') return true;
+    return [cs.top, cs.right, cs.bottom, cs.left].some(function (v) { return v !== '0px'; });
+  }
+
+  // Before it shows (so nothing jumps): anchor the popover to the button that opened it,
+  // unless the app placed it or nothing opened it (showPopover() with no source).
+  doc.addEventListener('beforetoggle', function (e) {
+    var pop = e.target;
+    if (e.newState !== 'open' || !pop || !pop.matches || !pop.matches(POP)) return;
+    var inv = e.source || (lastInvoker && (lastInvoker.getAttribute('popovertarget') === pop.id ||
+      lastInvoker.getAttribute('commandfor') === pop.id) ? lastInvoker : null);
+    lastInvoker = null;
+    pop.__uiInvoker = inv;
+    if (pop.hasAttribute('data-ui-placed')) {  // our own coordinates from the last opening
+      ['position', 'margin', 'inset', 'left', 'top'].forEach(function (k) { pop.style.removeProperty(k); });
+      pop.removeAttribute('data-ui-placed');
+    }
+    pop.removeAttribute('data-ui-anchored');
+    pop.__uiPlace = false;
+    if (!inv || appPlaced(pop)) return;
+    if (anchorCSS) pop.setAttribute('data-ui-anchored', ''); else pop.__uiPlace = true;
+  }, true);
+
   doc.addEventListener('toggle', function (e) {
     var pop = e.target;
-    if (!pop || !pop.matches || !pop.matches('.ui-menu[popover], .ui-popover[popover]')) return;
+    if (!pop || !pop.matches || !pop.matches(POP)) return;
     if (e.newState === 'open') {
-      var inv = e.source || (lastInvoker && (lastInvoker.getAttribute('popovertarget') === pop.id ||
-        lastInvoker.getAttribute('commandfor') === pop.id) ? lastInvoker : null);
-      pop.__uiInvoker = inv || pop.__uiInvoker || null;
-      placeBy(pop, pop.__uiInvoker);
+      if (pop.__uiPlace) placeBy(pop, pop.__uiInvoker);
       if (pop.matches('.ui-menu')) {
         var items = menuItems(pop);
         var checked = items.filter(function (n) { return n.getAttribute('aria-checked') === 'true'; })[0];
@@ -1057,9 +1122,12 @@
   // controls (reversed on a right-to-left page), Home and End.
   var ROVE_ITEM = 'button, a[href], [role="tab"], [role="radio"], input, [tabindex]';
 
+  // The box's own controls: not those of another roving box inside it, and not the items of
+  // a menu or popover that opens from it.
   function roveItems(box) {
     return [].slice.call(box.querySelectorAll(ROVE_ITEM)).filter(function (n) {
-      return n.closest('[data-ui-roving]') === box && usable(n);
+      var pop = n.closest('[popover]');
+      return n.closest('[data-ui-roving]') === box && !(pop && pop !== box && box.contains(pop)) && usable(n);
     });
   }
 
@@ -1077,7 +1145,7 @@
 
   doc.addEventListener('keydown', function (e) {
     var box = e.target && e.target.closest ? e.target.closest('[data-ui-roving]') : null;
-    if (!box || e.altKey || e.ctrlKey || e.metaKey || (e.target.matches && e.target.matches('input:not([type=checkbox]):not([type=radio]), textarea, select'))) return;
+    if (!box || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || (e.target.matches && e.target.matches('input:not([type=checkbox]):not([type=radio]), textarea, select'))) return;
     var items = roveItems(box);
     var i = items.indexOf(e.target);
     if (i < 0) return;
@@ -1108,7 +1176,10 @@
       return;
     }
     var shut = t0.closest('.ui-dialog__close, .ui-dialog__handle');
-    if (shut && !shut.__uiDragged) {
+    // The app may veto (preventDefault in its own click handler), and a submit button of a
+    // method="dialog" form closes the dialog itself, with its value as the returnValue.
+    var native = shut && shut.type === 'submit' && shut.form && shut.form.method === 'dialog';
+    if (shut && !shut.__uiDragged && !e.defaultPrevented && !native) {
       var d = shut.closest('dialog');
       if (d && d.open) {
         if (typeof d.requestClose === 'function') d.requestClose(); else d.close();
@@ -1182,6 +1253,7 @@
   // markup later.
   function init(root) {
     root = root || doc;
+    if (root === doc) ensureLive();
     var areas = root.querySelectorAll ? [].slice.call(root.querySelectorAll('[data-ui-emoji]')) : [];
     if (root.matches && root.matches('[data-ui-emoji]')) areas.unshift(root);
     for (var a = 0; a < areas.length; a++) emojify(areas[a], areas[a].getAttribute('data-ui-emoji'));
@@ -1200,7 +1272,8 @@
         closers[c].setAttribute('aria-label', t('close', closers[c]));
         closers[c].__uiNamed = true;
       }
-      if (!closers[c].hasAttribute('type')) closers[c].type = 'button';
+      var inDialogForm = closers[c].form && closers[c].form.method === 'dialog';
+      if (!closers[c].hasAttribute('type') && !inDialogForm) closers[c].type = 'button';
     }
     var clears = root.querySelectorAll('.ui-search__clear');
     for (var q = 0; q < clears.length; q++) {

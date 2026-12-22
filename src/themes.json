@@ -39,7 +39,7 @@
     {
       "slug": "glacier",
       "name": "Glacier",
-      "description": "Ice-blue text and signature on true black, with a deep teal accent. Calm, for OLED screens.",
+      "description": "Ice-blue text and actions on true black, with deep teal for your own messages. Calm, for OLED screens.",
       "family": "glacier",
       "ground": "oled",
       "colorScheme": "dark",
@@ -65,13 +65,13 @@
     {
       "slug": "paper",
       "name": "Paper",
-      "description": "Warm parchment light theme with ink-brown text, a serif for prose and a red accent.",
+      "description": "Warm parchment light theme with ink-brown text, a serif for prose, blue-black ink for actions and red for rubrics.",
       "family": "paper",
       "ground": "light",
       "colorScheme": "light",
       "themeColor": "#e6d2a8",
       "set": "core",
-      "swatch": "#a3241c",
+      "swatch": "#2b3a66",
       "fonts": ["Inter", "JetBrains Mono"],
       "css": "theme-paper.css"
     },

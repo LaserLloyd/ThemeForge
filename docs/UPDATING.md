@@ -27,24 +27,43 @@ there with the same meaning. Raise `"version"` in `forgeui.json` to `"2.1"`, run
 
 - **Controls are 4px taller** (40px for a default button or field, 32 and 48 for the small and
   large sizes), and larger again on a touch screen. `<html data-density="compact">` gives back the
-  2.0 sizes; set it on one panel instead of `<html>` to keep a dense table dense.
+  2.0 sizes; set it on one panel instead of `<html>` to keep a dense table dense. The density
+  sizes are absolute: on Slate, whose own sizes are smaller, `compact` makes controls taller.
 - **Radii follow each theme's shape** (`--radius-control`, `--radius-container`, `--radius-sheet`).
-  An app rule that set `border-radius` on a `ui-` class still wins as before.
+  An app rule that set `border-radius` on a `ui-` class and loads after the bundle still wins.
 - **Font sizes are in rem**, the same pixel sizes at the browser's default text size, larger when
-  the reader has asked for larger text. A fixed `font-size` on `<html>` in the app scales them all.
-- **Dialogs are bottom sheets below 600px wide.** Add `ui-dialog--center` to keep one centred.
-- **Toasts are in the top layer,** above an open modal dialog, and have a close button; a toast
-  with an action stays 8 seconds. Code that looked for `.ui-toasts` in `<body>` may find it inside
-  the open dialog instead.
-- **Menus open next to their button** and move focus to their first item. An app that placed a
-  `.ui-menu[popover]` itself with `top`/`left` keeps its own placement (its rule is more specific).
+  the reader has asked for larger text. A fixed `font-size` on `<html>` in the app scales them all
+  (`html { font-size: 62.5% }` makes control text 8.75px: remove it or set `--fs-*` yourself).
+- **Dialogs are bottom sheets below 600px wide.** The rule weighs one class, so an app rule on
+  `.ui-dialog` loaded after the bundle still decides (a dialog the app centres stays centred).
+  `ui-dialog--center` keeps one dialog centred; `<html data-dialogs="center">` keeps all of
+  them centred, the `confirm()`/`prompt()` helpers' too.
+- **Toasts are in the top layer,** above an open modal dialog, with a close button. While a
+  bottom sheet is open they move to the top edge, clear of its buttons. A toast with an action
+  stays until it is acted on or closed (pass `timeout` to change that). The region is no longer a
+  live region (`role="region"`, named "Notifications"); toasts are spoken through a separate
+  live region that stays on the page. Code that looked for `.ui-toasts` in `<body>` may find it
+  inside the open dialog instead.
+- **Menus open next to their button** when they are opened from it (`popovertarget`,
+  `commandfor`, `showPopover({source})`) and the app has not placed them: a menu the app
+  positions with its own rule, or with inline `top`/`left` (also when written in its `toggle`
+  handler), stays where the app puts it, as in 2.0. Menus also move focus to their first item.
 - **`[hidden]` now hides any `ui-` element,** a `.ui-btn` included; before, the component's own
-  `display` won and the element stayed visible.
+  `display` won and the element stayed visible. This includes an app's own classes that start
+  with `ui-`.
 - **Light themes say `color-scheme: only light`,** so a browser's forced dark mode leaves them alone.
 - **Pointing icons mirror on right-to-left pages** (arrows, chevrons, send, reply, undo, external
-  link, sign out). An app that already flipped them with its own rule on the `<svg class="ui-icon">`
-  replaces the library's transform, so they are not flipped twice; add `ui-icon--no-mirror` to keep
-  one as drawn.
+  link, sign out). The rule has no specificity: any `transform` the app sets on the icon (its own
+  flip, a rotated disclosure chevron) replaces it, so nothing is flipped twice; such an app
+  rule must include the flip itself where it wants one. `ui-icon--no-mirror` keeps an icon as drawn.
+- **Icons need the `ui-icon` class for their stroke width.** The sprite's symbols no longer carry
+  a `style` attribute (a strict `style-src` policy blocked it); `.ui-icon` sets
+  `stroke-width: var(--icon-stroke, 2)`. An `<svg>` that uses the sprite without the class draws
+  1px lines.
+- **Four themes changed colour.** Midnight Gold, Glacier and Forest fill the primary button with
+  their signature colour and a dark label (it was a dark fill weaker than a pressed toggle);
+  Paper's actions, links and focus ring are blue-black ink instead of red, so Primary no longer
+  looks like Delete. Screenshots and tests that pinned those colours need updating.
 
 A service worker or offline cache list that names the bundle's files should add `ui-layered.css`
 and `ui-icon-masks.css` if the app uses them.

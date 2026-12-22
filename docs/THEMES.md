@@ -10,9 +10,9 @@ the base and is the absence of `data-palette`.
 |---|---|---|---|---|
 | `purple` | Purple | dark | core | Violet accent and soft lavender text on deep indigo. The `:root` base. |
 | `midnight-gold` | Midnight Gold | OLED | core | Warm gold on true black. |
-| `glacier` | Glacier | OLED | core | Ice-blue text and signature on true black, deep teal accent. |
+| `glacier` | Glacier | OLED | core | Ice-blue text and actions on true black, deep teal for your own messages. |
 | `forest` | Forest | OLED | core | Pale sage and lichen with bark browns on true black. |
-| `paper` | Paper | light | core | Warm parchment, ink-brown text, a serif for prose, red accent. |
+| `paper` | Paper | light | core | Warm parchment, ink-brown text, a serif for prose, blue-black ink for actions. |
 | `daylight` | Daylight | light | core | Clean white with a blue accent. |
 | `slate` | Slate | dark | core | The neutral professional default: grey-blue, steel accent, dense but calm. |
 | `high-contrast` | High Contrast | dark | core | White on black, yellow actions, 7:1 text, solid colours. |
@@ -52,9 +52,13 @@ Every theme uses the same control-state design, measured in every theme:
 - **Off:** an outline in `--unselected-border` with a `--unselected-fg` knob or mark.
 - **Disabled:** dashed, unfilled, in `--text-disabled`, even when on.
 
-The accent is deliberately not the "on" colour. In themes with a dark accent (Glacier, Forest,
-Purple) an accent "on" next to a grey "off" track measured 1.0 to 1.6:1, so the two states
-differed mostly by the knob's position. The switch also carries a mark (a ring when off, a bar
+The accent is deliberately not the "on" colour. In themes with a dark accent (Purple, Slate)
+an accent "on" next to a grey "off" track measured 1.0 to 1.6:1, so the two states differed
+mostly by the knob's position. The reverse rule holds too: the primary button is never weaker
+than an "on" control on the same screen. Since 2.1 Midnight Gold, Glacier and Forest fill it
+with their signature colour and a dark label, so it is as strong as a pressed toggle, and
+Paper's primary is blue-black ink, so it no longer shares Delete's red (a test holds every
+theme to both). The switch also carries a mark (a ring when off, a bar
 when on) and an optional On/Off label, so its state reads in grayscale and for colour-blind
 users.
 
@@ -149,8 +153,8 @@ invisible, as a night screen should be.
 An earthy theme built like Glacier, with pale green and browns where Glacier has pale blue:
 true black wherever a pane is big (page, nav, cards, wells, code), lines carrying the
 structure instead; pale sage text stepping down to moss grey (16.8, 10.6 and 7.5:1 on black);
-one signature, soft lichen `#b5d59b`, for links, focus and highlights; a deep moss accent plate
-with a white label; browns for borders, the user's chat bubbles, italics and scrollbars; and
+one signature, soft lichen `#b5d59b`, for links, focus, highlights and the primary button (with
+a dark label); browns for borders, the user's chat bubbles, italics and scrollbars; and
 Glacier's clear status set.
 
 ## Paper
@@ -158,7 +162,9 @@ Glacier's clear status set.
 The one core theme with a real serif: `--font-serif` is a Charter/Georgia stack, meant for
 long-form prose and quotes; headings stay on the sans. Its surface ramp darkens as it rises,
 like stacked paper, so keep secondary and status text off the two darkest steps
-(`--surface-3`, `--surface-4`) where you can.
+(`--surface-3`, `--surface-4`) where you can. Actions, links and focus are blue-black ink
+`#2b3a66`; red is kept for rubrics (italics, the first chart colour) and for danger, so a
+primary button never looks like Delete.
 
 ## Printing and high contrast
 

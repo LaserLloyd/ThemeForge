@@ -12,9 +12,12 @@ lists each visible change and how to keep the 2.0 look where you want it.
 
 **Fixes**
 
-- Menus opened at the top-left corner of the page; they now open next to their button and flip
-  when there is no room (CSS anchor positioning, with a script fallback).
-- Toasts were hidden behind an open modal dialog; they now sit in the top layer.
+- Menus opened from a button (`popovertarget`) appeared in the middle of the page unless the
+  app placed them; they now open next to their button and flip when there is no room (CSS
+  anchor positioning, with a script fallback). A menu the app places itself, by its own rule or
+  inline coordinates, stays where the app puts it.
+- Toasts were hidden behind an open modal dialog; they now sit in the top layer, and move to the
+  top edge while a bottom sheet is open so they never cover its buttons.
 - `hidden` on a `ui-` element did nothing when the component set its own `display` (a `.ui-btn`
   stayed visible).
 - `UITheme.color()` returned `oklch()` and other syntaxes unchanged; it now always returns `rgb()`
@@ -31,8 +34,11 @@ lists each visible change and how to keep the 2.0 look where you want it.
 - Menus take the keyboard (first item focused, arrows, Home, End, typeahead, Tab and Esc close
   and return focus). Toolbars and tablists with `data-ui-roving` are one tab stop with arrow keys.
 - Tooltips hide on Esc, wait a moment on hover and wrap long text.
-- Toasts have a close button and an optional action, wait while hovered or focused, and are kept
-  in `UIComponents.toastLog()` (also a `ui-toast` event).
+- Toasts have a close button and an optional action; a toast with an action stays until it is
+  acted on or closed, others wait while hovered or focused. Every toast is spoken through a live
+  region that is on the page from the start (and one inside each helper dialog), not through
+  the toast region, which appears and moves; and kept in `UIComponents.toastLog()` (also a
+  `ui-toast` event). The region is a "Notifications" landmark.
 - A sticky `.ui-app__header` sets the page's scroll padding, so focus is never hidden under it.
 - On a touch screen controls are 36/44/52px tall and the smallest target is 44px; field text is at
   least 16px.
@@ -41,7 +47,10 @@ lists each visible change and how to keep the 2.0 look where you want it.
   duration token is 0 under reduced motion.
 - `prefers-contrast: more` turns translucent surfaces opaque and thickens the focus ring.
 - Pointing icons (arrows, chevrons, send, reply, undo, external link, sign out) mirror on a
-  right-to-left page. The `mirror` flag in `icons.json` says which.
+  right-to-left page, also when the sprite is inlined from another origin. The `mirror` flag in
+  `icons.json` says which; the rule has no specificity, so an app's own transform wins.
+- The composer shows a focus ring around the whole field when its text area has focus.
+- Code blocks and copy fields read left to right on a right-to-left page.
 - Forced colours: rules for every new part, and the unread and current marks keep the system
   highlight colour.
 
@@ -64,8 +73,11 @@ lists each visible change and how to keep the 2.0 look where you want it.
 
 **Components**
 
-- Dialogs become bottom sheets below 600px wide (`--center` keeps one centred, `--sheet` makes one a
-  sheet everywhere), with optional `__header`, `__close` and a drag `__handle`; dialogs, drawers,
+- Dialogs become bottom sheets below 600px wide (`--center` keeps one centred,
+  `<html data-dialogs="center">` keeps all centred, `--sheet` makes one a sheet everywhere; an
+  app's own `.ui-dialog` rule still wins), with optional `__header`, `__close` and a drag
+  `__handle` (the close button respects `preventDefault()` and, in a `method="dialog"` form,
+  submits its value); dialogs, drawers,
   menus and toasts animate in and out with `@starting-style` and stop animating under reduced
   motion.
 - New: `.ui-item` (list row with unread and current states), `.ui-search`, `.ui-banner`,
@@ -80,6 +92,12 @@ lists each visible change and how to keep the 2.0 look where you want it.
 - Each theme has a shape character (Paper and Electric Yellow nearly square, Glacier soft).
 - Midnight Gold, Glacier and Forest raise their card and hover surfaces a step, so cards read on
   true black.
+- The primary button leads in every theme. Midnight Gold, Glacier and Forest fill it with their
+  signature colour and a dark label (the dark fill was weaker than a pressed toggle next to it);
+  Paper's actions, links and focus ring are blue-black ink, so Primary no longer shares Delete's
+  red. A test holds every theme to both rules.
+- An unread list row shows either its count or a dot, not both; the tab bar's count is ringed
+  and clear of the current item's pill; a banner's action stays at the end when it wraps.
 
 **Files and API**
 
@@ -90,8 +108,13 @@ lists each visible change and how to keep the 2.0 look where you want it.
 - Icons `log-out` and `shuffle` (107 in all).
 - `UIComponents.dismissToast()`, `toastLog()`, `autosize()`; `toast()` takes `action` and `close`.
   Locale keys `close`, `dismiss`, `clear`, `notifications` in all eight languages.
-- `ui-components.js` no longer writes `style` attributes, so pages with a strict
-  Content-Security-Policy (no `'unsafe-inline'` for styles) work.
+- No `style` attributes anywhere: `ui-components.js` uses the CSSOM, and the sprite's symbols
+  no longer carry one (the stroke width comes from `.ui-icon { stroke-width: var(--icon-stroke,
+  2) }`), so pages with a strict Content-Security-Policy (no `'unsafe-inline'` for styles) work.
+- `ui-components.js` loaded twice keeps the first copy instead of wiring every listener twice.
+- `UITheme.color()` gives back a value the browser does not know as a colour unchanged, not black.
+- `tests/run_browser_tests.py` reads the page over the DevTools pipe in real time: full Chrome no
+  longer acts on `--dump-dom` in headless mode, and the runner waited for its timeout.
 - Light themes set `color-scheme: only light`, and the runtime writes `only light` into an existing
   `<meta name="color-scheme">`, so forced dark modes leave them alone.
 

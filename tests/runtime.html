@@ -177,7 +177,7 @@
   await tick(50);
   const w12 = f12.contentWindow;
   check('token(--surface-0) on paper', w12.UITheme.token('--surface-0'), '#e6d2a8');
-  check('tokens() accepts bare names', w12.UITheme.tokens(['--accent', 'surface-2']), { '--accent': '#a3241c', 'surface-2': '#efdfb8' });
+  check('tokens() accepts bare names', w12.UITheme.tokens(['--accent', 'surface-2']), { '--accent': '#2b3a66', 'surface-2': '#efdfb8' });
   w12.UITheme.set('purple');
   check('purple tokens come from :root', w12.UITheme.token('--surface-0'), '#0e0e1b');
   check('color() resolves a token to rgb()', w12.UITheme.color('--surface-0'), 'rgb(14, 14, 27)');
@@ -436,7 +436,7 @@
   await tick(50);
   const w42 = f42.contentWindow;
   const grad = () => w42.UITheme.token('--cta-gradient');
-  check('--cta-gradient on glacier', /^linear-gradient\(135deg, (#387d94|rgb\(56, 125, 148\))/.test(grad()), true);
+  check('--cta-gradient on glacier', /^linear-gradient\(135deg, (#c4f3fb|rgb\(196, 243, 251\))/.test(grad()), true);
   w42.UITheme.set('paper');
   check('--cta-gradient on paper is 180deg', /^linear-gradient\(180deg/.test(grad()), true);
   w42.UITheme.set('purple');
@@ -566,6 +566,7 @@
     await tick(60);
     check('copy: clicking the button copies the field value', log, ['http://host:8080/v1']);
     check('copy: the button says Copied and is marked', [btn.textContent, btn.getAttribute('data-copied')], ['Copied', 'true']);
+    await tick(250);  // a region seen for the first time waits before it speaks
     check('copy: the live region announces it', d.querySelector('[data-ui-live]').textContent, 'Copied');
     check('copy: the marked button is not left unstyled', w.getComputedStyle(btn).color !== w.getComputedStyle(d.getElementById('cbtn2')).color, true);
     d.getElementById('cbtn2').click();
@@ -618,7 +619,7 @@
     check('copy fallback in a modal dialog: the textarea is in the dialog and focused',
           [await U.copy(d.getElementById('dbtn')), seen], [true, [['copy', 'tok-in-dialog', true, true]]]);
     check('copy fallback in a modal dialog: focus returns to the button', d.activeElement && d.activeElement.id, 'dbtn');
-    await tick(60);
+    await tick(300);
     check('copy in a modal dialog: announced from inside the dialog', (mdl.querySelector('[data-ui-live]') || {}).textContent, 'Copied');
     check('copySource: a data-ui-copy that is not a selector does not throw',
           await (async () => { const b = d.createElement('button'); b.setAttribute('data-ui-copy', '#1bad['); b.textContent = 'x';
@@ -639,7 +640,7 @@
     check('validate: aria-invalid and a .ui-error inside the field', [days.getAttribute('aria-invalid'), err.className,
           err.parentNode.id, err.textContent], ['true', 'ui-error', 'fld', 'Enter a number from 1 to 365.']);
     check('validate: aria-describedby keeps the help and adds the error', days.getAttribute('aria-describedby').split(' '), ['days-help', err.id]);
-    await tick(100);
+    await tick(300);
     check('validate: the message is announced politely', d.querySelector('[data-ui-live]').textContent, 'Enter a number from 1 to 365.');
     check('validate: the invalid control is styled', w.getComputedStyle(days).backgroundColor !== w.getComputedStyle(d.getElementById('nm')).backgroundColor, true);
     const again = U.validate(d.getElementById('fld'), 'Too small.');
@@ -1097,6 +1098,173 @@
     if (U.dismissToast) U.dismissToast(t3); else t3.remove();
     await tick(30);
     check('toast: log and event keep every toast', [U.toastLog ? U.toastLog().map((e) => e.message) : null, seen], [['Saved', 'After', 'Deleted', 'Hold me'], ['Saved', 'After', 'Deleted', 'Hold me']]);
+  }
+
+  // 43q. 2.1 review: the app's own placement wins, toasts and sheets, live region, focus.
+  {
+    // A menu the app places itself (inline in its toggle handler, or by its own class rule)
+    // stays where the app put it; a plain menu still opens next to its button.
+    const f = await comp('<style>.ctx { position: fixed; top: 120px; left: 260px; margin: 0; }</style>' +
+      '<div style="padding:40px"><button class="ui-btn" id="b1" popovertarget="p1">A</button>' +
+      '<div class="ui-menu" id="p1" popover><button class="ui-menu__item">x</button></div>' +
+      '<button class="ui-btn" id="b2" popovertarget="p2">B</button>' +
+      '<div class="ui-menu ctx" id="p2" popover><button class="ui-menu__item">y</button></div>' +
+      '<div data-ui-roving id="tb2" role="toolbar" aria-label="t"><button id="a1">a</button>' +
+      '<button id="more" popovertarget="mm2">More</button>' +
+      '<div class="ui-menu" id="mm2" popover><button class="ui-menu__item" id="o1">One</button>' +
+      '<button class="ui-menu__item" id="o2">Two</button></div></div></div>');
+    const w = f.contentWindow, d = f.contentDocument, $ = (id) => d.getElementById(id);
+    $('p1').addEventListener('toggle', (e) => {
+      if (e.newState !== 'open') return;
+      Object.assign($('p1').style, { position: 'fixed', left: '260px', top: '120px', margin: '0' });
+    });
+    $('b1').click();
+    await tick(30);
+    check('menu: the app\'s inline placement wins', [rect($('p1')).left, rect($('p1')).top], [260, 120]);
+    $('p1').hidePopover();
+    $('b2').click();
+    await tick(30);
+    check('menu: the app\'s own class rule wins', [rect($('p2')).left, rect($('p2')).top], [260, 120]);
+    $('p2').hidePopover();
+    // A menu inside a roving toolbar keeps its arrow keys.
+    $('more').focus();
+    $('more').click();
+    await tick(30);
+    d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    check('menu in a roving toolbar: ArrowUp wraps inside the menu', [d.activeElement.id, $('mm2').matches(':popover-open')], ['o2', true]);
+    $('mm2').hidePopover();
+  }
+  {
+    // The fallbacks, forced: no anchor positioning and no field-sizing in this frame.
+    const stub = '<script>(() => { const s = CSS.supports.bind(CSS); CSS.supports = (...a) => ' +
+      '/anchor-name|field-sizing/.test(a.join(" ")) ? false : s(...a); })()<\/script>';
+    const f = await comp('<div style="padding:60px 120px"><button class="ui-btn" id="fb" popovertarget="fm">Actions</button>' +
+      '<div class="ui-menu" id="fm" popover><button class="ui-menu__item">One</button></div>' +
+      '<textarea class="ui-composer__input" id="fta" rows="1" aria-label="m"></textarea></div>', { head: stub });
+    const w = f.contentWindow, d = f.contentDocument, $ = (id) => d.getElementById(id);
+    $('fb').click();
+    await tick(30);
+    const mr = rect($('fm')), br = rect($('fb'));
+    check('fallback: without anchor positioning the script places the menu below its button',
+          [$('fm').hasAttribute('data-ui-placed'), mr.top >= br.bottom && mr.top <= br.bottom + 12, Math.abs(mr.left - br.left) <= 2], [true, true, true]);
+    $('fm').hidePopover();
+    $('fta').value = 'one\ntwo\nthree';
+    $('fta').dispatchEvent(new w.Event('input', { bubbles: true }));
+    check('fallback: without field-sizing the script sets the field height', /px$/.test($('fta').style.height), true);
+  }
+  {
+    // Live region: one, on the page from the start, kept; the visual region is not live.
+    const f = await comp('<p>x</p>');
+    const w = f.contentWindow, d = f.contentDocument, U = w.UIComponents;
+    const live = d.querySelector('body > [data-ui-live]');
+    check('live region: on the page before the first message', !!live, true);
+    await tick(300);
+    U.toast('Saved');
+    const reg = d.querySelector('.ui-toasts');
+    check('toasts: the visual region is not a live region (it appears and moves)',
+          [reg?.getAttribute('aria-live'), reg?.getAttribute('role'), reg?.getAttribute('aria-label')], [null, 'region', 'Notifications']);
+    await tick(100);
+    check('toasts: the words go to the page\'s live region, the same node as before',
+          [!!live && d.querySelector('body > [data-ui-live]') === live, live?.textContent], [true, 'Saved']);
+    U.confirm({ title: 'Sure?' });
+    const dl = d.querySelector('dialog.ui-dialog');
+    check('dialog helper: has its own live region from the start', !!dl?.querySelector('[data-ui-live]'), true);
+    await tick(300);
+    U.toast('Inside');
+    await tick(100);
+    check('toasts: while a modal is open the words are spoken from inside it', dl?.querySelector('[data-ui-live]')?.textContent, 'Inside');
+    dl?.close();
+    // Pointer leaves: the timer runs again.
+    const t5 = U.toast('Brief', { timeout: 150 });
+    t5.dispatchEvent(new w.PointerEvent('pointerenter'));
+    await tick(250);
+    t5.dispatchEvent(new w.PointerEvent('pointerleave'));
+    check('toast: still there while the pointer was on it', t5.isConnected, true);
+    await tick(1300);
+    check('toast: goes once the pointer has left', t5.isConnected, false);
+    const t6 = U.toast('Deleted', { action: { label: 'Undo', onClick() {} } });
+    await tick(300);
+    check('toast with an action: stays until it is acted on or closed', t6.isConnected, true);
+    if (U.dismissToast) U.dismissToast(t6); else t6.remove();
+  }
+  {
+    // On a phone a toast never covers a sheet's buttons; an app's own .ui-dialog rule wins.
+    const f = await comp('<style id="appdlg"></style><dialog class="ui-dialog" id="own"><p>Own</p></dialog>');
+    f.style.width = '400px';
+    await tick(30);
+    const w = f.contentWindow, d = f.contentDocument, U = w.UIComponents;
+    // Motion on, as on a real page, and the toast while the sheet is still sliding in.
+    [...d.querySelectorAll('style')].filter((n) => /transition: none/.test(n.textContent)).forEach((n) => n.remove());
+    U.prompt({ title: 'Rename' });
+    await tick(200);  // mid-way, where the spring lifts the sheet past its resting place
+    U.toast('Message deleted', { action: { label: 'Undo', onClick() {} } });
+    await tick(900);
+    const dl = d.querySelector('dialog.ui-dialog:not(#own)');
+    const ok = dl.querySelector('.ui-dialog__actions .ui-btn--primary');
+    const or = rect(ok);
+    const hit = d.elementFromPoint(or.left + or.width / 2, or.top + or.height / 2);
+    const tr = d.querySelector('.ui-toast') ? rect(d.querySelector('.ui-toast')) : { bottom: 1e9 };
+    check('phone: a toast over a bottom sheet moves to the top and leaves its buttons free',
+          [hit === ok || ok.contains(hit), tr.bottom <= rect(dl).top + 1], [true, true]);
+    dl.close();
+    await tick(30);
+    check('phone: after the sheet closes the toasts go back to the bottom', d.querySelector('.ui-toasts').hasAttribute('data-ui-at'), false);
+    d.querySelectorAll('.ui-toast').forEach((n) => n.remove());
+    d.getElementById('appdlg').textContent = '.ui-dialog { width: 300px; margin: auto; }';
+    d.getElementById('own').showModal();
+    const own = rect(d.getElementById('own'));
+    check('phone: an app rule on .ui-dialog wins over the sheet (centred, its width)',
+          [own.width < w.innerWidth - 40, Math.abs(own.left - (w.innerWidth - own.width) / 2) <= 1, own.bottom < w.innerHeight - 20], [true, true, true]);
+    d.getElementById('own').close();
+    d.getElementById('appdlg').textContent = '';
+    d.documentElement.setAttribute('data-dialogs', 'center');
+    U.confirm({ title: 'Centred' });
+    await tick(30);
+    const cdl = d.querySelector('dialog.ui-dialog:not(#own)');
+    const cr = rect(cdl);
+    check('phone: data-dialogs="center" keeps the helpers\' dialogs centred', [cr.width < w.innerWidth, cr.bottom < w.innerHeight - 8], [true, true]);
+    cdl.close();
+  }
+  {
+    // Right to left: arrows reversed in a roving group; mirroring leaves an app transform
+    // alone and covers a sprite inlined from another origin.
+    const f = await comp('<style>.exp .ui-icon { transform: rotate(90deg); }</style>' +
+      '<div data-ui-roving id="rv"><button id="q1">1</button><button id="q2">2</button><button id="q3">3</button></div>' +
+      '<p class="exp"><svg class="ui-icon" id="rot" aria-hidden="true"><use href="#chevron-right"/></svg></p>' +
+      '<p><svg class="ui-icon" id="cdn" aria-hidden="true"><use href="#ui-icon-arrow-right"/></svg></p>',
+      { head: '<script>document.documentElement.dir = "rtl"<\/script>' });
+    const w = f.contentWindow, d = f.contentDocument, $ = (id) => d.getElementById(id);
+    $('q1').focus();
+    $('q1').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    check('rtl roving: ArrowLeft moves forward', d.activeElement.id, 'q2');
+    const m = (n) => w.getComputedStyle(n).transform.replace(/[-\d.e]+/g, (v) => String(Math.round(+v) || 0));
+    check('rtl icons: an app\'s own transform wins; a #ui-icon- reference mirrors',
+          [m($('rot')), m($('cdn'))], ['matrix(0, 1, -1, 0, 0, 0)', 'matrix(-1, 0, 0, 1, 0, 0)']);
+  }
+  {
+    // Dialog close part: the app can veto; a submit button of a method=dialog form keeps its value.
+    const f = await comp('<dialog class="ui-dialog" id="vd"><button class="ui-dialog__close" id="vx"></button></dialog>' +
+      '<dialog class="ui-dialog" id="fd"><form method="dialog"><button class="ui-dialog__close" id="fx" value="x"></button></form></dialog>');
+    const d = f.contentDocument, $ = (id) => d.getElementById(id);
+    $('vx').addEventListener('click', (e) => e.preventDefault());
+    $('vd').showModal();
+    $('vx').click();
+    check('dialog close: preventDefault in the app keeps it open', $('vd').open, true);
+    $('vd').close();
+    $('fd').showModal();
+    $('fx').click();
+    await tick(30);
+    check('dialog close: in a method="dialog" form it submits with its value', [$('fd').open, $('fd').returnValue], [false, 'x']);
+  }
+  {
+    // A second copy of the script does not wire every listener twice.
+    const f = await comp('<div class="ui-search"><input class="ui-input" type="search" id="dq" aria-label="s" value="abc">' +
+      '<button class="ui-search__clear" type="button" id="dc2"></button></div>' + `<script src="${COMP}"><\/script>`);
+    const d = f.contentDocument;
+    let inputs = 0;
+    d.getElementById('dq').addEventListener('input', () => inputs++);
+    d.getElementById('dc2').click();
+    check('loaded twice: one click on clear fires one input event', inputs, 1);
   }
 
   // 43p. 2.1: any theme previews inside a container, the base theme included.

@@ -408,9 +408,10 @@ def load_icons() -> dict:
 
 
 def icon_symbol(name: str) -> str:
-    """One icon as a sprite <symbol>: the source's shapes, its root attributes
-    moved onto the symbol, and the stroke weight read from --icon-stroke (a custom
-    property inherits into a <use>, so every theme can set its own)."""
+    """One icon as a sprite <symbol>: the source's shapes and its root attributes moved
+    onto the symbol. No stroke width and no style attribute (a strict style-src CSP blocks
+    one when the sprite is inlined): the width comes from `.ui-icon { stroke-width:
+    var(--icon-stroke, 2) }` on the outer <svg> and inherits into the <use>."""
     text = XML_COMMENT.sub("", read(ICONS / "svg" / f"{name}.svg"))
     m = SVG_ROOT.search(text)
     attrs = dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(1))) if m else {}
@@ -422,7 +423,7 @@ def icon_symbol(name: str) -> str:
     if re.search(r"<(?!/?(?:path|circle|rect|line|polyline|polygon|ellipse)\b)", body) or "style=" in body:
         raise SyncError(f"src/icons/svg/{name}.svg: only plain shapes are allowed in an icon")
     return (f'<symbol id="{name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" '
-            f'stroke-linejoin="round" style="stroke-width:var(--icon-stroke,2)">{body}</symbol>')
+            f'stroke-linejoin="round">{body}</symbol>')
 
 
 def icon_sprite(icons: dict, version: str) -> str:
@@ -449,11 +450,13 @@ def mirror_css(icons: dict) -> str:
     names = [n for n, e in icons["icons"].items() if e.get("mirror")]
     if not names:
         return ""
-    refs = ", ".join(f'use[href$="#{n}"]' for n in names)
+    refs = ", ".join(f'use[href$="#{n}"], use[href$="#ui-icon-{n}"]' for n in names)
     return ("\n/* ---- Right-to-left icons (generated from src/icons/icons.json, \"mirror\") -------------------------\n"
             "   Icons that point along the line of text flip on a right-to-left page; add\n"
-            "   .ui-icon--no-mirror to keep one as drawn. */\n\n"
-            f"svg.ui-icon:dir(rtl):not(.ui-icon--no-mirror):has(> :is({refs})) {{ transform: scaleX(-1); }}\n")
+            "   .ui-icon--no-mirror to keep one as drawn. Zero specificity: any transform the app\n"
+            "   sets on the icon (a rotated disclosure chevron, its own flip) replaces this one,\n"
+            "   as in 2.0. The #ui-icon- names are the ids of a sprite inlined from another origin. */\n\n"
+            f":where(svg.ui-icon:dir(rtl):not(.ui-icon--no-mirror):has(> :is({refs}))) {{ transform: scaleX(-1); }}\n")
 
 
 def icon_masks(icons: dict, version: str) -> str:
@@ -745,7 +748,7 @@ def icons_preview(icons: dict) -> str:
     out += [icon_symbol(n) for n in names]
     for i, n in enumerate(names):
         x, y = (i % cols) * w, (i // cols) * h
-        out.append(f'<use href="#{n}" x="{x + w / 2 - 12:g}" y="{y + 10}" width="24" height="24" color="#1f2328"/>'
+        out.append(f'<use href="#{n}" x="{x + w / 2 - 12:g}" y="{y + 10}" width="24" height="24" color="#1f2328" stroke-width="2"/>'
                    f'<text x="{x + w / 2:g}" y="{y + 52}" font-family="ui-monospace,monospace" font-size="11" '
                    f'text-anchor="middle" fill="#57606a">{n}</text>')
     return "\n".join(out) + "\n</svg>\n"

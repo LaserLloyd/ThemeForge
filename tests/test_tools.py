@@ -164,7 +164,7 @@ class IconTests(unittest.TestCase):
         sprite = self.bundle["icons.svg"]
         ids = re.findall(r'<symbol id="([^"]+)"', sprite)
         self.assertEqual(ids, list(self.icons["icons"]))
-        self.assertEqual(sprite.count("style=\"stroke-width:var(--icon-stroke,2)\""), len(ids))
+        self.assertNotIn("stroke-width", sprite)  # it comes from .ui-icon (strict CSP)
         self.assertNotRegex(sprite, r"#[0-9a-fA-F]{3,8}\b|rgba?\(")
 
     def test_components_carry_the_emoji_map(self):
@@ -176,15 +176,25 @@ class IconTests(unittest.TestCase):
 
     def test_pointing_icons_mirror_right_to_left(self):
         css = self.bundle["ui-components.css"]
-        rule = re.search(r"svg\.ui-icon:dir\(rtl\):not\(\.ui-icon--no-mirror\):has\(> :is\((.*?)\)\) \{ transform: scaleX\(-1\); \}", css)
+        # Zero specificity (an app's own transform wins) and both id forms (a sprite inlined
+        # from another origin has #ui-icon-<name> ids).
+        rule = re.search(r":where\(svg\.ui-icon:dir\(rtl\):not\(\.ui-icon--no-mirror\):has\(> :is\((.*?)\)\)\) \{ transform: scaleX\(-1\); \}", css)
         self.assertIsNotNone(rule)
         named = re.findall(r'#([a-z0-9-]+)"\]', rule.group(1))
-        self.assertEqual(named, [n for n, e in self.icons["icons"].items() if e.get("mirror")])
+        mirrored = [n for n, e in self.icons["icons"].items() if e.get("mirror")]
+        self.assertEqual(named, [x for n in mirrored for x in (n, "ui-icon-" + n)])
+        named = named[::2]
         for name in ("arrow-left", "chevron-right", "send", "reply", "log-out"):
             self.assertIn(name, named)
         for name in ("check", "clock", "play", "refresh-cw"):
             self.assertNotIn(name, named)
         self.assertTrue(json.loads(self.bundle["icons.json"])["icons"]["send"]["mirror"])
+
+    def test_sprite_has_no_style_attributes(self):
+        """A strict CSP (style-src without 'unsafe-inline') drops style attributes of an
+        inlined sprite; the stroke width comes from .ui-icon instead."""
+        self.assertNotIn("style=", self.bundle["icons.svg"])
+        self.assertRegex(self.bundle["ui-components.css"], r"\.ui-icon \{[^}]*stroke-width: var\(--icon-stroke, 2\)")
 
     def test_mirror_must_be_true_or_absent(self):
         msg = self._broken(lambda data, folder: data["icons"]["send"].__setitem__("mirror", "yes"))
@@ -470,6 +480,27 @@ class ContrastTests(unittest.TestCase):
         self.assertFalse(mark[0]["ceiling"])
         self.assertFalse(contrast.evaluate(mark[0], dict(base, **{"--notify": "#38385c"}), surface0)["pass"])
 
+    def test_primary_action_leads_every_theme(self):
+        """The primary button (--accent) is never the quiet one: a selected control
+        (--selected) may not stand out from the ground far more than it does, and the
+        accent may not share the danger hue (Primary must not read as Delete). The red
+        night profile is red by design and is exempt from the hue rule."""
+        import colorsys
+        base = contrast.load_base_props(contrast.read(ROOT / "src" / "css" / "theme-base.css"))
+        problems = []
+        for theme in contrast.load_registry():
+            props = contrast.merged_props(theme, base)
+            col = lambda n: contrast.parse_color(contrast.resolve(n, props))  # noqa: E731
+            ground, accent, selected, danger = col("--surface-1"), col("--accent"), col("--selected"), col("--danger")
+            weight = contrast.contrast_ratio(accent[:3], ground[:3]) / contrast.contrast_ratio(selected[:3], ground[:3])
+            if weight < 0.35:
+                problems.append(f"{theme['slug']}: primary {weight:.2f}x as strong as a selected control")
+            hue = lambda c: colorsys.rgb_to_hls(*[v / 255 for v in c[:3]])[0] * 360  # noqa: E731
+            gap = abs(hue(accent) - hue(danger))
+            if min(gap, 360 - gap) < 30 and theme.get("contrastProfile") != "night":
+                problems.append(f"{theme['slug']}: accent and danger share a hue")
+        self.assertEqual(problems, [])
+
     def test_every_theme_resolves_the_unread_pair_and_cta_gradient(self):
         base = contrast.load_base_props(contrast.read(ROOT / "src" / "css" / "theme-base.css"))
         for theme in contrast.load_registry():
@@ -552,7 +583,7 @@ class ForcedColoursTests(unittest.TestCase):
     def test_colour_only_marks_have_a_forced_colours_rule(self):
         css = (sync.CSS / "components.css").read_text(encoding="utf-8")
         block = css[css.index("@media (forced-colors: active)"):]
-        for sel in (".ui-typing > span", ".ui-item[data-unread] .ui-item__head::after",
+        for sel in (".ui-typing > span", ".ui-item[data-unread]:not(:has(.ui-count, .ui-badge)) .ui-item__head::after",
                     ".ui-separator--unread::before", ".ui-reaction[aria-pressed=\"true\"]",
                     ".ui-tabbar__item[aria-current]", ".ui-dialog__handle::before", ".ui-dot"):
             self.assertIn(sel, block, sel)

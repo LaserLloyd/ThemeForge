@@ -91,7 +91,7 @@ declare global {
     confirm(options: UIDialogOptions | string): Promise<boolean>;
     alert(options: UIDialogOptions | string): Promise<void>;
     prompt(options: UIPromptOptions | string): Promise<string | null>;
-    /** A toast in the top layer. The timer waits while the pointer or focus is on it; 0 keeps it until closed. */
+    /** A toast in the top layer. timeout: 4000 ms by default, 0 (until acted on or closed) with an action; the timer waits while the pointer or focus is on it. */
     toast(message: string, options?: {
       kind?: 'info' | 'success' | 'warning' | 'danger';
       timeout?: number;

@@ -184,6 +184,7 @@ Page-level settings, as attributes on `<html>` (store them like the theme if the
 is the 2.0 size, a touch screen gets larger targets unless compact), `data-motion="reduce"`,
 `data-transparency="reduce"` and `data-reading="comfort"` (larger text, wider line and word
 spacing). The system settings (`prefers-reduced-motion` and the rest) apply without them.
+`data-dialogs="center"` on `<html>` keeps dialogs centred on a phone instead of bottom sheets.
 
 Only elements with a `ui-` class are styled as components: a bare `<button>`, `<input>`,
 `<select>` or `<table>` keeps the browser's default look, so give every control its class.
@@ -238,7 +239,7 @@ Dialogs and toasts (with `ui-components.js` loaded), instead of the browser's un
 if (await UIComponents.confirm({ title: 'Delete note?', message: 'This cannot be undone.',
                                  confirmLabel: 'Delete', danger: true })) { /* delete */ }
 UIComponents.toast('Saved', { kind: 'success' });   // info | success | warning | danger
-UIComponents.toast('Deleted', { action: { label: 'Undo', onClick: restore } });
+UIComponents.toast('Deleted', { action: { label: 'Undo', onClick: restore } });   // stays until acted on or closed
 const name = await UIComponents.prompt({ title: 'Rename', value: oldName });  // null if cancelled
 ```
 

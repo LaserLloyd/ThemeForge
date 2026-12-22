@@ -97,7 +97,8 @@ tab stop with arrow keys inside (`data-ui-roving` also works on a `role="tablist
 
 Page settings, on `<html>` (or any element, for the part inside it): `data-density="compact"`,
 `"comfortable"` (the default) or `"spacious"`; `data-motion="reduce"`; `data-transparency="reduce"`;
-`data-reading="comfort"`. `class="ui-focus-all"` on `<html>` gives every focusable element on the
+`data-reading="comfort"`; on `<html>` only, `data-dialogs="center"` (no bottom sheets on a phone).
+`class="ui-focus-all"` on `<html>` gives every focusable element on the
 page, the app's own included, the theme's focus ring.
 
 ## Type
@@ -376,7 +377,8 @@ Sortable headers: the app sorts its own rows and updates `aria-sort` on the `th`
 
 Below 600px wide a dialog is a bottom sheet: full width, on the bottom edge, its buttons
 sharing the row. `.ui-dialog--center` keeps it centred everywhere; `.ui-dialog--sheet` makes it a
-sheet everywhere. Optional parts: a header with a close button, and a drag handle that closes the
+sheet everywhere; `<html data-dialogs="center">` keeps every dialog centred, the helpers' too. An
+app's own `.ui-dialog` rule loaded after the bundle wins over the sheet layout. Optional parts: a header with a close button, and a drag handle that closes the
 sheet when pulled down (a pointer gesture; the handle is also a button, and Esc and the close
 button stay):
 
@@ -458,14 +460,17 @@ overflowing; give your own text the same room.
 <button class="ui-btn ui-btn--icon" aria-label="Copy link" data-ui-tooltip="Copy link">⧉</button>
 <button class="ui-btn ui-btn--icon" aria-label="Help" data-ui-tooltip="Help" data-ui-tooltip-side="bottom">?</button>
 
-<div class="ui-toasts" role="status" aria-live="polite">
+<div class="ui-toasts" role="region" aria-label="Notifications">
   <div class="ui-toast ui-toast--success">Saved</div>
 </div>
 ```
 
-The menu uses the browser's popover API for opening and closing. It opens below its button,
-lined up with the button's start edge, and flips above or to the other side when there is no room
-(CSS anchor positioning; `ui-components.js` places it where the browser lacks that). With
+The menu uses the browser's popover API for opening and closing. Opened from its button
+(`popovertarget`, `commandfor` or `showPopover({ source })`), it opens below the button, lined up
+with the button's start edge, and flips above or to the other side when there is no room (CSS
+anchor positioning; `ui-components.js` places it where the browser lacks that). A menu the app
+places itself, with its own rule or inline `top`/`left` (a context menu at the pointer), stays
+where the app puts it. With
 `ui-components.js` loaded it also takes the keyboard: focus moves to the first item (or the checked
 one), the arrow keys, Home, End and a typed letter move between items, Tab and choosing an item
 close it, Esc closes it and focus goes back to the button. `data-ui-keep-open` on an item keeps the
@@ -482,14 +487,18 @@ kind, an optional action and a close button:
 
 ```js
 UIComponents.toast('Settings saved', { kind: 'success' });            // 4 s
-UIComponents.toast('Message deleted', { action: { label: 'Undo', onClick: restore } });   // 8 s
+UIComponents.toast('Message deleted', { action: { label: 'Undo', onClick: restore } });   // until acted on or closed
 UIComponents.toast('Upload failed', { kind: 'danger', timeout: 0 });  // stays until closed
 UIComponents.toastLog();      // [{ message, kind, time }, ...] the last 50, for a "recent notices" view
 document.addEventListener('ui-toast', (e) => console.log(e.detail));
 ```
 
-The region is a manual popover, so toasts show above an open modal dialog. A toast waits while the
-pointer is on it or focus is in it. Below 600px wide they span the screen above the home indicator.
+The region is a manual popover, so toasts show above an open modal dialog; while a bottom sheet
+is open they move to the top edge so the sheet's buttons stay free. A toast waits while the
+pointer is on it or focus is in it; one with an action stays until it is acted on or closed, so a
+keyboard or switch user can reach the button. The words are spoken through a live region that is
+on the page from the start (the region itself is a "Notifications" landmark, not a live region).
+Below 600px wide they span the screen above the home indicator.
 
 ## Progress, spinner, skeleton
 
@@ -598,7 +607,17 @@ The simple form, a stack of bubbles, still works. A full conversation:
   Where the browser cannot size a field to its content, `ui-components.js` does it
   (`UIComponents.autosize(textarea)`; `.ui-textarea--auto` gets the same for a form field).
 - The attachment's remove button is a 44px target even though it draws small.
-- `.ui-thread` keeps the newest message in view as content loads above it (`overflow-anchor`).
+- `.ui-thread` holds the reading position while older messages load above it (`overflow-anchor`).
+  It does not follow new or streaming messages: when the reader was at the end before an update,
+  scroll there after it.
+
+  ```js
+  const atEnd = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 24;
+  appendOrGrow(message);
+  if (atEnd) thread.scrollTop = thread.scrollHeight;
+  ```
+- A reply that streams into a `role="log"` thread is read out piece by piece unless its bubble
+  carries `aria-busy="true"` until it is complete.
 
 An empty state says what is missing, why it matters and what to do next; the `__actions` slot
 holds the next step as one or two buttons (`__icon` is optional).

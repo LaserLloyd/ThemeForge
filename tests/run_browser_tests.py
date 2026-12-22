@@ -158,7 +158,7 @@ def run_pipe(browser: str, url: str, timeout: float) -> tuple[dict | None, str]:
                     if "context" not in str(exc) or time.monotonic() > deadline:
                         raise
                 else:
-                    if report["title"].startswith(("PASS", "FAIL")):
+                    if report["title"].startswith(("PASS", "FAIL", "ERROR")):
                         break
                 if time.monotonic() > deadline:
                     break

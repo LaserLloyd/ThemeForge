@@ -208,10 +208,10 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | idle-text on surface-3 (zebra row, tab bar) | #e3bf5a | #19140c | 10.35 | 4.5:1 | pass |
 | offline-text on surface-3 (zebra row, tab bar) | #96896a | #19140c | 5.30 | 4.5:1 | pass |
 | heartbeat-text on surface-3 (zebra row, tab bar) | #e8a8c8 | #19140c | 9.48 | 4.5:1 | pass |
-| on-accent on accent | #ffffff | #7a5c12 | 6.24 | 4.5:1 | pass |
-| on-accent on accent-hover | #ffffff | #916d15 | 4.77 | 4.5:1 | pass |
-| on-accent on accent-pressed | #ffffff | #5f470d | 8.77 | 4.5:1 | pass |
-| on-cta on cta | #ffffff | #7a5c12 | 6.24 | 4.5:1 | pass |
+| on-accent on accent | #241c05 | #e3bf5a | 9.54 | 4.5:1 | pass |
+| on-accent on accent-hover | #241c05 | #ecce7a | 11.00 | 4.5:1 | pass |
+| on-accent on accent-pressed | #241c05 | #cfa843 | 7.51 | 4.5:1 | pass |
+| on-cta on cta | #241c05 | #e3bf5a | 9.54 | 4.5:1 | pass |
 | success-text on surface-2 | #34d399 | #120f09 | 9.95 | 4.5:1 | pass |
 | on-success on success | #052215 | #34d399 | 8.77 | 4.5:1 | pass |
 | warning-text on surface-2 | #fbbf24 | #120f09 | 11.46 | 4.5:1 | pass |
@@ -365,10 +365,10 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | idle-text on surface-3 (zebra row, tab bar) | #ffca28 | #152129 | 10.72 | 4.5:1 | pass |
 | offline-text on surface-3 (zebra row, tab bar) | #7fa3b0 | #152129 | 6.06 | 4.5:1 | pass |
 | heartbeat-text on surface-3 (zebra row, tab bar) | #e0a8d8 | #152129 | 8.40 | 4.5:1 | pass |
-| on-accent on accent | #ffffff | #185e7a | 7.19 | 4.5:1 | pass |
-| on-accent on accent-hover | #ffffff | #206b88 | 5.97 | 4.5:1 | pass |
-| on-accent on accent-pressed | #ffffff | #12495f | 9.79 | 4.5:1 | pass |
-| on-cta on cta | #ffffff | #185e7a | 7.19 | 4.5:1 | pass |
+| on-accent on accent | #021b21 | #7fe0f2 | 11.72 | 4.5:1 | pass |
+| on-accent on accent-hover | #021b21 | #a3eaf7 | 13.26 | 4.5:1 | pass |
+| on-accent on accent-pressed | #021b21 | #5fcfe4 | 9.76 | 4.5:1 | pass |
+| on-cta on cta | #021b21 | #7fe0f2 | 11.72 | 4.5:1 | pass |
 | success-text on surface-2 | #5fd3b0 | #0f1a21 | 9.61 | 4.5:1 | pass |
 | on-success on success | #052215 | #34d399 | 8.77 | 4.5:1 | pass |
 | warning-text on surface-2 | #ffca28 | #0f1a21 | 11.54 | 4.5:1 | pass |
@@ -522,10 +522,10 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | idle-text on surface-3 (zebra row, tab bar) | #f2c14e | #161c14 | 10.34 | 4.5:1 | pass |
 | offline-text on surface-3 (zebra row, tab bar) | #9a9080 | #161c14 | 5.52 | 4.5:1 | pass |
 | heartbeat-text on surface-3 (zebra row, tab bar) | #e3a4b4 | #161c14 | 8.46 | 4.5:1 | pass |
-| on-accent on accent | #ffffff | #396237 | 7.06 | 4.5:1 | pass |
-| on-accent on accent-hover | #ffffff | #447341 | 5.56 | 4.5:1 | pass |
-| on-accent on accent-pressed | #ffffff | #2e502f | 9.11 | 4.5:1 | pass |
-| on-cta on cta | #ffffff | #396237 | 7.06 | 4.5:1 | pass |
+| on-accent on accent | #161f10 | #b5d59b | 10.47 | 4.5:1 | pass |
+| on-accent on accent-hover | #161f10 | #c6e1b0 | 11.96 | 4.5:1 | pass |
+| on-accent on accent-pressed | #161f10 | #9fc483 | 8.64 | 4.5:1 | pass |
+| on-cta on cta | #161f10 | #b5d59b | 10.47 | 4.5:1 | pass |
 | success-text on surface-2 | #5fd3a8 | #0c100b | 10.39 | 4.5:1 | pass |
 | on-success on success | #052215 | #34d399 | 8.77 | 4.5:1 | pass |
 | warning-text on surface-2 | #f2c14e | #0c100b | 11.43 | 4.5:1 | pass |
@@ -664,13 +664,13 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | text-disabled on surface-4 | #69573d | #c9a968 | 3.09 | 3:1 | pass |
 | text-disabled on surface-sunken | #69573d | #f4e8c8 | 5.68 | 3:1 | pass |
 | text-disabled on glass-3 | #69573d | rgba(230,210,168,.95) | 4.67 | 3:1 | pass |
-| text-link on surface-0 | #781a14 | #e6d2a8 | 7.23 | 4.5:1 | pass |
-| text-link on surface-1 | #781a14 | #dcc491 | 6.31 | 4.5:1 | pass |
-| text-link on surface-2 | #781a14 | #efdfb8 | 8.14 | 4.5:1 | pass |
-| text-link on surface-3 | #781a14 | #d4b87e | 5.60 | 4.5:1 | pass |
-| text-link on surface-4 | #781a14 | #c9a968 | 4.78 | 4.5:1 | pass |
-| text-link on surface-sunken | #781a14 | #f4e8c8 | 8.80 | 4.5:1 | pass |
-| text-link on glass-3 | #781a14 | rgba(230,210,168,.95) | 7.23 | 4.5:1 | pass |
+| text-link on surface-0 | #2b3a66 | #e6d2a8 | 7.45 | 4.5:1 | pass |
+| text-link on surface-1 | #2b3a66 | #dcc491 | 6.50 | 4.5:1 | pass |
+| text-link on surface-2 | #2b3a66 | #efdfb8 | 8.38 | 4.5:1 | pass |
+| text-link on surface-3 | #2b3a66 | #d4b87e | 5.77 | 4.5:1 | pass |
+| text-link on surface-4 | #2b3a66 | #c9a968 | 4.93 | 4.5:1 | pass |
+| text-link on surface-sunken | #2b3a66 | #f4e8c8 | 9.07 | 4.5:1 | pass |
+| text-link on glass-3 | #2b3a66 | rgba(230,210,168,.95) | 7.45 | 4.5:1 | pass |
 | success-text on surface-3 (zebra row, tab bar) | #0e4a2e | #d4b87e | 5.38 | 4.5:1 | pass |
 | warning-text on surface-3 (zebra row, tab bar) | #5a3a00 | #d4b87e | 5.37 | 4.5:1 | pass |
 | danger-text on surface-3 (zebra row, tab bar) | #8a1a15 | #d4b87e | 4.89 | 4.5:1 | pass |
@@ -679,10 +679,10 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | idle-text on surface-3 (zebra row, tab bar) | #5a3a00 | #d4b87e | 5.37 | 4.5:1 | pass |
 | offline-text on surface-3 (zebra row, tab bar) | #5b472b | #d4b87e | 4.60 | 4.5:1 | pass |
 | heartbeat-text on surface-3 (zebra row, tab bar) | #6e2648 | #d4b87e | 5.39 | 4.5:1 | pass |
-| on-accent on accent | #ffffff | #a3241c | 7.43 | 4.5:1 | pass |
-| on-accent on accent-hover | #ffffff | #b8362d | 5.83 | 4.5:1 | pass |
-| on-accent on accent-pressed | #ffffff | #8a1f18 | 9.17 | 4.5:1 | pass |
-| on-cta on cta | #ffffff | #a3241c | 7.43 | 4.5:1 | pass |
+| on-accent on accent | #ffffff | #2b3a66 | 11.05 | 4.5:1 | pass |
+| on-accent on accent-hover | #ffffff | #36497d | 8.73 | 4.5:1 | pass |
+| on-accent on accent-pressed | #ffffff | #222e52 | 13.29 | 4.5:1 | pass |
+| on-cta on cta | #ffffff | #2b3a66 | 11.05 | 4.5:1 | pass |
 | success-text on surface-2 | #0e4a2e | #efdfb8 | 7.81 | 4.5:1 | pass |
 | on-success on success | #052215 | #34d399 | 8.77 | 4.5:1 | pass |
 | warning-text on surface-2 | #5a3a00 | #efdfb8 | 7.80 | 4.5:1 | pass |
@@ -707,17 +707,17 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | idle-text on idle-subtle (over surface-2) | #5a3a00 | #dbc799 | 6.20 | 4.5:1 | pass |
 | offline-text on offline-subtle (over surface-2) | #5b472b | #d8cba8 | 5.47 | 4.5:1 | pass |
 | heartbeat-text on heartbeat-subtle (over surface-2) | #6e2648 | #dfc3a9 | 6.15 | 4.5:1 | pass |
-| focus-ring on surface-0 | #8a1f18 | #e6d2a8 | 6.18 | 3:1 | pass |
-| focus-ring on surface-2 | #8a1f18 | #efdfb8 | 6.95 | 3:1 | pass |
+| focus-ring on surface-0 | #2b3a66 | #e6d2a8 | 7.45 | 3:1 | pass |
+| focus-ring on surface-2 | #2b3a66 | #efdfb8 | 8.38 | 3:1 | pass |
 | border-strong on surface-2 | #787466 | #efdfb8 | 3.55 | 3:1 | pass |
 | border-strong on surface-0 | #787466 | #e6d2a8 | 3.15 | 3:1 | pass |
 | control-track on surface-2 | #897347 | #efdfb8 | 3.46 | 3:1 | pass |
 | control-track on surface-0 | #897347 | #e6d2a8 | 3.07 | 3:1 | pass |
-| on-selected on selected (tick, knob, pressed label) | #f4e8c8 | #781a14 | 8.80 | 4.5:1 | pass |
-| selected on surface-0 (on/checked/current indicator) | #781a14 | #e6d2a8 | 7.23 | 3:1 | pass |
-| selected on surface-1 (on/checked/current indicator) | #781a14 | #dcc491 | 6.31 | 3:1 | pass |
-| selected on surface-2 (on/checked/current indicator) | #781a14 | #efdfb8 | 8.14 | 3:1 | pass |
-| selected on surface-sunken (on/checked/current indicator) | #781a14 | #f4e8c8 | 8.80 | 3:1 | pass |
+| on-selected on selected (tick, knob, pressed label) | #f4e8c8 | #2b3a66 | 9.07 | 4.5:1 | pass |
+| selected on surface-0 (on/checked/current indicator) | #2b3a66 | #e6d2a8 | 7.45 | 3:1 | pass |
+| selected on surface-1 (on/checked/current indicator) | #2b3a66 | #dcc491 | 6.50 | 3:1 | pass |
+| selected on surface-2 (on/checked/current indicator) | #2b3a66 | #efdfb8 | 8.38 | 3:1 | pass |
+| selected on surface-sunken (on/checked/current indicator) | #2b3a66 | #f4e8c8 | 9.07 | 3:1 | pass |
 | unselected-border on surface-0 (off control outline) | #4f3e26 | #e6d2a8 | 6.90 | 3:1 | pass |
 | unselected-fg on surface-0 (off switch knob) | #4f3e26 | #e6d2a8 | 6.90 | 3:1 | pass |
 | unselected-border on surface-1 (off control outline) | #4f3e26 | #dcc491 | 6.02 | 3:1 | pass |
@@ -781,8 +781,8 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | diff-add-text on diff-add-bg (over surface-2) | #0e4d30 | rgba(19,100,62,0.05) | 7.00 | 4.5:1 | pass |
 | diff-remove-text on diff-remove-bg (over surface-2) | #8a1a15 | rgba(170,33,28,.12) | 5.90 | 4.5:1 | pass |
 | chart-axis on surface-0 (graphic) | #8a7350 | #e6d2a8 | 3.04 | 3:1 | pass |
-| seq-5 vs seq-1 (ramp ends apart) | #781a14 | rgba(215.2000,183.6000,151.2000,1.0000) | 5.71 | 3:1 | pass |
-| seq-5 on surface-2 (graphic) | #781a14 | #efdfb8 | 8.14 | 3:1 | pass |
+| seq-5 vs seq-1 (ramp ends apart) | #2b3a66 | rgba(199.8000,190.0000,167.6000,1.0000) | 5.99 | 3:1 | pass |
+| seq-5 on surface-2 (graphic) | #2b3a66 | #efdfb8 | 8.38 | 3:1 | pass |
 | div-1 on surface-2 (graphic) | #8a1a15 | #efdfb8 | 7.11 | 3:1 | pass |
 | div-5 on surface-2 (graphic) | #0e4a2e | #efdfb8 | 7.81 | 3:1 | pass |
 | canvas-handle on canvas-mask (graphic, over surface-0) | #ffffff | rgba(46,32,19,.58) | 5.16 | 3:1 | pass |

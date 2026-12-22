@@ -43,8 +43,8 @@
   --text-tertiary:   #4f3e26;  /* D */
   --text-disabled:   #69573d;  /* D */
   --text-inverse:    #f4e8c8;  /* D */
-  --text-link:       #781a14;
-  --text-link-hover: #6b1611;  /* D */
+  --text-link:       #2b3a66;
+  --text-link-hover: #1f2b4d;  /* D */
   --on-accent:       #ffffff;
   --on-danger:       #2a0808;  /* D */
   --on-success:      #052215;  /* D */
@@ -52,21 +52,21 @@
   --on-media:        #ffffff;  /* D */
   --on-media-muted:  #ecddc0;  /* D */
 
-  --accent:          #a3241c;
-  --accent-hover:    #b8362d;
-  --accent-pressed:  #8a1f18;  /* D */
+  --accent:          #2b3a66;
+  --accent-hover:    #36497d;
+  --accent-pressed:  #222e52;  /* D */
   --cta-gradient:    linear-gradient(180deg, var(--accent-hover), var(--accent));  /* D */
   --notify: #8f1d16; --notify-idle: #c7bda0;  /* D — unread indicator, solved as a pair */
-  --accent-subtle:   rgba(163,36,28,.12);  /* D */
-  --accent-muted:    rgba(163,36,28,.24);  /* D */
-  --accent-glow:     rgba(163,36,28,.26);  /* D */
-  --accent-rgb:      163,36,28;
-  --accent-2:        #2b3a66;
-  --accent-2-subtle: rgba(43,58,102,.10);  /* D */
+  --accent-subtle:   rgba(43,58,102,0.12);  /* D */
+  --accent-muted:    rgba(43,58,102,0.24);  /* D */
+  --accent-glow:     rgba(43,58,102,.26);  /* D */
+  --accent-rgb:      43,58,102;
+  --accent-2:        #a3241c;
+  --accent-2-subtle: rgba(163,36,28,.10);  /* D */
 
-  --cta:              #a3241c;  /* D — aliases accent */
-  --cta-hover:        #b8362d;  /* D */
-  --cta-pressed:      #8a1f18;  /* D */
+  --cta:              #2b3a66;  /* D — aliases accent */
+  --cta-hover:        #36497d;  /* D */
+  --cta-pressed:      #222e52;  /* D */
   --on-cta:           #ffffff;  /* D */
   --cta-shadow:       0 6px 20px rgba(20,15,5,.16);  /* D */
   --cta-shadow-hover: 0 10px 28px rgba(20,15,5,.22); /* D */
@@ -78,7 +78,7 @@
   --border:              #c7bda0;
   --border-strong:       #787466;
   --divider:             #d0c2a0;  /* D */
-  --focus-ring:          #8a1f18;
+  --focus-ring:          #2b3a66;
   --glass-stroke:        rgba(46,32,19,.12);  /* D */
   --glass-stroke-strong: rgba(46,32,19,.24);  /* D */
 
@@ -155,7 +155,7 @@
 
   --canvas-mask:    rgba(46,32,19,.58);  /* D */
   --canvas-handle:  #ffffff;             /* light: it sits on the dark mask */
-  --canvas-guide:   rgba(163,36,28,.60); /* D */
+  --canvas-guide:   rgba(43,58,102,.60); /* D */
   --canvas-outline: #2e2013;             /* D */
 
   --font-serif: 'Charter', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
@@ -164,10 +164,10 @@
   --shadow-2: 0 6px 20px rgba(20,15,5,.14);
   --shadow-3: 0 18px 50px rgba(20,15,5,.20);
   --shadow-4: 0 30px 72px rgba(20,15,5,.26);  /* D */
-  --shadow-glow:  0 0 0 1px rgba(163,36,28,.26), 0 8px 26px rgba(20,15,5,.18); /* D */
+  --shadow-glow:  0 0 0 1px rgba(43,58,102,.26), 0 8px 26px rgba(20,15,5,.18); /* D */
   --shadow-inset: inset 0 1px 0 rgba(255,255,255,.40);  /* D */
 
-  --selection-bg:    rgba(163,36,28,.22);  /* D */
+  --selection-bg:    rgba(43,58,102,.22);  /* D */
   --selection-text:  #2e2013;              /* D */
   --scrollbar-track: transparent;
   --scrollbar-thumb: #bfa678;              /* D */

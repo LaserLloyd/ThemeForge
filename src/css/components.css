@@ -308,6 +308,7 @@ html:has(.ui-app > .ui-app__header) { --scroll-pad-top: var(--header-h); }
   block-size: var(--ui-icon-size, 1.25em);
   vertical-align: -0.25em;
   overflow: visible;
+  stroke-width: var(--icon-stroke, 2);  /* inherits into the sprite's <use> */
 }
 .ui-icon--sm { --ui-icon-size: 16px; }
 .ui-icon--md { --ui-icon-size: 20px; }
@@ -1047,6 +1048,7 @@ html:has(.ui-app > .ui-app__header) { --scroll-pad-top: var(--header-h); }
   font-size: var(--fs-control);
 }
 .ui-banner__text { flex: 1 1 16rem; min-width: 0; }
+.ui-banner > .ui-btn { margin-inline-start: auto; }  /* the action stays at the end, also when it wraps */
 .ui-banner--info    { border-color: var(--info-border);    background: var(--info-subtle); }
 .ui-banner--success { border-color: var(--success-border); background: var(--success-subtle); }
 .ui-banner--warning { border-color: var(--warning-border); background: var(--warning-subtle); }
@@ -1202,7 +1204,8 @@ th.num .ui-table__sort { width: 100%; justify-content: flex-end; }
 }
 .ui-item[data-unread] .ui-item__title { font-weight: var(--fw-bold); }
 .ui-item[data-unread] .ui-item__preview { color: var(--text-primary); }
-.ui-item[data-unread] .ui-item__head::after {
+/* The dot marks an unread row that shows no count; a count says it already. */
+.ui-item[data-unread]:not(:has(.ui-count, .ui-badge)) .ui-item__head::after {
   content: "";
   flex: none;
   align-self: center;
@@ -1305,6 +1308,8 @@ html[data-motion="reduce"] .ui-skeleton { background: var(--surface-3); animatio
   --state-layer: var(--syn-fg);
 }
 .ui-codeblock pre {
+  direction: ltr;  /* code reads left to right on a right-to-left page too */
+  text-align: left;
   margin: 0;
   padding: 14px 16px;
   overflow-x: auto;
@@ -1365,7 +1370,7 @@ html[data-motion="reduce"] .ui-skeleton { background: var(--surface-3); animatio
               overlay var(--dur-base) allow-discrete,
               display var(--dur-base) allow-discrete;
 }
-dialog.ui-dialog:not([open]) {
+.ui-dialog:where(dialog:not([open])) {
   opacity: 0;
   translate: 0 calc(8px * var(--motion-shift, 1));
   scale: calc(1 - .02 * var(--motion-shift, 1));
@@ -1373,7 +1378,7 @@ dialog.ui-dialog:not([open]) {
   transition-timing-function: var(--ease-exit);
 }
 @starting-style {
-  .ui-dialog[open] { opacity: 0; translate: 0 calc(12px * var(--motion-shift, 1)); scale: calc(1 - .03 * var(--motion-shift, 1)); }
+  .ui-dialog:where([open]) { opacity: 0; translate: 0 calc(12px * var(--motion-shift, 1)); scale: calc(1 - .03 * var(--motion-shift, 1)); }
 }
 .ui-dialog::backdrop {
   background: var(--scrim);
@@ -1444,11 +1449,15 @@ dialog.ui-dialog:not([open])::backdrop { opacity: 0; }
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
-dialog.ui-dialog--sheet:not([open]) { translate: 0 calc(100% * var(--motion-shift, 1)); scale: 1; }
-@starting-style { .ui-dialog--sheet[open] { translate: 0 calc(100% * var(--motion-shift, 1)); scale: 1; } }
+.ui-dialog--sheet:where(dialog:not([open])) { translate: 0 calc(100% * var(--motion-shift, 1)); scale: 1; }
+@starting-style { .ui-dialog--sheet:where([open]) { translate: 0 calc(100% * var(--motion-shift, 1)); scale: 1; } }
 .ui-dialog--sheet .ui-dialog__handle { display: block; }
+/* Below 600px a dialog is a bottom sheet. The selector weighs one class, like an app's own
+   .ui-dialog rule, so an app stylesheet loaded after this one still decides (its centred
+   dialogs stay centred). .ui-dialog--center keeps one dialog centred;
+   <html data-dialogs="center"> keeps every dialog centred, the helpers' too. */
 @media (max-width: 599px) {
-  dialog.ui-dialog:not(.ui-dialog--center) {
+  .ui-dialog:where(dialog:not(.ui-dialog--center)):where(:root:not([data-dialogs="center"]) *) {
     width: 100vw;
     max-width: 100vw;
     max-height: 92dvh;
@@ -1458,10 +1467,10 @@ dialog.ui-dialog--sheet:not([open]) { translate: 0 calc(100% * var(--motion-shif
     border-end-start-radius: 0;
     border-end-end-radius: 0;
   }
-  dialog.ui-dialog:not(.ui-dialog--center, [open]) { translate: 0 calc(100% * var(--motion-shift, 1)); scale: 1; }
-  @starting-style { .ui-dialog[open]:not(.ui-dialog--center) { translate: 0 calc(100% * var(--motion-shift, 1)); scale: 1; } }
-  dialog.ui-dialog:not(.ui-dialog--center) .ui-dialog__handle { display: block; }
-  dialog.ui-dialog:not(.ui-dialog--center) .ui-dialog__actions > .ui-btn { flex: 1 1 auto; }
+  .ui-dialog:where(dialog:not(.ui-dialog--center, [open])):where(:root:not([data-dialogs="center"]) *) { translate: 0 calc(100% * var(--motion-shift, 1)); scale: 1; }
+  @starting-style { .ui-dialog:where([open]:not(.ui-dialog--center)):where(:root:not([data-dialogs="center"]) *) { translate: 0 calc(100% * var(--motion-shift, 1)); scale: 1; } }
+  .ui-dialog:where(dialog:not(.ui-dialog--center)):where(:root:not([data-dialogs="center"]) *) .ui-dialog__handle { display: block; }
+  .ui-dialog:where(dialog:not(.ui-dialog--center)):where(:root:not([data-dialogs="center"]) *) .ui-dialog__actions > .ui-btn { flex: 1 1 auto; }
 }
 .ui-dialog[data-dragging] { transition: none; }
 
@@ -1501,12 +1510,8 @@ dialog.ui-dialog--sheet:not([open]) { translate: 0 calc(100% * var(--motion-shif
 .ui-popover { padding: var(--space-4); max-width: min(360px, calc(100vw - 16px)); }
 .ui-menu[popover],
 .ui-popover[popover] {
-  inset: auto;
-  margin: 6px 0;
   max-height: calc(100dvh - 16px);
   overflow: auto;
-  position-area: block-end span-inline-end;
-  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   opacity: 1;
   scale: 1;
   transition: opacity var(--dur-fast) var(--ease-standard),
@@ -1521,9 +1526,18 @@ dialog.ui-dialog--sheet:not([open]) { translate: 0 calc(100% * var(--motion-shif
   .ui-menu[popover]:popover-open,
   .ui-popover[popover]:popover-open { opacity: 0; scale: calc(1 - .04 * var(--motion-shift, 1)); }
 }
-/* Placed by script (no anchor positioning): fixed coordinates, no position-area. */
-.ui-menu[data-ui-placed],
-.ui-popover[data-ui-placed] { position-area: none; margin: 0; }
+/* Placement next to the button. ui-components.js sets data-ui-anchored when it opens a
+   menu from its button and the app placed nothing itself (no top, left, inset or
+   position-area of its own, in a rule or inline); data-ui-placed when the browser has no
+   anchor positioning and the script placed it. Zero specificity, so any app rule wins, and
+   an inline top or left written after opening switches it off. */
+:where(.ui-menu, .ui-popover):where([popover][data-ui-anchored]:not([style*=" top:"], [style^="top:"], [style*=" left:"], [style^="left:"], [style*="inset"], [style*="position-area"])) {
+  inset: auto;
+  margin: 6px 0;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+}
+:where(.ui-menu, .ui-popover):where([popover][data-ui-placed]) { position-area: none; margin: 0; }
 .ui-menu__item {
   position: relative;
   display: flex;
@@ -1617,14 +1631,18 @@ dialog.ui-dialog--sheet:not([open]) { translate: 0 calc(100% * var(--motion-shif
 [data-ui-tooltip][data-ui-tooltip-align]:is(:hover, :focus-visible)::after { transform: none; }
 
 /* ---- Toasts ------------------------------------------------------------------------------------
-   <div class="ui-toasts" role="status" aria-live="polite">
+   <div class="ui-toasts" role="region" aria-label="Notifications">
      <div class="ui-toast ui-toast--success">Saved</div>
    </div>
    ui-components.js builds these: UIComponents.toast("Saved", {kind: "success"}),
    with an icon for the kind, an optional action ({action: {label: 'Undo',
    onClick}}) and a close button. The region is a manual popover, so it sits in
-   the top layer, above an open modal dialog. A toast waits while the pointer is
-   on it or focus is in it, and every toast is kept in UIComponents.toastLog(). */
+   the top layer, above an open modal dialog; while a bottom sheet is open it moves
+   to the top edge (data-ui-at="top"), so it never covers the sheet's buttons. The
+   words are spoken through a separate live region that is always on the page (the
+   visual region is not a live region: it appears and moves). A toast waits while
+   the pointer is on it or focus is in it, and every toast is kept in
+   UIComponents.toastLog(). */
 
 .ui-toasts {
   position: fixed;
@@ -1644,6 +1662,7 @@ dialog.ui-dialog--sheet:not([open]) { translate: 0 calc(100% * var(--motion-shif
   pointer-events: none;
 }
 .ui-toasts[popover]:not(:popover-open) { display: none; }
+.ui-toasts[data-ui-at="top"] { top: max(var(--space-3), env(safe-area-inset-top)); bottom: auto; flex-direction: column-reverse; }
 .ui-toast {
   display: flex;
   align-items: center;
@@ -1852,6 +1871,9 @@ dialog.ui-dialog--sheet:not([open]) { translate: 0 calc(100% * var(--motion-shif
    An empty button gets the word for "Copy" from the string table. */
 
 .ui-copy { display: flex; align-items: stretch; min-width: 0; }
+/* A URL, key or path reads left to right on a right-to-left page; the corners follow the
+   field's place in the row, which is still the right-to-left one. */
+.ui-copy:dir(rtl) > .ui-copy__value { direction: ltr; border-radius: 0 var(--radius-control) var(--radius-control) 0; }
 .ui-copy__value {
   flex: 1 1 auto;
   display: flex;
@@ -1932,8 +1954,10 @@ dialog.ui-dialog--sheet:not([open]) { translate: 0 calc(100% * var(--motion-shif
    <div class="ui-stack"><div class="ui-bubble ui-bubble--user">…</div>
    <div class="ui-bubble ui-markdown">…</div></div>
 
-   For a real thread use .ui-thread, which spaces runs of messages and keeps the
-   newest in view as it grows (overflow-anchor), with the parts below:
+   For a real thread use .ui-thread, which spaces runs of messages and holds the
+   reading position when older messages load above (overflow-anchor). It does not
+   follow new or streaming messages by itself: the app scrolls to the end when the
+   reader was already there. Parts:
 
    <div class="ui-thread" role="log" aria-label="Conversation">
      <div class="ui-separator" role="separator"><span>Today</span></div>
@@ -2194,6 +2218,11 @@ html[data-motion="reduce"] .ui-typing > span { animation: none; }
 .ui-composer__input::placeholder { color: var(--text-tertiary); opacity: 1; }
 .ui-composer__input:focus,
 .ui-composer__input:focus-visible { outline: none; }
+/* The field draws no ring of its own: the whole composer carries it. */
+.ui-composer:has(.ui-composer__input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
 .ui-composer__send { flex: none; border-radius: var(--radius-pill); }
 
 /* ---- Attachment tile -----------------------------------------------------------------------------
@@ -2271,7 +2300,7 @@ html[data-motion="reduce"] .ui-typing > span { animation: none; }
 .ui-tabbar {
   position: sticky;
   bottom: 0;
-  z-index: var(--z-nav);
+  z-index: var(--z-sticky);  /* above the content, below a sticky header and the drawers */
   display: flex;
   justify-content: space-around;
   gap: var(--space-1);
@@ -2306,7 +2335,8 @@ html[data-motion="reduce"] .ui-typing > span { animation: none; }
   border-radius: var(--radius-pill);
   transition: background-color var(--dur-fast) var(--ease-standard);
 }
-.ui-tabbar__item > .ui-count { position: absolute; top: 2px; inset-inline-start: calc(50% + 8px); }
+/* The count sits at the pill's top corner, ringed in the bar's colour so it reads apart from it. */
+.ui-tabbar__item > .ui-count { position: absolute; top: 0; inset-inline-start: calc(50% + 22px); box-shadow: 0 0 0 2px var(--surface-1); }
 .ui-tabbar__item[aria-current]:not([aria-current="false"]) { color: var(--text-primary); font-weight: var(--fw-semibold); }
 .ui-tabbar__item[aria-current]:not([aria-current="false"]) > .ui-icon { background: var(--selected); color: var(--on-selected); }
 
@@ -2604,7 +2634,7 @@ html[data-motion="reduce"] .ui-typing > span { animation: none; }
   .ui-nav__item[aria-current]:not([aria-current="false"])::before,
   .ui-menu__item:is([aria-checked="true"], [aria-current]:not([aria-current="false"]))::before,
   .ui-item:is([aria-current]:not([aria-current="false"]), [aria-selected="true"])::before,
-  .ui-item[data-unread] .ui-item__head::after,
+  .ui-item[data-unread]:not(:has(.ui-count, .ui-badge)) .ui-item__head::after,
   .ui-separator--unread::before, .ui-separator--unread::after {
     background: Highlight;
     forced-color-adjust: none;

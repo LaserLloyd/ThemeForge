@@ -378,7 +378,11 @@
   // Any other syntax the browser computes (oklch(), lab(), color(display-p3 ...)):
   // paint one pixel and read it back as sRGB.
   var pixel = null;
+  // Not a colour the browser knows: give it back unchanged rather than a silent black.
+  // (Canvas readback can be noised by anti-fingerprinting modes; the value is then a few
+  // units off.)
   function viaCanvas(value) {
+    if (global.CSS && global.CSS.supports && !global.CSS.supports('color', value)) return value;
     try {
       if (!pixel) {
         var canvas = doc.createElement('canvas');

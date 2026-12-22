@@ -92,7 +92,7 @@ How the manifest, versions and overlays work: [`docs/THEME_SYSTEM.md`](THEME_SYS
 |---|---|---|---|
 | ![](images/swatch-purple.svg) | Purple | dark | Violet accent and soft lavender text on deep indigo. The base theme. |
 | ![](images/swatch-midnight-gold.svg) | Midnight Gold | OLED | Warm gold on true black. |
-| ![](images/swatch-glacier.svg) | Glacier | OLED | Ice-blue text on true black with a deep teal accent. |
+| ![](images/swatch-glacier.svg) | Glacier | OLED | Ice-blue text and actions on true black. |
 | ![](images/swatch-forest.svg) | Forest | OLED | Pale sage and lichen with bark browns on true black. |
 | ![](images/swatch-paper.svg) | Paper | light | Warm parchment, ink-brown text, a serif for prose. |
 | ![](images/swatch-daylight.svg) | Daylight | light | Clean white with a blue accent. |
