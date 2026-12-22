@@ -9,6 +9,10 @@
 
 [data-palette="high-contrast"] {
   color-scheme: dark;
+  /* Washes are solid here, like every colour in the high profile. */
+  --wash-1: var(--surface-2); --wash-2: var(--surface-3); --wash-3: var(--surface-4);
+  /* Shape character (radii by role). */
+  --radius-control: 6px; --radius-container: 8px; --radius-sheet: 12px;
 
   --surface-void:    #000000;
   --surface-0:       #000000;

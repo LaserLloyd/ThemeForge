@@ -291,4 +291,24 @@
      so the slider track / toggle off-track role gets its own token.
      3.06:1 on surface-2, 3.59:1 on surface-0. */
   --control-track: #696981;
+
+  /* ---- Surface roles ----
+     What a surface is for, the same in dark and light themes. In a dark theme
+     a raised surface is lighter than the page; in a light one it is white on
+     a tinted page, so the light themes point these at other steps. Apps that
+     kept their own light-ground ladder can alias these instead. */
+  --surface-raised:  var(--surface-3);
+  --surface-hover:   var(--surface-4);
+  --surface-input:   var(--surface-sunken);
+  --surface-sidebar: var(--surface-void);
+
+  /* ---- Washes and state layers ----
+     Neutral washes mixed from the text colour, so they are white on dark
+     grounds, black on light ones and red in Night Red (no blue added).
+     --state-layer is the colour a hover or press lays over a control, at
+     the strengths in the geometry block (--state-hover, --state-pressed). */
+  --wash-1: color-mix(in srgb, var(--text-primary) 3%, transparent);
+  --wash-2: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  --wash-3: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --state-layer: var(--text-primary);
 }

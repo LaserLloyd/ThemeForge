@@ -357,9 +357,31 @@ raises them to 7:1 for every text colour and 4.5:1 for edges and indicators, as 
 |---|---|
 | `--control-track` | `#696981` |
 
+## Surface roles
+
+*core.* Surfaces named for what they do, correct on dark and light grounds: `--surface-raised` (a card or popover above the page), `--surface-hover`, `--surface-input` (a field), `--surface-sidebar`. Dark themes point them at lighter steps, light themes at the white card and tints.
+
+| Token | Purple value |
+|---|---|
+| `--surface-raised` | `var(--surface-3)` |
+| `--surface-hover` | `var(--surface-4)` |
+| `--surface-input` | `var(--surface-sunken)` |
+| `--surface-sidebar` | `var(--surface-void)` |
+
+## Washes and state layers
+
+*core.* `--wash-1` ... `--wash-3`: neutral tints mixed from the text colour (white on dark, black on light, red in Night Red), for inline code, quiet fills and stripes. `--state-layer` is the colour a hover or press lays over a control.
+
+| Token | Purple value |
+|---|---|
+| `--wash-1` | `color-mix(in srgb, var(--text-primary) 3%, transparent)` |
+| `--wash-2` | `color-mix(in srgb, var(--text-primary) 6%, transparent)` |
+| `--wash-3` | `color-mix(in srgb, var(--text-primary) 10%, transparent)` |
+| `--state-layer` | `var(--text-primary)` |
+
 ## Geometry
 
-*core, invariant.* Radii, the 4px spacing scale, strokes, control heights, touch target and shell metrics. Themes may change radii.
+*core, invariant.* The raw radius scale, the 4px spacing scale and strokes. Themes may change radii.
 
 | Token | Purple value |
 |---|---|
@@ -379,15 +401,57 @@ raises them to 7:1 for every text colour and 4.5:1 for edges and indicators, as 
 | `--space-8` | `64px` |
 | `--stroke-hairline` | `1px` |
 | `--stroke-default` | `1px` |
-| `--control-h-sm` | `28px` |
-| `--control-h-md` | `36px` |
-| `--control-h-lg` | `44px` |
+
+## Shape roles
+
+*core.* Radii by role: `--radius-control` (buttons, fields, menu items), `--radius-container` (cards, menus, tables), `--radius-sheet` (dialogs, drawers, sheets), and the avatar shapes that tell a person (`--avatar-shape-person`) from an assistant (`--avatar-shape-assistant`). Each theme sets the three radii to give itself a shape character. Nesting: an element inside a container with padding p takes `max(var(--radius-container) - p, var(--radius-xs))`.
+
+| Token | Purple value |
+|---|---|
+| `--radius-control` | `10px` |
+| `--radius-container` | `16px` |
+| `--radius-sheet` | `24px` |
+| `--avatar-shape-person` | `50%` |
+| `--avatar-shape-assistant` | `30%` |
+
+## Control heights
+
+*core, density.* Control heights for the comfortable density (32/40/48), the touch target and `--target-min`, the smallest hit area a component draws. `data-density="compact"` (the 2.0 sizes, 28/36/44), `"comfortable"` or `"spacious"` on any element changes them inside it; on a touch screen they are 36/44/52 unless the page is compact.
+
+| Token | Purple value |
+|---|---|
+| `--control-h-sm` | `32px` |
+| `--control-h-md` | `40px` |
+| `--control-h-lg` | `48px` |
 | `--touch-target` | `44px` |
+| `--target-min` | `24px` |
+
+## Shell
+
+*core, invariant.* App shell metrics: sidebar, header, rail and bar sizes, the content width, list-and-detail pane widths, the composer's resting height, and `--scroll-pad-top` / `--scroll-pad-bottom`, the strips sticky chrome covers, which `scroll-padding` keeps the focused element out of (WCAG 2.4.11).
+
+| Token | Purple value |
+|---|---|
 | `--sidebar-w` | `320px` |
 | `--header-h` | `56px` |
 | `--rail-w` | `72px` |
 | `--bar-h` | `60px` |
 | `--content-max` | `1200px` |
+| `--pane-list-w` | `320px` |
+| `--pane-side-w` | `360px` |
+| `--composer-h` | `64px` |
+| `--scroll-pad-top` | `0px` |
+| `--scroll-pad-bottom` | `0px` |
+
+## State layers
+
+*core, invariant.* How strongly `--state-layer` covers a control on hover (8%), press (12%) and drag (16%), as `color-mix()` percentages.
+
+| Token | Purple value |
+|---|---|
+| `--state-hover` | `8%` |
+| `--state-pressed` | `12%` |
+| `--state-dragged` | `16%` |
 
 ## Icons
 
@@ -406,26 +470,33 @@ raises them to 7:1 for every text colour and 4.5:1 for edges and indicators, as 
 | `--slider-track-h` | `4px` |
 | `--slider-thumb-d` | `16px` |
 | `--slider-color` | `var(--accent)` |
-| `--toggle-w` | `40px` |
-| `--toggle-h` | `22px` |
+| `--toggle-w` | `44px` |
+| `--toggle-h` | `24px` |
 | `--chip-color` | `var(--accent)` |
 
 ## Type scale
 
-*core, invariant.* Font sizes, weights, line heights and letter spacing.
+*core, invariant.* Font sizes in rem (they follow the reader's text size setting), control and label sizes, the fluid `--step--1` ... `--step-3` scale for content, weights, line heights, letter and word spacing. `html[data-reading="comfort"]` enlarges body text and widens line and word spacing.
 
 | Token | Purple value |
 |---|---|
-| `--fs-micro` | `11px` |
-| `--fs-xs` | `12px` |
-| `--fs-sm` | `13px` |
-| `--fs-base` | `15px` |
-| `--fs-md` | `17px` |
-| `--fs-lg` | `20px` |
-| `--fs-xl` | `24px` |
-| `--fs-2xl` | `30px` |
-| `--fs-3xl` | `38px` |
-| `--fs-display` | `52px` |
+| `--fs-micro` | `0.6875rem` |
+| `--fs-xs` | `0.75rem` |
+| `--fs-sm` | `0.8125rem` |
+| `--fs-base` | `0.9375rem` |
+| `--fs-md` | `1.0625rem` |
+| `--fs-lg` | `1.25rem` |
+| `--fs-xl` | `1.5rem` |
+| `--fs-2xl` | `1.875rem` |
+| `--fs-3xl` | `2.375rem` |
+| `--fs-display` | `3.25rem` |
+| `--fs-control` | `0.875rem` |
+| `--fs-label` | `0.8125rem` |
+| `--step--1` | `clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem)` |
+| `--step-0` | `clamp(0.9375rem, 0.9rem + 0.18vw, 1.0625rem)` |
+| `--step-1` | `clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem)` |
+| `--step-2` | `clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem)` |
+| `--step-3` | `clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem)` |
 | `--fw-regular` | `400` |
 | `--fw-medium` | `500` |
 | `--fw-semibold` | `600` |
@@ -437,12 +508,13 @@ raises them to 7:1 for every text colour and 4.5:1 for edges and indicators, as 
 | `--ls-tight` | `-0.02em` |
 | `--ls-snug` | `-0.01em` |
 | `--ls-base` | `0` |
-| `--ls-label` | `0.18em` |
+| `--ls-label` | `0.08em` |
 | `--ls-mono` | `0.01em` |
+| `--ws-base` | `normal` |
 
 ## Motion
 
-*core, invariant.* Easings and durations. The base layer shortens every animation under reduced motion.
+*core, invariant.* Easings, durations and `--motion-shift`. Effects (opacity, colour) use the cubic easings; spatial motion may use `--ease-spring-spatial`, a damped spring written as `linear()`. Exits use `--dur-exit` and `--ease-exit`. Under `prefers-reduced-motion: reduce` or `html[data-motion="reduce"]` every duration is 0 and `--motion-shift` is 0.
 
 | Token | Purple value |
 |---|---|
@@ -450,15 +522,20 @@ raises them to 7:1 for every text colour and 4.5:1 for edges and indicators, as 
 | `--ease-out` | `cubic-bezier(.22,1,.36,1)` |
 | `--ease-in` | `cubic-bezier(.4,0,1,1)` |
 | `--ease-spring` | `cubic-bezier(.34,1.56,.64,1)` |
+| `--ease-emphasized` | `cubic-bezier(.2,0,0,1)` |
+| `--ease-exit` | `cubic-bezier(.3,0,.8,.15)` |
+| `--ease-spring-spatial` | `linear(0, 0.047, 0.157, 0.294, 0.435, 0.566, 0.681, 0.775, 0.85, 0.906, 0.947, 0.976, 0.995, 1.006, 1.012, 1.015, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1)` |
 | `--dur-instant` | `80ms` |
 | `--dur-fast` | `120ms` |
 | `--dur-base` | `200ms` |
 | `--dur-slow` | `320ms` |
 | `--dur-deliberate` | `520ms` |
+| `--dur-exit` | `150ms` |
+| `--motion-shift` | `1` |
 
 ## Layers
 
-*core, fixed.* z-index layers. Fixed: themes and apps never change them.
+*core, fixed.* z-index layers, low to high: base, sticky, banner, header, nav and tooltip, drawer, window (floating tool windows), modal, lightbox, screen (a full-screen veil such as a lock screen), popover, toast, menu. Fixed: themes and apps never change them.
 
 | Token | Purple value |
 |---|---|
@@ -469,8 +546,10 @@ raises them to 7:1 for every text colour and 4.5:1 for edges and indicators, as 
 | `--z-nav` | `200` |
 | `--z-tooltip` | `200` |
 | `--z-drawer` | `500` |
+| `--z-window` | `700` |
 | `--z-modal` | `1000` |
 | `--z-lightbox` | `2000` |
+| `--z-screen` | `5000` |
 | `--z-popover` | `9000` |
 | `--z-toast` | `9999` |
 | `--z-menu` | `100002` |

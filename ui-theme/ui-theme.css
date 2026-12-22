@@ -1,7 +1,7 @@
 /* GENERATED theme tokens: ThemeForge 2.0.1, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: d754fedd1b0171fe */
+   body sha256: 4d5763bad98b70a9 */
 /* ============================================================================
    theme-base.css — the token contract, Purple (the base theme), and the
    theme-agnostic element layer.
@@ -319,6 +319,26 @@
      so the slider track / toggle off-track role gets its own token.
      3.06:1 on surface-2, 3.59:1 on surface-0. */
   --control-track: #696981;
+
+  /* ---- Surface roles ----
+     What a surface is for, the same in dark and light themes. In a dark theme
+     a raised surface is lighter than the page; in a light one it is white on
+     a tinted page, so the light themes point these at other steps. Apps that
+     kept their own light-ground ladder can alias these instead. */
+  --surface-raised:  var(--surface-3);
+  --surface-hover:   var(--surface-4);
+  --surface-input:   var(--surface-sunken);
+  --surface-sidebar: var(--surface-void);
+
+  /* ---- Washes and state layers ----
+     Neutral washes mixed from the text colour, so they are white on dark
+     grounds, black on light ones and red in Night Red (no blue added).
+     --state-layer is the colour a hover or press lays over a control, at
+     the strengths in the geometry block (--state-hover, --state-pressed). */
+  --wash-1: color-mix(in srgb, var(--text-primary) 3%, transparent);
+  --wash-2: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  --wash-3: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --state-layer: var(--text-primary);
 }
 
 /* ==========================================================================
@@ -343,16 +363,48 @@
   --stroke-hairline: 1px;
   --stroke-default:  1px;
 
-  --control-h-sm: 28px;
-  --control-h-md: 36px;
-  --control-h-lg: 44px;
-  --touch-target: 44px;
+  /* Shape roles: radii by role. Controls (buttons, fields, menu items), containers (cards,
+     menus, tables) and sheets (dialogs, drawers). A theme sets these to give
+     itself a shape character. Nesting rule: an element inside a container
+     with padding p takes max(radius-container - p, radius-xs). */
+  --radius-control:   10px;
+  --radius-container: 16px;
+  --radius-sheet:     24px;
+  /* Avatar corner radius by what the avatar stands for, so people and
+     assistants differ by shape as well as colour. */
+  --avatar-shape-person:    50%;
+  --avatar-shape-assistant: 30%;
 
+  /* Control heights: the comfortable density. data-density="compact" on any
+     element restores the 2.0 heights (28/36/44) inside it; a coarse pointer
+     (touch) raises them to 36/44/52 unless the page is compact. --target-min
+     is the smallest hit area a component draws (24px, 44px on touch). */
+  --control-h-sm: 32px;
+  --control-h-md: 40px;
+  --control-h-lg: 48px;
+  --touch-target: 44px;
+  --target-min:   24px;
+
+  /* Shell */
   --sidebar-w:   320px;
   --header-h:    56px;
   --rail-w:      72px;
   --bar-h:       60px;
   --content-max: 1200px;
+  /* Panes of a list-and-detail layout, the composer's resting height, and the
+     strips sticky chrome covers at the top and bottom of the page (the app
+     shell sets the top one), which scroll-padding keeps focus out of. */
+  --pane-list-w:      320px;
+  --pane-side-w:      360px;
+  --composer-h:       64px;
+  --scroll-pad-top:    0px;
+  --scroll-pad-bottom: 0px;
+
+  /* State layers: how much of --state-layer a hover, press or drag lays over
+     a control, as a color-mix() percentage. */
+  --state-hover:   8%;
+  --state-pressed: 12%;
+  --state-dragged: 16%;
 
   /* Icons: the stroke of ui-theme/icons.svg, in units of its 24px grid (2 = 1/12
      of the icon's size). A theme may change it; the high-contrast pair draws heavier. */
@@ -362,21 +414,34 @@
   --slider-track-h: 4px;
   --slider-thumb-d: 16px;
   --slider-color:   var(--accent);
-  --toggle-w:       40px;
-  --toggle-h:       22px;
+  --toggle-w:       44px;
+  --toggle-h:       24px;
   --chip-color:     var(--accent);
 
-  /* Type scale */
-  --fs-micro:   11px;
-  --fs-xs:      12px;
-  --fs-sm:      13px;
-  --fs-base:    15px;
-  --fs-md:      17px;
-  --fs-lg:      20px;
-  --fs-xl:      24px;
-  --fs-2xl:     30px;
-  --fs-3xl:     38px;
-  --fs-display: 52px;
+  /* Type scale. rem, so a reader's own text size setting scales the whole UI
+     (16px at the browser default: 0.9375rem is 15px). */
+  --fs-micro:   0.6875rem;
+  --fs-xs:      0.75rem;
+  --fs-sm:      0.8125rem;
+  --fs-base:    0.9375rem;
+  --fs-md:      1.0625rem;
+  --fs-lg:      1.25rem;
+  --fs-xl:      1.5rem;
+  --fs-2xl:     1.875rem;
+  --fs-3xl:     2.375rem;
+  --fs-display: 3.25rem;
+  /* --fs-control is control text (buttons, fields, menu items); --fs-label
+     is a form label. */
+  --fs-control: 0.875rem;
+  --fs-label:   0.8125rem;
+  /* --step-*: fluid steps for content. They grow a little with the viewport between
+     a phone and a desktop, never below their rem floor, so 200% text still
+     doubles them. step-0 is body text. */
+  --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-0:  clamp(0.9375rem, 0.9rem + 0.18vw, 1.0625rem);
+  --step-1:  clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --step-2:  clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
+  --step-3:  clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem);
 
   --fw-regular:  400;
   --fw-medium:   500;
@@ -391,20 +456,33 @@
   --ls-tight: -0.02em;
   --ls-snug:  -0.01em;
   --ls-base:  0;
-  --ls-label: 0.18em;
+  --ls-label: 0.08em;
   --ls-mono:  0.01em;
+  /* Word spacing for body text: normal; the reading-comfort setting widens it. */
+  --ws-base:  normal;
 
-  /* Motion */
-  --ease-standard: cubic-bezier(.4,0,.2,1);
-  --ease-out:      cubic-bezier(.22,1,.36,1);
-  --ease-in:       cubic-bezier(.4,0,1,1);
-  --ease-spring:   cubic-bezier(.34,1.56,.64,1);
+  /* Motion. Two families: effects (opacity, colour; never overshoot) use
+     --ease-standard and the durations; spatial motion (position, size) may
+     use --ease-spring-spatial, a damped spring with about 1.5% overshoot,
+     written as linear() and best at --dur-slow or longer. Exits are shorter
+     than entrances (--dur-exit) and accelerate out (--ease-exit). Under
+     reduced motion every duration is 0 and --motion-shift (the distance an
+     entrance travels, as a multiplier) is 0, so state still changes, at once. */
+  --ease-standard:   cubic-bezier(.4,0,.2,1);
+  --ease-out:        cubic-bezier(.22,1,.36,1);
+  --ease-in:         cubic-bezier(.4,0,1,1);
+  --ease-spring:     cubic-bezier(.34,1.56,.64,1);
+  --ease-emphasized: cubic-bezier(.2,0,0,1);
+  --ease-exit:       cubic-bezier(.3,0,.8,.15);
+  --ease-spring-spatial: linear(0, 0.047, 0.157, 0.294, 0.435, 0.566, 0.681, 0.775, 0.85, 0.906, 0.947, 0.976, 0.995, 1.006, 1.012, 1.015, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1);
 
   --dur-instant:    80ms;
   --dur-fast:       120ms;
   --dur-base:       200ms;
   --dur-slow:       320ms;
   --dur-deliberate: 520ms;
+  --dur-exit:       150ms;
+  --motion-shift:   1;
 
   /* Layers: fixed; themes and apps never change these. */
   --z-base:     1;
@@ -414,8 +492,10 @@
   --z-nav:      200;
   --z-tooltip:  200;
   --z-drawer:   500;
+  --z-window:   700;   /* floating tool windows, above drawers, below modals */
   --z-modal:    1000;
   --z-lightbox: 2000;
+  --z-screen:   5000;  /* a full-screen veil (lock screen, boot cover); toasts stay above */
   --z-popover:  9000;
   --z-toast:    9999;
   --z-menu:     100002;
@@ -429,15 +509,17 @@
 
 [data-palette="midnight-gold"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 8px; --radius-container: 14px; --radius-sheet: 22px;
 
   --surface-void:    #000000;
   --surface-0:       #000000;
-  --surface-1:       #060504;
-  --surface-2:       #0d0a06;
-  --surface-3:       #120e08;
-  --surface-4:       #171209;
+  --surface-1:       #0a0806;
+  --surface-2:       #120f09;
+  --surface-3:       #19140c;
+  --surface-4:       #1f190f;
   --surface-sunken:  #030201;
-  --surface-overlay: #0d0a06;   /* D — opaque: glass bands on true black */
+  --surface-overlay: #120f09;   /* D — opaque: glass bands on true black */
   --glass-1:         #0d0a06;   /* D */
   --glass-2:         #120e08;   /* D */
   --glass-3:         #060504;   /* D */
@@ -447,7 +529,7 @@
   --text-primary:    #f1e6cf;
   --text-secondary:  #b7a883;
   --text-tertiary:   #96896a;
-  --text-disabled:   #6b6250;  /* D */
+  --text-disabled:   #756b57;  /* D */
   --text-inverse:    #000000;  /* D */
   --text-link:       #e3bf5a;
   --text-link-hover: #f2d585;  /* D */
@@ -580,7 +662,7 @@
      3:1 from its neighbouring surface while still reading as subtle elevation,
      so the slider track / toggle off-track role gets its own token.
      3.06:1 on surface-2, 3.25:1 on surface-0. */
-  --control-track: #615e58;
+  --control-track: #69665f;
 
 }
 
@@ -590,15 +672,17 @@
 
 [data-palette="glacier"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 14px; --radius-container: 22px; --radius-sheet: 28px;
 
   --surface-void:    #000000;
   --surface-0:       #000000;
-  --surface-1:       #060b0f;
-  --surface-2:       #0d161c;
-  --surface-3:       #121c23;
-  --surface-4:       #172228;
+  --surface-1:       #070d11;
+  --surface-2:       #0f1a21;
+  --surface-3:       #152129;
+  --surface-4:       #1a2830;
   --surface-sunken:  #030608;
-  --surface-overlay: #0d161c;  /* D — opaque: glass bands on true black */
+  --surface-overlay: #0f1a21;  /* D — opaque: glass bands on true black */
   --glass-1:         #0d161c;  /* D */
   --glass-2:         #121c23;  /* D */
   --glass-3:         #060b0f;  /* D */
@@ -773,15 +857,17 @@
 
 [data-palette="forest"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 12px; --radius-container: 18px; --radius-sheet: 26px;
 
   --surface-void:    #000000;
   --surface-0:       #000000;
-  --surface-1:       #000000;
-  --surface-2:       #000000;
+  --surface-1:       #060805;
+  --surface-2:       #0c100b;
   --surface-3:       #161c14;
   --surface-4:       #1b2319;
   --surface-sunken:  #000000;
-  --surface-overlay: #10160f;
+  --surface-overlay: #121810;
   --glass-1:         #000000;
   --glass-2:         #000000;
   --glass-3:         #000000;
@@ -937,7 +1023,16 @@
    modest hue wash and is NOT the role signal: Paper's status components carry
    --{status}-border (3:1 or more) as the signal. */
 [data-palette="paper"] {
-  color-scheme: light;
+  /* only: this theme is light by design, so a browser's automatic dark
+     mode (Safari 27.3 adaptive dark mode, Chromium auto dark) leaves it alone. */
+  color-scheme: only light;
+  /* Shape character (radii by role). */
+  --radius-control: 4px; --radius-container: 6px; --radius-sheet: 10px;
+  /* Surface roles on a light ground: raised is the white card, hover a tint. */
+  --surface-raised:  var(--surface-2);
+  --surface-hover:   var(--surface-3);
+  --surface-input:   var(--surface-2);
+  --surface-sidebar: var(--surface-1);
 
   --surface-void:    #c9a968;  /* D */
   --surface-0:       #e6d2a8;
@@ -1105,7 +1200,16 @@
    (D) = derived from this theme's own palette. */
 
 [data-palette="daylight"] {
-  color-scheme: light;
+  /* only: this theme is light by design, so a browser's automatic dark
+     mode (Safari 27.3 adaptive dark mode, Chromium auto dark) leaves it alone. */
+  color-scheme: only light;
+  /* Shape character (radii by role). */
+  --radius-control: 10px; --radius-container: 16px; --radius-sheet: 24px;
+  /* Surface roles on a light ground: raised is the white card, hover a tint. */
+  --surface-raised:  var(--surface-2);
+  --surface-hover:   var(--surface-3);
+  --surface-input:   var(--surface-2);
+  --surface-sidebar: var(--surface-1);
 
   --surface-void:    #dfe4ec;  /* D */
   --surface-0:       #ffffff;
@@ -1275,6 +1379,8 @@
 
 [data-palette="slate"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 6px; --radius-container: 10px; --radius-sheet: 14px;
 
   /* Dense: smaller radii and controls. Controls stay 26px or taller (WCAG 2.5.8 asks 24). */
   --radius-xs: 3px;
@@ -1450,6 +1556,10 @@
 
 [data-palette="high-contrast"] {
   color-scheme: dark;
+  /* Washes are solid here, like every colour in the high profile. */
+  --wash-1: var(--surface-2); --wash-2: var(--surface-3); --wash-3: var(--surface-4);
+  /* Shape character (radii by role). */
+  --radius-control: 6px; --radius-container: 8px; --radius-sheet: 12px;
 
   --surface-void:    #000000;
   --surface-0:       #000000;
@@ -1618,7 +1728,18 @@
    (D) = derived from this theme's own palette. */
 
 [data-palette="high-contrast-light"] {
-  color-scheme: light;
+  /* only: this theme is light by design, so a browser's automatic dark
+     mode (Safari 27.3 adaptive dark mode, Chromium auto dark) leaves it alone. */
+  color-scheme: only light;
+  /* Washes are solid here, like every colour in the high profile. */
+  --wash-1: var(--surface-2); --wash-2: var(--surface-3); --wash-3: var(--surface-4);
+  /* Shape character (radii by role). */
+  --radius-control: 6px; --radius-container: 8px; --radius-sheet: 12px;
+  /* Surface roles on a light ground: raised is the white card, hover a tint. */
+  --surface-raised:  var(--surface-2);
+  --surface-hover:   var(--surface-3);
+  --surface-input:   var(--surface-2);
+  --surface-sidebar: var(--surface-1);
 
   --surface-void:    #d9d9d9;
   --surface-0:       #ffffff;
@@ -1796,6 +1917,8 @@
 
 [data-palette="electric-yellow"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 2px; --radius-container: 4px; --radius-sheet: 6px;
 
   --surface-void:    #050506;
   --surface-0:       #0a0a0b;
@@ -1999,6 +2122,8 @@
 
 [data-palette="laserlloyd"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 9px; --radius-container: 14px; --radius-sheet: 22px;
 
   --surface-void:    #040608;  /* D */
   --surface-0:       #080a0d;
@@ -2202,7 +2327,16 @@
    - muted-2 #6d7f8e → #627585 (was 4.14:1 on --surface-2, floor is 4.5:1) */
 
 [data-palette="laserlloyd-light"] {
-  color-scheme: light;
+  /* only: this theme is light by design, so a browser's automatic dark
+     mode (Safari 27.3 adaptive dark mode, Chromium auto dark) leaves it alone. */
+  color-scheme: only light;
+  /* Shape character (radii by role). */
+  --radius-control: 9px; --radius-container: 14px; --radius-sheet: 22px;
+  /* Surface roles on a light ground: raised is the white card, hover a tint. */
+  --surface-raised:  var(--surface-2);
+  --surface-hover:   var(--surface-3);
+  --surface-input:   var(--surface-2);
+  --surface-sidebar: var(--surface-1);
 
   --surface-void:    #cdd7e2;  /* D */
   --surface-0:       #f2f5f9;
@@ -2467,6 +2601,8 @@
 
 [data-palette="night-red"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 8px; --radius-container: 12px; --radius-sheet: 18px;
 
   --surface-void:    #000000;
   --surface-0:       #000000;
@@ -2653,8 +2789,9 @@
 
 /* ---- More contrast — every theme ----
    When the system asks for more contrast, lines take the control-edge
-   strength and the quietest text tier steps up to the secondary one. Placed
-   after every theme block, so it wins over them. */
+   strength, the quietest text tier steps up to the secondary one, the focus
+   ring is 3px and glass turns opaque. Placed after every theme block, so it
+   wins over them. */
 @media (prefers-contrast: more) {
   :root, [data-palette] {
     --border-subtle: var(--border-strong);
@@ -2663,6 +2800,77 @@
     --glass-stroke: var(--border-strong);
     --text-tertiary: var(--text-secondary);
     --icon-stroke: 2.5;
+    --focus-ring-width: 3px;
+    --glass-1: var(--surface-2);
+    --glass-2: var(--surface-2);
+    --glass-3: var(--surface-1);
+    --backdrop-blur: 0px;
   }
+}
+
+/* ---- Reduced transparency — every theme ----
+   Glass becomes the opaque surface under it: from the system setting where
+   the browser reports one, or from html[data-transparency="reduce"], the
+   app's own switch (most browsers do not report the setting yet). */
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-palette] {
+    --glass-1: var(--surface-2);
+    --glass-2: var(--surface-2);
+    --glass-3: var(--surface-1);
+    --backdrop-blur: 0px;
+  }
+}
+html[data-transparency="reduce"], html[data-transparency="reduce"] [data-palette] {
+  --glass-1: var(--surface-2);
+  --glass-2: var(--surface-2);
+  --glass-3: var(--surface-1);
+  --backdrop-blur: 0px;
+}
+
+/* ---- Motion tokens under reduced motion ----
+   Every duration 0 and no travel, so a component that animates with the
+   tokens changes state at once and keeps its meaning. */
+@media (prefers-reduced-motion: reduce) {
+  :root, [data-palette] {
+    --dur-instant: 0ms; --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms;
+    --dur-deliberate: 0ms; --dur-exit: 0ms; --motion-shift: 0;
+  }
+}
+html[data-motion="reduce"], html[data-motion="reduce"] [data-palette] {
+  --dur-instant: 0ms; --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms;
+  --dur-deliberate: 0ms; --dur-exit: 0ms; --motion-shift: 0;
+}
+
+/* ---- Density ----
+   data-density on <html> or on any element sets the control heights inside
+   it. comfortable is the default; compact is the 2.0 sizing; spacious is for
+   kiosks and large touch screens. On a touch screen (coarse pointer) the
+   controls are at least 44px unless the page itself asks for compact, which
+   still keeps every target at 24px or more (WCAG 2.5.8). */
+[data-density="compact"] {
+  --control-h-sm: 28px; --control-h-md: 36px; --control-h-lg: 44px; --target-min: 24px;
+}
+[data-density="comfortable"] {
+  --control-h-sm: 32px; --control-h-md: 40px; --control-h-lg: 48px; --target-min: 24px;
+}
+[data-density="spacious"] {
+  --control-h-sm: 36px; --control-h-md: 44px; --control-h-lg: 52px; --target-min: 44px;
+}
+@media (pointer: coarse) {
+  html:not([data-density="compact"]), html:not([data-density="compact"]) [data-palette] {
+    --control-h-sm: 36px; --control-h-md: 44px; --control-h-lg: 52px; --target-min: 44px;
+  }
+}
+
+/* ---- Reading comfort ----
+   html[data-reading="comfort"]: larger body text, more line and word
+   spacing, for people who read more easily with room (a comfort setting,
+   not a treatment; no special typeface). */
+html[data-reading="comfort"] {
+  --fs-base: 1.0625rem;
+  --step-0: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+  --lh-base: 1.75;
+  --lh-relaxed: 1.9;
+  --ws-base: 0.12em;
 }
 

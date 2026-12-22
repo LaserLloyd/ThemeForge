@@ -22,15 +22,17 @@
 
 [data-palette="forest"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 12px; --radius-container: 18px; --radius-sheet: 26px;
 
   --surface-void:    #000000;
   --surface-0:       #000000;
-  --surface-1:       #000000;
-  --surface-2:       #000000;
+  --surface-1:       #060805;
+  --surface-2:       #0c100b;
   --surface-3:       #161c14;
   --surface-4:       #1b2319;
   --surface-sunken:  #000000;
-  --surface-overlay: #10160f;
+  --surface-overlay: #121810;
   --glass-1:         #000000;
   --glass-2:         #000000;
   --glass-3:         #000000;

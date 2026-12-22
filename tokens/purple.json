@@ -16,10 +16,22 @@
         "--cta-gradient": "linear-gradient(135deg, #8250f0, #7c3aed)",
         "--scrim-media": "linear-gradient(to top, rgba(8,8,15,.88), rgba(8,8,15,0))",
         "--media-filter": "none",
+        "--avatar-shape-person": "50%",
+        "--avatar-shape-assistant": "30%",
+        "--state-hover": "8%",
+        "--state-pressed": "12%",
+        "--state-dragged": "16%",
+        "--step--1": "clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem)",
+        "--step-0": "clamp(0.9375rem, 0.9rem + 0.18vw, 1.0625rem)",
+        "--step-1": "clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem)",
+        "--step-2": "clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem)",
+        "--step-3": "clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem)",
         "--ls-tight": "-0.02em",
         "--ls-snug": "-0.01em",
-        "--ls-label": "0.18em",
-        "--ls-mono": "0.01em"
+        "--ls-label": "0.08em",
+        "--ls-mono": "0.01em",
+        "--ws-base": "normal",
+        "--ease-spring-spatial": "linear(0, 0.047, 0.157, 0.294, 0.435, 0.566, 0.681, 0.775, 0.85, 0.906, 0.947, 0.976, 0.995, 1.006, 1.012, 1.015, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1)"
       }
     }
   },
@@ -2676,6 +2688,69 @@
       }
     }
   },
+  "surface-roles": {
+    "surface-raised": {
+      "$type": "color",
+      "$value": "{surfaces.surface-3}"
+    },
+    "surface-hover": {
+      "$type": "color",
+      "$value": "{surfaces.surface-4}"
+    },
+    "surface-input": {
+      "$type": "color",
+      "$value": "{surfaces.surface-sunken}"
+    },
+    "surface-sidebar": {
+      "$type": "color",
+      "$value": "{surfaces.surface-void}"
+    }
+  },
+  "washes-and-state-layers": {
+    "wash-1": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9098,
+          0.9098,
+          0.9412
+        ],
+        "alpha": 0.03,
+        "hex": "#e8e8f0"
+      }
+    },
+    "wash-2": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9098,
+          0.9098,
+          0.9412
+        ],
+        "alpha": 0.06,
+        "hex": "#e8e8f0"
+      }
+    },
+    "wash-3": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9098,
+          0.9098,
+          0.9412
+        ],
+        "alpha": 0.1,
+        "hex": "#e8e8f0"
+      }
+    },
+    "state-layer": {
+      "$type": "color",
+      "$value": "{text.text-primary}"
+    }
+  },
   "geometry": {
     "radius-xs": {
       "$type": "dimension",
@@ -2788,25 +2863,50 @@
         "value": 1,
         "unit": "px"
       }
+    }
+  },
+  "shape-roles": {
+    "radius-control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      }
     },
+    "radius-container": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "radius-sheet": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    }
+  },
+  "control-heights": {
     "control-h-sm": {
       "$type": "dimension",
       "$value": {
-        "value": 28,
+        "value": 32,
         "unit": "px"
       }
     },
     "control-h-md": {
       "$type": "dimension",
       "$value": {
-        "value": 36,
+        "value": 40,
         "unit": "px"
       }
     },
     "control-h-lg": {
       "$type": "dimension",
       "$value": {
-        "value": 44,
+        "value": 48,
         "unit": "px"
       }
     },
@@ -2817,6 +2917,15 @@
         "unit": "px"
       }
     },
+    "target-min": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    }
+  },
+  "shell": {
     "sidebar-w": {
       "$type": "dimension",
       "$value": {
@@ -2851,6 +2960,41 @@
         "value": 1200,
         "unit": "px"
       }
+    },
+    "pane-list-w": {
+      "$type": "dimension",
+      "$value": {
+        "value": 320,
+        "unit": "px"
+      }
+    },
+    "pane-side-w": {
+      "$type": "dimension",
+      "$value": {
+        "value": 360,
+        "unit": "px"
+      }
+    },
+    "composer-h": {
+      "$type": "dimension",
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      }
+    },
+    "scroll-pad-top": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "scroll-pad-bottom": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
     }
   },
   "icons": {
@@ -2881,14 +3025,14 @@
     "toggle-w": {
       "$type": "dimension",
       "$value": {
-        "value": 40,
+        "value": 44,
         "unit": "px"
       }
     },
     "toggle-h": {
       "$type": "dimension",
       "$value": {
-        "value": 22,
+        "value": 24,
         "unit": "px"
       }
     },
@@ -2901,71 +3045,85 @@
     "fs-micro": {
       "$type": "dimension",
       "$value": {
-        "value": 11,
-        "unit": "px"
+        "value": 0.6875,
+        "unit": "rem"
       }
     },
     "fs-xs": {
       "$type": "dimension",
       "$value": {
-        "value": 12,
-        "unit": "px"
+        "value": 0.75,
+        "unit": "rem"
       }
     },
     "fs-sm": {
       "$type": "dimension",
       "$value": {
-        "value": 13,
-        "unit": "px"
+        "value": 0.8125,
+        "unit": "rem"
       }
     },
     "fs-base": {
       "$type": "dimension",
       "$value": {
-        "value": 15,
-        "unit": "px"
+        "value": 0.9375,
+        "unit": "rem"
       }
     },
     "fs-md": {
       "$type": "dimension",
       "$value": {
-        "value": 17,
-        "unit": "px"
+        "value": 1.0625,
+        "unit": "rem"
       }
     },
     "fs-lg": {
       "$type": "dimension",
       "$value": {
-        "value": 20,
-        "unit": "px"
+        "value": 1.25,
+        "unit": "rem"
       }
     },
     "fs-xl": {
       "$type": "dimension",
       "$value": {
-        "value": 24,
-        "unit": "px"
+        "value": 1.5,
+        "unit": "rem"
       }
     },
     "fs-2xl": {
       "$type": "dimension",
       "$value": {
-        "value": 30,
-        "unit": "px"
+        "value": 1.875,
+        "unit": "rem"
       }
     },
     "fs-3xl": {
       "$type": "dimension",
       "$value": {
-        "value": 38,
-        "unit": "px"
+        "value": 2.375,
+        "unit": "rem"
       }
     },
     "fs-display": {
       "$type": "dimension",
       "$value": {
-        "value": 52,
-        "unit": "px"
+        "value": 3.25,
+        "unit": "rem"
+      }
+    },
+    "fs-control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.875,
+        "unit": "rem"
+      }
+    },
+    "fs-label": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.8125,
+        "unit": "rem"
       }
     },
     "fw-regular": {
@@ -3045,6 +3203,24 @@
         1.0
       ]
     },
+    "ease-emphasized": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.2,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "ease-exit": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.3,
+        0.0,
+        0.8,
+        0.15
+      ]
+    },
     "dur-instant": {
       "$type": "duration",
       "$value": {
@@ -3079,6 +3255,17 @@
         "value": 520,
         "unit": "ms"
       }
+    },
+    "dur-exit": {
+      "$type": "duration",
+      "$value": {
+        "value": 150,
+        "unit": "ms"
+      }
+    },
+    "motion-shift": {
+      "$type": "number",
+      "$value": 1
     }
   },
   "layers": {
@@ -3110,6 +3297,10 @@
       "$type": "number",
       "$value": 500
     },
+    "z-window": {
+      "$type": "number",
+      "$value": 700
+    },
     "z-modal": {
       "$type": "number",
       "$value": 1000
@@ -3117,6 +3308,10 @@
     "z-lightbox": {
       "$type": "number",
       "$value": 2000
+    },
+    "z-screen": {
+      "$type": "number",
+      "$value": 5000
     },
     "z-popover": {
       "$type": "number",

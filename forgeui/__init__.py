@@ -139,7 +139,7 @@ def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = N
               *, default_dark: Optional[str] = None, default_light: Optional[str] = None,
               adapters: Iterable[str] = (), components: bool = False, extra_css: Iterable[str] = (),
               extra_js: Iterable[str] = (), app_css: Iterable[str] = (), nonce: Optional[str] = None,
-              folder: Optional[Path] = None) -> str:
+              folder: Optional[Path] = None, layered: bool = False) -> str:
     """The ``<head>`` tags that wire the bundle into a page, in the required order.
 
     ``themes``       slugs the picker offers, in order (default: the core set).
@@ -154,6 +154,10 @@ def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = N
                      listed in ``forgeui.json``, e.g. ``adapters/myapp-extra.css``); CSS goes
                      last so it wins ties.
     ``nonce``        a CSP nonce for the script and link tags.
+    ``layered``      load ``ui-layered.css`` (the base, component and token stylesheets in
+                     cascade layers) in place of the three files, so every unlayered app rule
+                     wins; ``app_css`` then follows it. The component stylesheet comes with it
+                     either way; ``components`` still decides ``ui-components.js``.
 
     ``app_css``      URLs of the app's own stylesheets, emitted after the base and component
                      layers and before ``ui-theme.css`` (the tokens load last, so no old
@@ -204,11 +208,16 @@ def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = N
     tags = [script("ui-theme.js", attr_text)]
     tags += [script(rel) for name in adapter_names for rel in _adapter_files(folder, name, ".js")
              if not rel.endswith(".preset.js")]
-    tags.append(link("ui-theme-base.css"))
-    if components:
-        tags.append(link("ui-components.css"))
-    tags += [f'<link rel="stylesheet" href="{html.escape(href, quote=True)}"{n}>' for href in app_css]
-    tags.append(link("ui-theme.css"))
+    app_links = [f'<link rel="stylesheet" href="{html.escape(href, quote=True)}"{n}>' for href in app_css]
+    if layered:
+        tags.append(link("ui-layered.css"))
+        tags += app_links
+    else:
+        tags.append(link("ui-theme-base.css"))
+        if components:
+            tags.append(link("ui-components.css"))
+        tags += app_links
+        tags.append(link("ui-theme.css"))
     tags += [link(rel) for name in adapter_names for rel in _adapter_files(folder, name, ".css")]
     if components:
         tags.append(script("ui-components.js", " defer"))

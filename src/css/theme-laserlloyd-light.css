@@ -10,7 +10,16 @@
    - muted-2 #6d7f8e → #627585 (was 4.14:1 on --surface-2, floor is 4.5:1) */
 
 [data-palette="laserlloyd-light"] {
-  color-scheme: light;
+  /* only: this theme is light by design, so a browser's automatic dark
+     mode (Safari 27.3 adaptive dark mode, Chromium auto dark) leaves it alone. */
+  color-scheme: only light;
+  /* Shape character (radii by role). */
+  --radius-control: 9px; --radius-container: 14px; --radius-sheet: 22px;
+  /* Surface roles on a light ground: raised is the white card, hover a tint. */
+  --surface-raised:  var(--surface-2);
+  --surface-hover:   var(--surface-3);
+  --surface-input:   var(--surface-2);
+  --surface-sidebar: var(--surface-1);
 
   --surface-void:    #cdd7e2;  /* D */
   --surface-0:       #f2f5f9;

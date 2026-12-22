@@ -166,98 +166,98 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | Pair | fg | bg | Ratio | Floor | Result |
 |---|---|---|---|---|---|
 | text-primary on surface-0 | #f1e6cf | #000000 | 16.96 | 7:1 | pass |
-| text-primary on surface-2 | #f1e6cf | #0d0a06 | 15.95 | 7:1 | pass |
-| text-secondary on surface-2 — the contract's 6:1 promise | #b7a883 | #0d0a06 | 8.41 | 6:1 | pass |
-| text-primary on surface-1 | #f1e6cf | #060504 | 16.45 | 7:1 | pass |
-| text-primary on surface-3 | #f1e6cf | #120e08 | 15.53 | 7:1 | pass |
-| text-primary on surface-4 | #f1e6cf | #171209 | 15.05 | 7:1 | pass |
+| text-primary on surface-2 | #f1e6cf | #120f09 | 15.45 | 7:1 | pass |
+| text-secondary on surface-2 — the contract's 6:1 promise | #b7a883 | #120f09 | 8.14 | 6:1 | pass |
+| text-primary on surface-1 | #f1e6cf | #0a0806 | 16.15 | 7:1 | pass |
+| text-primary on surface-3 | #f1e6cf | #19140c | 14.79 | 7:1 | pass |
+| text-primary on surface-4 | #f1e6cf | #1f190f | 14.08 | 7:1 | pass |
 | text-primary on surface-sunken | #f1e6cf | #030201 | 16.74 | 7:1 | pass |
 | text-primary on glass-3 | #f1e6cf | #060504 | 16.45 | 7:1 | pass |
 | text-secondary on surface-0 | #b7a883 | #000000 | 8.94 | 4.5:1 | pass |
-| text-secondary on surface-1 | #b7a883 | #060504 | 8.67 | 4.5:1 | pass |
-| text-secondary on surface-3 | #b7a883 | #120e08 | 8.19 | 4.5:1 | pass |
-| text-secondary on surface-4 | #b7a883 | #171209 | 7.94 | 4.5:1 | pass |
+| text-secondary on surface-1 | #b7a883 | #0a0806 | 8.51 | 4.5:1 | pass |
+| text-secondary on surface-3 | #b7a883 | #19140c | 7.80 | 4.5:1 | pass |
+| text-secondary on surface-4 | #b7a883 | #1f190f | 7.43 | 4.5:1 | pass |
 | text-secondary on surface-sunken | #b7a883 | #030201 | 8.83 | 4.5:1 | pass |
 | text-secondary on glass-3 | #b7a883 | #060504 | 8.67 | 4.5:1 | pass |
 | text-tertiary on surface-0 | #96896a | #000000 | 6.08 | 4.5:1 | pass |
-| text-tertiary on surface-1 | #96896a | #060504 | 5.90 | 4.5:1 | pass |
-| text-tertiary on surface-2 | #96896a | #0d0a06 | 5.72 | 4.5:1 | pass |
-| text-tertiary on surface-3 | #96896a | #120e08 | 5.57 | 4.5:1 | pass |
-| text-tertiary on surface-4 | #96896a | #171209 | 5.40 | 4.5:1 | pass |
+| text-tertiary on surface-1 | #96896a | #0a0806 | 5.79 | 4.5:1 | pass |
+| text-tertiary on surface-2 | #96896a | #120f09 | 5.54 | 4.5:1 | pass |
+| text-tertiary on surface-3 | #96896a | #19140c | 5.30 | 4.5:1 | pass |
+| text-tertiary on surface-4 | #96896a | #1f190f | 5.05 | 4.5:1 | pass |
 | text-tertiary on surface-sunken | #96896a | #030201 | 6.01 | 4.5:1 | pass |
 | text-tertiary on glass-3 | #96896a | #060504 | 5.90 | 4.5:1 | pass |
-| text-disabled on surface-0 | #6b6250 | #000000 | 3.49 | 3:1 | pass |
-| text-disabled on surface-1 | #6b6250 | #060504 | 3.38 | 3:1 | pass |
-| text-disabled on surface-2 | #6b6250 | #0d0a06 | 3.28 | 3:1 | pass |
-| text-disabled on surface-3 | #6b6250 | #120e08 | 3.19 | 3:1 | pass |
-| text-disabled on surface-4 | #6b6250 | #171209 | 3.10 | 3:1 | pass |
-| text-disabled on surface-sunken | #6b6250 | #030201 | 3.44 | 3:1 | pass |
-| text-disabled on glass-3 | #6b6250 | #060504 | 3.38 | 3:1 | pass |
+| text-disabled on surface-0 | #756b57 | #000000 | 4.00 | 3:1 | pass |
+| text-disabled on surface-1 | #756b57 | #0a0806 | 3.81 | 3:1 | pass |
+| text-disabled on surface-2 | #756b57 | #120f09 | 3.64 | 3:1 | pass |
+| text-disabled on surface-3 | #756b57 | #19140c | 3.49 | 3:1 | pass |
+| text-disabled on surface-4 | #756b57 | #1f190f | 3.32 | 3:1 | pass |
+| text-disabled on surface-sunken | #756b57 | #030201 | 3.95 | 3:1 | pass |
+| text-disabled on glass-3 | #756b57 | #060504 | 3.88 | 3:1 | pass |
 | text-link on surface-0 | #e3bf5a | #000000 | 11.87 | 4.5:1 | pass |
-| text-link on surface-1 | #e3bf5a | #060504 | 11.51 | 4.5:1 | pass |
-| text-link on surface-2 | #e3bf5a | #0d0a06 | 11.16 | 4.5:1 | pass |
-| text-link on surface-3 | #e3bf5a | #120e08 | 10.87 | 4.5:1 | pass |
-| text-link on surface-4 | #e3bf5a | #171209 | 10.53 | 4.5:1 | pass |
+| text-link on surface-1 | #e3bf5a | #0a0806 | 11.30 | 4.5:1 | pass |
+| text-link on surface-2 | #e3bf5a | #120f09 | 10.81 | 4.5:1 | pass |
+| text-link on surface-3 | #e3bf5a | #19140c | 10.35 | 4.5:1 | pass |
+| text-link on surface-4 | #e3bf5a | #1f190f | 9.85 | 4.5:1 | pass |
 | text-link on surface-sunken | #e3bf5a | #030201 | 11.71 | 4.5:1 | pass |
 | text-link on glass-3 | #e3bf5a | #060504 | 11.51 | 4.5:1 | pass |
-| success-text on surface-3 (zebra row, tab bar) | #34d399 | #120e08 | 10.00 | 4.5:1 | pass |
-| warning-text on surface-3 (zebra row, tab bar) | #fbbf24 | #120e08 | 11.52 | 4.5:1 | pass |
-| danger-text on surface-3 (zebra row, tab bar) | #f87171 | #120e08 | 6.95 | 4.5:1 | pass |
-| info-text on surface-3 (zebra row, tab bar) | #9fc7d8 | #120e08 | 10.65 | 4.5:1 | pass |
-| live-text on surface-3 (zebra row, tab bar) | #4ade80 | #120e08 | 11.04 | 4.5:1 | pass |
-| idle-text on surface-3 (zebra row, tab bar) | #e3bf5a | #120e08 | 10.87 | 4.5:1 | pass |
-| offline-text on surface-3 (zebra row, tab bar) | #96896a | #120e08 | 5.57 | 4.5:1 | pass |
-| heartbeat-text on surface-3 (zebra row, tab bar) | #e8a8c8 | #120e08 | 9.95 | 4.5:1 | pass |
+| success-text on surface-3 (zebra row, tab bar) | #34d399 | #19140c | 9.53 | 4.5:1 | pass |
+| warning-text on surface-3 (zebra row, tab bar) | #fbbf24 | #19140c | 10.97 | 4.5:1 | pass |
+| danger-text on surface-3 (zebra row, tab bar) | #f87171 | #19140c | 6.62 | 4.5:1 | pass |
+| info-text on surface-3 (zebra row, tab bar) | #9fc7d8 | #19140c | 10.15 | 4.5:1 | pass |
+| live-text on surface-3 (zebra row, tab bar) | #4ade80 | #19140c | 10.51 | 4.5:1 | pass |
+| idle-text on surface-3 (zebra row, tab bar) | #e3bf5a | #19140c | 10.35 | 4.5:1 | pass |
+| offline-text on surface-3 (zebra row, tab bar) | #96896a | #19140c | 5.30 | 4.5:1 | pass |
+| heartbeat-text on surface-3 (zebra row, tab bar) | #e8a8c8 | #19140c | 9.48 | 4.5:1 | pass |
 | on-accent on accent | #ffffff | #7a5c12 | 6.24 | 4.5:1 | pass |
 | on-accent on accent-hover | #ffffff | #916d15 | 4.77 | 4.5:1 | pass |
 | on-accent on accent-pressed | #ffffff | #5f470d | 8.77 | 4.5:1 | pass |
 | on-cta on cta | #ffffff | #7a5c12 | 6.24 | 4.5:1 | pass |
-| success-text on surface-2 | #34d399 | #0d0a06 | 10.27 | 4.5:1 | pass |
+| success-text on surface-2 | #34d399 | #120f09 | 9.95 | 4.5:1 | pass |
 | on-success on success | #052215 | #34d399 | 8.77 | 4.5:1 | pass |
-| warning-text on surface-2 | #fbbf24 | #0d0a06 | 11.83 | 4.5:1 | pass |
+| warning-text on surface-2 | #fbbf24 | #120f09 | 11.46 | 4.5:1 | pass |
 | on-warning on warning | #251a00 | #fbbf24 | 10.26 | 4.5:1 | pass |
-| danger-text on surface-2 | #f87171 | #0d0a06 | 7.14 | 4.5:1 | pass |
+| danger-text on surface-2 | #f87171 | #120f09 | 6.91 | 4.5:1 | pass |
 | on-danger on danger | #2a0808 | #f87171 | 6.68 | 4.5:1 | pass |
-| info-text on surface-2 | #9fc7d8 | #0d0a06 | 10.94 | 4.5:1 | pass |
+| info-text on surface-2 | #9fc7d8 | #120f09 | 10.60 | 4.5:1 | pass |
 | on-info on info | #041017 | #9fc7d8 | 10.66 | 4.5:1 | pass |
-| live-text on surface-2 | #4ade80 | #0d0a06 | 11.34 | 4.5:1 | pass |
+| live-text on surface-2 | #4ade80 | #120f09 | 10.98 | 4.5:1 | pass |
 | on-live on live | #052210 | #4ade80 | 9.70 | 4.5:1 | pass |
-| idle-text on surface-2 | #e3bf5a | #0d0a06 | 11.16 | 4.5:1 | pass |
+| idle-text on surface-2 | #e3bf5a | #120f09 | 10.81 | 4.5:1 | pass |
 | on-idle on idle | #241c05 | #e3bf5a | 9.54 | 4.5:1 | pass |
-| offline-text on surface-2 | #96896a | #0d0a06 | 5.72 | 4.5:1 | pass |
+| offline-text on surface-2 | #96896a | #120f09 | 5.54 | 4.5:1 | pass |
 | on-offline on offline | #ffffff | #6b6250 | 6.02 | 4.5:1 | pass |
-| heartbeat-text on surface-2 | #e8a8c8 | #0d0a06 | 10.22 | 4.5:1 | pass |
+| heartbeat-text on surface-2 | #e8a8c8 | #120f09 | 9.90 | 4.5:1 | pass |
 | on-heartbeat on heartbeat | #2a0c1c | #e8a8c8 | 9.30 | 4.5:1 | pass |
-| success-text on success-subtle (over surface-2) | #34d399 | rgba(52,211,153,.12) | 8.62 | 4.5:1 | pass |
-| warning-text on warning-subtle (over surface-2) | #fbbf24 | rgba(251,191,36,.12) | 9.61 | 4.5:1 | pass |
-| danger-text on danger-subtle (over surface-2) | #f87171 | rgba(248,113,113,.12) | 6.23 | 4.5:1 | pass |
-| info-text on info-subtle (over surface-2) | #9fc7d8 | rgba(159,199,216,.12) | 8.98 | 4.5:1 | pass |
-| live-text on live-subtle (over surface-2) | #4ade80 | rgba(74,222,128,.14) | 8.93 | 4.5:1 | pass |
-| idle-text on idle-subtle (over surface-2) | #e3bf5a | rgba(227,191,90,.12) | 9.13 | 4.5:1 | pass |
-| offline-text on offline-subtle (over surface-2) | #96896a | rgba(107,98,80,.20) | 4.91 | 4.5:1 | pass |
-| heartbeat-text on heartbeat-subtle (over surface-2) | #e8a8c8 | rgba(232,168,200,.12) | 8.49 | 4.5:1 | pass |
+| success-text on success-subtle (over surface-2) | #34d399 | rgba(52,211,153,.12) | 8.16 | 4.5:1 | pass |
+| warning-text on warning-subtle (over surface-2) | #fbbf24 | rgba(251,191,36,.12) | 9.16 | 4.5:1 | pass |
+| danger-text on danger-subtle (over surface-2) | #f87171 | rgba(248,113,113,.12) | 5.91 | 4.5:1 | pass |
+| info-text on info-subtle (over surface-2) | #9fc7d8 | rgba(159,199,216,.12) | 8.56 | 4.5:1 | pass |
+| live-text on live-subtle (over surface-2) | #4ade80 | rgba(74,222,128,.14) | 8.49 | 4.5:1 | pass |
+| idle-text on idle-subtle (over surface-2) | #e3bf5a | rgba(227,191,90,.12) | 8.70 | 4.5:1 | pass |
+| offline-text on offline-subtle (over surface-2) | #96896a | rgba(107,98,80,.20) | 4.70 | 4.5:1 | pass |
+| heartbeat-text on heartbeat-subtle (over surface-2) | #e8a8c8 | rgba(232,168,200,.12) | 8.08 | 4.5:1 | pass |
 | focus-ring on surface-0 | #e3bf5a | #000000 | 11.87 | 3:1 | pass |
-| focus-ring on surface-2 | #e3bf5a | #0d0a06 | 11.16 | 3:1 | pass |
-| border-strong on surface-2 | #736952 | #0d0a06 | 3.64 | 3:1 | pass |
+| focus-ring on surface-2 | #e3bf5a | #120f09 | 10.81 | 3:1 | pass |
+| border-strong on surface-2 | #736952 | #120f09 | 3.53 | 3:1 | pass |
 | border-strong on surface-0 | #736952 | #000000 | 3.87 | 3:1 | pass |
-| control-track on surface-2 | #615e58 | #0d0a06 | 3.06 | 3:1 | pass |
-| control-track on surface-0 | #615e58 | #000000 | 3.25 | 3:1 | pass |
+| control-track on surface-2 | #69665f | #120f09 | 3.34 | 3:1 | pass |
+| control-track on surface-0 | #69665f | #000000 | 3.67 | 3:1 | pass |
 | on-selected on selected (tick, knob, pressed label) | #000000 | #e3bf5a | 11.87 | 4.5:1 | pass |
 | selected on surface-0 (on/checked/current indicator) | #e3bf5a | #000000 | 11.87 | 3:1 | pass |
-| selected on surface-1 (on/checked/current indicator) | #e3bf5a | #060504 | 11.51 | 3:1 | pass |
-| selected on surface-2 (on/checked/current indicator) | #e3bf5a | #0d0a06 | 11.16 | 3:1 | pass |
+| selected on surface-1 (on/checked/current indicator) | #e3bf5a | #0a0806 | 11.30 | 3:1 | pass |
+| selected on surface-2 (on/checked/current indicator) | #e3bf5a | #120f09 | 10.81 | 3:1 | pass |
 | selected on surface-sunken (on/checked/current indicator) | #e3bf5a | #030201 | 11.71 | 3:1 | pass |
 | unselected-border on surface-0 (off control outline) | #736952 | #000000 | 3.87 | 3:1 | pass |
 | unselected-fg on surface-0 (off switch knob) | #96896a | #000000 | 6.08 | 3:1 | pass |
-| unselected-border on surface-1 (off control outline) | #736952 | #060504 | 3.75 | 3:1 | pass |
-| unselected-fg on surface-1 (off switch knob) | #96896a | #060504 | 5.90 | 3:1 | pass |
-| unselected-border on surface-2 (off control outline) | #736952 | #0d0a06 | 3.64 | 3:1 | pass |
-| unselected-fg on surface-2 (off switch knob) | #96896a | #0d0a06 | 5.72 | 3:1 | pass |
-| text-secondary vs text-disabled (enabled vs disabled) | #b7a883 | #6b6250 | 2.56 | 1.5:1 | pass |
+| unselected-border on surface-1 (off control outline) | #736952 | #0a0806 | 3.69 | 3:1 | pass |
+| unselected-fg on surface-1 (off switch knob) | #96896a | #0a0806 | 5.79 | 3:1 | pass |
+| unselected-border on surface-2 (off control outline) | #736952 | #120f09 | 3.53 | 3:1 | pass |
+| unselected-fg on surface-2 (off switch knob) | #96896a | #120f09 | 5.54 | 3:1 | pass |
+| text-secondary vs text-disabled (enabled vs disabled) | #b7a883 | #756b57 | 2.24 | 1.5:1 | pass |
 | notify on surface-0 (unread mark) | #ffca28 | #000000 | 13.73 | 4.5:1 | pass |
 | notify-idle on surface-0 (at most: must stay quiet) | #474133 | #000000 | 2.07 | ≤ 3:1 | pass |
-| notify on surface-1 (unread mark) | #ffca28 | #060504 | 13.32 | 4.5:1 | pass |
-| notify-idle on surface-1 (at most: must stay quiet) | #474133 | #060504 | 2.01 | ≤ 3:1 | pass |
+| notify on surface-1 (unread mark) | #ffca28 | #0a0806 | 13.07 | 4.5:1 | pass |
+| notify-idle on surface-1 (at most: must stay quiet) | #474133 | #0a0806 | 1.97 | ≤ 3:1 | pass |
 | notify vs notify-idle (the two states never blur) | #ffca28 | #474133 | 6.63 | 3:1 | pass |
 | on-media on scrim-media (dark stop, over #ffffff) | #ffffff | rgba(0,0,0,.90) | 17.58 | 4.5:1 | pass |
 | syn-fg on syn-bg | #e8dcc2 | #030201 | 15.25 | 4.5:1 | pass |
@@ -293,27 +293,27 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | cat-10 on surface-0 | #e8c06a | #000000 | 12.18 | 3:1 | pass |
 | cat-11 on surface-0 | #e8a8c8 | #000000 | 10.87 | 3:1 | pass |
 | cat-12 on surface-0 | #b8c8e0 | #000000 | 12.38 | 3:1 | pass |
-| md-bold on surface-2 | #fff6df | #0d0a06 | 18.34 | 7:1 | pass |
+| md-bold on surface-2 | #fff6df | #120f09 | 17.76 | 7:1 | pass |
 | bubble-user-text on bubble-user-bg | #f1e6cf | #3e2f0c | 10.49 | 4.5:1 | pass |
 | bubble-assistant-text on bubble-assistant-bg | #f1e6cf | #000000 | 16.96 | 4.5:1 | pass |
-| text-primary on success-subtle (status callout body, over surface-2) | #f1e6cf | rgba(52,211,153,.12) | 13.38 | 4.5:1 | pass |
-| text-primary on warning-subtle (status callout body, over surface-2) | #f1e6cf | rgba(251,191,36,.12) | 12.95 | 4.5:1 | pass |
-| text-primary on danger-subtle (status callout body, over surface-2) | #f1e6cf | rgba(248,113,113,.12) | 13.92 | 4.5:1 | pass |
-| text-primary on info-subtle (status callout body, over surface-2) | #f1e6cf | rgba(159,199,216,.12) | 13.09 | 4.5:1 | pass |
-| rp-speech on surface-2 (narrative text role) | #f1e6cf | #0d0a06 | 15.95 | 4.5:1 | pass |
-| rp-action on surface-2 (narrative text role) | #b7a883 | #0d0a06 | 8.41 | 4.5:1 | pass |
-| rp-thought on surface-2 (narrative text role) | #b9e6dd | #0d0a06 | 14.51 | 4.5:1 | pass |
-| rp-whisper on surface-2 (narrative text role) | #96896a | #0d0a06 | 5.72 | 4.5:1 | pass |
-| rp-ooc on surface-2 (narrative text role) | #857a5e | #0d0a06 | 4.65 | 4.5:1 | pass |
-| rp-shout on surface-2 (narrative text role) | #ffab6a | #0d0a06 | 10.61 | 4.5:1 | pass |
-| rp-critical on surface-2 (narrative text role) | #ff8a9c | #0d0a06 | 8.81 | 4.5:1 | pass |
-| diff-add-text on diff-add-bg (over surface-2) | #7ee7bc | rgba(52,211,153,.14) | 10.65 | 4.5:1 | pass |
-| diff-remove-text on diff-remove-bg (over surface-2) | #ffa0a0 | rgba(248,113,113,.14) | 8.58 | 4.5:1 | pass |
+| text-primary on success-subtle (status callout body, over surface-2) | #f1e6cf | rgba(52,211,153,.12) | 12.66 | 4.5:1 | pass |
+| text-primary on warning-subtle (status callout body, over surface-2) | #f1e6cf | rgba(251,191,36,.12) | 12.34 | 4.5:1 | pass |
+| text-primary on danger-subtle (status callout body, over surface-2) | #f1e6cf | rgba(248,113,113,.12) | 13.21 | 4.5:1 | pass |
+| text-primary on info-subtle (status callout body, over surface-2) | #f1e6cf | rgba(159,199,216,.12) | 12.48 | 4.5:1 | pass |
+| rp-speech on surface-2 (narrative text role) | #f1e6cf | #120f09 | 15.45 | 4.5:1 | pass |
+| rp-action on surface-2 (narrative text role) | #b7a883 | #120f09 | 8.14 | 4.5:1 | pass |
+| rp-thought on surface-2 (narrative text role) | #b9e6dd | #120f09 | 14.05 | 4.5:1 | pass |
+| rp-whisper on surface-2 (narrative text role) | #96896a | #120f09 | 5.54 | 4.5:1 | pass |
+| rp-ooc on surface-2 (narrative text role) | #857a5e | #120f09 | 4.50 | 4.5:1 | pass |
+| rp-shout on surface-2 (narrative text role) | #ffab6a | #120f09 | 10.28 | 4.5:1 | pass |
+| rp-critical on surface-2 (narrative text role) | #ff8a9c | #120f09 | 8.53 | 4.5:1 | pass |
+| diff-add-text on diff-add-bg (over surface-2) | #7ee7bc | rgba(52,211,153,.14) | 10.14 | 4.5:1 | pass |
+| diff-remove-text on diff-remove-bg (over surface-2) | #ffa0a0 | rgba(248,113,113,.14) | 8.14 | 4.5:1 | pass |
 | chart-axis on surface-0 (graphic) | #6b6250 | #000000 | 3.49 | 3:1 | pass |
-| seq-5 vs seq-1 (ramp ends apart) | #e3bf5a | rgba(55.8000,46.2000,22.8000,1.0000) | 7.54 | 3:1 | pass |
-| seq-5 on surface-2 (graphic) | #e3bf5a | #0d0a06 | 11.16 | 3:1 | pass |
-| div-1 on surface-2 (graphic) | #f87171 | #0d0a06 | 7.14 | 3:1 | pass |
-| div-5 on surface-2 (graphic) | #34d399 | #0d0a06 | 10.27 | 3:1 | pass |
+| seq-5 vs seq-1 (ramp ends apart) | #e3bf5a | rgba(59.8000,50.2000,25.2000,1.0000) | 7.13 | 3:1 | pass |
+| seq-5 on surface-2 (graphic) | #e3bf5a | #120f09 | 10.81 | 3:1 | pass |
+| div-1 on surface-2 (graphic) | #f87171 | #120f09 | 6.91 | 3:1 | pass |
+| div-5 on surface-2 (graphic) | #34d399 | #120f09 | 9.95 | 3:1 | pass |
 | canvas-handle on canvas-mask (graphic, over surface-0) | #e3bf5a | rgba(0,0,0,.76) | 11.87 | 3:1 | pass |
 | canvas-outline on canvas-mask (graphic, over surface-0) | #f1e6cf | rgba(0,0,0,.76) | 16.96 | 3:1 | pass |
 | bubble-user-bg vs bubble-assistant-bg | #3e2f0c | #000000 | 1.62 | 1.3:1 | pass |
@@ -323,98 +323,98 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | Pair | fg | bg | Ratio | Floor | Result |
 |---|---|---|---|---|---|
 | text-primary on surface-0 | #dcedf4 | #000000 | 17.46 | 7:1 | pass |
-| text-primary on surface-2 | #dcedf4 | #0d161c | 15.20 | 7:1 | pass |
-| text-secondary on surface-2 — the contract's 6:1 promise | #9fc0cc | #0d161c | 9.48 | 6:1 | pass |
-| text-primary on surface-1 | #dcedf4 | #060b0f | 16.44 | 7:1 | pass |
-| text-primary on surface-3 | #dcedf4 | #121c23 | 14.36 | 7:1 | pass |
-| text-primary on surface-4 | #dcedf4 | #172228 | 13.48 | 7:1 | pass |
+| text-primary on surface-2 | #dcedf4 | #0f1a21 | 14.67 | 7:1 | pass |
+| text-secondary on surface-2 — the contract's 6:1 promise | #9fc0cc | #0f1a21 | 9.15 | 6:1 | pass |
+| text-primary on surface-1 | #dcedf4 | #070d11 | 16.25 | 7:1 | pass |
+| text-primary on surface-3 | #dcedf4 | #152129 | 13.63 | 7:1 | pass |
+| text-primary on surface-4 | #dcedf4 | #1a2830 | 12.56 | 7:1 | pass |
 | text-primary on surface-sunken | #dcedf4 | #030608 | 16.90 | 7:1 | pass |
 | text-primary on glass-3 | #dcedf4 | #060b0f | 16.44 | 7:1 | pass |
 | text-secondary on surface-0 | #9fc0cc | #000000 | 10.89 | 4.5:1 | pass |
-| text-secondary on surface-1 | #9fc0cc | #060b0f | 10.25 | 4.5:1 | pass |
-| text-secondary on surface-3 | #9fc0cc | #121c23 | 8.95 | 4.5:1 | pass |
-| text-secondary on surface-4 | #9fc0cc | #172228 | 8.40 | 4.5:1 | pass |
+| text-secondary on surface-1 | #9fc0cc | #070d11 | 10.13 | 4.5:1 | pass |
+| text-secondary on surface-3 | #9fc0cc | #152129 | 8.50 | 4.5:1 | pass |
+| text-secondary on surface-4 | #9fc0cc | #1a2830 | 7.83 | 4.5:1 | pass |
 | text-secondary on surface-sunken | #9fc0cc | #030608 | 10.53 | 4.5:1 | pass |
 | text-secondary on glass-3 | #9fc0cc | #060b0f | 10.25 | 4.5:1 | pass |
 | text-tertiary on surface-0 | #7fa3b0 | #000000 | 7.77 | 4.5:1 | pass |
-| text-tertiary on surface-1 | #7fa3b0 | #060b0f | 7.31 | 4.5:1 | pass |
-| text-tertiary on surface-2 | #7fa3b0 | #0d161c | 6.76 | 4.5:1 | pass |
-| text-tertiary on surface-3 | #7fa3b0 | #121c23 | 6.39 | 4.5:1 | pass |
-| text-tertiary on surface-4 | #7fa3b0 | #172228 | 5.99 | 4.5:1 | pass |
+| text-tertiary on surface-1 | #7fa3b0 | #070d11 | 7.23 | 4.5:1 | pass |
+| text-tertiary on surface-2 | #7fa3b0 | #0f1a21 | 6.53 | 4.5:1 | pass |
+| text-tertiary on surface-3 | #7fa3b0 | #152129 | 6.06 | 4.5:1 | pass |
+| text-tertiary on surface-4 | #7fa3b0 | #1a2830 | 5.59 | 4.5:1 | pass |
 | text-tertiary on surface-sunken | #7fa3b0 | #030608 | 7.52 | 4.5:1 | pass |
 | text-tertiary on glass-3 | #7fa3b0 | #060b0f | 7.31 | 4.5:1 | pass |
 | text-disabled on surface-0 | #5a747f | #000000 | 4.24 | 3:1 | pass |
-| text-disabled on surface-1 | #5a747f | #060b0f | 3.99 | 3:1 | pass |
-| text-disabled on surface-2 | #5a747f | #0d161c | 3.69 | 3:1 | pass |
-| text-disabled on surface-3 | #5a747f | #121c23 | 3.49 | 3:1 | pass |
-| text-disabled on surface-4 | #5a747f | #172228 | 3.27 | 3:1 | pass |
+| text-disabled on surface-1 | #5a747f | #070d11 | 3.94 | 3:1 | pass |
+| text-disabled on surface-2 | #5a747f | #0f1a21 | 3.56 | 3:1 | pass |
+| text-disabled on surface-3 | #5a747f | #152129 | 3.31 | 3:1 | pass |
+| text-disabled on surface-4 | #5a747f | #1a2830 | 3.05 | 3:1 | pass |
 | text-disabled on surface-sunken | #5a747f | #030608 | 4.10 | 3:1 | pass |
 | text-disabled on glass-3 | #5a747f | #060b0f | 3.99 | 3:1 | pass |
 | text-link on surface-0 | #7fe0f2 | #000000 | 13.85 | 4.5:1 | pass |
-| text-link on surface-1 | #7fe0f2 | #060b0f | 13.03 | 4.5:1 | pass |
-| text-link on surface-2 | #7fe0f2 | #0d161c | 12.05 | 4.5:1 | pass |
-| text-link on surface-3 | #7fe0f2 | #121c23 | 11.39 | 4.5:1 | pass |
-| text-link on surface-4 | #7fe0f2 | #172228 | 10.69 | 4.5:1 | pass |
+| text-link on surface-1 | #7fe0f2 | #070d11 | 12.88 | 4.5:1 | pass |
+| text-link on surface-2 | #7fe0f2 | #0f1a21 | 11.64 | 4.5:1 | pass |
+| text-link on surface-3 | #7fe0f2 | #152129 | 10.81 | 4.5:1 | pass |
+| text-link on surface-4 | #7fe0f2 | #1a2830 | 9.96 | 4.5:1 | pass |
 | text-link on surface-sunken | #7fe0f2 | #030608 | 13.40 | 4.5:1 | pass |
 | text-link on glass-3 | #7fe0f2 | #060b0f | 13.03 | 4.5:1 | pass |
-| success-text on surface-3 (zebra row, tab bar) | #5fd3b0 | #121c23 | 9.40 | 4.5:1 | pass |
-| warning-text on surface-3 (zebra row, tab bar) | #ffca28 | #121c23 | 11.29 | 4.5:1 | pass |
-| danger-text on surface-3 (zebra row, tab bar) | #ff8a80 | #121c23 | 7.56 | 4.5:1 | pass |
-| info-text on surface-3 (zebra row, tab bar) | #8fd4ff | #121c23 | 10.71 | 4.5:1 | pass |
-| live-text on surface-3 (zebra row, tab bar) | #6fe0c8 | #121c23 | 10.83 | 4.5:1 | pass |
-| idle-text on surface-3 (zebra row, tab bar) | #ffca28 | #121c23 | 11.29 | 4.5:1 | pass |
-| offline-text on surface-3 (zebra row, tab bar) | #7fa3b0 | #121c23 | 6.39 | 4.5:1 | pass |
-| heartbeat-text on surface-3 (zebra row, tab bar) | #e0a8d8 | #121c23 | 8.85 | 4.5:1 | pass |
+| success-text on surface-3 (zebra row, tab bar) | #5fd3b0 | #152129 | 8.92 | 4.5:1 | pass |
+| warning-text on surface-3 (zebra row, tab bar) | #ffca28 | #152129 | 10.72 | 4.5:1 | pass |
+| danger-text on surface-3 (zebra row, tab bar) | #ff8a80 | #152129 | 7.18 | 4.5:1 | pass |
+| info-text on surface-3 (zebra row, tab bar) | #8fd4ff | #152129 | 10.17 | 4.5:1 | pass |
+| live-text on surface-3 (zebra row, tab bar) | #6fe0c8 | #152129 | 10.28 | 4.5:1 | pass |
+| idle-text on surface-3 (zebra row, tab bar) | #ffca28 | #152129 | 10.72 | 4.5:1 | pass |
+| offline-text on surface-3 (zebra row, tab bar) | #7fa3b0 | #152129 | 6.06 | 4.5:1 | pass |
+| heartbeat-text on surface-3 (zebra row, tab bar) | #e0a8d8 | #152129 | 8.40 | 4.5:1 | pass |
 | on-accent on accent | #ffffff | #185e7a | 7.19 | 4.5:1 | pass |
 | on-accent on accent-hover | #ffffff | #206b88 | 5.97 | 4.5:1 | pass |
 | on-accent on accent-pressed | #ffffff | #12495f | 9.79 | 4.5:1 | pass |
 | on-cta on cta | #ffffff | #185e7a | 7.19 | 4.5:1 | pass |
-| success-text on surface-2 | #5fd3b0 | #0d161c | 9.95 | 4.5:1 | pass |
+| success-text on surface-2 | #5fd3b0 | #0f1a21 | 9.61 | 4.5:1 | pass |
 | on-success on success | #052215 | #34d399 | 8.77 | 4.5:1 | pass |
-| warning-text on surface-2 | #ffca28 | #0d161c | 11.95 | 4.5:1 | pass |
+| warning-text on surface-2 | #ffca28 | #0f1a21 | 11.54 | 4.5:1 | pass |
 | on-warning on warning | #251a00 | #fbbf24 | 10.26 | 4.5:1 | pass |
-| danger-text on surface-2 | #ff8a80 | #0d161c | 8.01 | 4.5:1 | pass |
+| danger-text on surface-2 | #ff8a80 | #0f1a21 | 7.73 | 4.5:1 | pass |
 | on-danger on danger | #2a0808 | #f87171 | 6.68 | 4.5:1 | pass |
-| info-text on surface-2 | #8fd4ff | #0d161c | 11.34 | 4.5:1 | pass |
+| info-text on surface-2 | #8fd4ff | #0f1a21 | 10.95 | 4.5:1 | pass |
 | on-info on info | #021520 | #8fd4ff | 11.52 | 4.5:1 | pass |
-| live-text on surface-2 | #6fe0c8 | #0d161c | 11.47 | 4.5:1 | pass |
+| live-text on surface-2 | #6fe0c8 | #0f1a21 | 11.07 | 4.5:1 | pass |
 | on-live on live | #02211b | #6fe0c8 | 10.66 | 4.5:1 | pass |
-| idle-text on surface-2 | #ffca28 | #0d161c | 11.95 | 4.5:1 | pass |
+| idle-text on surface-2 | #ffca28 | #0f1a21 | 11.54 | 4.5:1 | pass |
 | on-idle on idle | #241c00 | #ffca28 | 11.06 | 4.5:1 | pass |
-| offline-text on surface-2 | #7fa3b0 | #0d161c | 6.76 | 4.5:1 | pass |
+| offline-text on surface-2 | #7fa3b0 | #0f1a21 | 6.53 | 4.5:1 | pass |
 | on-offline on offline | #ffffff | #5a747f | 4.95 | 4.5:1 | pass |
-| heartbeat-text on surface-2 | #e0a8d8 | #0d161c | 9.37 | 4.5:1 | pass |
+| heartbeat-text on surface-2 | #e0a8d8 | #0f1a21 | 9.04 | 4.5:1 | pass |
 | on-heartbeat on heartbeat | #2a0c24 | #e0a8d8 | 9.15 | 4.5:1 | pass |
-| success-text on success-subtle (over surface-2) | #5fd3b0 | rgba(52,211,153,.12) | 7.96 | 4.5:1 | pass |
-| warning-text on warning-subtle (over surface-2) | #ffca28 | rgba(251,191,36,.12) | 9.49 | 4.5:1 | pass |
-| danger-text on danger-subtle (over surface-2) | #ff8a80 | rgba(248,113,113,.12) | 6.87 | 4.5:1 | pass |
-| info-text on info-subtle (over surface-2) | #8fd4ff | rgba(143,212,255,.12) | 8.79 | 4.5:1 | pass |
-| live-text on live-subtle (over surface-2) | #6fe0c8 | rgba(111,224,200,.14) | 8.48 | 4.5:1 | pass |
-| idle-text on idle-subtle (over surface-2) | #ffca28 | rgba(255,202,40,.12) | 9.30 | 4.5:1 | pass |
-| offline-text on offline-subtle (over surface-2) | #7fa3b0 | rgba(90,116,127,.20) | 5.51 | 4.5:1 | pass |
-| heartbeat-text on heartbeat-subtle (over surface-2) | #e0a8d8 | rgba(224,168,216,.12) | 7.51 | 4.5:1 | pass |
+| success-text on success-subtle (over surface-2) | #5fd3b0 | rgba(52,211,153,.12) | 7.66 | 4.5:1 | pass |
+| warning-text on warning-subtle (over surface-2) | #ffca28 | rgba(251,191,36,.12) | 9.06 | 4.5:1 | pass |
+| danger-text on danger-subtle (over surface-2) | #ff8a80 | rgba(248,113,113,.12) | 6.62 | 4.5:1 | pass |
+| info-text on info-subtle (over surface-2) | #8fd4ff | rgba(143,212,255,.12) | 8.44 | 4.5:1 | pass |
+| live-text on live-subtle (over surface-2) | #6fe0c8 | rgba(111,224,200,.14) | 8.06 | 4.5:1 | pass |
+| idle-text on idle-subtle (over surface-2) | #ffca28 | rgba(255,202,40,.12) | 8.93 | 4.5:1 | pass |
+| offline-text on offline-subtle (over surface-2) | #7fa3b0 | rgba(90,116,127,.20) | 5.30 | 4.5:1 | pass |
+| heartbeat-text on heartbeat-subtle (over surface-2) | #e0a8d8 | rgba(224,168,216,.12) | 7.22 | 4.5:1 | pass |
 | focus-ring on surface-0 | #7fe0f2 | #000000 | 13.85 | 3:1 | pass |
-| focus-ring on surface-2 | #7fe0f2 | #0d161c | 12.05 | 3:1 | pass |
-| border-strong on surface-2 | #5c7480 | #0d161c | 3.71 | 3:1 | pass |
+| focus-ring on surface-2 | #7fe0f2 | #0f1a21 | 11.64 | 3:1 | pass |
+| border-strong on surface-2 | #5c7480 | #0f1a21 | 3.58 | 3:1 | pass |
 | border-strong on surface-0 | #5c7480 | #000000 | 4.26 | 3:1 | pass |
-| control-track on surface-2 | #5f676b | #0d161c | 3.17 | 3:1 | pass |
+| control-track on surface-2 | #5f676b | #0f1a21 | 3.06 | 3:1 | pass |
 | control-track on surface-0 | #5f676b | #000000 | 3.64 | 3:1 | pass |
 | on-selected on selected (tick, knob, pressed label) | #000000 | #7fe0f2 | 13.85 | 4.5:1 | pass |
 | selected on surface-0 (on/checked/current indicator) | #7fe0f2 | #000000 | 13.85 | 3:1 | pass |
-| selected on surface-1 (on/checked/current indicator) | #7fe0f2 | #060b0f | 13.03 | 3:1 | pass |
-| selected on surface-2 (on/checked/current indicator) | #7fe0f2 | #0d161c | 12.05 | 3:1 | pass |
+| selected on surface-1 (on/checked/current indicator) | #7fe0f2 | #070d11 | 12.88 | 3:1 | pass |
+| selected on surface-2 (on/checked/current indicator) | #7fe0f2 | #0f1a21 | 11.64 | 3:1 | pass |
 | selected on surface-sunken (on/checked/current indicator) | #7fe0f2 | #030608 | 13.40 | 3:1 | pass |
 | unselected-border on surface-0 (off control outline) | #5c7480 | #000000 | 4.26 | 3:1 | pass |
 | unselected-fg on surface-0 (off switch knob) | #7fa3b0 | #000000 | 7.77 | 3:1 | pass |
-| unselected-border on surface-1 (off control outline) | #5c7480 | #060b0f | 4.01 | 3:1 | pass |
-| unselected-fg on surface-1 (off switch knob) | #7fa3b0 | #060b0f | 7.31 | 3:1 | pass |
-| unselected-border on surface-2 (off control outline) | #5c7480 | #0d161c | 3.71 | 3:1 | pass |
-| unselected-fg on surface-2 (off switch knob) | #7fa3b0 | #0d161c | 6.76 | 3:1 | pass |
+| unselected-border on surface-1 (off control outline) | #5c7480 | #070d11 | 3.97 | 3:1 | pass |
+| unselected-fg on surface-1 (off switch knob) | #7fa3b0 | #070d11 | 7.23 | 3:1 | pass |
+| unselected-border on surface-2 (off control outline) | #5c7480 | #0f1a21 | 3.58 | 3:1 | pass |
+| unselected-fg on surface-2 (off switch knob) | #7fa3b0 | #0f1a21 | 6.53 | 3:1 | pass |
 | text-secondary vs text-disabled (enabled vs disabled) | #9fc0cc | #5a747f | 2.57 | 1.5:1 | pass |
 | notify on surface-0 (unread mark) | #7fe0f2 | #000000 | 13.85 | 4.5:1 | pass |
 | notify-idle on surface-0 (at most: must stay quiet) | #33424a | #000000 | 2.02 | ≤ 3:1 | pass |
-| notify on surface-1 (unread mark) | #7fe0f2 | #060b0f | 13.03 | 4.5:1 | pass |
-| notify-idle on surface-1 (at most: must stay quiet) | #33424a | #060b0f | 1.90 | ≤ 3:1 | pass |
+| notify on surface-1 (unread mark) | #7fe0f2 | #070d11 | 12.88 | 4.5:1 | pass |
+| notify-idle on surface-1 (at most: must stay quiet) | #33424a | #070d11 | 1.88 | ≤ 3:1 | pass |
 | notify vs notify-idle (the two states never blur) | #7fe0f2 | #33424a | 6.86 | 3:1 | pass |
 | on-media on scrim-media (dark stop, over #ffffff) | #ffffff | rgba(0,0,0,.90) | 17.58 | 4.5:1 | pass |
 | syn-fg on syn-bg | #d8eaf2 | #030608 | 16.42 | 4.5:1 | pass |
@@ -450,27 +450,27 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | cat-10 on surface-0 | #a8c8ff | #000000 | 12.37 | 3:1 | pass |
 | cat-11 on surface-0 | #e0a8d8 | #000000 | 10.76 | 3:1 | pass |
 | cat-12 on surface-0 | #ffca28 | #000000 | 13.73 | 3:1 | pass |
-| md-bold on surface-2 | #f2fbff | #0d161c | 17.43 | 7:1 | pass |
+| md-bold on surface-2 | #f2fbff | #0f1a21 | 16.82 | 7:1 | pass |
 | bubble-user-text on bubble-user-bg | #dcedf4 | #153f51 | 9.38 | 4.5:1 | pass |
 | bubble-assistant-text on bubble-assistant-bg | #dcedf4 | #0d161c | 15.20 | 4.5:1 | pass |
-| text-primary on success-subtle (status callout body, over surface-2) | #dcedf4 | rgba(52,211,153,.12) | 12.16 | 4.5:1 | pass |
-| text-primary on warning-subtle (status callout body, over surface-2) | #dcedf4 | rgba(251,191,36,.12) | 12.07 | 4.5:1 | pass |
-| text-primary on danger-subtle (status callout body, over surface-2) | #dcedf4 | rgba(248,113,113,.12) | 13.03 | 4.5:1 | pass |
-| text-primary on info-subtle (status callout body, over surface-2) | #dcedf4 | rgba(143,212,255,.12) | 11.78 | 4.5:1 | pass |
-| rp-speech on surface-2 (narrative text role) | #dcedf4 | #0d161c | 15.20 | 4.5:1 | pass |
-| rp-action on surface-2 (narrative text role) | #9fc0cc | #0d161c | 9.48 | 4.5:1 | pass |
-| rp-thought on surface-2 (narrative text role) | #bdf1fa | #0d161c | 14.91 | 4.5:1 | pass |
-| rp-whisper on surface-2 (narrative text role) | #7fa3b0 | #0d161c | 6.76 | 4.5:1 | pass |
-| rp-ooc on surface-2 (narrative text role) | #6d909d | #0d161c | 5.33 | 4.5:1 | pass |
-| rp-shout on surface-2 (narrative text role) | #ffa876 | #0d161c | 9.68 | 4.5:1 | pass |
-| rp-critical on surface-2 (narrative text role) | #ff8a9c | #0d161c | 8.16 | 4.5:1 | pass |
-| diff-add-text on diff-add-bg (over surface-2) | #7ee7bc | rgba(52,211,153,.14) | 9.44 | 4.5:1 | pass |
-| diff-remove-text on diff-remove-bg (over surface-2) | #ffa0a0 | rgba(248,113,113,.14) | 7.78 | 4.5:1 | pass |
+| text-primary on success-subtle (status callout body, over surface-2) | #dcedf4 | rgba(52,211,153,.12) | 11.71 | 4.5:1 | pass |
+| text-primary on warning-subtle (status callout body, over surface-2) | #dcedf4 | rgba(251,191,36,.12) | 11.52 | 4.5:1 | pass |
+| text-primary on danger-subtle (status callout body, over surface-2) | #dcedf4 | rgba(248,113,113,.12) | 12.56 | 4.5:1 | pass |
+| text-primary on info-subtle (status callout body, over surface-2) | #dcedf4 | rgba(143,212,255,.12) | 11.32 | 4.5:1 | pass |
+| rp-speech on surface-2 (narrative text role) | #dcedf4 | #0f1a21 | 14.67 | 4.5:1 | pass |
+| rp-action on surface-2 (narrative text role) | #9fc0cc | #0f1a21 | 9.15 | 4.5:1 | pass |
+| rp-thought on surface-2 (narrative text role) | #bdf1fa | #0f1a21 | 14.39 | 4.5:1 | pass |
+| rp-whisper on surface-2 (narrative text role) | #7fa3b0 | #0f1a21 | 6.53 | 4.5:1 | pass |
+| rp-ooc on surface-2 (narrative text role) | #6d909d | #0f1a21 | 5.15 | 4.5:1 | pass |
+| rp-shout on surface-2 (narrative text role) | #ffa876 | #0f1a21 | 9.34 | 4.5:1 | pass |
+| rp-critical on surface-2 (narrative text role) | #ff8a9c | #0f1a21 | 7.87 | 4.5:1 | pass |
+| diff-add-text on diff-add-bg (over surface-2) | #7ee7bc | rgba(52,211,153,.14) | 8.96 | 4.5:1 | pass |
+| diff-remove-text on diff-remove-bg (over surface-2) | #ffa0a0 | rgba(248,113,113,.14) | 7.50 | 4.5:1 | pass |
 | chart-axis on surface-0 (graphic) | #5a747f | #000000 | 4.24 | 3:1 | pass |
-| seq-5 vs seq-1 (ramp ends apart) | #7fe0f2 | rgba(35.8000,62.4000,70.8000,1.0000) | 7.43 | 3:1 | pass |
-| seq-5 on surface-2 (graphic) | #7fe0f2 | #0d161c | 12.05 | 3:1 | pass |
-| div-1 on surface-2 (graphic) | #ff8a80 | #0d161c | 8.01 | 3:1 | pass |
-| div-5 on surface-2 (graphic) | #5fd3b0 | #0d161c | 9.95 | 3:1 | pass |
+| seq-5 vs seq-1 (ramp ends apart) | #7fe0f2 | rgba(37.4000,65.6000,74.8000,1.0000) | 7.10 | 3:1 | pass |
+| seq-5 on surface-2 (graphic) | #7fe0f2 | #0f1a21 | 11.64 | 3:1 | pass |
+| div-1 on surface-2 (graphic) | #ff8a80 | #0f1a21 | 7.73 | 3:1 | pass |
+| div-5 on surface-2 (graphic) | #5fd3b0 | #0f1a21 | 9.61 | 3:1 | pass |
 | canvas-handle on canvas-mask (graphic, over surface-0) | #7fe0f2 | rgba(0,0,0,.76) | 13.85 | 3:1 | pass |
 | canvas-outline on canvas-mask (graphic, over surface-0) | #f2fbff | rgba(0,0,0,.76) | 20.02 | 3:1 | pass |
 | bubble-user-bg vs bubble-assistant-bg | #153f51 | #0d161c | 1.62 | 1.3:1 | pass |
@@ -480,36 +480,36 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | Pair | fg | bg | Ratio | Floor | Result |
 |---|---|---|---|---|---|
 | text-primary on surface-0 | #e0e9d9 | #000000 | 16.83 | 7:1 | pass |
-| text-primary on surface-2 | #e0e9d9 | #000000 | 16.83 | 7:1 | pass |
-| text-secondary on surface-2 — the contract's 6:1 promise | #acbda1 | #000000 | 10.55 | 6:1 | pass |
-| text-primary on surface-1 | #e0e9d9 | #000000 | 16.83 | 7:1 | pass |
+| text-primary on surface-2 | #e0e9d9 | #0c100b | 15.37 | 7:1 | pass |
+| text-secondary on surface-2 — the contract's 6:1 promise | #acbda1 | #0c100b | 9.64 | 6:1 | pass |
+| text-primary on surface-1 | #e0e9d9 | #060805 | 16.11 | 7:1 | pass |
 | text-primary on surface-3 | #e0e9d9 | #161c14 | 13.90 | 7:1 | pass |
 | text-primary on surface-4 | #e0e9d9 | #1b2319 | 12.93 | 7:1 | pass |
 | text-primary on surface-sunken | #e0e9d9 | #000000 | 16.83 | 7:1 | pass |
 | text-primary on glass-3 | #e0e9d9 | #000000 | 16.83 | 7:1 | pass |
 | text-secondary on surface-0 | #acbda1 | #000000 | 10.55 | 4.5:1 | pass |
-| text-secondary on surface-1 | #acbda1 | #000000 | 10.55 | 4.5:1 | pass |
+| text-secondary on surface-1 | #acbda1 | #060805 | 10.10 | 4.5:1 | pass |
 | text-secondary on surface-3 | #acbda1 | #161c14 | 8.71 | 4.5:1 | pass |
 | text-secondary on surface-4 | #acbda1 | #1b2319 | 8.11 | 4.5:1 | pass |
 | text-secondary on surface-sunken | #acbda1 | #000000 | 10.55 | 4.5:1 | pass |
 | text-secondary on glass-3 | #acbda1 | #000000 | 10.55 | 4.5:1 | pass |
 | text-tertiary on surface-0 | #8da083 | #000000 | 7.49 | 4.5:1 | pass |
-| text-tertiary on surface-1 | #8da083 | #000000 | 7.49 | 4.5:1 | pass |
-| text-tertiary on surface-2 | #8da083 | #000000 | 7.49 | 4.5:1 | pass |
+| text-tertiary on surface-1 | #8da083 | #060805 | 7.17 | 4.5:1 | pass |
+| text-tertiary on surface-2 | #8da083 | #0c100b | 6.84 | 4.5:1 | pass |
 | text-tertiary on surface-3 | #8da083 | #161c14 | 6.19 | 4.5:1 | pass |
 | text-tertiary on surface-4 | #8da083 | #1b2319 | 5.76 | 4.5:1 | pass |
 | text-tertiary on surface-sunken | #8da083 | #000000 | 7.49 | 4.5:1 | pass |
 | text-tertiary on glass-3 | #8da083 | #000000 | 7.49 | 4.5:1 | pass |
 | text-disabled on surface-0 | #64735e | #000000 | 4.16 | 3:1 | pass |
-| text-disabled on surface-1 | #64735e | #000000 | 4.16 | 3:1 | pass |
-| text-disabled on surface-2 | #64735e | #000000 | 4.16 | 3:1 | pass |
+| text-disabled on surface-1 | #64735e | #060805 | 3.98 | 3:1 | pass |
+| text-disabled on surface-2 | #64735e | #0c100b | 3.80 | 3:1 | pass |
 | text-disabled on surface-3 | #64735e | #161c14 | 3.43 | 3:1 | pass |
 | text-disabled on surface-4 | #64735e | #1b2319 | 3.19 | 3:1 | pass |
 | text-disabled on surface-sunken | #64735e | #000000 | 4.16 | 3:1 | pass |
 | text-disabled on glass-3 | #64735e | #000000 | 4.16 | 3:1 | pass |
 | text-link on surface-0 | #b5d59b | #000000 | 12.96 | 4.5:1 | pass |
-| text-link on surface-1 | #b5d59b | #000000 | 12.96 | 4.5:1 | pass |
-| text-link on surface-2 | #b5d59b | #000000 | 12.96 | 4.5:1 | pass |
+| text-link on surface-1 | #b5d59b | #060805 | 12.40 | 4.5:1 | pass |
+| text-link on surface-2 | #b5d59b | #0c100b | 11.84 | 4.5:1 | pass |
 | text-link on surface-3 | #b5d59b | #161c14 | 10.70 | 4.5:1 | pass |
 | text-link on surface-4 | #b5d59b | #1b2319 | 9.96 | 4.5:1 | pass |
 | text-link on surface-sunken | #b5d59b | #000000 | 12.96 | 4.5:1 | pass |
@@ -526,52 +526,52 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | on-accent on accent-hover | #ffffff | #447341 | 5.56 | 4.5:1 | pass |
 | on-accent on accent-pressed | #ffffff | #2e502f | 9.11 | 4.5:1 | pass |
 | on-cta on cta | #ffffff | #396237 | 7.06 | 4.5:1 | pass |
-| success-text on surface-2 | #5fd3a8 | #000000 | 11.37 | 4.5:1 | pass |
+| success-text on surface-2 | #5fd3a8 | #0c100b | 10.39 | 4.5:1 | pass |
 | on-success on success | #052215 | #34d399 | 8.77 | 4.5:1 | pass |
-| warning-text on surface-2 | #f2c14e | #000000 | 12.51 | 4.5:1 | pass |
+| warning-text on surface-2 | #f2c14e | #0c100b | 11.43 | 4.5:1 | pass |
 | on-warning on warning | #251a00 | #fbbf24 | 10.26 | 4.5:1 | pass |
-| danger-text on surface-2 | #ff8a80 | #000000 | 9.20 | 4.5:1 | pass |
+| danger-text on surface-2 | #ff8a80 | #0c100b | 8.40 | 4.5:1 | pass |
 | on-danger on danger | #2a0808 | #f87171 | 6.68 | 4.5:1 | pass |
-| info-text on surface-2 | #94c8e0 | #000000 | 11.60 | 4.5:1 | pass |
+| info-text on surface-2 | #94c8e0 | #0c100b | 10.60 | 4.5:1 | pass |
 | on-info on info | #04151f | #94c8e0 | 10.24 | 4.5:1 | pass |
-| live-text on surface-2 | #61d8c9 | #000000 | 12.17 | 4.5:1 | pass |
+| live-text on surface-2 | #61d8c9 | #0c100b | 11.12 | 4.5:1 | pass |
 | on-live on live | #06200c | #61d8c9 | 9.98 | 4.5:1 | pass |
-| idle-text on surface-2 | #f2c14e | #000000 | 12.51 | 4.5:1 | pass |
+| idle-text on surface-2 | #f2c14e | #0c100b | 11.43 | 4.5:1 | pass |
 | on-idle on idle | #241a00 | #f2c14e | 10.23 | 4.5:1 | pass |
-| offline-text on surface-2 | #9a9080 | #000000 | 6.68 | 4.5:1 | pass |
+| offline-text on surface-2 | #9a9080 | #0c100b | 6.10 | 4.5:1 | pass |
 | on-offline on offline | #ffffff | #6f6656 | 5.66 | 4.5:1 | pass |
-| heartbeat-text on surface-2 | #e3a4b4 | #000000 | 10.24 | 4.5:1 | pass |
+| heartbeat-text on surface-2 | #e3a4b4 | #0c100b | 9.35 | 4.5:1 | pass |
 | on-heartbeat on heartbeat | #2a0e16 | #e3a4b4 | 8.73 | 4.5:1 | pass |
-| success-text on success-subtle (over surface-2) | #5fd3a8 | rgba(52,211,153,.12) | 9.84 | 4.5:1 | pass |
-| warning-text on warning-subtle (over surface-2) | #f2c14e | rgba(251,191,36,.12) | 10.61 | 4.5:1 | pass |
-| danger-text on danger-subtle (over surface-2) | #ff8a80 | rgba(248,113,113,.12) | 8.18 | 4.5:1 | pass |
-| info-text on info-subtle (over surface-2) | #94c8e0 | rgba(148,200,224,.12) | 9.89 | 4.5:1 | pass |
-| live-text on live-subtle (over surface-2) | #61d8c9 | rgba(97,216,201,.14) | 9.97 | 4.5:1 | pass |
-| idle-text on idle-subtle (over surface-2) | #f2c14e | rgba(242,193,78,.12) | 10.62 | 4.5:1 | pass |
-| offline-text on offline-subtle (over surface-2) | #9a9080 | rgba(111,102,86,.20) | 5.84 | 4.5:1 | pass |
-| heartbeat-text on heartbeat-subtle (over surface-2) | #e3a4b4 | rgba(227,164,180,.12) | 8.84 | 4.5:1 | pass |
+| success-text on success-subtle (over surface-2) | #5fd3a8 | rgba(52,211,153,.12) | 8.54 | 4.5:1 | pass |
+| warning-text on warning-subtle (over surface-2) | #f2c14e | rgba(251,191,36,.12) | 9.17 | 4.5:1 | pass |
+| danger-text on danger-subtle (over surface-2) | #ff8a80 | rgba(248,113,113,.12) | 7.25 | 4.5:1 | pass |
+| info-text on info-subtle (over surface-2) | #94c8e0 | rgba(148,200,224,.12) | 8.57 | 4.5:1 | pass |
+| live-text on live-subtle (over surface-2) | #61d8c9 | rgba(97,216,201,.14) | 8.53 | 4.5:1 | pass |
+| idle-text on idle-subtle (over surface-2) | #f2c14e | rgba(242,193,78,.12) | 9.17 | 4.5:1 | pass |
+| offline-text on offline-subtle (over surface-2) | #9a9080 | rgba(111,102,86,.20) | 5.16 | 4.5:1 | pass |
+| heartbeat-text on heartbeat-subtle (over surface-2) | #e3a4b4 | rgba(227,164,180,.12) | 7.69 | 4.5:1 | pass |
 | focus-ring on surface-0 | #b5d59b | #000000 | 12.96 | 3:1 | pass |
-| focus-ring on surface-2 | #b5d59b | #000000 | 12.96 | 3:1 | pass |
-| border-strong on surface-2 | #7c6b55 | #000000 | 4.09 | 3:1 | pass |
+| focus-ring on surface-2 | #b5d59b | #0c100b | 11.84 | 3:1 | pass |
+| border-strong on surface-2 | #7c6b55 | #0c100b | 3.74 | 3:1 | pass |
 | border-strong on surface-0 | #7c6b55 | #000000 | 4.09 | 3:1 | pass |
-| control-track on surface-2 | #696459 | #000000 | 3.57 | 3:1 | pass |
+| control-track on surface-2 | #696459 | #0c100b | 3.26 | 3:1 | pass |
 | control-track on surface-0 | #696459 | #000000 | 3.57 | 3:1 | pass |
 | on-selected on selected (tick, knob, pressed label) | #000000 | #b5d59b | 12.96 | 4.5:1 | pass |
 | selected on surface-0 (on/checked/current indicator) | #b5d59b | #000000 | 12.96 | 3:1 | pass |
-| selected on surface-1 (on/checked/current indicator) | #b5d59b | #000000 | 12.96 | 3:1 | pass |
-| selected on surface-2 (on/checked/current indicator) | #b5d59b | #000000 | 12.96 | 3:1 | pass |
+| selected on surface-1 (on/checked/current indicator) | #b5d59b | #060805 | 12.40 | 3:1 | pass |
+| selected on surface-2 (on/checked/current indicator) | #b5d59b | #0c100b | 11.84 | 3:1 | pass |
 | selected on surface-sunken (on/checked/current indicator) | #b5d59b | #000000 | 12.96 | 3:1 | pass |
 | unselected-border on surface-0 (off control outline) | #7c6b55 | #000000 | 4.09 | 3:1 | pass |
 | unselected-fg on surface-0 (off switch knob) | #8da083 | #000000 | 7.49 | 3:1 | pass |
-| unselected-border on surface-1 (off control outline) | #7c6b55 | #000000 | 4.09 | 3:1 | pass |
-| unselected-fg on surface-1 (off switch knob) | #8da083 | #000000 | 7.49 | 3:1 | pass |
-| unselected-border on surface-2 (off control outline) | #7c6b55 | #000000 | 4.09 | 3:1 | pass |
-| unselected-fg on surface-2 (off switch knob) | #8da083 | #000000 | 7.49 | 3:1 | pass |
+| unselected-border on surface-1 (off control outline) | #7c6b55 | #060805 | 3.92 | 3:1 | pass |
+| unselected-fg on surface-1 (off switch knob) | #8da083 | #060805 | 7.17 | 3:1 | pass |
+| unselected-border on surface-2 (off control outline) | #7c6b55 | #0c100b | 3.74 | 3:1 | pass |
+| unselected-fg on surface-2 (off switch knob) | #8da083 | #0c100b | 6.84 | 3:1 | pass |
 | text-secondary vs text-disabled (enabled vs disabled) | #acbda1 | #64735e | 2.54 | 1.5:1 | pass |
 | notify on surface-0 (unread mark) | #b5d59b | #000000 | 12.96 | 4.5:1 | pass |
 | notify-idle on surface-0 (at most: must stay quiet) | #3c4536 | #000000 | 2.10 | ≤ 3:1 | pass |
-| notify on surface-1 (unread mark) | #b5d59b | #000000 | 12.96 | 4.5:1 | pass |
-| notify-idle on surface-1 (at most: must stay quiet) | #3c4536 | #000000 | 2.10 | ≤ 3:1 | pass |
+| notify on surface-1 (unread mark) | #b5d59b | #060805 | 12.40 | 4.5:1 | pass |
+| notify-idle on surface-1 (at most: must stay quiet) | #3c4536 | #060805 | 2.01 | ≤ 3:1 | pass |
 | notify vs notify-idle (the two states never blur) | #b5d59b | #3c4536 | 6.18 | 3:1 | pass |
 | on-media on scrim-media (dark stop, over #ffffff) | #ffffff | rgba(0,0,0,.90) | 17.58 | 4.5:1 | pass |
 | syn-fg on syn-bg | #dbe5d5 | #000000 | 16.18 | 4.5:1 | pass |
@@ -607,27 +607,27 @@ tool's docstring. Every theme must pass every row of its contrast profile.
 | cat-10 on surface-0 | #d0c0a0 | #000000 | 11.73 | 3:1 | pass |
 | cat-11 on surface-0 | #b8a8d8 | #000000 | 9.63 | 3:1 | pass |
 | cat-12 on surface-0 | #f2c14e | #000000 | 12.51 | 3:1 | pass |
-| md-bold on surface-2 | #f4f9ef | #000000 | 19.64 | 7:1 | pass |
+| md-bold on surface-2 | #f4f9ef | #0c100b | 17.95 | 7:1 | pass |
 | bubble-user-text on bubble-user-bg | #e0e9d9 | #3b2f22 | 10.41 | 4.5:1 | pass |
 | bubble-assistant-text on bubble-assistant-bg | #e0e9d9 | #000000 | 16.83 | 4.5:1 | pass |
-| text-primary on success-subtle (status callout body, over surface-2) | #e0e9d9 | rgba(52,211,153,.12) | 14.56 | 4.5:1 | pass |
-| text-primary on warning-subtle (status callout body, over surface-2) | #e0e9d9 | rgba(251,191,36,.12) | 14.27 | 4.5:1 | pass |
-| text-primary on danger-subtle (status callout body, over surface-2) | #e0e9d9 | rgba(248,113,113,.12) | 14.97 | 4.5:1 | pass |
-| text-primary on info-subtle (status callout body, over surface-2) | #e0e9d9 | rgba(148,200,224,.12) | 14.36 | 4.5:1 | pass |
-| rp-speech on surface-2 (narrative text role) | #e0e9d9 | #000000 | 16.83 | 4.5:1 | pass |
-| rp-action on surface-2 (narrative text role) | #acbda1 | #000000 | 10.55 | 4.5:1 | pass |
-| rp-thought on surface-2 (narrative text role) | #d3e6bf | #000000 | 15.84 | 4.5:1 | pass |
-| rp-whisper on surface-2 (narrative text role) | #8da083 | #000000 | 7.49 | 4.5:1 | pass |
-| rp-ooc on surface-2 (narrative text role) | #7a8e72 | #000000 | 5.94 | 4.5:1 | pass |
-| rp-shout on surface-2 (narrative text role) | #ffa66e | #000000 | 10.93 | 4.5:1 | pass |
-| rp-critical on surface-2 (narrative text role) | #ff8a92 | #000000 | 9.30 | 4.5:1 | pass |
-| diff-add-text on diff-add-bg (over surface-2) | #86dfae | rgba(52,211,153,.14) | 10.93 | 4.5:1 | pass |
-| diff-remove-text on diff-remove-bg (over surface-2) | #ffa0a0 | rgba(248,113,113,.14) | 9.36 | 4.5:1 | pass |
+| text-primary on success-subtle (status callout body, over surface-2) | #e0e9d9 | rgba(52,211,153,.12) | 12.64 | 4.5:1 | pass |
+| text-primary on warning-subtle (status callout body, over surface-2) | #e0e9d9 | rgba(251,191,36,.12) | 12.33 | 4.5:1 | pass |
+| text-primary on danger-subtle (status callout body, over surface-2) | #e0e9d9 | rgba(248,113,113,.12) | 13.26 | 4.5:1 | pass |
+| text-primary on info-subtle (status callout body, over surface-2) | #e0e9d9 | rgba(148,200,224,.12) | 12.43 | 4.5:1 | pass |
+| rp-speech on surface-2 (narrative text role) | #e0e9d9 | #0c100b | 15.37 | 4.5:1 | pass |
+| rp-action on surface-2 (narrative text role) | #acbda1 | #0c100b | 9.64 | 4.5:1 | pass |
+| rp-thought on surface-2 (narrative text role) | #d3e6bf | #0c100b | 14.47 | 4.5:1 | pass |
+| rp-whisper on surface-2 (narrative text role) | #8da083 | #0c100b | 6.84 | 4.5:1 | pass |
+| rp-ooc on surface-2 (narrative text role) | #7a8e72 | #0c100b | 5.43 | 4.5:1 | pass |
+| rp-shout on surface-2 (narrative text role) | #ffa66e | #0c100b | 9.99 | 4.5:1 | pass |
+| rp-critical on surface-2 (narrative text role) | #ff8a92 | #0c100b | 8.50 | 4.5:1 | pass |
+| diff-add-text on diff-add-bg (over surface-2) | #86dfae | rgba(52,211,153,.14) | 9.47 | 4.5:1 | pass |
+| diff-remove-text on diff-remove-bg (over surface-2) | #ffa0a0 | rgba(248,113,113,.14) | 8.23 | 4.5:1 | pass |
 | chart-axis on surface-0 (graphic) | #62745a | #000000 | 4.17 | 3:1 | pass |
-| seq-5 vs seq-1 (ramp ends apart) | #b5d59b | rgba(36.2000,42.6000,31.0000,1.0000) | 9.03 | 3:1 | pass |
-| seq-5 on surface-2 (graphic) | #b5d59b | #000000 | 12.96 | 3:1 | pass |
-| div-1 on surface-2 (graphic) | #ff8a80 | #000000 | 9.20 | 3:1 | pass |
-| div-5 on surface-2 (graphic) | #5fd3a8 | #000000 | 11.37 | 3:1 | pass |
+| seq-5 vs seq-1 (ramp ends apart) | #b5d59b | rgba(45.8000,55.4000,39.8000,1.0000) | 7.62 | 3:1 | pass |
+| seq-5 on surface-2 (graphic) | #b5d59b | #0c100b | 11.84 | 3:1 | pass |
+| div-1 on surface-2 (graphic) | #ff8a80 | #0c100b | 8.40 | 3:1 | pass |
+| div-5 on surface-2 (graphic) | #5fd3a8 | #0c100b | 10.39 | 3:1 | pass |
 | canvas-handle on canvas-mask (graphic, over surface-0) | #b5d59b | rgba(0,0,0,.76) | 12.96 | 3:1 | pass |
 | canvas-outline on canvas-mask (graphic, over surface-0) | #f4f9ef | rgba(0,0,0,.76) | 19.64 | 3:1 | pass |
 | bubble-user-bg vs bubble-assistant-bg | #3b2f22 | #000000 | 1.62 | 1.3:1 | pass |
@@ -2132,7 +2132,7 @@ pass: no colour token is translucent (exempt: `canvas-guide`, `canvas-mask`, `sc
 
 pass: no token carries any blue.
 
-Tokens that light the green channel (105), the theme's non-red elements: `--accent-2`, `--accent-2-subtle`, `--accent-hover`, `--bubble-assistant-text`, `--bubble-user-text`, `--cat-10`, `--cat-11`, `--cat-12`, `--cat-2`, `--cat-3`, `--cat-4`, `--cat-5`, `--cat-6`, `--cat-7`, `--cat-8`, `--code-header-bg`, `--code-stroke`, `--cta-gradient`, `--cta-hover`, `--danger`, `--danger-border`, `--danger-hover`, `--danger-subtle`, `--danger-text`, `--diff-add-bg`, `--diff-add-text`, `--diff-remove-text`, `--div-2`, `--div-4`, `--focus-ring`, `--heartbeat-hover`, `--heartbeat-text`, `--highlight`, `--highlight-subtle`, `--idle`, `--idle-border`, `--idle-hover`, `--idle-subtle`, `--idle-text`, `--info`, `--info-border`, `--info-hover`, `--info-subtle`, `--info-text`, `--live`, `--live-border`, `--live-hover`, `--live-subtle`, `--live-text`, `--mark-bg`, `--md-bold`, `--md-bolditalic`, `--md-bolditalic-glow`, `--md-italic`, `--notify`, `--offline-text`, `--on-media`, `--on-media-muted`, `--on-offline`, `--quote-bar`, `--rp-action`, `--rp-critical`, `--rp-critical-glow`, `--rp-ooc`, `--rp-shout`, `--rp-shout-glow`, `--rp-speech`, `--rp-thought`, `--rp-whisper`, `--selection-text`, `--seq-1`, `--seq-2`, `--seq-3`, `--seq-4`, `--success`, `--success-border`, `--success-hover`, `--success-subtle`, `--success-text`, `--syn-addition`, `--syn-attr`, `--syn-builtin`, `--syn-comment`, `--syn-fg`, `--syn-function`, `--syn-keyword`, `--syn-literal`, `--syn-number`, `--syn-operator`, `--syn-string`, `--syn-tag`, `--syn-title`, `--syn-type`, `--syn-variable`, `--text-disabled`, `--text-link`, `--text-link-hover`, `--text-primary`, `--text-secondary`, `--text-tertiary`, `--warning`, `--warning-border`, `--warning-hover`, `--warning-subtle`, `--warning-text`
+Tokens that light the green channel (108), the theme's non-red elements: `--accent-2`, `--accent-2-subtle`, `--accent-hover`, `--bubble-assistant-text`, `--bubble-user-text`, `--cat-10`, `--cat-11`, `--cat-12`, `--cat-2`, `--cat-3`, `--cat-4`, `--cat-5`, `--cat-6`, `--cat-7`, `--cat-8`, `--code-header-bg`, `--code-stroke`, `--cta-gradient`, `--cta-hover`, `--danger`, `--danger-border`, `--danger-hover`, `--danger-subtle`, `--danger-text`, `--diff-add-bg`, `--diff-add-text`, `--diff-remove-text`, `--div-2`, `--div-4`, `--focus-ring`, `--heartbeat-hover`, `--heartbeat-text`, `--highlight`, `--highlight-subtle`, `--idle`, `--idle-border`, `--idle-hover`, `--idle-subtle`, `--idle-text`, `--info`, `--info-border`, `--info-hover`, `--info-subtle`, `--info-text`, `--live`, `--live-border`, `--live-hover`, `--live-subtle`, `--live-text`, `--mark-bg`, `--md-bold`, `--md-bolditalic`, `--md-bolditalic-glow`, `--md-italic`, `--notify`, `--offline-text`, `--on-media`, `--on-media-muted`, `--on-offline`, `--quote-bar`, `--rp-action`, `--rp-critical`, `--rp-critical-glow`, `--rp-ooc`, `--rp-shout`, `--rp-shout-glow`, `--rp-speech`, `--rp-thought`, `--rp-whisper`, `--selection-text`, `--seq-1`, `--seq-2`, `--seq-3`, `--seq-4`, `--success`, `--success-border`, `--success-hover`, `--success-subtle`, `--success-text`, `--syn-addition`, `--syn-attr`, `--syn-builtin`, `--syn-comment`, `--syn-fg`, `--syn-function`, `--syn-keyword`, `--syn-literal`, `--syn-number`, `--syn-operator`, `--syn-string`, `--syn-tag`, `--syn-title`, `--syn-type`, `--syn-variable`, `--text-disabled`, `--text-link`, `--text-link-hover`, `--text-primary`, `--text-secondary`, `--text-tertiary`, `--warning`, `--warning-border`, `--warning-hover`, `--warning-subtle`, `--warning-text`, `--wash-1`, `--wash-2`, `--wash-3`
 
 ## Summary
 

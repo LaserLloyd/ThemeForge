@@ -169,7 +169,7 @@
   // 12. Existing color-scheme meta is kept in step.
   preset({ t11: 'daylight' });
   const f11 = await frame({ attrs: attrsFor('t11'), head: '<meta name="color-scheme" content="dark">' });
-  check('color-scheme meta updated', metaOf(f11, 'color-scheme'), 'light');
+  check('color-scheme meta updated (only light: no forced dark mode)', metaOf(f11, 'color-scheme'), 'only light');
 
   // 13. Tokens resolve from the stylesheets.
   preset({ t12: 'paper' });
@@ -968,6 +968,185 @@
     check('sort: the button is at least a 24px target tall', [bs, bu, bn].map((b) => rect(b).height >= 24), [true, true, true]);
     check('sort: the target does not make the header row taller than plain headers',
           Math.abs(rect(hp).height - rect(d.getElementById('hq')).height) < 1, true);
+  }
+
+  // 43m. 2.1: menus, toasts, dialogs and the other 2.1 parts (each fails on 2.0).
+  {
+    const ICON = (name) => `<svg class="ui-icon" aria-hidden="true"><use href="#${name}"/></svg>`;
+    const f = await comp(
+      '<div style="padding:120px 200px">' +
+      '<button class="ui-btn" id="mb" popovertarget="mm">Actions</button>' +
+      '<div class="ui-menu" id="mm" popover><button class="ui-menu__item" id="m1">Rename</button>' +
+      '<button class="ui-menu__item" id="m2" disabled>Move</button><button class="ui-menu__item" id="m3">Share</button>' +
+      '<button class="ui-menu__item" id="m4">Delete</button></div>' +
+      '<button class="ui-btn" id="hb" hidden>hidden</button>' +
+      '<span class="ui-chip">tag<button class="ui-chip__remove" id="cr" aria-label="Remove tag"></button></span>' +
+      '<label class="ui-check"><input type="checkbox" role="switch" class="ui-switch" id="sw"> On</label>' +
+      '<input type="checkbox" class="ui-checkbox" id="cb" aria-label="c">' +
+      '<span class="ui-avatar" id="ap">JL</span><span class="ui-avatar ui-avatar--assistant" id="aa">AI</span>' +
+      `<p id="ic">${ICON('arrow-right')}${ICON('check')}</p>` +
+      '<button class="ui-btn" id="tb" data-ui-tooltip="Copy link">t</button>' +
+      '<div class="ui-toolbar" role="toolbar" aria-label="t" data-ui-roving id="tl"><button id="r1">a</button><button id="r2">b</button><button id="r3">c</button></div>' +
+      '<div class="ui-search"><input class="ui-input" type="search" id="sq" placeholder="Search" aria-label="s" value="abc"><button class="ui-search__clear" type="button" id="sc"></button></div>' +
+      '<textarea class="ui-composer__input" id="ta" rows="1" aria-label="m"></textarea>' +
+      '<dialog class="ui-dialog ui-dialog--center" id="dd"><div class="ui-dialog__header"><h2 class="ui-dialog__title">T</h2><button class="ui-dialog__close" id="dc"></button></div></dialog>' +
+      '</div>');
+    const w = f.contentWindow, d = f.contentDocument, U = w.UIComponents;
+    const cs = (n) => w.getComputedStyle(n);
+    const $ = (id) => d.getElementById(id);
+
+    // Menus open next to their button and take the keyboard.
+    $('mb').focus();
+    $('mb').click();
+    await tick(30);
+    const mr = rect($('mm')), br = rect($('mb'));
+    check('menu: opens below its button, lined up with its start edge',
+          [mr.top >= br.bottom - 1 && mr.top <= br.bottom + 12, Math.abs(mr.left - br.left) <= 2], [true, true]);
+    check('menu: focus moves to the first item', d.activeElement && d.activeElement.id, 'm1');
+    const key = (k) => d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    key('ArrowDown');
+    check('menu: ArrowDown skips a disabled item', d.activeElement.id, 'm3');
+    key('End');
+    check('menu: End goes to the last item', d.activeElement.id, 'm4');
+    key('ArrowDown');
+    check('menu: ArrowDown wraps to the first', d.activeElement.id, 'm1');
+    key('s');
+    check('menu: a typed letter moves to the next item starting with it', d.activeElement.id, 'm3');
+    $('m3').click();
+    await tick(30);
+    check('menu: choosing an item closes the menu and focus goes back to the button',
+          [$('mm').matches(':popover-open'), d.activeElement && d.activeElement.id], [false, 'mb']);
+
+    // [hidden] beats a component's own display.
+    check('[hidden] hides a .ui-btn', cs($('hb')).display, 'none');
+
+    // Targets and controls.
+    check('chip remove is a 24px target', [rect($('cr')).width, rect($('cr')).height], [24, 24]);
+    check('switch is 44 by 24, checkbox 20', [rect($('sw')).width, rect($('sw')).height, rect($('cb')).width], [44, 24, 20]);
+    check('avatars: a person is round, an assistant a rounded square',
+          [cs($('ap')).borderTopLeftRadius, cs($('aa')).borderTopLeftRadius], ['50%', '30%']);
+
+    // Pointing icons stay as drawn left to right.
+    check('ltr: icons are not mirrored', [...d.querySelectorAll('#ic svg')].map((n) => cs(n).transform), ['none', 'none']);
+
+    // Tooltips: Esc hides, leaving brings it back.
+    $('tb').focus();
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    check('tooltip: Esc hides it', $('tb').hasAttribute('data-ui-tooltip-hidden'), true);
+    $('tb').dispatchEvent(new w.FocusEvent('focusout'));  // a frame without focus fires no blur of its own
+    check('tooltip: moving focus away clears the Esc', $('tb').hasAttribute('data-ui-tooltip-hidden'), false);
+
+    // Roving focus.
+    check('roving: one tab stop', ['r1', 'r2', 'r3'].map((id) => $(id).tabIndex), [0, -1, -1]);
+    $('r1').focus();
+    key('ArrowRight');
+    check('roving: ArrowRight moves focus and the tab stop', [d.activeElement.id, ['r1', 'r2', 'r3'].map((id) => $(id).tabIndex)], ['r2', [-1, 0, -1]]);
+    key('Home');
+    check('roving: Home goes to the first', d.activeElement.id, 'r1');
+
+    // Search clear.
+    check('search: the clear button is named', $('sc').getAttribute('aria-label'), 'Clear');
+    $('sc').click();
+    check('search: clear empties the field and focuses it', [$('sq').value, d.activeElement.id], ['', 'sq']);
+    check('search: the clear button hides when empty', cs($('sc')).display, 'none');
+
+    // Composer field grows with its text.
+    const h1 = rect($('ta')).height;
+    $('ta').value = 'one\ntwo\nthree\nfour';
+    $('ta').dispatchEvent(new w.Event('input', { bubbles: true }));
+    await tick(30);
+    check('composer: the field grows with its text', rect($('ta')).height > h1 * 1.8, true);
+
+    // Dialog close part.
+    check('dialog: the close button is named from the table', $('dc').getAttribute('aria-label'), 'Close');
+    $('dd').showModal();
+    $('dc').click();
+    await tick(30);
+    check('dialog: the close button closes it', $('dd').open, false);
+
+    // Toasts: top layer over a modal, close and action buttons, log, pause.
+    const seen = [];
+    d.addEventListener('ui-toast', (e) => seen.push(e.detail.message));
+    U.confirm({ title: 'Sure?', message: 'Really.' });
+    await tick(30);
+    const t1 = U.toast('Saved', { kind: 'success', timeout: 0 });
+    await tick(30);
+    const tr = rect(t1);
+    const hit = d.elementFromPoint(tr.left + tr.width / 2, tr.top + tr.height / 2);
+    check('toast: shows above an open modal dialog (top layer) and can be clicked', !!(hit && t1.contains(hit)), true);
+    const x = t1.querySelector('.ui-toast__close');
+    check('toast: has a named close button and an icon for its kind', [x && x.getAttribute('aria-label'), !!t1.querySelector('svg.ui-icon')], ['Dismiss', true]);
+    if (x) x.click();
+    await tick(30);
+    check('toast: close removes it', t1.isConnected, false);
+    // The close event's own move is not observable under the runner's virtual time, so this
+    // checks the next toast: it must not land in the dialog that has closed.
+    d.querySelector('dialog.ui-dialog:not(#dd)')?.close();
+    const t4 = U.toast('After', { timeout: 0 });
+    check('toast: after the dialog closes, toasts are outside it', [t4.isConnected, !!t4.closest('dialog')], [true, false]);
+    if (U.dismissToast) U.dismissToast(t4); else t4.remove();
+    let undone = 0;
+    const t2 = U.toast('Deleted', { action: { label: 'Undo', onClick: () => { undone++; } } });
+    t2.querySelector('.ui-toast__action')?.click();
+    await tick(30);
+    check('toast: the action runs and closes the toast', [undone, t2.isConnected], [1, false]);
+    const t3 = U.toast('Hold me', { timeout: 120 });
+    t3.dispatchEvent(new w.PointerEvent('pointerenter'));
+    await tick(300);
+    check('toast: waits while the pointer is on it', t3.isConnected, true);
+    if (U.dismissToast) U.dismissToast(t3); else t3.remove();
+    await tick(30);
+    check('toast: log and event keep every toast', [U.toastLog ? U.toastLog().map((e) => e.message) : null, seen], [['Saved', 'After', 'Deleted', 'Hold me'], ['Saved', 'After', 'Deleted', 'Hold me']]);
+  }
+
+  // 43n. 2.1: right-to-left icons, phone sheet, density, motion and colour.
+  {
+    const f = await comp(`<p id="ic"><svg class="ui-icon" aria-hidden="true"><use href="#arrow-right"/></svg>` +
+      `<svg class="ui-icon" aria-hidden="true"><use href="#check"/></svg>` +
+      `<svg class="ui-icon ui-icon--no-mirror" aria-hidden="true"><use href="#send"/></svg></p>`,
+      { head: '<script>document.documentElement.dir = "rtl"<\/script>' });
+    const w = f.contentWindow, d = f.contentDocument;
+    check('rtl: a pointing icon mirrors, others and --no-mirror stay',
+          [...d.querySelectorAll('#ic svg')].map((n) => w.getComputedStyle(n).transform), ['matrix(-1, 0, 0, 1, 0, 0)', 'none', 'none']);
+  }
+  {
+    const f = await comp('<div class="ui-app"><header class="ui-app__header">h</header><main class="ui-app__main"><button class="ui-btn" id="db">b</button></main></div>');
+    f.style.width = '400px';
+    await tick(30);
+    const w = f.contentWindow, d = f.contentDocument, U = w.UIComponents, root = d.documentElement;
+    U.confirm({ title: 'Sheet?', message: 'On a phone.' });
+    await tick(30);
+    const dl = d.querySelector('dialog.ui-dialog');
+    const r = rect(dl);
+    check('phone: a dialog is a bottom sheet (full width, on the bottom edge)',
+          [Math.round(r.width), Math.round(r.bottom)], [w.innerWidth, w.innerHeight]);
+    dl.close();
+    check('app shell: the sticky header becomes the scroll padding', w.getComputedStyle(root).scrollPaddingTop, '56px');
+    check('density: comfortable by default (40px controls)', rect(d.getElementById('db')).height, 40);
+    root.setAttribute('data-density', 'compact');
+    check('density: compact gives the 2.0 sizes (36px)', rect(d.getElementById('db')).height, 36);
+    root.setAttribute('data-motion', 'reduce');
+    check('motion: data-motion="reduce" zeroes the durations',
+          ['--dur-base', '--dur-slow', '--motion-shift'].map((n) => w.getComputedStyle(root).getPropertyValue(n).trim()), ['0ms', '0ms', '0']);
+    root.style.setProperty('--t-oklch', 'oklch(0.7 0.1 200)');
+    check('UITheme.color converts any colour syntax to rgb()', /^rgb\(\d+, \d+, \d+\)$/.test(w.UITheme.color('t-oklch')), true);
+    w.UITheme.set('paper');
+    check('light theme: color-scheme keeps forced dark modes off ("only")', w.getComputedStyle(root).colorScheme.split(' ').sort(), ['light', 'only']);
+  }
+
+  // 43o. ui-layered.css: any unlayered app rule wins; the classic files keep the 2.0 order.
+  {
+    const app = '<style>button { background-color: rgb(1, 2, 3); }</style>';
+    const LAYERED = new URL('../ui-theme/ui-layered.css', location.href).href;
+    preset({ t43: null });
+    const fl = await frame({ attrs: attrsFor('t43'), head: `<link rel="stylesheet" href="${LAYERED}">${app}`, probe: '<button class="ui-btn" id="lb">x</button>' });
+    await tick(30);
+    const wl = fl.contentWindow, dl = fl.contentDocument;
+    check('layered: an app element rule beats .ui-btn', wl.getComputedStyle(dl.getElementById('lb')).backgroundColor, 'rgb(1, 2, 3)');
+    check('layered: the theme still applies (tokens resolve)', wl.getComputedStyle(dl.body).backgroundColor !== 'rgba(0, 0, 0, 0)', true);
+    const fc = await comp(app + '<button class="ui-btn" id="cb2">x</button>');
+    check('classic files: .ui-btn still beats an app element rule (no change for 2.0 apps)',
+          fc.contentWindow.getComputedStyle(fc.contentDocument.getElementById('cb2')).backgroundColor !== 'rgb(1, 2, 3)', true);
   }
 
   // Report.

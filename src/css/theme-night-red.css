@@ -69,6 +69,8 @@
 
 [data-palette="night-red"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 8px; --radius-container: 12px; --radius-sheet: 18px;
 
   --surface-void:    #000000;
   --surface-0:       #000000;

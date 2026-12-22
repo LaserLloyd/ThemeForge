@@ -4,15 +4,17 @@
 
 [data-palette="glacier"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 14px; --radius-container: 22px; --radius-sheet: 28px;
 
   --surface-void:    #000000;
   --surface-0:       #000000;
-  --surface-1:       #060b0f;
-  --surface-2:       #0d161c;
-  --surface-3:       #121c23;
-  --surface-4:       #172228;
+  --surface-1:       #070d11;
+  --surface-2:       #0f1a21;
+  --surface-3:       #152129;
+  --surface-4:       #1a2830;
   --surface-sunken:  #030608;
-  --surface-overlay: #0d161c;  /* D — opaque: glass bands on true black */
+  --surface-overlay: #0f1a21;  /* D — opaque: glass bands on true black */
   --glass-1:         #0d161c;  /* D */
   --glass-2:         #121c23;  /* D */
   --glass-3:         #060b0f;  /* D */

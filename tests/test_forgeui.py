@@ -100,6 +100,13 @@ class PackageTests(Base):
         self.assertEqual([("ui-theme-base.css" in l, "ui-theme.css" in l) for l in lines[1:]],
                          [(True, False), (False, True)])
 
+    def test_head_html_layered_loads_one_stylesheet_before_the_app(self):
+        head = forgeui.head_html(themes=["glacier"], layered=True, components=True, app_css=["/app.css"],
+                                 version_query=False)
+        lines = head.strip().splitlines()
+        self.assertEqual([re.search(r'(?:src|href)="([^"]+)"', l).group(1) for l in lines],
+                         ["/theme/ui-theme.js", "/theme/ui-layered.css", "/app.css", "/theme/ui-components.js"])
+
     def test_head_html_versions_urls_by_content_hash(self):
         head = forgeui.head_html()
         want = json.loads((BUNDLE / "files.json").read_text(encoding="utf-8"))["files"]["ui-theme.css"][:10]

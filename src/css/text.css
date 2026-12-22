@@ -43,6 +43,8 @@
 .ui-markdown pre, .ui-markdown blockquote, .ui-markdown table, .ui-markdown figure {
   margin: 0 0 .8em;
 }
+/* Fewer one-word last lines in prose; browsers without it wrap as before. */
+.ui-markdown p, .ui-markdown li { text-wrap: pretty; }
 
 .ui-markdown h1, .ui-markdown h2, .ui-markdown h3,
 .ui-markdown h4, .ui-markdown h5, .ui-markdown h6 {

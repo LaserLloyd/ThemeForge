@@ -5,15 +5,17 @@
 
 [data-palette="midnight-gold"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 8px; --radius-container: 14px; --radius-sheet: 22px;
 
   --surface-void:    #000000;
   --surface-0:       #000000;
-  --surface-1:       #060504;
-  --surface-2:       #0d0a06;
-  --surface-3:       #120e08;
-  --surface-4:       #171209;
+  --surface-1:       #0a0806;
+  --surface-2:       #120f09;
+  --surface-3:       #19140c;
+  --surface-4:       #1f190f;
   --surface-sunken:  #030201;
-  --surface-overlay: #0d0a06;   /* D — opaque: glass bands on true black */
+  --surface-overlay: #120f09;   /* D — opaque: glass bands on true black */
   --glass-1:         #0d0a06;   /* D */
   --glass-2:         #120e08;   /* D */
   --glass-3:         #060504;   /* D */
@@ -23,7 +25,7 @@
   --text-primary:    #f1e6cf;
   --text-secondary:  #b7a883;
   --text-tertiary:   #96896a;
-  --text-disabled:   #6b6250;  /* D */
+  --text-disabled:   #756b57;  /* D */
   --text-inverse:    #000000;  /* D */
   --text-link:       #e3bf5a;
   --text-link-hover: #f2d585;  /* D */
@@ -156,6 +158,6 @@
      3:1 from its neighbouring surface while still reading as subtle elevation,
      so the slider track / toggle off-track role gets its own token.
      3.06:1 on surface-2, 3.25:1 on surface-0. */
-  --control-track: #615e58;
+  --control-track: #69665f;
 
 }

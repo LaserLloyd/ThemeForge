@@ -315,6 +315,26 @@
      so the slider track / toggle off-track role gets its own token.
      3.06:1 on surface-2, 3.59:1 on surface-0. */
   --control-track: #696981;
+
+  /* ---- Surface roles ----
+     What a surface is for, the same in dark and light themes. In a dark theme
+     a raised surface is lighter than the page; in a light one it is white on
+     a tinted page, so the light themes point these at other steps. Apps that
+     kept their own light-ground ladder can alias these instead. */
+  --surface-raised:  var(--surface-3);
+  --surface-hover:   var(--surface-4);
+  --surface-input:   var(--surface-sunken);
+  --surface-sidebar: var(--surface-void);
+
+  /* ---- Washes and state layers ----
+     Neutral washes mixed from the text colour, so they are white on dark
+     grounds, black on light ones and red in Night Red (no blue added).
+     --state-layer is the colour a hover or press lays over a control, at
+     the strengths in the geometry block (--state-hover, --state-pressed). */
+  --wash-1: color-mix(in srgb, var(--text-primary) 3%, transparent);
+  --wash-2: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  --wash-3: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --state-layer: var(--text-primary);
 }
 
 /* ==========================================================================
@@ -339,16 +359,48 @@
   --stroke-hairline: 1px;
   --stroke-default:  1px;
 
-  --control-h-sm: 28px;
-  --control-h-md: 36px;
-  --control-h-lg: 44px;
-  --touch-target: 44px;
+  /* Shape roles: radii by role. Controls (buttons, fields, menu items), containers (cards,
+     menus, tables) and sheets (dialogs, drawers). A theme sets these to give
+     itself a shape character. Nesting rule: an element inside a container
+     with padding p takes max(radius-container - p, radius-xs). */
+  --radius-control:   10px;
+  --radius-container: 16px;
+  --radius-sheet:     24px;
+  /* Avatar corner radius by what the avatar stands for, so people and
+     assistants differ by shape as well as colour. */
+  --avatar-shape-person:    50%;
+  --avatar-shape-assistant: 30%;
 
+  /* Control heights: the comfortable density. data-density="compact" on any
+     element restores the 2.0 heights (28/36/44) inside it; a coarse pointer
+     (touch) raises them to 36/44/52 unless the page is compact. --target-min
+     is the smallest hit area a component draws (24px, 44px on touch). */
+  --control-h-sm: 32px;
+  --control-h-md: 40px;
+  --control-h-lg: 48px;
+  --touch-target: 44px;
+  --target-min:   24px;
+
+  /* Shell */
   --sidebar-w:   320px;
   --header-h:    56px;
   --rail-w:      72px;
   --bar-h:       60px;
   --content-max: 1200px;
+  /* Panes of a list-and-detail layout, the composer's resting height, and the
+     strips sticky chrome covers at the top and bottom of the page (the app
+     shell sets the top one), which scroll-padding keeps focus out of. */
+  --pane-list-w:      320px;
+  --pane-side-w:      360px;
+  --composer-h:       64px;
+  --scroll-pad-top:    0px;
+  --scroll-pad-bottom: 0px;
+
+  /* State layers: how much of --state-layer a hover, press or drag lays over
+     a control, as a color-mix() percentage. */
+  --state-hover:   8%;
+  --state-pressed: 12%;
+  --state-dragged: 16%;
 
   /* Icons: the stroke of ui-theme/icons.svg, in units of its 24px grid (2 = 1/12
      of the icon's size). A theme may change it; the high-contrast pair draws heavier. */
@@ -358,21 +410,34 @@
   --slider-track-h: 4px;
   --slider-thumb-d: 16px;
   --slider-color:   var(--accent);
-  --toggle-w:       40px;
-  --toggle-h:       22px;
+  --toggle-w:       44px;
+  --toggle-h:       24px;
   --chip-color:     var(--accent);
 
-  /* Type scale */
-  --fs-micro:   11px;
-  --fs-xs:      12px;
-  --fs-sm:      13px;
-  --fs-base:    15px;
-  --fs-md:      17px;
-  --fs-lg:      20px;
-  --fs-xl:      24px;
-  --fs-2xl:     30px;
-  --fs-3xl:     38px;
-  --fs-display: 52px;
+  /* Type scale. rem, so a reader's own text size setting scales the whole UI
+     (16px at the browser default: 0.9375rem is 15px). */
+  --fs-micro:   0.6875rem;
+  --fs-xs:      0.75rem;
+  --fs-sm:      0.8125rem;
+  --fs-base:    0.9375rem;
+  --fs-md:      1.0625rem;
+  --fs-lg:      1.25rem;
+  --fs-xl:      1.5rem;
+  --fs-2xl:     1.875rem;
+  --fs-3xl:     2.375rem;
+  --fs-display: 3.25rem;
+  /* --fs-control is control text (buttons, fields, menu items); --fs-label
+     is a form label. */
+  --fs-control: 0.875rem;
+  --fs-label:   0.8125rem;
+  /* --step-*: fluid steps for content. They grow a little with the viewport between
+     a phone and a desktop, never below their rem floor, so 200% text still
+     doubles them. step-0 is body text. */
+  --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-0:  clamp(0.9375rem, 0.9rem + 0.18vw, 1.0625rem);
+  --step-1:  clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --step-2:  clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
+  --step-3:  clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem);
 
   --fw-regular:  400;
   --fw-medium:   500;
@@ -387,20 +452,33 @@
   --ls-tight: -0.02em;
   --ls-snug:  -0.01em;
   --ls-base:  0;
-  --ls-label: 0.18em;
+  --ls-label: 0.08em;
   --ls-mono:  0.01em;
+  /* Word spacing for body text: normal; the reading-comfort setting widens it. */
+  --ws-base:  normal;
 
-  /* Motion */
-  --ease-standard: cubic-bezier(.4,0,.2,1);
-  --ease-out:      cubic-bezier(.22,1,.36,1);
-  --ease-in:       cubic-bezier(.4,0,1,1);
-  --ease-spring:   cubic-bezier(.34,1.56,.64,1);
+  /* Motion. Two families: effects (opacity, colour; never overshoot) use
+     --ease-standard and the durations; spatial motion (position, size) may
+     use --ease-spring-spatial, a damped spring with about 1.5% overshoot,
+     written as linear() and best at --dur-slow or longer. Exits are shorter
+     than entrances (--dur-exit) and accelerate out (--ease-exit). Under
+     reduced motion every duration is 0 and --motion-shift (the distance an
+     entrance travels, as a multiplier) is 0, so state still changes, at once. */
+  --ease-standard:   cubic-bezier(.4,0,.2,1);
+  --ease-out:        cubic-bezier(.22,1,.36,1);
+  --ease-in:         cubic-bezier(.4,0,1,1);
+  --ease-spring:     cubic-bezier(.34,1.56,.64,1);
+  --ease-emphasized: cubic-bezier(.2,0,0,1);
+  --ease-exit:       cubic-bezier(.3,0,.8,.15);
+  --ease-spring-spatial: linear(0, 0.047, 0.157, 0.294, 0.435, 0.566, 0.681, 0.775, 0.85, 0.906, 0.947, 0.976, 0.995, 1.006, 1.012, 1.015, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1);
 
   --dur-instant:    80ms;
   --dur-fast:       120ms;
   --dur-base:       200ms;
   --dur-slow:       320ms;
   --dur-deliberate: 520ms;
+  --dur-exit:       150ms;
+  --motion-shift:   1;
 
   /* Layers: fixed; themes and apps never change these. */
   --z-base:     1;
@@ -410,8 +488,10 @@
   --z-nav:      200;
   --z-tooltip:  200;
   --z-drawer:   500;
+  --z-window:   700;   /* floating tool windows, above drawers, below modals */
   --z-modal:    1000;
   --z-lightbox: 2000;
+  --z-screen:   5000;  /* a full-screen veil (lock screen, boot cover); toasts stay above */
   --z-popover:  9000;
   --z-toast:    9999;
   --z-menu:     100002;
@@ -423,7 +503,12 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  /* Sticky chrome never hides the focused element (WCAG 2.4.11): scrolling
+     into view stops short of the strips the app shell says are covered. */
+  scroll-padding-block: var(--scroll-pad-top) var(--scroll-pad-bottom);
+}
 
 body {
   margin: 0;
@@ -434,6 +519,7 @@ body {
   font-weight: var(--fw-regular);
   line-height: var(--lh-base);
   letter-spacing: var(--ls-base);
+  word-spacing: var(--ws-base);
   font-feature-settings: "cv05" 1, "cv11" 1, "ss01" 1;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -454,6 +540,7 @@ h1, h2, h3, h4 {
   line-height: var(--lh-tight);
   letter-spacing: var(--ls-tight);
   margin: 0;
+  text-wrap: balance;
 }
 
 a { color: var(--text-link); text-decoration-color: color-mix(in srgb, var(--text-link) 45%, transparent); text-underline-offset: 2px; }
@@ -508,11 +595,11 @@ input[type="range"] { accent-color: var(--slider-color); }
 progress { accent-color: var(--accent); }
 
 /* ---- Keyframes — theme-neutral names ---- */
-@keyframes ui-fade-up    { from { opacity:0; transform: translateY(8px);  } to { opacity:1; transform:none; } }
-@keyframes ui-message-in { from { opacity:0; transform: translateY(10px) scale(.995); } to { opacity:1; transform:none; } }
-@keyframes ui-modal-in   { from { opacity:0; transform: translateY(12px) scale(.97); } to { opacity:1; transform:none; } }
+@keyframes ui-fade-up    { from { opacity:0; transform: translateY(calc(8px * var(--motion-shift, 1))); } to { opacity:1; transform:none; } }
+@keyframes ui-message-in { from { opacity:0; transform: translateY(calc(10px * var(--motion-shift, 1))); } to { opacity:1; transform:none; } }
+@keyframes ui-modal-in   { from { opacity:0; transform: translateY(calc(12px * var(--motion-shift, 1))) scale(calc(1 - .03 * var(--motion-shift, 1))); } to { opacity:1; transform:none; } }
 @keyframes ui-overlay-in { from { opacity:0; } to { opacity:1; } }
-@keyframes ui-toast-in   { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform:none; } }
+@keyframes ui-toast-in   { from { opacity:0; transform: translateY(calc(14px * var(--motion-shift, 1))); } to { opacity:1; transform:none; } }
 @keyframes ui-menu-in    { from { opacity:0; transform: translateY(-4px) scale(.98); } to { opacity:1; transform:none; } }
 @keyframes ui-menu-out   { from { opacity:1; transform:none; } to { opacity:0; transform: translateY(-4px) scale(.98); } }
 @keyframes ui-badge-pop  { 0% { transform: scale(.6); opacity:0; } 60% { transform: scale(1.12); } 100% { transform:none; opacity:1; } }
@@ -521,14 +608,18 @@ progress { accent-color: var(--accent); }
 @keyframes ui-typing     { 0%,60%,100% { transform: translateY(0); opacity:.45; } 30% { transform: translateY(-4px); opacity:1; } }
 @keyframes ui-spin       { to { transform: rotate(360deg); } }
 @keyframes ui-shimmer    { from { background-position: -140% 0; } to { background-position: 240% 0; } }
+@keyframes ui-shimmer-rtl { from { background-position: 240% 0; } to { background-position: -140% 0; } }
 @keyframes ui-highlight  { 0% { background: var(--accent-subtle); } 100% { background: transparent; } }
 @keyframes ui-send-stop  { 0%,100% { box-shadow: 0 0 0 0 var(--danger-subtle); } 50% { box-shadow: 0 0 0 5px transparent; } }
 
 /* ---- Reduced motion ----
-   Stops: every loop (pulse, breathe, typing, spin, shimmer, send-stop),
-   ambient theme backgrounds, and card-lift transforms.
-   Becomes instant: enter animations (fade-up, message-in, modal-in,
-   overlay-in, toast-in, menu-in/out) and all transitions. */
+   Under the system setting, or html[data-motion="reduce"] (an app's own
+   switch for people whose system setting is off):
+   the motion tokens go to 0 (in ui-theme.css, below the themes), so the
+   components change state at once; and, as a safety net for animations that
+   do not read the tokens, every loop stops (pulse, breathe, typing, spin,
+   shimmer, send-stop), ambient backgrounds stop, and every animation and
+   transition finishes at once. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 1ms !important;
@@ -539,6 +630,14 @@ progress { accent-color: var(--accent); }
   .ambient, .ambient::before, .ambient::after { animation: none !important; opacity: .5; }
   .skeleton { background-image: none !important; }
 }
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion="reduce"] :is(.ambient, .ambient::before, .ambient::after) { animation: none !important; opacity: .5; }
+html[data-motion="reduce"] .skeleton { background-image: none !important; }
 
 /* ---- Locale overrides — apply to every theme ---- */
 :lang(ja), :lang(zh) {
@@ -562,8 +661,9 @@ progress { accent-color: var(--accent); }
 
 /* ---- More contrast — every theme ----
    When the system asks for more contrast, lines take the control-edge
-   strength and the quietest text tier steps up to the secondary one. Placed
-   after every theme block, so it wins over them. */
+   strength, the quietest text tier steps up to the secondary one, the focus
+   ring is 3px and glass turns opaque. Placed after every theme block, so it
+   wins over them. */
 @media (prefers-contrast: more) {
   :root, [data-palette] {
     --border-subtle: var(--border-strong);
@@ -572,7 +672,78 @@ progress { accent-color: var(--accent); }
     --glass-stroke: var(--border-strong);
     --text-tertiary: var(--text-secondary);
     --icon-stroke: 2.5;
+    --focus-ring-width: 3px;
+    --glass-1: var(--surface-2);
+    --glass-2: var(--surface-2);
+    --glass-3: var(--surface-1);
+    --backdrop-blur: 0px;
   }
+}
+
+/* ---- Reduced transparency — every theme ----
+   Glass becomes the opaque surface under it: from the system setting where
+   the browser reports one, or from html[data-transparency="reduce"], the
+   app's own switch (most browsers do not report the setting yet). */
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-palette] {
+    --glass-1: var(--surface-2);
+    --glass-2: var(--surface-2);
+    --glass-3: var(--surface-1);
+    --backdrop-blur: 0px;
+  }
+}
+html[data-transparency="reduce"], html[data-transparency="reduce"] [data-palette] {
+  --glass-1: var(--surface-2);
+  --glass-2: var(--surface-2);
+  --glass-3: var(--surface-1);
+  --backdrop-blur: 0px;
+}
+
+/* ---- Motion tokens under reduced motion ----
+   Every duration 0 and no travel, so a component that animates with the
+   tokens changes state at once and keeps its meaning. */
+@media (prefers-reduced-motion: reduce) {
+  :root, [data-palette] {
+    --dur-instant: 0ms; --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms;
+    --dur-deliberate: 0ms; --dur-exit: 0ms; --motion-shift: 0;
+  }
+}
+html[data-motion="reduce"], html[data-motion="reduce"] [data-palette] {
+  --dur-instant: 0ms; --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms;
+  --dur-deliberate: 0ms; --dur-exit: 0ms; --motion-shift: 0;
+}
+
+/* ---- Density ----
+   data-density on <html> or on any element sets the control heights inside
+   it. comfortable is the default; compact is the 2.0 sizing; spacious is for
+   kiosks and large touch screens. On a touch screen (coarse pointer) the
+   controls are at least 44px unless the page itself asks for compact, which
+   still keeps every target at 24px or more (WCAG 2.5.8). */
+[data-density="compact"] {
+  --control-h-sm: 28px; --control-h-md: 36px; --control-h-lg: 44px; --target-min: 24px;
+}
+[data-density="comfortable"] {
+  --control-h-sm: 32px; --control-h-md: 40px; --control-h-lg: 48px; --target-min: 24px;
+}
+[data-density="spacious"] {
+  --control-h-sm: 36px; --control-h-md: 44px; --control-h-lg: 52px; --target-min: 44px;
+}
+@media (pointer: coarse) {
+  html:not([data-density="compact"]), html:not([data-density="compact"]) [data-palette] {
+    --control-h-sm: 36px; --control-h-md: 44px; --control-h-lg: 52px; --target-min: 44px;
+  }
+}
+
+/* ---- Reading comfort ----
+   html[data-reading="comfort"]: larger body text, more line and word
+   spacing, for people who read more easily with room (a comfort setting,
+   not a treatment; no special typeface). */
+html[data-reading="comfort"] {
+  --fs-base: 1.0625rem;
+  --step-0: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+  --lh-base: 1.75;
+  --lh-relaxed: 1.9;
+  --ws-base: 0.12em;
 }
 
 /* ---- highlight.js 11 mapping ---- */

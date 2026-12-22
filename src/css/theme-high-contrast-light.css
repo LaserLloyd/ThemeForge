@@ -9,7 +9,18 @@
    (D) = derived from this theme's own palette. */
 
 [data-palette="high-contrast-light"] {
-  color-scheme: light;
+  /* only: this theme is light by design, so a browser's automatic dark
+     mode (Safari 27.3 adaptive dark mode, Chromium auto dark) leaves it alone. */
+  color-scheme: only light;
+  /* Washes are solid here, like every colour in the high profile. */
+  --wash-1: var(--surface-2); --wash-2: var(--surface-3); --wash-3: var(--surface-4);
+  /* Shape character (radii by role). */
+  --radius-control: 6px; --radius-container: 8px; --radius-sheet: 12px;
+  /* Surface roles on a light ground: raised is the white card, hover a tint. */
+  --surface-raised:  var(--surface-2);
+  --surface-hover:   var(--surface-3);
+  --surface-input:   var(--surface-2);
+  --surface-sidebar: var(--surface-1);
 
   --surface-void:    #d9d9d9;
   --surface-0:       #ffffff;

@@ -12,6 +12,8 @@
      await UIComponents.alert('Saved.');
      const name = await UIComponents.prompt({ title: 'Rename', value: 'draft-1' });  // null on cancel
      UIComponents.toast('Settings saved', { kind: 'success' });  // kind: info|success|warning|danger
+     UIComponents.toast('Message deleted', { action: { label: 'Undo', onClick: restore } });
+     UIComponents.toastLog();                               // every toast so far, newest last
 
      await UIComponents.copy(button);                       // copies .ui-copy / .ui-codeblock text
      UIComponents.validate(input, 'Enter a port from 1 to 65535.');   // aria-invalid + message
@@ -22,6 +24,17 @@
      UIComponents.iconFor('🗑️');                            // 'trash' (null when no icon means it)
      UIComponents.emojify(message, 'text');                 // emoji as icons | text colour | colour
      <div data-ui-emoji="icon">                             // the same, run by init()
+
+     Wired by itself once loaded (no calls needed): menus (.ui-menu[popover]) take
+     the keyboard and sit next to their button; tooltips hide on Esc; toolbars and
+     tablists with data-ui-roving get arrow keys; .ui-search__clear empties its
+     field; .ui-dialog__close and .ui-dialog__handle close their dialog (the handle
+     also by dragging it down); .ui-textarea--auto and .ui-composer__input grow
+     with their text where CSS cannot do it (UIComponents.autosize).
+
+   Nothing here writes a style attribute or injects a <style>: positions are set
+   through the CSSOM, so a page with a strict Content-Security-Policy (no
+   'unsafe-inline' for styles) works.
 
    Icons come from icons.svg next to this file; data-icons="<url>" on the script tag
    points elsewhere. On another origin (a CDN) the sprite is fetched once and put in
@@ -67,7 +80,11 @@
     resetNamed: 'Reset {name} to default',
     basic: 'Basic',
     advanced: 'Advanced',
-    setByEnv: 'Set by environment'
+    setByEnv: 'Set by environment',
+    close: 'Close',
+    dismiss: 'Dismiss',
+    clear: 'Clear',
+    notifications: 'Notifications'
   };
   var table = {};
 
@@ -187,6 +204,21 @@
     return node;
   }
 
+  // Take an element out of sight through the CSSOM (allowed under a strict CSP, where a
+  // style attribute is not). `fixed` keeps a focusable helper from scrolling the page.
+  function hide(node, fixed) {
+    var st = node.style;
+    st.position = fixed ? 'fixed' : 'absolute';
+    st.top = '0';
+    st.insetInlineStart = '0';
+    st.width = fixed ? '1px' : '0';
+    st.height = fixed ? '1px' : '0';
+    st.padding = '0';
+    st.border = '0';
+    st.overflow = 'hidden';
+    st.opacity = '0';
+  }
+
   function options(arg) {
     return typeof arg === 'object' && arg !== null ? arg : { message: arg == null ? '' : String(arg) };
   }
@@ -295,6 +327,7 @@
       var previous = doc.activeElement;
       dialog.addEventListener('close', function () {
         var accepted = dialog.returnValue === 'ok';
+        rescueRegion(dialog);
         dialog.remove();
         if (previous && typeof previous.focus === 'function') {
           try { previous.focus(); } catch (e) { /* element gone */ }
@@ -320,25 +353,152 @@
 
   /* ---- Toasts ----------------------------------------------------------- */
 
+  // The region is a manual popover, so it sits in the top layer: above the page and
+  // above an open modal dialog. While a modal is open the region lives inside it (the
+  // rest of the page is inert there, and a toast's buttons must still work); when that
+  // dialog closes it moves back.
   var region = null;
+  var log = [];
+  var LOG_MAX = 50;
+  var KIND_ICON = { info: 'info', success: 'circle-check', warning: 'triangle-alert', danger: 'circle-x' };
+  var canPopover = typeof global.HTMLElement === 'function' && Object.prototype.hasOwnProperty.call(global.HTMLElement.prototype, 'popover');
 
-  function toast(message, opts) {
-    var o = opts || {};
+  function showRegion() {
+    if (!canPopover || !region.isConnected) return;
+    try {
+      if (region.matches(':popover-open')) region.hidePopover();
+      region.showPopover();
+    } catch (e) { /* not in a document */ }
+  }
+
+  function placeRegion(host) {
+    if (region.parentNode !== host) host.appendChild(region);
+    showRegion();
+  }
+
+  function toastRegion() {
     if (!region || !region.isConnected) {
       region = el('div', 'ui-toasts');
       region.setAttribute('role', 'status');
       region.setAttribute('aria-live', 'polite');
-      doc.body.appendChild(region);
+      if (canPopover) region.setAttribute('popover', 'manual');
     }
+    var stale = region.parentNode && region.parentNode.closest && region.parentNode.closest('dialog:not([open])');
+    if (stale) rescueRegion(stale);
+    var host = layer(null);
+    // A modal opened after the region was shown is above it: show it again on top.
+    if (region.parentNode !== host || host !== doc.body) placeRegion(host);
+    else if (canPopover && !region.matches(':popover-open')) showRegion();
+    return region;
+  }
+
+  // Move the region out of dialog `d` (closing, or about to be removed) to the next
+  // open modal or to <body>.
+  function rescueRegion(d) {
+    if (!region || !d || !d.contains || !d.contains(region)) return;
+    var next = doc.body;
+    var open = doc.querySelectorAll('dialog[open]');
+    for (var i = open.length - 1; i >= 0; i--) {
+      var m = false;
+      try { m = open[i] !== d && open[i].matches(':modal'); } catch (err) { m = false; }
+      if (m) { next = open[i]; break; }
+    }
+    placeRegion(next);
+  }
+  doc.addEventListener('close', function (e) { rescueRegion(e.target); }, true);
+
+  // The longest transition on a node, in ms (0 under reduced motion).
+  function exitTime(node) {
+    var cs = global.getComputedStyle ? global.getComputedStyle(node) : null;
+    if (!cs) return 0;
+    return Math.max.apply(null, String(cs.transitionDuration || '0s').split(',').map(function (v) {
+      v = v.trim();
+      return /ms$/.test(v) ? parseFloat(v) : parseFloat(v) * 1000;
+    }).concat([0])) || 0;
+  }
+
+  function dismissToast(node) {
+    if (!node || node.__uiGone) return;
+    node.__uiGone = true;
+    global.clearTimeout(node.__uiTimer);
+    var wasFocused = node.contains(doc.activeElement);
+    node.setAttribute('data-leaving', '');
+    var wait = exitTime(node);
+    function done() {
+      node.remove();
+      if (wasFocused && node.__uiReturn && node.__uiReturn.isConnected) {
+        try { node.__uiReturn.focus(); } catch (e) { /* gone */ }
+      }
+      if (region && !region.firstElementChild && canPopover) {
+        try { region.hidePopover(); } catch (e) { /* already hidden */ }
+      }
+    }
+    if (wait > 0) global.setTimeout(done, wait + 30); else done();
+  }
+
+  // toast(message[, { kind, timeout, action: { label, onClick }, close }])
+  //   kind     info | success | warning | danger: a coloured edge and an icon
+  //   timeout  ms before it goes (4000; 8000 with an action; 0 keeps it until closed)
+  //   action   one button (Undo, Retry, View); clicking it runs onClick and closes the toast
+  //   close    false leaves out the close button
+  // The timer waits while the pointer is over the toast or focus is in it. Every toast is
+  // kept in toastLog() and announced through the region (role="status"). Returns the node;
+  // UIComponents.dismissToast(node) closes it early.
+  function toast(message, opts) {
+    var o = opts || {};
+    var host = toastRegion();
     var kinds = { info: 1, success: 1, warning: 1, danger: 1 };
-    var node = el('div', 'ui-toast' + (kinds[o.kind] ? ' ui-toast--' + o.kind : ''), message);
-    region.appendChild(node);
-    var timeout = o.timeout == null ? 4000 : o.timeout;
+    var kind = kinds[o.kind] ? o.kind : '';
+    var node = el('div', 'ui-toast' + (kind ? ' ui-toast--' + kind : ''));
+    if (kind) node.appendChild(icon(KIND_ICON[kind]));
+    node.appendChild(el('span', 'ui-toast__text', message));
+    var action = o.action && o.action.label ? o.action : null;
+    if (action) {
+      var act = el('button', 'ui-toast__action', action.label);
+      act.type = 'button';
+      act.addEventListener('click', function () {
+        if (typeof action.onClick === 'function') action.onClick();
+        dismissToast(node);
+      });
+      node.appendChild(act);
+    }
+    if (o.close !== false) {
+      var x = el('button', 'ui-toast__close');
+      x.type = 'button';
+      x.setAttribute('aria-label', t('dismiss', host));
+      x.addEventListener('click', function () { dismissToast(node); });
+      node.appendChild(x);
+    }
+    node.__uiReturn = doc.activeElement;
+    host.appendChild(node);
+    var entry = { message: String(message == null ? '' : message), kind: kind || 'info', time: Date.now() };
+    log.push(entry);
+    if (log.length > LOG_MAX) log.shift();
+    try { doc.dispatchEvent(new global.CustomEvent('ui-toast', { detail: entry })); } catch (e) { /* old browser */ }
+
+    var timeout = o.timeout == null ? (action ? 8000 : 4000) : o.timeout;
     if (timeout > 0) {
-      global.setTimeout(function () { node.remove(); }, timeout);
+      var left = timeout;
+      var started = 0;
+      var held = 0;  // pointer and focus each hold it
+      var run = function () {
+        started = Date.now();
+        node.__uiTimer = global.setTimeout(function () { dismissToast(node); }, left);
+      };
+      var hold = function () {
+        if (held++ === 0) { global.clearTimeout(node.__uiTimer); left = Math.max(1000, left - (Date.now() - started)); }
+      };
+      var release = function () { if (held > 0 && --held === 0) run(); };
+      node.addEventListener('pointerenter', hold);
+      node.addEventListener('pointerleave', release);
+      node.addEventListener('focusin', function (e) { if (!e.relatedTarget || !node.contains(e.relatedTarget)) hold(); });
+      node.addEventListener('focusout', function (e) { if (!e.relatedTarget || !node.contains(e.relatedTarget)) release(); });
+      run();
     }
     return node;
   }
+
+  function toastLog() { return log.map(function (e) { return { message: e.message, kind: e.kind, time: e.time }; }); }
 
   /* ---- Copy to clipboard ------------------------------------------------ */
 
@@ -372,7 +532,7 @@
     area.value = text;
     area.setAttribute('readonly', '');
     area.setAttribute('aria-hidden', 'true');
-    area.style.cssText = 'position:fixed;top:0;inset-inline-start:0;width:1px;height:1px;padding:0;border:0;opacity:0';
+    hide(area, true);
     var previous = doc.activeElement;
     layer(node).appendChild(area);  // inside an open modal, or it cannot be selected
     var ok = false;
@@ -664,7 +824,7 @@
         for (var i = 0; i < symbols.length; i++) symbols[i].id = 'ui-icon-' + symbols[i].id;
         var host = doc.importNode(parsed, true);
         host.setAttribute('aria-hidden', 'true');
-        host.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+        hide(host, false);
         (doc.body || doc.documentElement).appendChild(host);
       }).catch(function () {});
     }
@@ -763,6 +923,252 @@
     return count;
   }
 
+  /* ---- Menus and popovers ------------------------------------------------ */
+
+  var MENU_ITEM = '.ui-menu__item, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
+  var anchorCSS = !!(global.CSS && global.CSS.supports && global.CSS.supports('anchor-name: --a'));
+  var lastInvoker = null;
+
+  function usable(node) {
+    return !node.disabled && node.getAttribute('aria-disabled') !== 'true' && !node.hidden &&
+      node.getClientRects().length > 0;
+  }
+
+  function menuItems(menu) {
+    return [].slice.call(menu.querySelectorAll(MENU_ITEM)).filter(function (n) {
+      return n.closest('.ui-menu, [popover]') === menu && usable(n);
+    });
+  }
+
+  // Where the browser has no CSS anchor positioning: below the button, aligned with its
+  // start edge, flipped above or to the other side when there is no room.
+  function placeBy(pop, anchor) {
+    if (anchorCSS || !anchor || !anchor.getBoundingClientRect) return;
+    var a = anchor.getBoundingClientRect();
+    var st = pop.style;
+    pop.setAttribute('data-ui-placed', '');
+    st.position = 'fixed';
+    st.margin = '0';
+    st.inset = 'auto';
+    st.left = '0px';
+    st.top = '0px';
+    var w = pop.offsetWidth;
+    var h = pop.offsetHeight;
+    var vw = doc.documentElement.clientWidth;
+    var vh = doc.documentElement.clientHeight;
+    var rtl = global.getComputedStyle(anchor).direction === 'rtl';
+    var x = rtl ? a.right - w : a.left;
+    if (x + w > vw - 8) x = Math.max(8, rtl ? vw - w - 8 : a.right - w);
+    if (x < 8) x = rtl ? Math.min(a.left, vw - w - 8) : 8;
+    var y = a.bottom + 6;
+    if (y + h > vh - 8 && a.top - 6 - h >= 8) y = a.top - 6 - h;
+    st.left = Math.max(8, x) + 'px';
+    st.top = Math.max(8, y) + 'px';
+  }
+
+  doc.addEventListener('click', function (e) {
+    var inv = e.target && e.target.closest ? e.target.closest('[popovertarget], [commandfor]') : null;
+    if (inv) lastInvoker = inv;
+  }, true);
+
+  doc.addEventListener('toggle', function (e) {
+    var pop = e.target;
+    if (!pop || !pop.matches || !pop.matches('.ui-menu[popover], .ui-popover[popover]')) return;
+    if (e.newState === 'open') {
+      var inv = e.source || (lastInvoker && (lastInvoker.getAttribute('popovertarget') === pop.id ||
+        lastInvoker.getAttribute('commandfor') === pop.id) ? lastInvoker : null);
+      pop.__uiInvoker = inv || pop.__uiInvoker || null;
+      placeBy(pop, pop.__uiInvoker);
+      if (pop.matches('.ui-menu')) {
+        var items = menuItems(pop);
+        var checked = items.filter(function (n) { return n.getAttribute('aria-checked') === 'true'; })[0];
+        if (items.length) (checked || items[0]).focus();
+      }
+    } else {
+      var back = pop.__uiInvoker;
+      var a = doc.activeElement;
+      if (back && back.isConnected && (!a || a === doc.body || pop.contains(a))) {
+        try { back.focus(); } catch (err) { /* gone */ }
+      }
+    }
+  }, true);
+
+  function hidePop(pop) {
+    try { pop.hidePopover(); } catch (e) { /* not open */ }
+  }
+
+  doc.addEventListener('keydown', function (e) {
+    var menu = e.target && e.target.closest ? e.target.closest('.ui-menu') : null;
+    if (!menu || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    var items = menuItems(menu);
+    if (!items.length) return;
+    var i = items.indexOf(doc.activeElement);
+    var next = null;
+    if (e.key === 'ArrowDown') next = items[(i + 1) % items.length];
+    else if (e.key === 'ArrowUp') next = items[(i - 1 + items.length) % items.length];
+    else if (e.key === 'Home' || e.key === 'PageUp') next = items[0];
+    else if (e.key === 'End' || e.key === 'PageDown') next = items[items.length - 1];
+    else if (e.key === 'Tab' && menu.hasAttribute('popover')) { hidePop(menu); return; }
+    else if (e.key.length === 1 && e.key !== ' ') {
+      var key = e.key.toLowerCase();
+      for (var k = 1; k <= items.length; k++) {
+        var cand = items[(i + k + items.length) % items.length];
+        if (cand.textContent.trim().toLowerCase().indexOf(key) === 0) { next = cand; break; }
+      }
+    }
+    if (next) { e.preventDefault(); next.focus(); }
+  });
+
+  doc.addEventListener('click', function (e) {
+    var item = e.target && e.target.closest ? e.target.closest(MENU_ITEM) : null;
+    var menu = item && item.closest('.ui-menu[popover]');
+    if (!menu || !usable(item) || item.hasAttribute('data-ui-keep-open')) return;
+    global.setTimeout(function () { hidePop(menu); }, 0);
+  });
+
+  /* ---- Tooltips, roving focus, search, dialogs ----------------------------- */
+
+  // Esc hides the tooltip under the pointer or on the focused element (WCAG 1.4.13)
+  // until the pointer leaves it or focus moves on.
+  doc.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var hovered = doc.querySelectorAll('[data-ui-tooltip]:hover');
+    var list = [].slice.call(hovered);
+    var a = doc.activeElement;
+    if (a && a.closest) { var f = a.closest('[data-ui-tooltip]'); if (f) list.push(f); }
+    list.forEach(function (n) {
+      if (n.hasAttribute('data-ui-tooltip-hidden')) return;
+      n.setAttribute('data-ui-tooltip-hidden', '');
+      var clear = function () {
+        n.removeAttribute('data-ui-tooltip-hidden');
+        n.removeEventListener('pointerleave', clear);
+        n.removeEventListener('focusout', clear);
+      };
+      n.addEventListener('pointerleave', clear);
+      n.addEventListener('focusout', clear);
+    });
+  }, true);
+
+  // data-ui-roving on a toolbar, tablist or group: one tab stop, arrow keys between the
+  // controls (reversed on a right-to-left page), Home and End.
+  var ROVE_ITEM = 'button, a[href], [role="tab"], [role="radio"], input, [tabindex]';
+
+  function roveItems(box) {
+    return [].slice.call(box.querySelectorAll(ROVE_ITEM)).filter(function (n) {
+      return n.closest('[data-ui-roving]') === box && usable(n);
+    });
+  }
+
+  function rove(box, current) {
+    var items = roveItems(box);
+    if (!items.length) return;
+    if (items.indexOf(current) < 0) {
+      current = items.filter(function (n) {
+        return n.getAttribute('aria-selected') === 'true' || n.getAttribute('aria-pressed') === 'true' ||
+          (n.hasAttribute('aria-current') && n.getAttribute('aria-current') !== 'false');
+      })[0] || items[0];
+    }
+    items.forEach(function (n) { n.tabIndex = n === current ? 0 : -1; });
+  }
+
+  doc.addEventListener('keydown', function (e) {
+    var box = e.target && e.target.closest ? e.target.closest('[data-ui-roving]') : null;
+    if (!box || e.altKey || e.ctrlKey || e.metaKey || (e.target.matches && e.target.matches('input:not([type=checkbox]):not([type=radio]), textarea, select'))) return;
+    var items = roveItems(box);
+    var i = items.indexOf(e.target);
+    if (i < 0) return;
+    var rtl = global.getComputedStyle(box).direction === 'rtl';
+    var step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+    var next = null;
+    if (step) next = items[(i + step + items.length) % items.length];
+    else if (e.key === 'Home') next = items[0];
+    else if (e.key === 'End') next = items[items.length - 1];
+    if (!next) return;
+    e.preventDefault();
+    rove(box, next);
+    next.focus();
+  });
+
+  doc.addEventListener('focusin', function (e) {
+    var box = e.target && e.target.closest ? e.target.closest('[data-ui-roving]') : null;
+    if (box) rove(box, e.target);
+  });
+
+  doc.addEventListener('click', function (e) {
+    var t0 = e.target && e.target.closest ? e.target : null;
+    if (!t0) return;
+    var clear = t0.closest('.ui-search__clear');
+    if (clear) {
+      var field = clear.parentNode && clear.parentNode.querySelector('input');
+      if (field) { field.value = ''; fire(field, 'input'); fire(field, 'change'); field.focus(); }
+      return;
+    }
+    var shut = t0.closest('.ui-dialog__close, .ui-dialog__handle');
+    if (shut && !shut.__uiDragged) {
+      var d = shut.closest('dialog');
+      if (d && d.open) {
+        if (typeof d.requestClose === 'function') d.requestClose(); else d.close();
+      }
+    }
+    if (shut) shut.__uiDragged = false;
+  });
+
+  // Drag a sheet's handle down to close it. Pointer only; the handle is also a button.
+  doc.addEventListener('pointerdown', function (e) {
+    var handle = e.target && e.target.closest ? e.target.closest('.ui-dialog__handle') : null;
+    var d = handle && handle.closest('dialog');
+    if (!d || !d.open || e.button > 0) return;
+    var y0 = e.clientY;
+    var t0 = Date.now();
+    var dy = 0;
+    try { handle.setPointerCapture(e.pointerId); } catch (err) { /* old browser */ }
+    d.setAttribute('data-dragging', '');
+    function move(ev) {
+      dy = Math.max(0, ev.clientY - y0);
+      d.style.translate = '0 ' + dy + 'px';
+    }
+    function up() {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', up);
+      handle.removeEventListener('pointercancel', up);
+      d.removeAttribute('data-dragging');
+      d.style.translate = '';
+      var fast = dy / Math.max(1, Date.now() - t0) > 0.5;
+      handle.__uiDragged = dy > 8;
+      if (dy > Math.min(120, d.offsetHeight / 3) || (fast && dy > 24)) {
+        if (typeof d.requestClose === 'function') d.requestClose(); else d.close();
+      }
+    }
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+    handle.addEventListener('pointercancel', up);
+  });
+
+  /* ---- Auto-growing text fields ------------------------------------------- */
+
+  var fieldSizing = !!(global.CSS && global.CSS.supports && global.CSS.supports('field-sizing', 'content'));
+
+  // autosize(textarea): grow the field with its text up to its CSS max-height, where
+  // the browser cannot (field-sizing: content). Returns { update(), destroy() }; a no-op
+  // where CSS does it. init() runs it on .ui-textarea--auto and .ui-composer__input.
+  function autosize(area) {
+    if (!area || area.tagName !== 'TEXTAREA') return { update: function () {}, destroy: function () {} };
+    if (area.__uiAutosize) return area.__uiAutosize;
+    function update() {
+      if (fieldSizing) return;
+      area.style.height = 'auto';
+      area.style.height = area.scrollHeight + (area.offsetHeight - area.clientHeight) + 'px';
+    }
+    area.addEventListener('input', update);
+    update();
+    var c = {
+      update: update,
+      destroy: function () { area.removeEventListener('input', update); area.style.height = ''; area.__uiAutosize = null; }
+    };
+    area.__uiAutosize = c;
+    return c;
+  }
+
   /* ---- Page wiring ------------------------------------------------------ */
 
   // init([root]): fills empty copy buttons with the word for "Copy", wires every
@@ -783,6 +1189,26 @@
     for (var j = 0; j < rows.length; j++) {
       if (rows[j].__uiSetting) words(rows[j]); else setting(rows[j]);
     }
+    if (!root.querySelectorAll) return;
+    var closers = root.querySelectorAll('.ui-dialog__close, .ui-dialog__handle');
+    for (var c = 0; c < closers.length; c++) {
+      if (!closers[c].hasAttribute('aria-label') || closers[c].__uiNamed) {
+        closers[c].setAttribute('aria-label', t('close', closers[c]));
+        closers[c].__uiNamed = true;
+      }
+      if (!closers[c].hasAttribute('type')) closers[c].type = 'button';
+    }
+    var clears = root.querySelectorAll('.ui-search__clear');
+    for (var q = 0; q < clears.length; q++) {
+      if (!clears[q].hasAttribute('aria-label') || clears[q].__uiNamed) {
+        clears[q].setAttribute('aria-label', t('clear', clears[q]));
+        clears[q].__uiNamed = true;
+      }
+    }
+    var boxes = root.querySelectorAll('[data-ui-roving]');
+    for (var b = 0; b < boxes.length; b++) rove(boxes[b], null);
+    var areas2 = root.querySelectorAll('textarea.ui-textarea--auto, textarea.ui-composer__input');
+    for (var z = 0; z < areas2.length; z++) autosize(areas2[z]);
   }
 
   // One delegated handler, so copy buttons added later work too.
@@ -804,6 +1230,9 @@
     alert: function (arg) { return modal('alert', arg); },
     prompt: function (arg) { return modal('prompt', arg); },
     toast: toast,
+    dismissToast: dismissToast,
+    toastLog: toastLog,
+    autosize: autosize,
     icon: icon,
     iconFor: iconFor,
     icons: icons,

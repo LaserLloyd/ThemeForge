@@ -35,7 +35,8 @@
        contrast profile, so component CSS can adapt to a night theme
        without naming a slug);
      - updates <meta name="theme-color"> (created if missing) and any
-       <meta name="color-scheme"> the page already has.
+       <meta name="color-scheme"> the page already has ("only light" for a
+       light theme, so forced dark modes leave it alone).
 
    Afterwards it exposes window.UITheme (API at the end of this file) and
    mounts every <select data-ui-theme-picker> and [data-ui-theme-toggle] it
@@ -243,7 +244,9 @@
     var themeColor = meta('theme-color', true);
     if (themeColor) themeColor.setAttribute('content', theme.themeColor);
     var scheme = meta('color-scheme', false);
-    if (scheme) scheme.setAttribute('content', theme.colorScheme);
+    // "only light": a light theme is already light, so a browser's forced dark mode
+    // (Android Chrome's auto-dark) must leave it alone.
+    if (scheme) scheme.setAttribute('content', theme.colorScheme === 'light' ? 'only light' : theme.colorScheme);
     loadFonts(theme);
     current = theme.slug;
     return theme;
@@ -365,12 +368,31 @@
     var value = global.getComputedStyle(probe).color;
     // A mixed colour computes to color(srgb r g b [/ a]); make it rgb()/rgba().
     var m = /^color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([-\d.e]+))?\)$/.exec(value);
-    if (!m) return value;
+    if (!m) return /^rgba?\(/.test(value) || !value ? value : viaCanvas(value);
     var c = [m[1], m[2], m[3]].map(function (v) {
       return Math.round(Math.min(1, Math.max(0, parseFloat(v))) * 255);
     });
     var a = m[4] === undefined ? 1 : parseFloat(m[4]);
     return a < 1 ? 'rgba(' + c.join(', ') + ', ' + a + ')' : 'rgb(' + c.join(', ') + ')';
+  }
+  // Any other syntax the browser computes (oklch(), lab(), color(display-p3 ...)):
+  // paint one pixel and read it back as sRGB.
+  var pixel = null;
+  function viaCanvas(value) {
+    try {
+      if (!pixel) {
+        var canvas = doc.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        pixel = canvas.getContext('2d', { willReadFrequently: true });
+      }
+      pixel.clearRect(0, 0, 1, 1);
+      pixel.fillStyle = '#000';
+      pixel.fillStyle = value;
+      pixel.fillRect(0, 0, 1, 1);
+      var d = pixel.getImageData(0, 0, 1, 1).data;
+      var a = Math.round(d[3] / 255 * 1000) / 1000;
+      return a < 1 ? 'rgba(' + d[0] + ', ' + d[1] + ', ' + d[2] + ', ' + a + ')' : 'rgb(' + d[0] + ', ' + d[1] + ', ' + d[2] + ')';
+    } catch (e) { return value; }
   }
   function colors(names) {
     var out = {};

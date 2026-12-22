@@ -18,6 +18,8 @@
 
 [data-palette="electric-yellow"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 2px; --radius-container: 4px; --radius-sheet: 6px;
 
   --surface-void:    #050506;
   --surface-0:       #0a0a0b;

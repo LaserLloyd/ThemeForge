@@ -91,7 +91,19 @@ declare global {
     confirm(options: UIDialogOptions | string): Promise<boolean>;
     alert(options: UIDialogOptions | string): Promise<void>;
     prompt(options: UIPromptOptions | string): Promise<string | null>;
-    toast(message: string, options?: { kind?: 'info' | 'success' | 'warning' | 'danger'; timeout?: number }): HTMLElement;
+    /** A toast in the top layer. The timer waits while the pointer or focus is on it; 0 keeps it until closed. */
+    toast(message: string, options?: {
+      kind?: 'info' | 'success' | 'warning' | 'danger';
+      timeout?: number;
+      action?: { label: string; onClick?: () => void };
+      close?: boolean;
+    }): HTMLElement;
+    /** Close a toast early (with its exit transition). */
+    dismissToast(toast: HTMLElement): void;
+    /** Every toast shown so far (the last 50), oldest first. */
+    toastLog(): Array<{ message: string; kind: 'info' | 'success' | 'warning' | 'danger'; time: number }>;
+    /** Grow a textarea with its text where CSS field-sizing is missing; a no-op where it is not. */
+    autosize(textarea: HTMLTextAreaElement): { update(): void; destroy(): void };
     /** An <svg class="ui-icon"> that uses the sprite; decorative (aria-hidden) unless it has a label. */
     icon(name: UIIconName, options?: { label?: string; size?: 'sm' | 'md' | 'lg'; className?: string }): SVGSVGElement;
     /** The icon an emoji or symbol stands for ('⚙️' -> 'settings'), or null. */
@@ -143,5 +155,6 @@ declare global {
 
   interface DocumentEventMap {
     'ui-theme-change': CustomEvent<UIThemeChange>;
+    'ui-toast': CustomEvent<{ message: string; kind: 'info' | 'success' | 'warning' | 'danger'; time: number }>;
   }
 }

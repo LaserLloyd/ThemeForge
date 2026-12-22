@@ -13,7 +13,16 @@
    modest hue wash and is NOT the role signal: Paper's status components carry
    --{status}-border (3:1 or more) as the signal. */
 [data-palette="paper"] {
-  color-scheme: light;
+  /* only: this theme is light by design, so a browser's automatic dark
+     mode (Safari 27.3 adaptive dark mode, Chromium auto dark) leaves it alone. */
+  color-scheme: only light;
+  /* Shape character (radii by role). */
+  --radius-control: 4px; --radius-container: 6px; --radius-sheet: 10px;
+  /* Surface roles on a light ground: raised is the white card, hover a tint. */
+  --surface-raised:  var(--surface-2);
+  --surface-hover:   var(--surface-3);
+  --surface-input:   var(--surface-2);
+  --surface-sidebar: var(--surface-1);
 
   --surface-void:    #c9a968;  /* D */
   --surface-0:       #e6d2a8;

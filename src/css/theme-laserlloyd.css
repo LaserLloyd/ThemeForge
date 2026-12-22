@@ -19,6 +19,8 @@
 
 [data-palette="laserlloyd"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 9px; --radius-container: 14px; --radius-sheet: 22px;
 
   --surface-void:    #040608;  /* D */
   --surface-0:       #080a0d;

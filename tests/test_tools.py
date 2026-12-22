@@ -174,6 +174,37 @@ class IconTests(unittest.TestCase):
         self.assertIn("⚙", table["settings"])
         self.assertNotRegex(re.search(r"/\*@icons\*/.*?/\*@end-icons\*/", js).group(0), r"[^\x00-\x7f]")
 
+    def test_pointing_icons_mirror_right_to_left(self):
+        css = self.bundle["ui-components.css"]
+        rule = re.search(r"svg\.ui-icon:dir\(rtl\):not\(\.ui-icon--no-mirror\):has\(> :is\((.*?)\)\) \{ transform: scaleX\(-1\); \}", css)
+        self.assertIsNotNone(rule)
+        named = re.findall(r'#([a-z0-9-]+)"\]', rule.group(1))
+        self.assertEqual(named, [n for n, e in self.icons["icons"].items() if e.get("mirror")])
+        for name in ("arrow-left", "chevron-right", "send", "reply", "log-out"):
+            self.assertIn(name, named)
+        for name in ("check", "clock", "play", "refresh-cw"):
+            self.assertNotIn(name, named)
+        self.assertTrue(json.loads(self.bundle["icons.json"])["icons"]["send"]["mirror"])
+
+    def test_mirror_must_be_true_or_absent(self):
+        msg = self._broken(lambda data, folder: data["icons"]["send"].__setitem__("mirror", "yes"))
+        self.assertIn("mirror is true or left out", msg)
+
+    def test_mask_file_has_every_icon_as_a_data_url(self):
+        masks = self.bundle["ui-icon-masks.css"]
+        names = re.findall(r"--ui-mask-([a-z0-9-]+): url\(\"data:image/svg\+xml,", masks)
+        self.assertEqual(names, list(self.icons["icons"]))
+        self.assertNotIn("#", masks.split(":root {", 1)[1])  # escaped, so the URL is valid
+        self.assertNotRegex(masks, r"#[0-9a-fA-F]{3,8}\b|rgba?\(")
+
+    def test_layered_entry_imports_the_three_stylesheets_in_order(self):
+        css = self.bundle["ui-layered.css"]
+        self.assertIn("@layer tf.base, tf.components, tf.themes;", css)
+        imports = re.findall(r'@import url\("([^"]+)"\) layer\(([\w.]+)\);', css)
+        self.assertEqual(imports, [("ui-theme-base.css", "tf.base"), ("ui-components.css", "tf.components"),
+                                   ("ui-theme.css", "tf.themes")])
+        self.assertIn("ui-layered.css", json.loads(self.bundle["files.json"])["files"])
+
     def test_types_name_every_icon(self):
         dts = self.bundle["ui-theme.d.ts"]
         for name in self.icons["icons"]:
@@ -509,7 +540,7 @@ class HighContrastTests(unittest.TestCase):
     def test_slate_is_denser_than_purple(self):
         slate = self.props("slate")
         self.assertEqual((slate["--control-h-md"], slate["--radius-sm"]), ("32px", "4px"))
-        self.assertEqual((self.base["--control-h-md"], self.base["--radius-sm"]), ("36px", "6px"))
+        self.assertEqual((self.base["--control-h-md"], self.base["--radius-sm"]), ("40px", "6px"))  # comfortable since 2.1
         own = contrast.load_theme_own_props((ROOT / "src" / "css" / "theme-slate.css").read_text(encoding="utf-8"), "slate")
         self.assertFalse([k for k in own if k.startswith("--z-")], "layers are never overridden by a theme")
 

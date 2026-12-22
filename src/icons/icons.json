@@ -2,7 +2,8 @@
   "notes": [
     "The icon set: one entry per icon, grouped. Each icon's source is src/icons/svg/<name>.svg, drawn for ThemeForge on a 24px grid with a 2px round stroke, and MIT-0 like the rest of the repository. tools/sync_theme.py build turns them into ui-theme/icons.svg (one <symbol id=\"<name>\"> each). Draw new icons yourself; never copy one from another icon set.",
     "The set holds the icons the LaserLloyd apps draw, not a library: add one when an app needs it and nothing here means the same thing. Icon names are public API like token names: never rename or remove one in a minor release.",
-    "label is the English name to use for aria-label or a tooltip. use says what the icon stands for. emoji lists the emoji and text symbols apps reach for when they mean this icon; UIComponents.iconFor() and emojify() read them (variation selectors and skin tones are ignored). material lists the Material Icons names (NiceGUI, Quasar) that mean the same thing. An emoji or a Material name may appear under one icon only."
+    "label is the English name to use for aria-label or a tooltip. use says what the icon stands for. emoji lists the emoji and text symbols apps reach for when they mean this icon; UIComponents.iconFor() and emojify() read them (variation selectors and skin tones are ignored). material lists the Material Icons names (NiceGUI, Quasar) that mean the same thing. An emoji or a Material name may appear under one icon only.",
+    "mirror: true marks an icon that points along the line of text (an arrow, a chevron, send, reply). The build adds a rule that flips it on a right-to-left page; an icon that means a fixed direction (a clock, a play button, a check mark) stays as drawn."
   ],
   "source": {
     "name": "ThemeForge",
@@ -160,6 +161,17 @@
         "replay"
       ]
     },
+    "shuffle": {
+      "group": "actions",
+      "label": "Shuffle",
+      "use": "shuffle, random order, surprise me",
+      "emoji": [
+        "🔀"
+      ],
+      "material": [
+        "shuffle"
+      ]
+    },
     "undo-2": {
       "group": "actions",
       "label": "Undo",
@@ -171,7 +183,8 @@
       "material": [
         "undo",
         "restore"
-      ]
+      ],
+      "mirror": true
     },
     "reply": {
       "group": "actions",
@@ -182,7 +195,8 @@
       ],
       "material": [
         "reply"
-      ]
+      ],
+      "mirror": true
     },
     "search": {
       "group": "actions",
@@ -229,7 +243,8 @@
       "material": [
         "open_in_new",
         "launch"
-      ]
+      ],
+      "mirror": true
     },
     "pin": {
       "group": "actions",
@@ -434,7 +449,8 @@
         "chevron_right",
         "keyboard_arrow_right",
         "navigate_next"
-      ]
+      ],
+      "mirror": true
     },
     "chevron-left": {
       "group": "navigation",
@@ -451,7 +467,8 @@
         "chevron_left",
         "keyboard_arrow_left",
         "navigate_before"
-      ]
+      ],
+      "mirror": true
     },
     "arrow-left": {
       "group": "navigation",
@@ -464,7 +481,8 @@
       ],
       "material": [
         "arrow_back"
-      ]
+      ],
+      "mirror": true
     },
     "arrow-right": {
       "group": "navigation",
@@ -477,7 +495,8 @@
       ],
       "material": [
         "arrow_forward"
-      ]
+      ],
+      "mirror": true
     },
     "arrow-up": {
       "group": "navigation",
@@ -989,7 +1008,8 @@
       "material": [
         "send",
         "outbox"
-      ]
+      ],
+      "mirror": true
     },
     "chart-column": {
       "group": "areas",
@@ -1158,6 +1178,19 @@
         "lock_open",
         "no_encryption"
       ]
+    },
+    "log-out": {
+      "group": "system",
+      "label": "Sign out",
+      "use": "sign out, log out, leave",
+      "emoji": [
+        "🚪"
+      ],
+      "material": [
+        "logout",
+        "exit_to_app"
+      ],
+      "mirror": true
     },
     "key": {
       "group": "system",

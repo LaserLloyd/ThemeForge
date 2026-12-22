@@ -2,7 +2,7 @@
 
 Generated from `src/icons/icons.json` by `tools/sync_theme.py build` (ThemeForge 2.0.1).
 
-105 outline icons for app chrome, one sprite (`ui-theme/icons.svg`). They draw in
+107 outline icons for app chrome, one sprite (`ui-theme/icons.svg`). They draw in
 `currentColor` with the theme's `--icon-stroke`, so every theme colours them and the
 high-contrast pair draws them heavier. They are not decoration: use them where an app
 would otherwise put an emoji in a button, tab, menu or status line. The set is what the
@@ -110,6 +110,7 @@ ui.label('Done ✅')  # forgeui: allow-icons
 | `download` | Download | download, export | ⤓ | `download`, `cloud_download`, `system_update_alt`, `download_for_offline`, `file_download` |
 | `upload` | Upload | upload, attach from disk, publish | 📤 ⤒ | `upload`, `cloud_upload`, `file_upload` |
 | `refresh-cw` | Refresh | refresh, retry, sync, regenerate, restart | 🔄 🔃 🔁 ↻ ⟳ ↺ ⟲ | `refresh`, `sync`, `autorenew`, `restart_alt`, `replay` |
+| `shuffle` | Shuffle | shuffle, random order, surprise me | 🔀 | `shuffle` |
 | `undo-2` | Undo | undo, restore | ⎌ ↶ | `undo`, `restore` |
 | `reply` | Reply | reply, quote in a reply | ↩ | `reply` |
 | `search` | Search | search, find, filter | 🔍 🔎 | `search`, `search_off`, `troubleshoot` |
@@ -184,6 +185,7 @@ ui.label('Done ✅')  # forgeui: allow-icons
 | `life-buoy` | Support | help, support, recovery | 🛟 🆘 | `support`, `support_agent` |
 | `lock` | Security | security, private, locked | 🔒 🔐 🔏 | `lock` |
 | `lock-open` | Unlocked | unlocked, sign in | 🔓 | `lock_open`, `no_encryption` |
+| `log-out` | Sign out | sign out, log out, leave | 🚪 | `logout`, `exit_to_app` |
 | `key` | Key | password, key, token | 🔑 🗝 | `key`, `vpn_key`, `password` |
 | `shield` | Protection | protection, safety | 🛡 | `shield`, `security` |
 | `shield-check` | Verified | verified, trusted, safe |  | `verified`, `verified_user`, `gpp_good` |

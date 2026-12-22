@@ -4,7 +4,16 @@
    (D) = derived from this theme's own palette. */
 
 [data-palette="daylight"] {
-  color-scheme: light;
+  /* only: this theme is light by design, so a browser's automatic dark
+     mode (Safari 27.3 adaptive dark mode, Chromium auto dark) leaves it alone. */
+  color-scheme: only light;
+  /* Shape character (radii by role). */
+  --radius-control: 10px; --radius-container: 16px; --radius-sheet: 24px;
+  /* Surface roles on a light ground: raised is the white card, hover a tint. */
+  --surface-raised:  var(--surface-2);
+  --surface-hover:   var(--surface-3);
+  --surface-input:   var(--surface-2);
+  --surface-sidebar: var(--surface-1);
 
   --surface-void:    #dfe4ec;  /* D */
   --surface-0:       #ffffff;

@@ -8,6 +8,8 @@
 
 [data-palette="slate"] {
   color-scheme: dark;
+  /* Shape character (radii by role). */
+  --radius-control: 6px; --radius-container: 10px; --radius-sheet: 14px;
 
   /* Dense: smaller radii and controls. Controls stay 26px or taller (WCAG 2.5.8 asks 24). */
   --radius-xs: 3px;
