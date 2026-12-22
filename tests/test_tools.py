@@ -558,6 +558,32 @@ class ForcedColoursTests(unittest.TestCase):
             self.assertIn(sel, block, sel)
 
 
+class BrowserRunnerTests(unittest.TestCase):
+    """The browser gate reads the page in real time over the DevTools pipe. Full Chrome no
+    longer acts on --dump-dom/--virtual-time-budget in headless mode, and the old runner
+    sat there until its timeout."""
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("runner", ROOT / "tests" / "run_browser_tests.py")
+        self.runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.runner)
+        try:
+            self.browser = self.runner.find_browser(None)
+        except SystemExit:
+            self.skipTest("no Chromium-based browser found")
+
+    @unittest.skipIf(sys.platform == "win32", "the pipe runner is POSIX only")
+    def test_reads_a_late_title_in_real_time_and_exits(self):
+        import time
+        page = ("data:text/html,<title>running</title><p id=summary>running</p>"
+                "<script>setTimeout(function(){document.title='PASS 1/1 passed'},700)</script>")
+        start = time.monotonic()
+        report, err = self.runner.run_pipe(self.browser, page, 30)
+        self.assertIsNotNone(report, err[-500:])
+        self.assertEqual(report["title"], "PASS 1/1 passed")
+        self.assertLess(time.monotonic() - start, 30)
+
+
 class LintTests(unittest.TestCase):
     def test_self_test(self):
         code, out = quiet(lint.main, ["--self-test"])
