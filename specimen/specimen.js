@@ -64,6 +64,12 @@
                                   confirmLabel: 'Delete', danger: true })
       .then(function (ok) { window.UIComponents.toast(ok ? 'Deleted' : 'Kept', { kind: ok ? 'danger' : 'info' }); });
   });
+  document.getElementById('spec-sheet-open').addEventListener('click', function () {
+    document.getElementById('spec-sheet').showModal();
+  });
+  document.getElementById('spec-undo').addEventListener('click', function () {
+    window.UIComponents.toast('Message deleted', { action: { label: 'Undo', onClick: function () {} } });
+  });
   document.getElementById('spec-drawer-open').addEventListener('click', function () {
     document.getElementById('spec-drawer').showModal();
   });

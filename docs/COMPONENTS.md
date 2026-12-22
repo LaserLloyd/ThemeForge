@@ -46,7 +46,59 @@ Set `--ui-gap` on any of them to change the gap.
 ```
 
 Leave out the nav for a single column. Below 760px the nav hides; set `data-nav-open` on
-`.ui-app` (from a menu button) to show it above the content. `--ui-nav-w` sets its width.
+`.ui-app` (from a menu button) to show it above the content. `--ui-nav-w` sets its width. The
+sticky header's height becomes the page's `scroll-padding-top`, so a control that takes focus is
+never scrolled under it.
+
+On a phone, the main navigation can be a tab bar at the bottom, clear of the home indicator:
+
+```html
+<nav class="ui-tabbar" aria-label="Main">
+  <a class="ui-tabbar__item" href="/chats" aria-current="page">
+    <svg class="ui-icon" aria-hidden="true"><use href="…/icons.svg#messages-square"/></svg>
+    <span class="ui-tabbar__label">Chats</span>
+    <span class="ui-count ui-count--accent">3</span>
+  </a> …
+</nav>
+```
+
+Set `--scroll-pad-bottom` on the page to its height so focus never lands under it either.
+
+A list row (thread list, inbox, search results); `data-unread` sets the title bold and draws a dot,
+`aria-current` marks the open one:
+
+```html
+<a class="ui-item" href="/t/12" aria-current="page" data-unread>
+  <span class="ui-avatar" aria-hidden="true">SK</span>
+  <span class="ui-item__body">
+    <span class="ui-item__head"><span class="ui-item__title">Sam</span><span class="ui-item__meta">09:41</span></span>
+    <span class="ui-item__preview">See you at six</span>
+  </span>
+  <span class="ui-item__trail"><span class="ui-count ui-count--accent">2</span></span>
+</a>
+```
+
+A banner for something about the whole app (offline, an update is ready), and a toolbar that is one
+tab stop with arrow keys inside (`data-ui-roving` also works on a `role="tablist"`):
+
+```html
+<div class="ui-banner ui-banner--warning" role="status">
+  <svg class="ui-icon" aria-hidden="true"><use href="…/icons.svg#cloud-off"/></svg>
+  <span class="ui-banner__text">Offline. Messages will send when you reconnect.</span>
+  <button class="ui-btn ui-btn--sm ui-btn--ghost" type="button">Retry</button>
+</div>
+
+<div class="ui-toolbar" role="toolbar" aria-label="Format" data-ui-roving>
+  <button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Bold">…</button>
+  <span class="ui-toolbar__sep"></span>
+  <button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Link">…</button>
+</div>
+```
+
+Page settings, on `<html>` (or any element, for the part inside it): `data-density="compact"`,
+`"comfortable"` (the default) or `"spacious"`; `data-motion="reduce"`; `data-transparency="reduce"`;
+`data-reading="comfort"`. `class="ui-focus-all"` on `<html>` gives every focusable element on the
+page, the app's own included, the theme's focus ring.
 
 ## Type
 
@@ -85,7 +137,11 @@ Sizes `--sm`, `--lg`; `--block` for full width. Works on `<a>` too.
 <span class="ui-emoji--color">🎉</span>                             <!-- keeps its colours -->
 ```
 
-105 outline icons in `icons.svg`, drawn in `currentColor` with the theme's `--icon-stroke`.
+107 outline icons in `icons.svg`, drawn in `currentColor` with the theme's `--icon-stroke`.
+Icons that point along the line of text (arrows, chevrons, send, reply) mirror on a right-to-left
+page; `.ui-icon--no-mirror` keeps one as drawn. For CSS that cannot hold an `<svg>` (a
+pseudo-element), `ui-icon-masks.css` (optional) defines every icon as `--ui-mask-<name>`:
+`background: currentColor; mask: var(--ui-mask-send) center / contain no-repeat`.
 `.ui-icon` is 1.25em; `--sm` 16px, `--md` 20px, `--lg` 24px; colour `--muted`, `--accent`,
 `--success`, `--warning`, `--danger`, `--info`. Script: `UIComponents.icon(name, {label, size})`,
 `iconFor(emoji)`, `icons()`, `emojify(element, 'icon' | 'text' | 'color')`. The names, the emoji
@@ -111,7 +167,20 @@ each replaces and the three emoji styles are in [ICONS.md](ICONS.md).
 <div class="ui-input-group"><input class="ui-input"><button class="ui-btn">Go</button></div>
 ```
 
-`.ui-input--sm` for a compact field. Disabled fields are dashed.
+`.ui-input--sm` for a compact field. Disabled fields are dashed. On a touch screen field text is
+at least 16px, so phones do not zoom into the field. `.ui-textarea--auto` grows with its text
+(one line at rest, up to `--ui-rows` lines).
+
+A search field with a leading icon and a clear button (the button shows while there is text;
+`ui-components.js` empties the field, fires `input` and names the button):
+
+```html
+<div class="ui-search">
+  <svg class="ui-icon" aria-hidden="true"><use href="…/icons.svg#search"/></svg>
+  <input class="ui-input" type="search" placeholder="Search" aria-label="Search messages">
+  <button class="ui-search__clear" type="button"></button>
+</div>
+```
 
 Inline validation: `UIComponents.validate(input, 'Enter a number from 1 to 365.')` sets
 `aria-invalid="true"`, adds a `.ui-error` after the control, points `aria-describedby` at it
@@ -193,6 +262,10 @@ and a mark (a ring when off, a bar when on). `.ui-switch-state` prints "On" or "
 own state). An indeterminate checkbox (`el.indeterminate = true`) shows a dash. Under
 Windows high contrast the native controls come back.
 
+The switch is 44 by 24 and the checkbox 20px; the `.ui-check` label around them is the hit area,
+at least `--target-min` tall. A settings row whose control is a switch keeps the switch at the end
+of the row, level with the label.
+
 `.ui-range` is a native range input coloured with `--slider-color`.
 
 ## Segmented control and tabs
@@ -209,8 +282,10 @@ Windows high contrast the native controls come back.
 </div>
 ```
 
-Link tabs use `<a class="ui-tab" aria-current="page">`. Keyboard handling (arrow keys between
-tabs) is the app's job.
+Link tabs use `<a class="ui-tab" aria-current="page">`. Add `data-ui-roving` to the tablist (or a
+segmented group) and `ui-components.js` makes it one tab stop with arrow keys, Home and End between
+the tabs (reversed on a right-to-left page). Arrows move focus; Enter or Space selects, and
+switching the panel stays the app's job.
 
 ## Cards, wells and stats
 
@@ -299,6 +374,27 @@ Sortable headers: the app sorts its own rows and updates `aria-sort` on the `th`
 </script>
 ```
 
+Below 600px wide a dialog is a bottom sheet: full width, on the bottom edge, its buttons
+sharing the row. `.ui-dialog--center` keeps it centred everywhere; `.ui-dialog--sheet` makes it a
+sheet everywhere. Optional parts: a header with a close button, and a drag handle that closes the
+sheet when pulled down (a pointer gesture; the handle is also a button, and Esc and the close
+button stay):
+
+```html
+<dialog class="ui-dialog ui-dialog--sheet" aria-labelledby="att-title" closedby="any">
+  <button class="ui-dialog__handle" type="button"></button>
+  <div class="ui-dialog__header">
+    <h2 class="ui-dialog__title" id="att-title">Attach</h2>
+    <button class="ui-dialog__close" type="button"></button>
+  </div>
+  <div class="ui-dialog__body">…</div>
+</dialog>
+```
+
+The handle and close button take their name ("Close") from the string table. `closedby="any"`
+lets a tap outside close it, where the browser supports that. Dialogs fade and slide in and out
+(`@starting-style`); under reduced motion they change at once.
+
 `.ui-dialog--wide` for forms. (Browsers before Chrome 122, Safari 17.4 and Firefox 120 do not
 pass tokens to `::backdrop`, so the scrim behind the dialog is transparent there.) Or use
 `ui-components.js` and skip the markup:
@@ -367,9 +463,33 @@ overflowing; give your own text the same room.
 </div>
 ```
 
-The menu uses the browser's popover API for opening, closing and focus; position it with CSS
-anchor positioning or a few lines of script. Tooltips show on hover and keyboard focus; the
-accessible name comes from `aria-label`.
+The menu uses the browser's popover API for opening and closing. It opens below its button,
+lined up with the button's start edge, and flips above or to the other side when there is no room
+(CSS anchor positioning; `ui-components.js` places it where the browser lacks that). With
+`ui-components.js` loaded it also takes the keyboard: focus moves to the first item (or the checked
+one), the arrow keys, Home, End and a typed letter move between items, Tab and choosing an item
+close it, Esc closes it and focus goes back to the button. `data-ui-keep-open` on an item keeps the
+menu open when it is chosen (a checkbox item). Use `role="menu"` and `role="menuitem"` only for an
+application-style menu of commands; a short list of buttons needs no roles. `.ui-popover` is the same
+surface for other content (a small form, a picker): it is placed the same way and leaves focus alone.
+
+Tooltips show on hover after a short pause and at once on keyboard focus; the accessible name
+comes from `aria-label`. Esc hides one until the pointer leaves or focus moves (WCAG 1.4.13).
+`data-ui-tooltip-align="start"` or `"end"` lines it up with an edge near the side of the page.
+
+Toasts come from `UIComponents.toast()`; the markup above is what it builds, plus an icon for the
+kind, an optional action and a close button:
+
+```js
+UIComponents.toast('Settings saved', { kind: 'success' });            // 4 s
+UIComponents.toast('Message deleted', { action: { label: 'Undo', onClick: restore } });   // 8 s
+UIComponents.toast('Upload failed', { kind: 'danger', timeout: 0 });  // stays until closed
+UIComponents.toastLog();      // [{ message, kind, time }, ...] the last 50, for a "recent notices" view
+document.addEventListener('ui-toast', (e) => console.log(e.detail));
+```
+
+The region is a manual popover, so toasts show above an open modal dialog. A toast waits while the
+pointer is on it or focus is in it. Below 600px wide they span the screen above the home indicator.
 
 ## Progress, spinner, skeleton
 
@@ -421,6 +541,65 @@ the syntax tokens; load highlight.js without its own theme stylesheet.
 
 ## Chat, empty state, media
 
+The simple form, a stack of bubbles, still works. A full conversation:
+
+```html
+<div class="ui-thread" role="log" aria-label="Conversation">
+  <div class="ui-separator" role="separator"><span>Monday</span></div>
+  <div class="ui-bubble ui-bubble--user" data-run="first">Are we still on?</div>
+  <div class="ui-bubble ui-bubble--user" data-run="last">Six o'clock<span class="ui-bubble__meta">09:41</span></div>
+  <div class="ui-separator ui-separator--unread" role="separator"><span>New</span></div>
+  <div class="ui-message">
+    <span class="ui-avatar ui-avatar--sm ui-avatar--assistant" aria-hidden="true">AI</span>
+    <div class="ui-bubble ui-markdown">…</div>
+  </div>
+  <div class="ui-reactions">
+    <button class="ui-reaction" type="button" aria-pressed="true" aria-label="Thumbs up, 2, you reacted">
+      <span class="ui-emoji--color">👍</span><span class="ui-reaction__count">2</span></button>
+  </div>
+  <p class="ui-notice">Sam joined the chat</p>
+  <div class="ui-bubble ui-bubble--prose ui-markdown">A reply that reads as a page…</div>
+  <div class="ui-typing-row" role="status">
+    <span class="ui-typing" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="ui-typing__who">Sam is typing</span>
+  </div>
+</div>
+
+<button class="ui-jump" type="button" aria-label="Jump to latest, 3 new">
+  <svg class="ui-icon" aria-hidden="true"><use href="…/icons.svg#arrow-down"/></svg>
+  <span class="ui-count ui-count--accent">3</span>
+</button>
+
+<form class="ui-composer">
+  <div class="ui-composer__tray">
+    <div class="ui-attachment">
+      <img class="ui-attachment__thumb" src="…" alt="">
+      <span class="ui-attachment__name">photo.jpg</span>
+      <button class="ui-attachment__remove" type="button" aria-label="Remove photo.jpg"></button>
+    </div>
+  </div>
+  <div class="ui-composer__row">
+    <button class="ui-btn ui-btn--ghost ui-btn--icon" type="button" aria-label="Attach">…</button>
+    <textarea class="ui-composer__input" rows="1" aria-label="Message"></textarea>
+    <button class="ui-btn ui-btn--primary ui-btn--icon ui-composer__send" aria-label="Send">…</button>
+  </div>
+</form>
+```
+
+- `data-run="first|middle|last"` on consecutive bubbles from one sender tightens the gap and
+  squares the corners on the sender's side; a lone bubble needs nothing. The user's bubbles sit
+  at the inline end, so they move to the left on a right-to-left page.
+- Bubble text takes its direction from its own first letter (`unicode-bidi: plaintext`): an
+  Arabic message in an English chat lines up right.
+- `--prose` drops the bubble for a long assistant reply: full measure, prose line height.
+- `.ui-avatar--assistant` is a rounded square, a person stays round, so who is who reads by shape.
+- The composer's field grows with its text up to `--ui-rows` lines (6) and keeps the send slot in
+  place; swap the send button for a stop button while a reply streams. The tray hides when empty.
+  Where the browser cannot size a field to its content, `ui-components.js` does it
+  (`UIComponents.autosize(textarea)`; `.ui-textarea--auto` gets the same for a form field).
+- The attachment's remove button is a 44px target even though it draws small.
+- `.ui-thread` keeps the newest message in view as content loads above it (`overflow-anchor`).
+
 An empty state says what is missing, why it matters and what to do next; the `__actions` slot
 holds the next step as one or two buttons (`__icon` is optional).
 
@@ -462,7 +641,8 @@ The current page is filled with `--selected`.
 
 ```html
 <span class="ui-avatar" aria-hidden="true">JL</span>          <!-- --sm, --lg; or an <img class="ui-avatar"> -->
-<span class="ui-chip">python <button class="ui-chip__remove" aria-label="Remove python">×</button></span>
+<span class="ui-avatar ui-avatar--assistant" aria-hidden="true">AI</span>   <!-- a bot: rounded square -->
+<span class="ui-chip">python <button class="ui-chip__remove" aria-label="Remove python"></button></span>
 <button class="ui-chip" aria-pressed="true">Pinned</button>  <!-- a selectable chip -->
 ```
 

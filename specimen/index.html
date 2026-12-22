@@ -309,9 +309,10 @@
       <span class="ui-avatar ui-avatar--sm" aria-hidden="true">AL</span>
       <span class="ui-avatar" aria-hidden="true">JL</span>
       <span class="ui-avatar ui-avatar--lg" aria-hidden="true">MK</span>
+      <span class="ui-avatar ui-avatar--lg ui-avatar--assistant" aria-hidden="true">AI</span>
     </div>
     <div class="ui-row">
-      <span class="ui-chip">python <button class="ui-chip__remove" type="button" aria-label="Remove python">×</button></span>
+      <span class="ui-chip">python <button class="ui-chip__remove" type="button" aria-label="Remove python"></button></span>
       <button class="ui-chip" type="button" aria-pressed="true">Pinned</button>
       <button class="ui-chip" type="button" aria-pressed="false">Archived</button>
       <button class="ui-chip" type="button" disabled>Locked</button>
@@ -334,6 +335,78 @@
         <label class="ui-check"><input type="checkbox" class="ui-checkbox" checked> Only failed jobs</label>
         <button class="ui-btn ui-btn--primary" value="ok">Apply</button>
       </form>
+    </dialog>
+  </section>
+
+  <section class="spec-section" id="conversation">
+    <h2 class="ui-heading">Conversation, lists and app chrome</h2>
+    <p class="ui-lead">Parts a chat or inbox app draws itself today. Runs of bubbles square off on the sender's side; who is a person and who an assistant reads by avatar shape; unread reads by weight and a dot.</p>
+    <div class="ui-banner ui-banner--warning" role="status"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#cloud-off"/></svg><span class="ui-banner__text">Offline. Messages will send when you reconnect.</span><button class="ui-btn ui-btn--sm ui-btn--ghost" type="button">Retry</button></div>
+    <div class="ui-grid" style="--ui-grid-min: 320px">
+      <div class="ui-card spec-thread-card">
+        <div class="ui-toolbar" role="toolbar" aria-label="Thread" data-ui-roving>
+          <div class="ui-search" style="flex: 1 1 0"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#search"/></svg><input class="ui-input ui-input--sm" type="search" placeholder="Search" aria-label="Search messages" value="slot"><button class="ui-search__clear" type="button"></button></div>
+          <button class="ui-btn ui-btn--ghost ui-btn--icon" type="button" aria-label="Pin" data-ui-tooltip="Pin"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#pin"/></svg></button>
+          <button class="ui-btn ui-btn--ghost ui-btn--icon" type="button" aria-label="More" popovertarget="spec-menu2"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#ellipsis-vertical"/></svg></button>
+        </div>
+        <div class="ui-menu" id="spec-menu2" popover>
+          <button class="ui-menu__item" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#reply"/></svg> Reply</button>
+          <button class="ui-menu__item" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#copy"/></svg> Copy text</button>
+          <button class="ui-menu__item" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#shuffle"/></svg> Shuffle</button>
+          <hr class="ui-menu__separator">
+          <button class="ui-menu__item ui-menu__item--danger" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#log-out"/></svg> Sign out</button>
+        </div>
+        <div class="ui-thread" role="log" aria-label="Conversation">
+          <div class="ui-separator" role="separator"><span>Monday</span></div>
+          <div class="ui-bubble ui-bubble--user" data-run="first">Cut a test ladder in 3 mm birch.</div>
+          <div class="ui-bubble ui-bubble--user" data-run="last">Tightest slot that still fits?<span class="ui-bubble__meta">09:41</span></div>
+          <div class="ui-separator ui-separator--unread" role="separator"><span>New</span></div>
+          <div class="ui-message"><span class="ui-avatar ui-avatar--sm ui-avatar--assistant" aria-hidden="true">AI</span>
+            <div class="ui-bubble" data-run="first">The <strong>2.84 mm</strong> slot pressed in by hand.</div></div>
+          <div class="ui-reactions"><button class="ui-reaction" type="button" aria-pressed="true" aria-label="Thumbs up, 2, you reacted"><span class="ui-emoji--color">👍</span><span class="ui-reaction__count">2</span></button><button class="ui-reaction" type="button" aria-pressed="false" aria-label="Party, 1"><span class="ui-emoji--color">🎉</span><span class="ui-reaction__count">1</span></button></div>
+          <p class="ui-notice">Sam joined the chat</p>
+          <div class="ui-bubble ui-bubble--prose ui-markdown"><p>An assistant reply that reads as a page: no bubble, the full measure, prose spacing. <em>Re-run after any lens change.</em></p></div>
+          <div class="ui-typing-row" role="status"><span class="ui-typing" aria-hidden="true"><span></span><span></span><span></span></span><span class="ui-typing__who">Sam is typing</span></div>
+        </div>
+        <form class="ui-composer">
+          <div class="ui-composer__tray"><div class="ui-attachment"><span class="ui-attachment__thumb spec-media ui-media" role="img" aria-label="Photo"></span><span class="ui-attachment__name">ladder-test.jpg</span><button class="ui-attachment__remove" type="button" aria-label="Remove ladder-test.jpg"></button></div></div>
+          <div class="ui-composer__row">
+            <button class="ui-btn ui-btn--ghost ui-btn--icon" type="button" aria-label="Attach"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#paperclip"/></svg></button>
+            <textarea class="ui-composer__input" rows="1" aria-label="Message" placeholder="Message"></textarea>
+            <button class="ui-btn ui-btn--primary ui-btn--icon ui-composer__send" type="button" aria-label="Send"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#send"/></svg></button>
+          </div>
+        </form>
+      </div>
+      <div class="ui-stack">
+        <div class="ui-card" style="--ui-gap: 0; padding: var(--space-2)">
+          <a class="ui-item" href="#conversation" aria-current="page"><span class="ui-avatar" aria-hidden="true">SK</span><span class="ui-item__body"><span class="ui-item__head"><span class="ui-item__title">Sam</span><span class="ui-item__meta">09:41</span></span><span class="ui-item__preview">See you at six</span></span></a>
+          <a class="ui-item" href="#conversation" data-unread><span class="ui-avatar ui-avatar--assistant" aria-hidden="true">AI</span><span class="ui-item__body"><span class="ui-item__head"><span class="ui-item__title">Assistant</span><span class="ui-item__meta">08:02</span></span><span class="ui-item__preview">The 2.84 mm slot pressed in by hand</span></span><span class="ui-item__trail"><span class="ui-count ui-count--accent">2</span></span></a>
+          <a class="ui-item" href="#conversation"><span class="ui-avatar" aria-hidden="true">MK</span><span class="ui-item__body"><span class="ui-item__head"><span class="ui-item__title">Mika</span><span class="ui-item__meta">Mon</span></span><span class="ui-item__preview">Photos from the weekend</span></span></a>
+        </div>
+        <div class="ui-settings">
+          <div class="ui-setting"><div class="ui-setting__text"><div class="ui-setting__label"><span id="spec-sw-l">Notifications</span></div><p class="ui-setting__desc">A sound and a badge for new messages.</p></div>
+            <div class="ui-setting__control"><input type="checkbox" role="switch" class="ui-switch" checked aria-labelledby="spec-sw-l"></div></div>
+        </div>
+        <div class="ui-row">
+          <button class="ui-btn" type="button" id="spec-sheet-open">Open a sheet</button>
+          <button class="ui-btn" type="button" id="spec-undo">Toast with Undo</button>
+          <button class="ui-jump" type="button" aria-label="Jump to latest, 3 new"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#arrow-down"/></svg><span class="ui-count ui-count--accent">3</span></button>
+        </div>
+        <nav class="ui-tabbar spec-tabbar" aria-label="Main">
+          <a class="ui-tabbar__item" href="#conversation" aria-current="page"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#messages-square"/></svg><span class="ui-tabbar__label">Chats</span><span class="ui-count ui-count--accent">3</span></a>
+          <a class="ui-tabbar__item" href="#conversation"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#users"/></svg><span class="ui-tabbar__label">People</span></a>
+          <a class="ui-tabbar__item" href="#conversation"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#settings"/></svg><span class="ui-tabbar__label">Settings</span></a>
+        </nav>
+      </div>
+    </div>
+    <dialog class="ui-dialog ui-dialog--sheet" id="spec-sheet" aria-labelledby="spec-sheet-title" closedby="any">
+      <button class="ui-dialog__handle" type="button"></button>
+      <div class="ui-dialog__header"><h2 class="ui-dialog__title" id="spec-sheet-title">Attach</h2><button class="ui-dialog__close" type="button"></button></div>
+      <div class="ui-dialog__body"><div class="ui-stack">
+        <button class="ui-btn ui-btn--block" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#camera"/></svg> Camera</button>
+        <button class="ui-btn ui-btn--block" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#image"/></svg> Photo library</button>
+        <button class="ui-btn ui-btn--block" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#file-text"/></svg> File</button>
+      </div></div>
     </dialog>
   </section>
 

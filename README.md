@@ -1,6 +1,6 @@
 # ThemeForge
 
-A CSS theme system for web apps: thirteen themes, a theme picker, design tokens, ready-made components and 105 icons, in one folder you copy into your app.
+A CSS theme system for web apps: thirteen themes, a theme picker, design tokens, ready-made components and 107 icons, in one folder you copy into your app.
 
 <p align="center">
   <img src="docs/images/specimen-glacier.png" width="900" alt="ThemeForge specimen board in the Glacier theme: switches, checkboxes, buttons, form fields and surface tokens">
@@ -71,7 +71,7 @@ If you work with a coding assistant, [`AGENTS.md`](AGENTS.md) holds the same ste
 
 ## Requirements
 
-Python 3.9 or newer to install (the theme itself needs none). Works in current Chrome, Edge, Firefox and Safari (2024 or newer). Version 2.0.1: see the [changelog](CHANGELOG.md).
+Python 3.9 or newer to install (the theme itself needs none). Works in current Chrome, Edge, Firefox and Safari (2024 or newer). Version 2.1.0: see the [changelog](CHANGELOG.md).
 
 ## Documentation
 

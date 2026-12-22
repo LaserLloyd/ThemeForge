@@ -8,10 +8,10 @@ Two tools do that safely, with the same guarantees (verified files, no overwriti
 ## With the Python package
 
 ```
-pip install --upgrade "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.0.1"   # the release your forgeui.json accepts (from the tag until it is on PyPI)
+pip install --upgrade "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.1.0"   # the release your forgeui.json accepts (from the tag until it is on PyPI)
 python -m forgeui vendor                      # write the new copy (VERSION last)
 python -m forgeui vendor --check              # CI: exit 1 when the copy drifted
-python -m forgeui vendor --source ThemeForge-2.0.1.zip   # offline: a release zip, wheel, archive or folder
+python -m forgeui vendor --source ThemeForge-2.1.0.zip   # offline: a release zip, wheel, archive or folder
 ```
 
 `--check` fails on a different version, a stale, edited or missing file, a missing or changed
@@ -19,10 +19,40 @@ overlay, or settings that name a theme the bundle does not have. A hand-edited b
 refused unless you pass `--force`: move the edit into an overlay (`extra_files`, e.g.
 `adapters/<app>-extra.css`) first. Overlays are never appended into bundle files.
 
+### Moving from 2.0 to 2.1
+
+2.1 adds and does not rename: every token, class, icon, theme slug and locale key of 2.0 is still
+there with the same meaning. Raise `"version"` in `forgeui.json` to `"2.1"`, run
+`python -m forgeui vendor`, and look at the app, because some values moved:
+
+- **Controls are 4px taller** (40px for a default button or field, 32 and 48 for the small and
+  large sizes), and larger again on a touch screen. `<html data-density="compact">` gives back the
+  2.0 sizes; set it on one panel instead of `<html>` to keep a dense table dense.
+- **Radii follow each theme's shape** (`--radius-control`, `--radius-container`, `--radius-sheet`).
+  An app rule that set `border-radius` on a `ui-` class still wins as before.
+- **Font sizes are in rem**, the same pixel sizes at the browser's default text size, larger when
+  the reader has asked for larger text. A fixed `font-size` on `<html>` in the app scales them all.
+- **Dialogs are bottom sheets below 600px wide.** Add `ui-dialog--center` to keep one centred.
+- **Toasts are in the top layer,** above an open modal dialog, and have a close button; a toast
+  with an action stays 8 seconds. Code that looked for `.ui-toasts` in `<body>` may find it inside
+  the open dialog instead.
+- **Menus open next to their button** and move focus to their first item. An app that placed a
+  `.ui-menu[popover]` itself with `top`/`left` keeps its own placement (its rule is more specific).
+- **`[hidden]` now hides any `ui-` element,** a `.ui-btn` included; before, the component's own
+  `display` won and the element stayed visible.
+- **Light themes say `color-scheme: only light`,** so a browser's forced dark mode leaves them alone.
+- **Pointing icons mirror on right-to-left pages** (arrows, chevrons, send, reply, undo, external
+  link, sign out). An app that already flipped them with its own rule on the `<svg class="ui-icon">`
+  replaces the library's transform, so they are not flipped twice; add `ui-icon--no-mirror` to keep
+  one as drawn.
+
+A service worker or offline cache list that names the bundle's files should add `ui-layered.css`
+and `ui-icon-masks.css` if the app uses them.
+
 ### Moving from 1.x to 2.0
 
 The distribution is now `themeforge`, and two edits go together: the install requirement changes
-its name from `forgeui @ git+…` to `themeforge @ git+…@v2.0.1`, and `"version"` in `forgeui.json`
+its name from `forgeui @ git+…` to `themeforge @ git+…@v2.1.0`, and `"version"` in `forgeui.json`
 changes to `"2.0"` (a `1.x` pin refuses a 2.0 bundle). Keep the old name with the new tag and pip
 or uv refuses the tree:
 
@@ -41,7 +71,7 @@ share. Then `python -m forgeui` fails with `No module named forgeui.__main__` wh
 `themeforge 2.0.0`. Recover with:
 
 ```
-pip install --force-reinstall "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.0.1"
+pip install --force-reinstall "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.1.0"
 ```
 
 ## With update.py
@@ -49,7 +79,7 @@ pip install --force-reinstall "themeforge @ git+https://github.com/LaserLloyd/Th
 ```
 python3 static/ui-theme/update.py            # install the latest release
 python3 static/ui-theme/update.py --check    # report only; exits 1 when an update exists
-python3 static/ui-theme/update.py --ref v2.0.1   # a specific release (or a branch or commit)
+python3 static/ui-theme/update.py --ref v2.1.0   # a specific release (or a branch or commit)
 ```
 
 (On Windows, `python` or `py` instead of `python3`.) It needs Python 3.9 or newer and nothing
@@ -86,7 +116,7 @@ Run it again any time: it is safe to repeat, and an up-to-date copy is left unto
 `files.json` travels inside the download, so it proves the files arrived complete and
 unaltered, and that the installed copy was not edited. It does not prove where they came
 from: that rests on HTTPS to `github.com`. To fix exactly what you get, pin a release tag
-(`--ref v2.0.1`) and review the diff in your app's version control after updating, like any
+(`--ref v2.1.0`) and review the diff in your app's version control after updating, like any
 vendored code.
 
 ## After updating
@@ -103,9 +133,9 @@ vendored code.
 ## Other ways
 
 - **git:** clone this repository (`--depth 1`), copy `ui-theme/` over the app's copy.
-- **degit:** `npx degit LaserLloyd/ThemeForge/ui-theme#v2.0.1 static/ui-theme --force`.
+- **degit:** `npx degit LaserLloyd/ThemeForge/ui-theme#v2.1.0 static/ui-theme --force`.
 - **CDN:** apps that load the files from jsDelivr update by changing the pinned version in the
-  URL: `https://cdn.jsdelivr.net/gh/LaserLloyd/ThemeForge@v2.0.1/ui-theme/ui-theme.css`.
+  URL: `https://cdn.jsdelivr.net/gh/LaserLloyd/ThemeForge@v2.1.0/ui-theme/ui-theme.css`.
   Never pin `@main`: the CDN caches it for up to 12 hours.
 - **Offline:** copy a release archive (`.tar.gz`) to the machine and run
   `python3 update.py --source <archive> --dest static/ui-theme` with the `update.py` from the

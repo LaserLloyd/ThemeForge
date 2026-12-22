@@ -76,3 +76,8 @@
 .spec-static { animation: none; }
 
 .spec-media { width: 220px; height: 64px; border-radius: var(--radius-sm); background: linear-gradient(90deg, #ff3b30, #ffcc00, #34c759, #0a84ff, #af52de); } /* theme-lint: allow -- stands in for a photo */
+
+/* The conversation card: the thread scrolls inside it, the tab bar sits in the flow. */
+.spec-thread-card .ui-thread { max-height: 520px; padding-block: var(--space-2); }
+.spec-tabbar { position: static; border: 1px solid var(--border); border-radius: var(--radius-container); }
+.ui-attachment__thumb.spec-media { width: 40px; height: 40px; }

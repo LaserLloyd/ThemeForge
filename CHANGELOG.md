@@ -4,6 +4,92 @@ Versions follow [Semantic Versioning](https://semver.org/). A release is a git t
 `ui-theme/VERSION` and `UITheme.version` carry the same number. Token names are the public
 API: removing or renaming one is a major version.
 
+## 2.1.0
+
+A minor release: everything is added, nothing is renamed or removed, so a 2.0 app keeps working.
+Some values move, so look at the app after updating; [docs/UPDATING.md](docs/UPDATING.md#moving-from-20-to-21)
+lists each visible change and how to keep the 2.0 look where you want it.
+
+**Fixes**
+
+- Menus opened at the top-left corner of the page; they now open next to their button and flip
+  when there is no room (CSS anchor positioning, with a script fallback).
+- Toasts were hidden behind an open modal dialog; they now sit in the top layer.
+- `hidden` on a `ui-` element did nothing when the component set its own `display` (a `.ui-btn`
+  stayed visible).
+- `UITheme.color()` returned `oklch()` and other syntaxes unchanged; it now always returns `rgb()`
+  or `rgba()`.
+- The chip's remove button was an 18px target; it is 24px.
+
+**Accessibility**
+
+- Menus take the keyboard (first item focused, arrows, Home, End, typeahead, Tab and Esc close
+  and return focus). Toolbars and tablists with `data-ui-roving` are one tab stop with arrow keys.
+- Tooltips hide on Esc, wait a moment on hover and wrap long text.
+- Toasts have a close button and an optional action, wait while hovered or focused, and are kept
+  in `UIComponents.toastLog()` (also a `ui-toast` event).
+- A sticky `.ui-app__header` sets the page's scroll padding, so focus is never hidden under it.
+- On a touch screen controls are 36/44/52px tall and the smallest target is 44px; field text is at
+  least 16px.
+- `html[data-motion="reduce"]`, `html[data-transparency="reduce"]` and `html[data-reading="comfort"]`
+  let an app offer these as settings; the system preferences still apply without them. Every
+  duration token is 0 under reduced motion.
+- `prefers-contrast: more` turns translucent surfaces opaque and thickens the focus ring.
+- Pointing icons (arrows, chevrons, send, reply, undo, external link, sign out) mirror on a
+  right-to-left page. The `mirror` flag in `icons.json` says which.
+- Forced colours: rules for every new part, and the unread and current marks keep the system
+  highlight colour.
+
+**Tokens** (37 new; see [docs/TOKENS.md](docs/TOKENS.md))
+
+- Surface roles: `--surface-raised`, `--surface-hover`, `--surface-input`, `--surface-sidebar`,
+  right for dark and light grounds. Neutral tints `--wash-1`...`--wash-3`; `--state-layer` with
+  `--state-hover`, `--state-pressed`, `--state-dragged`.
+- Radii by role, set per theme: `--radius-control`, `--radius-container`, `--radius-sheet`; avatar
+  shapes `--avatar-shape-person` and `--avatar-shape-assistant`.
+- Sizes: `--target-min`; `--pane-list-w`, `--pane-side-w`, `--composer-h`, `--scroll-pad-top`,
+  `--scroll-pad-bottom`. Control heights now follow `data-density` (`compact` is the 2.0 size,
+  `comfortable` the new default, `spacious`).
+- Type: the scale is in rem, so it follows the reader's text size; `--fs-control`, `--fs-label`,
+  fluid `--step--1`...`--step-3` for content, `--ws-base`. Label tracking is lighter (0.08em).
+- Motion: `--ease-emphasized`, `--ease-exit`, `--ease-spring-spatial` (a spring written with
+  `linear()`), `--dur-exit`, `--motion-shift`.
+- Layers: `--z-window` (floating tool windows) and `--z-screen` (a full-screen veil).
+- The switch is 44 by 24 (`--toggle-w`, `--toggle-h`).
+
+**Components**
+
+- Dialogs become bottom sheets below 600px wide (`--center` keeps one centred, `--sheet` makes one a
+  sheet everywhere), with optional `__header`, `__close` and a drag `__handle`; dialogs, drawers,
+  menus and toasts animate in and out with `@starting-style` and stop animating under reduced
+  motion.
+- New: `.ui-item` (list row with unread and current states), `.ui-search`, `.ui-banner`,
+  `.ui-toolbar`, `.ui-tabbar` (phone bottom navigation), `.ui-popover`; chat parts `.ui-thread`,
+  `.ui-message`, bubble runs (`data-run`), `.ui-bubble--prose`, `.ui-bubble__meta`, `.ui-notice`,
+  `.ui-separator` (`--unread`), `.ui-jump`, `.ui-reaction`, `.ui-typing-row`, `.ui-composer`,
+  `.ui-attachment`, `.ui-avatar--assistant`, `.ui-textarea--auto`; `.ui-focus-all` (opt-in focus
+  ring for an app's own controls).
+- Every neutral control reacts to hover and press with the same state layer; secondary buttons
+  are a tonal fill; buttons scale down slightly when pressed.
+- Bubbles take their text direction from their content (`unicode-bidi: plaintext`).
+- Each theme has a shape character (Paper and Electric Yellow nearly square, Glacier soft).
+- Midnight Gold, Glacier and Forest raise their card and hover surfaces a step, so cards read on
+  true black.
+
+**Files and API**
+
+- `ui-layered.css`: the three stylesheets in cascade layers (`tf.base < tf.components < tf.themes`);
+  `forgeui.head_html(layered=True)` writes the head for it. The classic files are unchanged and
+  unlayered.
+- `ui-icon-masks.css`: every icon as `--ui-mask-<name>`, for CSS masks.
+- Icons `log-out` and `shuffle` (107 in all).
+- `UIComponents.dismissToast()`, `toastLog()`, `autosize()`; `toast()` takes `action` and `close`.
+  Locale keys `close`, `dismiss`, `clear`, `notifications` in all eight languages.
+- `ui-components.js` no longer writes `style` attributes, so pages with a strict
+  Content-Security-Policy (no `'unsafe-inline'` for styles) work.
+- Light themes set `color-scheme: only light`, and the runtime writes `only light` into an existing
+  `<meta name="color-scheme">`, so forced dark modes leave them alone.
+
 ## 2.0.1
 
 Licence holder name: the copyright line in `LICENSE` and `ui-theme/icons-LICENSE.txt` now reads

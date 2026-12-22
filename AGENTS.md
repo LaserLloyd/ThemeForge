@@ -12,11 +12,11 @@ keeps a few unprefixed helpers for older apps, listed in `docs/COMPONENTS.md`).
 There is no npm package and no build step: plain CSS files and two small scripts. The rules
 and the versioning policy are in `docs/THEME_SYSTEM.md`.
 
-**What you get.** Thirteen colour themes (including a neutral default, Slate, and a high-contrast pair) and a picker; 277 design tokens (colours, type,
+**What you get.** Thirteen colour themes (including a neutral default, Slate, and a high-contrast pair) and a picker; 314 design tokens (colours, type,
 spacing, radii, shadows, motion); an element base layer (body text, links, focus ring,
 scrollbars); text tiers and a markdown style; component classes (buttons, form fields,
 switches, cards, badges, callouts, tabs, tables, dialogs, menus, toasts, an app shell);
-themed `confirm()`/`alert()`/`prompt()`; 105 outline icons that follow the theme, with a map
+themed `confirm()`/`alert()`/`prompt()`; 107 outline icons that follow the theme, with a map
 from the emoji and Material Icons names apps use for them; adapters for NiceGUI/Quasar and Tailwind.
 **What you do not get:** fonts (stacks fall back to system fonts; see
 `docs/INTEGRATIONS.md` to load them), illustrations or a large icon library, or framework
@@ -24,7 +24,10 @@ components.
 
 **Browsers:** current Chrome, Edge, Firefox and Safari (2024 or newer). The layer uses
 `:has()`, `color-mix()` and the popover API; older browsers keep the colours, but some
-component states and menus degrade.
+component states and menus degrade. Newer features are progressive: CSS anchor positioning
+(menus; `ui-components.js` places them where it is missing), `@starting-style` (enter and exit
+motion; without it things appear at once) and `field-sizing` (growing text fields; the script
+covers it).
 
 ## 1. Decide once
 
@@ -57,7 +60,7 @@ its `ui-theme/` folder. If you were handed `ThemeForge.zip` (the release zip), u
 
 Other ways (pip for Python apps; the rest when Python is not available):
 
-- **pip (Python apps):** `pip install "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.0.1"`
+- **pip (Python apps):** `pip install "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.1.0"`
   (from the release tag until the package is published on PyPI; the module it installs is `forgeui`), then
   `python -m forgeui init --dest static/ui-theme`,
   edit the `forgeui.json` it writes (themes, default, storage key), and `python -m forgeui vendor`.
@@ -66,9 +69,9 @@ Other ways (pip for Python apps; the rest when Python is not available):
   and write the head block for FastAPI and NiceGUI. Details: `docs/THEME_SYSTEM.md`.
 - **git:** `git clone --depth 1 https://github.com/LaserLloyd/ThemeForge.git ut-tmp`, copy
   `ut-tmp/ui-theme` into the app, delete `ut-tmp`.
-- **Node:** `npx degit LaserLloyd/ThemeForge/ui-theme#v2.0.1 static/ui-theme`.
+- **Node:** `npx degit LaserLloyd/ThemeForge/ui-theme#v2.1.0 static/ui-theme`.
 - **No install (prototypes, single HTML files):** load the files from jsDelivr, pinned to a
-  release: `https://cdn.jsdelivr.net/gh/LaserLloyd/ThemeForge@v2.0.1/ui-theme/ui-theme.js`
+  release: `https://cdn.jsdelivr.net/gh/LaserLloyd/ThemeForge@v2.1.0/ui-theme/ui-theme.js`
   (and the same path for each CSS file). Never pin `@main`; the CDN caches it for up to
   12 hours. A CDN page updates by changing the pinned version and has no `update.py`, so skip
   section 8 steps 5 and 6, the `update.py` line in section 9, and section 10.
@@ -103,7 +106,13 @@ Three rules, each for a reason:
 3. **`ui-theme.css` loads after the app's CSS,** so an old variable in the app can never
    shadow a theme token.
 
-`ui-components.js` (dialogs and toasts) is optional and may be deferred; an app script that
+**Or one stylesheet in cascade layers:** replace the three `<link>`s with
+`<link rel="stylesheet" href="/static/ui-theme/ui-layered.css">` before the app's CSS. It puts the
+base, component and token files in layers (`tf.base < tf.components < tf.themes`), so every app rule
+outside a layer wins whatever its order or specificity. Choose one way per page; the classic order
+above is unchanged and stays the default.
+
+`ui-components.js` (dialogs, toasts, menus' keyboard) is optional and may be deferred; an app script that
 uses `UIComponents` must come after it (both `defer`, or both at the end of `<body>`).
 
 Framework notes (details and full examples in `docs/INTEGRATIONS.md`):
@@ -164,9 +173,17 @@ almost every time:
 | on / checked / selected / current | `--selected` (fill or indicator), `--on-selected` (on it) |
 | lines | `--border`, `--border-subtle`, `--border-strong` (control edges), `--divider`, `--focus-ring` |
 | status | `--success`, `--warning`, `--danger`, `--info` (dots, bars, fills); `--danger-text` etc. (text); `--danger-subtle` (tinted background); `--danger-border`; `--on-danger` (label on the solid fill) |
-| shape, space, type | `--radius-sm`/`-md`/`-lg`/`-pill`, `--space-1`...`--space-8` (4-64px), `--fs-xs`...`--fs-2xl`, `--fw-medium`/`-semibold`, `--font-sans`, `--font-mono` |
-| depth and layers | `--shadow-1`...`--shadow-4`, `--z-modal`, `--z-toast`, `--z-popover` |
+| surfaces by role (right on dark and light themes) | `--surface-raised` (card or popover above the page), `--surface-hover`, `--surface-input`, `--surface-sidebar`; quiet tints `--wash-1`...`--wash-3` |
+| shape, space, type | `--radius-control` / `--radius-container` / `--radius-sheet` (each theme sets its own), `--radius-sm`/`-md`/`-lg`/`-pill`, `--space-1`...`--space-8` (4-64px), `--fs-xs`...`--fs-2xl` (rem), `--step--1`...`--step-3` (fluid, for content), `--fw-medium`/`-semibold`, `--font-sans`, `--font-mono` |
+| sizes | `--control-h-sm`/`-md`/`-lg`, `--target-min` (smallest hit area), `--touch-target`, `--header-h`, `--pane-list-w`, `--pane-side-w` |
+| depth, layers, motion | `--shadow-1`...`--shadow-4`, `--z-modal`, `--z-toast`, `--z-popover`, `--z-window`, `--z-screen`; `--dur-fast`/`-base`/`-slow`, `--ease-standard`, `--ease-spring-spatial` (all 0 under reduced motion) |
 | charts | `--cat-1`...`--cat-12` (series), `--seq-1`...`--seq-5` (low to high), `--div-1`...`--div-5` (bad, neutral, good), `--chart-grid`, `--chart-axis` |
+
+Page-level settings, as attributes on `<html>` (store them like the theme if the app offers them):
+`data-density="compact|comfortable|spacious"` (control sizes; comfortable is the default, compact
+is the 2.0 size, a touch screen gets larger targets unless compact), `data-motion="reduce"`,
+`data-transparency="reduce"` and `data-reading="comfort"` (larger text, wider line and word
+spacing). The system settings (`prefers-reduced-motion` and the rest) apply without them.
 
 Only elements with a `ui-` class are styled as components: a bare `<button>`, `<input>`,
 `<select>` or `<table>` keeps the browser's default look, so give every control its class.
@@ -202,9 +219,13 @@ Buttons `.ui-btn` + `--primary` `--ghost` `--outline` `--danger` `--cta` `--sm` 
 `.ui-tab`; `.ui-segmented`; `.ui-table-wrap` + `.ui-table` (`--hover` `--compact`, `td.num`) and `.ui-table__sort` (+ `.ui-table__sort-icon`) for sortable headers;
 `.ui-dialog`; `.ui-drawer` (side sheet); `.ui-menu` + `.ui-menu__item`; `[data-ui-tooltip]`
 (`data-ui-tooltip-side="bottom"` near the top); `.ui-progress` `.ui-spinner` `.ui-skeleton`;
-`.ui-breadcrumbs`; `.ui-pagination`; `.ui-avatar`; `.ui-chip` (+ `__remove`); `.ui-details`
+`.ui-breadcrumbs`; `.ui-pagination`; `.ui-avatar` (`--assistant` for a bot); `.ui-chip` (+ `__remove`); `.ui-details`
 (accordion); `.ui-fieldset`; `.ui-codeblock` (a `<figure>` holding a
-`<figcaption class="ui-codeblock__bar">` and a `<pre>`); `.ui-empty`; `.ui-bubble`; layout
+`<figcaption class="ui-codeblock__bar">` and a `<pre>`); `.ui-empty`; `.ui-item` (list row:
+thread list, inbox); `.ui-search`; `.ui-banner`; `.ui-toolbar` (`data-ui-roving` for arrow keys);
+`.ui-tabbar` (phone bottom navigation); `.ui-popover`; chat: `.ui-thread`, `.ui-bubble` (`--user`,
+`--prose`, `data-run`), `.ui-message`, `.ui-notice`, `.ui-separator` (`--unread`), `.ui-jump`,
+`.ui-reaction`, `.ui-typing-row`, `.ui-composer`, `.ui-attachment`; layout
 `.ui-stack` `.ui-row` `.ui-grid` `.ui-container` `.ui-spacer` (set `--ui-gap` to change the
 gap).
 
@@ -217,6 +238,7 @@ Dialogs and toasts (with `ui-components.js` loaded), instead of the browser's un
 if (await UIComponents.confirm({ title: 'Delete note?', message: 'This cannot be undone.',
                                  confirmLabel: 'Delete', danger: true })) { /* delete */ }
 UIComponents.toast('Saved', { kind: 'success' });   // info | success | warning | danger
+UIComponents.toast('Deleted', { action: { label: 'Undo', onClick: restore } });
 const name = await UIComponents.prompt({ title: 'Rename', value: oldName });  // null if cancelled
 ```
 
@@ -227,7 +249,7 @@ reset-to-default button, `.ui-progress-row` with a cancel slot, and `.ui-empty__
 it shows comes from a string table you can translate (`UIComponents.setStrings`, `loadLocale('ja')`,
 `data-locale="auto"`); see `docs/COMPONENTS.md`.
 
-Icons: never an emoji in a button, tab, menu, nav item or status line. Use one of the 105 icons
+Icons: never an emoji in a button, tab, menu, nav item or status line. Use one of the 107 icons
 in `icons.svg` (names, and the emoji and Material Icons names each replaces: `docs/ICONS.md`, or
 `ui-theme/icons.json`). NiceGUI/Quasar: `icon=forgeui.quasar_icon('trash')` (it also takes the
 Material name the app uses now, e.g. `'delete_forever'`).
@@ -319,7 +341,7 @@ Add this line to the app's own `AGENTS.md` or `CLAUDE.md` (create one if missing
 agent working on the app keeps using the theme:
 
 ```
-UI styling uses ThemeForge 2.0.1 in static/ui-theme/ (read static/ui-theme/README.md before
+UI styling uses ThemeForge 2.1.0 in static/ui-theme/ (read static/ui-theme/README.md before
 writing CSS). Every page head carries the theme block from the base template: ui-theme.js first
 and blocking, ui-theme-base.css + ui-components.css before the app's CSS, ui-theme.css after it.
 Build from its tokens and ui-* classes, never write colour literals, never edit that folder;
@@ -332,7 +354,7 @@ never emoji; update it with `python3 static/ui-theme/update.py`.
 ## 10. Updating later
 
 `python3 static/ui-theme/update.py` installs the latest release (`--check` only reports;
-`--ref v2.0.1` pins a version). From 2.0 it stops before a major release unless you pass `--ref`
+`--ref v2.1.0` pins a version). From 2.0 it stops before a major release unless you pass `--ref`
 or `--source`, which is the deliberate yes. An app with a `forgeui.json` raises `"version"` there and, for a
 major, renames its requirement to `themeforge` in the same edit (the old name with the new tag
 fails), then runs `python -m forgeui vendor` instead. It replaces only the files it owns, leaves
@@ -345,7 +367,7 @@ repeat section 8. More in `docs/UPDATING.md`.
 1. `forgeui.json` apps: on pip, run `pip uninstall forgeui` first. Then install the `themeforge`
    line from section 2, set `"version"` to `"2.0"`, and run `python -m forgeui vendor`. Why the
    order matters, and the errors you may see: [`docs/UPDATING.md`](docs/UPDATING.md#moving-from-1x-to-20).
-   `update.py` apps: `python3 static/ui-theme/update.py --ref v2.0.1`.
+   `update.py` apps: `python3 static/ui-theme/update.py --ref v2.1.0`.
 2. A service worker or offline cache list: add `icons.svg` and the `locales/` files to it.
 3. Swap the UI emoji for icons (section 8, step 5): `<svg class="ui-icon"><use href=".../icons.svg#name"/></svg>`.
 4. Where the app picks its language, call `UIComponents.loadLocale(lang)`, or put `data-locale="auto"`

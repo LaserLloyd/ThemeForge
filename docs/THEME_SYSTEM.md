@@ -26,7 +26,7 @@ When a page disagrees with the source in the second column, the source wins and 
 ## The themes
 
 <!-- themes:start -->
-Release **2.0.1**: 13 themes sharing 314 tokens (the contract, counting the shared geometry, type and motion tokens).
+Release **2.1.0**: 13 themes sharing 314 tokens (the contract, counting the shared geometry, type and motion tokens).
 
 | Slug | Name | Ground | Set | Family | Contrast profile |
 |---|---|---|---|---|---|
@@ -85,17 +85,40 @@ for each theme, and how to add one, are in [THEMES.md](THEMES.md).
 9. **Contrast is a gate, not a goal.** Every theme passes every row of its profile in
    `check_contrast.py` before it ships; CI fails otherwise. The floors are listed at the top of
    [TOKENS.md](TOKENS.md).
+10. **Size, motion and reading comfort belong to the person, not the theme.** Control heights
+   follow `data-density` (`compact`, `comfortable`, the default, or `spacious`) and grow on a
+   touch screen; durations drop to 0 under `prefers-reduced-motion` or `html[data-motion="reduce"]`;
+   translucent surfaces turn opaque under `prefers-reduced-transparency`, `prefers-contrast: more`
+   or `html[data-transparency="reduce"]`; `html[data-reading="comfort"]` enlarges text and spacing.
+   Components read the tokens, so they follow all of these without a rule of their own.
+11. **Radii by role.** Components use `--radius-control`, `--radius-container` and
+   `--radius-sheet`; a theme sets those three to give itself a shape (Paper is nearly square,
+   Glacier soft). Something nested inside a padded container takes the container's radius minus the
+   padding, so corners stay concentric.
 
 ### Accessibility and language
 
 WCAG 2.2 AA is the baseline: contrast (above), a visible `:focus-visible` ring from tokens,
-labels and ARIA on custom controls, `prefers-reduced-motion` honoured by every animation, a
-24px minimum target (`--control-h-sm` is never smaller), and a dedicated high-contrast pair for
-people who need more. The layer uses logical properties throughout, so it works right-to-left,
+labels and ARIA on custom controls, `prefers-reduced-motion` honoured by every animation (and an
+in-app switch, `data-motion`), a 24px minimum target (`--target-min`; 44px on a touch screen),
+scroll padding under a sticky header so focus is never hidden (2.4.11), tooltips that Esc hides
+(1.4.13), menus and toolbars that work from the keyboard, toasts that wait while they are being
+read and keep a log, and a dedicated high-contrast pair for people who need more. Forced colours
+(Windows contrast themes) keep every state visible. The layer uses logical properties throughout, so it works right-to-left,
 and `tests/runtime.html` checks a right-to-left page and long pseudo-translated words (at 320px
 wide) for overflow. Every word the JavaScript helpers put on the page is in a string table
 (`UIComponents.setStrings`, `loadLocale`, `data-ui-str-*`), with `locales/` shipped in eight
 languages (`en`, `ar`, `de`, `es`, `fr`, `ja`, `pt`, `zh`); see [COMPONENTS.md](COMPONENTS.md#words-and-languages).
+
+### Load order and cascade layers
+
+The classic order (`ui-theme-base.css`, `ui-components.css`, the app's CSS, `ui-theme.css`) has
+not changed: an app rule wins when it loads later and is at least as specific as the component's.
+Since 2.1, `ui-layered.css` is a second entry that loads the same three files in cascade layers,
+`tf.base < tf.components < tf.themes`; every rule an app writes outside a layer then wins,
+whatever its specificity. The component files themselves stay unlayered, so an app on the classic
+order sees no change. An app that layers its own CSS declares its layers after ThemeForge's
+(`@layer tf.base, tf.components, tf.themes, app;`).
 
 ### Microcopy rules
 
@@ -133,7 +156,7 @@ Versions follow [Semantic Versioning](https://semver.org/):
 | Release | What may change |
 |---|---|
 | **Major** | Renaming or removing a token, class, API, file, theme slug, icon or locale key; changing what a token means; an incompatible `forgeui.json` change; dropping a supported Python version. Also the point where deprecated things are removed. |
-| **Minor** | Adding a token (defined in every theme), a theme, a component class, an icon, an emoji mapping, a string key, a command or flag, an adapter. Nothing an app uses changes. |
+| **Minor** | Adding a token (defined in every theme), a theme, a component class, an icon, an emoji mapping, a string key, a command or flag, an adapter. No name an app uses changes or goes away. Values may move, so a minor can change how things look (2.1 made controls 4px taller); the changelog says how to keep the previous look where that is possible. |
 | **Patch** | Fixes, value tweaks that keep every contrast floor passing, documentation. |
 
 Deprecations are announced in [CHANGELOG.md](../CHANGELOG.md) and, where there is a command, by a
@@ -149,9 +172,9 @@ One folder is the whole contract, so every route ends in "this folder, byte for 
 | Route | For | How |
 |---|---|---|
 | **`themeforge` wheel** (primary) | Python apps (FastAPI, NiceGUI, Flask, Django) and any repo that can run `pip` in dev | `pip install` from a release tag until it is on PyPI (see Procedure); `python -m forgeui vendor` copies the folder into the repo; `forgeui.head_html()` and `forgeui.mount(app)` wire it |
-| **Release zip** | AI agents, offline machines, CI caches | Every [GitHub release](https://github.com/LaserLloyd/ThemeForge/releases) carries `ThemeForge-<version>.zip` (the bundle, `AGENTS.md`, the docs, tokens and examples); [`releases/latest/download/ThemeForge.zip`](https://github.com/LaserLloyd/ThemeForge/releases/latest/download/ThemeForge.zip) is always the newest. `python -m forgeui vendor --source ThemeForge-2.0.1.zip` vendors from it (it also takes a wheel, a repo archive or an unpacked folder) |
+| **Release zip** | AI agents, offline machines, CI caches | Every [GitHub release](https://github.com/LaserLloyd/ThemeForge/releases) carries `ThemeForge-<version>.zip` (the bundle, `AGENTS.md`, the docs, tokens and examples); [`releases/latest/download/ThemeForge.zip`](https://github.com/LaserLloyd/ThemeForge/releases/latest/download/ThemeForge.zip) is always the newest. `python -m forgeui vendor --source ThemeForge-2.1.0.zip` vendors from it (it also takes a wheel, a repo archive or an unpacked folder) |
 | **`ui-theme/update.py`** | Apps with no `pip` | `python ui-theme/update.py` fetches the latest release from GitHub |
-| **jsDelivr** | Prototypes, single HTML files | `https://cdn.jsdelivr.net/gh/LaserLloyd/ThemeForge@v2.0.1/ui-theme/ui-theme.css`, pinned, never `@main` |
+| **jsDelivr** | Prototypes, single HTML files | `https://cdn.jsdelivr.net/gh/LaserLloyd/ThemeForge@v2.1.0/ui-theme/ui-theme.css`, pinned, never `@main` |
 
 There is no JavaScript build step in any route. Releasing is merging: when `src/themes.json` on
 `main` names a version with no tag yet, `.github/workflows/release.yml` runs the checks, builds
@@ -184,7 +207,7 @@ theme choice lives (it replaces the same list copied into Python, HTML and JavaS
 
 ### Procedure
 
-1. Install: `pip install "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.0.1"` (a dev dependency is
+1. Install: `pip install "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.1.0"` (a dev dependency is
    enough; pin it in the lockfile). The distribution is `themeforge` and it imports as `forgeui`;
    install it from the release tag until it is published on PyPI.
 2. `python -m forgeui init --dest static/ui-theme`, then edit `forgeui.json`.
