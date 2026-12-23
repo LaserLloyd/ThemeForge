@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ThemeForge — specimen</title>
 <!-- ?theme=<slug> in the URL picks a theme; &shot also hides the header, so the
-     screenshots (tools/screenshots.py) start at the same place in every theme. -->
+     screenshots (tools/screenshots.py) start at the same place in every theme;
+     &shot=<section id> shows only that section. -->
 <script>
   try {
     var params = new URLSearchParams(location.search);
-    if (params.has('shot')) document.documentElement.setAttribute('data-spec-shot', '');
+    if (params.has('shot')) document.documentElement.setAttribute('data-spec-shot', params.get('shot'));
     var shot = params.get('theme');
     if (shot) localStorage.setItem('ui-theme-specimen', shot);
   } catch (e) { /* storage blocked: the default paints */ }

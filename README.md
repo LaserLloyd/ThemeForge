@@ -5,6 +5,11 @@ A CSS theme system for web apps: thirteen themes, a theme picker, design tokens,
 <p align="center">
   <img src="docs/images/specimen-glacier.png" width="900" alt="ThemeForge specimen board in the Glacier theme: switches, checkboxes, buttons, form fields and surface tokens">
 </p>
+<p align="center">
+  <img src="docs/images/specimen-daylight.png" width="496" alt="The same specimen board in the light Daylight theme">
+  <img src="docs/images/phone-glacier.png" width="144" alt="Chat parts on a phone in the Glacier theme: search, message bubbles, reactions and an offline banner">
+  <img src="docs/images/phone-daylight.png" width="144" alt="The same chat parts on a phone in the Daylight theme">
+</p>
 
 ## Why ThemeForge
 
@@ -19,11 +24,11 @@ A CSS theme system for web apps: thirteen themes, a theme picker, design tokens,
 
 **Tokens and components.** Colours, surfaces and text tiers are CSS variables (`var(--surface-2)`). Buttons, fields, switches, cards, tabs, tables, dialogs, menus, toasts and an app shell are classes (`ui-btn ui-btn--primary`). Adapters cover NiceGUI and Tailwind CSS v3 and v4.
 
-**One verified copy per app.** `python -m forgeui vendor` writes the folder from a `forgeui.json` manifest and `vendor --check` exits 1 on drift, so CI can fail when a copy is edited or stale. Apps without pip use `update.py`, which checks every file against a checksum list.
+**One verified copy per app.** `python -m forgeui vendor` writes the folder from a `forgeui.json` manifest and `vendor --check` exits 1 on drift, so CI can fail when a copy is edited or stale. Apps without pip use `update.py`, which checks every file against a checksum list; `update.py --verify` checks a copy without the network.
 
 **Additionally:**
 - 107 outline icons in one sprite that follow the theme colours: [icons](docs/ICONS.md)
-- Themed `confirm()`, `alert()`, `prompt()` and toasts, in eight languages: [components](docs/COMPONENTS.md)
+- Themed `confirm()`, `alert()`, `prompt()` and toasts that speak the page's language, eight of them built in: [components](docs/COMPONENTS.md)
 - Every theme as W3C design tokens for design tools: [`tokens/`](tokens/)
 - TypeScript declarations for `window.UITheme` and `window.UIComponents`
 - Guides for Flask, FastAPI, Django, Vite, React, Vue, Svelte, NiceGUI, Tailwind and Electron: [integrations](docs/INTEGRATIONS.md)

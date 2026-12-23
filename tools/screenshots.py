@@ -4,10 +4,11 @@
     python tools/screenshots.py [--browser PATH] [--out DIR]
 
 Writes docs/images/specimen-<theme>.png (the README's whole-board shots, 1440x900, header
-and picker included) and docs/images/gallery.png (the states and form controls of every
+and picker included), docs/images/phone-<theme>.png (390x844) and docs/images/gallery.png (the states and form controls of every
 theme, two columns). The per-theme shots behind the gallery (1280x1150, header hidden) go
-to --out (default: screenshots/, ignored by git). Needs a Chromium-based browser (as
-tests/run_browser_tests.py finds one) and Pillow (pip install pillow). Run it after a
+to --out (default: screenshots/, ignored by git). Needs chrome-headless-shell, or a Chrome that
+still acts on --screenshot with a virtual time budget (recent full builds may not: a shot
+that hangs is reported as FAILED) and Pillow (pip install pillow). Run it after a
 change to how the specimen looks, with the web fonts the themes name installed: Inter,
 JetBrains Mono and Space Grotesk, which CI's `screenshots` job installs (Electric
 Yellow's Archivo is not installed there, so that theme shows its fallback face).
@@ -36,13 +37,16 @@ ROOT = Path(__file__).resolve().parent.parent
 IMAGES = ROOT / "docs" / "images"
 # The README's whole-board shots: Glacier (a dark theme), High Contrast (its dark half) and
 # Slate (the neutral grey-blue one).
-README_THEMES = ("glacier", "high-contrast", "slate")
+README_THEMES = ("glacier", "daylight", "high-contrast", "slate")
 README_SIZE = (1440, 900)
+# The phone view (the conversation section alone), in a dark and a light theme.
+PHONE_THEMES = ("glacier", "daylight")
+PHONE_SIZE = (390, 844)
 GALLERY_SIZE = (1280, 1150)
 # What the gallery keeps of each GALLERY_SIZE shot. With the header hidden (&shot) the
 # states section starts at the top of <main> in every theme; this box runs from just above
 # its heading to just below the form hints.
-GALLERY_CROP = (60, 8, 1220, 518)
+GALLERY_CROP = (60, 8, 1220, 574)
 CHROME = ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1"]
 # Headless Chrome lays the page out in the window minus a strip at the bottom that it never
 # paints (87px in Chromium 141 on Linux), yet --screenshot saves the whole window, so a shot
@@ -110,6 +114,12 @@ def main(argv=None) -> int:
         for slug in README_THEMES:
             target = IMAGES / f"specimen-{slug}.png"
             ok = shoot(browser, f"{base}?theme={slug}", target, README_SIZE)
+            print(target.relative_to(ROOT), "ok" if ok else "FAILED")
+            if not ok:
+                failed.append(target.name)
+        for slug in PHONE_THEMES:
+            target = IMAGES / f"phone-{slug}.png"
+            ok = shoot(browser, f"{base}?theme={slug}&shot=conversation", target, PHONE_SIZE)
             print(target.relative_to(ROOT), "ok" if ok else "FAILED")
             if not ok:
                 failed.append(target.name)
