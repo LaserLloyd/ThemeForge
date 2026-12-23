@@ -581,6 +581,50 @@ class VendorTests(Base):
         self.assertEqual(run_vendor(cwd=self.repo)[0], 0)
         self.assertTrue((self.dest / "icons.svg").is_file())
 
+    def test_the_head_of_a_copy_of_chosen_files_names_only_what_it_has(self):
+        self.manifest(files=["ui-theme.js", "ui-theme.css"])
+        run_vendor(cwd=self.repo)
+        head = forgeui.head_html_from_manifest(self.repo / "forgeui.json")
+        self.assertIn("ui-theme.css", head)
+        self.assertNotIn("ui-theme-base.css", head)
+
+    def test_an_overlay_that_takes_over_a_dropped_bundle_path_is_kept(self):
+        self.manifest()
+        run_vendor(cwd=self.repo)
+        (self.repo / "my.css").write_text(".mine {}\n", encoding="utf-8")
+        self.manifest(files=["ui-theme.js", "ui-theme.css"], extra_files={"ui-components.css": "my.css"})
+        code, out = run_vendor(cwd=self.repo)
+        self.assertEqual(code, 0, out)
+        self.assertEqual((self.dest / "ui-components.css").read_text(encoding="utf-8"), ".mine {}\n")
+        self.assertEqual(run_vendor("--check", cwd=self.repo)[0], 0)
+
+    def test_an_edit_is_not_lost_with_files_json(self):
+        for damage in (None, '{"files": {'):
+            with self.subTest(damage=damage):
+                self.manifest()
+                run_vendor("--force", cwd=self.repo)
+                table, css = self.dest / "files.json", self.dest / "ui-theme.css"
+                table.unlink() if damage is None else table.write_text(damage, encoding="utf-8")
+                css.write_text("/* mine */", encoding="utf-8")
+                self.assertEqual(run_vendor("--check", cwd=self.repo)[0], 1)
+                self.assertEqual(run_vendor(cwd=self.repo)[0], 1)
+                self.assertEqual(css.read_text(encoding="utf-8"), "/* mine */")
+                self.assertEqual(run_vendor("--force", cwd=self.repo)[0], 0)
+                self.assertEqual(run_vendor("--check", cwd=self.repo)[0], 0)
+
+    def test_a_source_that_is_itself_a_part_or_far_too_large_is_refused(self):
+        self.manifest(files=["ui-theme.js", "ui-theme.css"])
+        run_vendor(cwd=self.repo)
+        part = Path(self.tmp.name) / "part"
+        shutil.copytree(self.dest, part)
+        code, out = run_vendor("--source", str(part), cwd=self.repo)
+        self.assertEqual((code, "chosen files only" in out), (2, True), out)
+        big = Path(self.tmp.name) / "big.zip"
+        with zipfile.ZipFile(big, "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("ui-theme/VERSION", b"0" * (vendor.MAX_BYTES + 1))
+        code, out = run_vendor("--source", str(big), cwd=self.repo)
+        self.assertEqual((code, "refusing it" in out), (2, True), out)
+
     def test_chosen_files_must_exist_and_bring_what_they_load(self):
         for files, words in ((["ui-them.css"], "does not have"), (["ui-layered.css"], "name those too"), ([], "must be a list")):
             with self.subTest(files=files):

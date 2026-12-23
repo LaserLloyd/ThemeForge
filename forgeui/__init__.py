@@ -57,8 +57,10 @@ def bundle_version(folder: Optional[Path] = None) -> str:
 
 
 def registry(folder: Optional[Path] = None) -> dict:
-    """The bundle's ``themes.json`` (name, version, themes) as a dict."""
-    return json.loads(((folder or static_dir()) / "themes.json").read_text(encoding="utf-8"))
+    """The bundle's ``themes.json`` (name, version, themes) as a dict; this package's own when
+    ``folder`` is a copy of chosen files without it."""
+    path = (folder or static_dir()) / "themes.json"
+    return json.loads((path if path.is_file() else static_dir() / "themes.json").read_text(encoding="utf-8"))
 
 
 def core_themes(folder: Optional[Path] = None) -> "list[str]":
@@ -248,6 +250,8 @@ def head_html_from_manifest(manifest: "str | Path" = "forgeui.json", **overrides
     }
     if data.get("dest") and (served / "files.json").is_file():
         kwargs["folder"] = served  # hashes and overlays come from the app's own copy
+        if data.get("files"):  # chosen files only: no tag for a stylesheet the copy leaves out
+            kwargs["base"] = (served / "ui-theme-base.css").is_file()
     kwargs.update(overrides)
     return head_html(**kwargs)
 

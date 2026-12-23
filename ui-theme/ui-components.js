@@ -1,7 +1,7 @@
 /* GENERATED component helpers: ThemeForge 2.1.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: dbd281d68674a757 */
+   body sha256: 96a8bf0a5ae64bd1 */
 /* ============================================================================
    ui-components.js — behaviour for the component layer (optional) · ThemeForge
    ----------------------------------------------------------------------------
@@ -131,6 +131,7 @@
           if (own === false && Object.prototype.hasOwnProperty.call(appWords, k)) continue;
           table[k] = map[k];
           if (own) appWords[k] = true;
+          else delete appWords[k];  // loadLocale() replaced it
         }
       }
     }
@@ -145,7 +146,23 @@
   function labelPickers() {
     var T = global.UITheme;
     if (!T || typeof T.setLabels !== 'function') return;
-    T.setLabels({ label: t('theme'), systemLabel: t('matchSystem'), coreLabel: t('themesCore'), optInLabel: t('themesOptIn') });
+    // English is what the picker has already, unless we changed it: the app may have set its own.
+    var words = {}, keys = { label: 'theme', systemLabel: 'matchSystem', coreLabel: 'themesCore', optInLabel: 'themesOptIn' };
+    for (var k in keys) {
+      var w = t(keys[k]), foreign = w !== DEFAULTS[keys[k]];
+      if (foreign || given[k]) words[k] = w;
+      given[k] = foreign;
+    }
+    T.setLabels(words);
+  }
+  var given = {};
+
+  // Names a control with no text; again when the language changes, unless the app renamed it.
+  function name(node, key) {
+    var now = node.getAttribute('aria-label');
+    if (now !== null && now !== node.__uiNamed) return;
+    node.__uiNamed = t(key, node);
+    node.setAttribute('aria-label', node.__uiNamed);
   }
 
   function kebab(key) {
@@ -245,11 +262,12 @@
   // (locales/nl.json, locales/zh-tw.json): any language is asked for, the browser's when the
   // page names none.
   var follow = false;
+  var TRADITIONAL = /^zh[-_](.*[-_])?(hant|tw|hk|mo)\b/i;  // zh.json is Simplified Chinese: not for these pages unasked
   var followed = null;
   function followPage() {
     if (!follow) return;
     var base2 = String(doc.documentElement.lang || '').toLowerCase().split(/[-_]/)[0];
-    var want = wanted === 'auto' ? locale().toLowerCase() : SHIPPED.indexOf(base2) >= 0 ? base2 : 'en';
+    var want = wanted === 'auto' ? locale().toLowerCase() : SHIPPED.indexOf(base2) >= 0 && !TRADITIONAL.test(doc.documentElement.lang) ? base2 : 'en';
     if (/^en(-|$)/.test(want)) want = 'en';
     if (want === followed || (want === 'en' && followed === null)) return;
     followed = want;
@@ -504,7 +522,7 @@
       // Not a live region: it appears, hides and moves between dialogs, and a live region
       // that appears with its text is often not read. toast() speaks through announce().
       region.setAttribute('role', 'region');
-      region.setAttribute('aria-label', t('notifications'));
+      name(region, 'notifications');
       if (canPopover) region.setAttribute('popover', 'manual');
     }
     var stale = region.parentNode && region.parentNode.closest && region.parentNode.closest('dialog:not([open])');
@@ -597,7 +615,8 @@
     if (o.close !== false) {
       var x = el('button', 'ui-toast__close');
       x.type = 'button';
-      x.setAttribute('aria-label', t('dismiss', host));
+      x.__uiNamed = t('dismiss', host);
+      x.setAttribute('aria-label', x.__uiNamed);
       x.addEventListener('click', function () { dismissToast(node); });
       node.appendChild(x);
     }
@@ -1350,6 +1369,8 @@
   // it; when it fits again it is none. Markup that sets its own tabindex is left alone.
   var SCROLLERS = '.ui-table-wrap, .ui-codeblock pre';
   var sizes = null;
+  var changes = null;
+  var changed = [];
 
   function scrollStop(node) {
     var over = node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1;
@@ -1384,6 +1405,19 @@
     }
     sizes.observe(node);  // calls back once at the start as well
     if (node.firstElementChild) sizes.observe(node.firstElementChild);
+    // Code streamed or replaced later: the <code> inside is inline, so no size is reported.
+    if (!node.matches('pre') || !global.MutationObserver) return;
+    if (!changes) {
+      changes = new global.MutationObserver(function (records) {
+        if (!changed.length) global.requestAnimationFrame(function () { changed.splice(0).forEach(scrollStop); });
+        records.forEach(function (r) {
+          var at = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+          var box = at && at.closest(SCROLLERS);
+          if (box && changed.indexOf(box) < 0) changed.push(box);
+        });
+      });
+    }
+    changes.observe(node, { childList: true, characterData: true, subtree: true });
   }
 
   /* ---- One bundle, one version ---------------------------------------------- */
@@ -1395,13 +1429,15 @@
     if (!VERSION || !global.console || !global.getComputedStyle) return;
     var css = global.getComputedStyle(doc.documentElement);
     var bad = [];
+    // A page may leave a stylesheet out on purpose: missing counts only for one it links.
+    var linked = function (file) { return !!doc.querySelector('link[href*="/' + file + '"], link[href^="' + file + '"], link[href*="/ui-layered"]'); };
     var note = function (file, found, needed) {
       found = String(found || '').replace(/["'\s]/g, '');
       if (found ? found !== VERSION : needed) bad.push(file + (found ? ' is ' + found : ' is missing or older'));
     };
     if (global.UITheme) note('ui-theme.js', global.UITheme.version, true);
-    note('ui-theme.css', css.getPropertyValue('--ui-file-theme'), true);
-    note('ui-components.css', css.getPropertyValue('--ui-file-components'), true);
+    note('ui-theme.css', css.getPropertyValue('--ui-file-theme'), linked('ui-theme.css'));
+    note('ui-components.css', css.getPropertyValue('--ui-file-components'), linked('ui-components.css'));
     note('ui-theme-base.css', css.getPropertyValue('--ui-file-base'), false);
     if (bad.length) {
       global.console.warn('ThemeForge: ui-components.js is ' + VERSION + ' but ' + bad.join(', ') +
@@ -1434,19 +1470,15 @@
     if (!root.querySelectorAll) return;
     var closers = root.querySelectorAll('.ui-dialog__close, .ui-dialog__handle');
     for (var c = 0; c < closers.length; c++) {
-      if (!closers[c].hasAttribute('aria-label') || closers[c].__uiNamed) {
-        closers[c].setAttribute('aria-label', t('close', closers[c]));
-        closers[c].__uiNamed = true;
-      }
+      name(closers[c], 'close');
       var inDialogForm = closers[c].form && closers[c].form.method === 'dialog';
       if (!closers[c].hasAttribute('type') && !inDialogForm) closers[c].type = 'button';
     }
     var clears = root.querySelectorAll('.ui-search__clear');
-    for (var q = 0; q < clears.length; q++) {
-      if (!clears[q].hasAttribute('aria-label') || clears[q].__uiNamed) {
-        clears[q].setAttribute('aria-label', t('clear', clears[q]));
-        clears[q].__uiNamed = true;
-      }
+    for (var q = 0; q < clears.length; q++) name(clears[q], 'clear');
+    if (region) {
+      name(region, 'notifications');
+      [].forEach.call(region.querySelectorAll('.ui-toast__close'), function (b) { name(b, 'dismiss'); });
     }
     var boxes = root.querySelectorAll('[data-ui-roving]');
     for (var b = 0; b < boxes.length; b++) rove(boxes[b], null);
@@ -1467,7 +1499,9 @@
   resetStrings();
   doc.documentElement.setAttribute('data-ui-js', '');  // the stylesheet shows the parts this file works
   var wanted = script && script.getAttribute('data-locale');
-  follow = !wanted || wanted === 'auto';
+  // Without the address of this file (bundled, inlined, a module) locales/ would be looked for
+  // beside the page, where the app's own language files may be: only when the app asks.
+  follow = wanted === 'auto' || (!wanted && !!base);
   var start = function () {
     init(doc);
     // After the app's own scripts had their turn: a loadLocale() of theirs wins.
@@ -1478,7 +1512,7 @@
   if (follow && global.MutationObserver) {
     new global.MutationObserver(followPage).observe(doc.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
-  if (!follow && wanted !== 'off') load(wanted, null, true);
+  if (!follow && wanted && wanted !== 'off') load(wanted, null, true);
   if (doc.readyState === 'complete') checkBundle();
   else global.addEventListener('load', checkBundle);
 

@@ -915,7 +915,8 @@ class UpdateTests(unittest.TestCase):
             urls.append(url)
             if url.endswith("/files.json"):
                 return self.bundle["files.json"].encode("utf-8")
-            return f"ThemeForge {latest} abc123def456\n".encode() if "raw.githubusercontent" in url else archive
+            build = json.loads(self.bundle["files.json"])["hash"] if latest == self.version else "abc123def456"
+            return f"ThemeForge {latest} {build}\n".encode() if "raw.githubusercontent" in url else archive
 
         real, update.fetch = update.fetch, fetch
         try:
@@ -1065,6 +1066,44 @@ class UpdateTests(unittest.TestCase):
                 self.assertEqual((code, "2.0.1 cannot repair it" in out), (1, True), out)
         self.assertFalse((self.dest / "ui-components.css").exists())
 
+    def test_an_app_file_at_a_path_the_new_release_adds_is_not_overwritten(self):
+        self.run_update()
+        table = self.dest / "files.json"
+        manifest = json.loads(table.read_text(encoding="utf-8"))
+        del manifest["files"]["ui-layered-nobase.css"]  # an older release did not have it
+        manifest["version"], manifest["hash"] = "2.0.1", "000000000000"
+        table.write_text(json.dumps(manifest), encoding="utf-8")
+        mine = self.dest / "ui-layered-nobase.css"
+        mine.write_text("/* the app's */", encoding="utf-8")
+        code, out = self.run_update()
+        self.assertEqual((code, "ui-layered-nobase.css" in out), (1, True), out)
+        self.assertEqual(mine.read_text(encoding="utf-8"), "/* the app's */")
+
+    def test_a_copy_of_chosen_files_is_left_to_vendor(self):
+        self.run_update()
+        table = self.dest / "files.json"
+        manifest = json.loads(table.read_text(encoding="utf-8"))
+        manifest.update(version="2.0.1", hash="000000000000", subset={"files": ["ui-theme.css"]})
+        table.write_text(json.dumps(manifest), encoding="utf-8")
+        for extra in ([], ["--force"]):
+            code, out = self.run_update(*extra)
+            self.assertEqual((code, "forgeui vendor" in out), (1, True), out)
+        self.assertEqual(table.read_text(encoding="utf-8"), json.dumps(manifest))
+
+    def test_an_edit_is_not_lost_with_files_json_and_force_repairs_the_table(self):
+        for damage in (None, '{"files": {'):
+            with self.subTest(damage=damage):
+                self.run_update("--force")
+                table, css = self.dest / "files.json", self.dest / "ui-theme.css"
+                table.unlink() if damage is None else table.write_text(damage, encoding="utf-8")
+                css.write_text("/* mine */", encoding="utf-8")
+                code, out = quiet(update.main, ["--dest", str(self.dest), "--verify"])
+                self.assertEqual((code, "DAMAGED" in out), (1, True), out)
+                self.assertEqual(self.run_update()[0], 1)
+                self.assertEqual(css.read_text(encoding="utf-8"), "/* mine */")
+                self.assertEqual(self.run_update("--force")[0], 0)
+                self.assertEqual(sync.folder_drift(self.dest, self.bundle), [])
+
     def test_versions_compare_as_numbers(self):
         self.assertTrue(update.is_newer("2.10.0", "2.9.9"))
         for a, b in (("2.1.0", "2.1.0"), ("2.0.1", "2.1.0"), ("", "2.1.0"), ("20261201", "2.1.0")):
@@ -1072,9 +1111,8 @@ class UpdateTests(unittest.TestCase):
 
     def test_another_build_of_the_same_version_is_not_up_to_date(self):
         self.run_update()
-        published = json.loads(self.bundle["files.json"])
-        published["hash"] = "abc123def456"
-        with mock.patch.object(update, "remote_manifest", return_value=published):
+        with mock.patch.object(update, "remote_stamp", return_value=(self.version, "abc123def456")), \
+                mock.patch.object(update, "remote_manifest", return_value=None):  # files.json not to be had
             code, out, _ = self.run_latest("--check", latest=self.version)
         self.assertEqual((code, "another build" in out, "up to date" in out), (1, True, False), out)
 

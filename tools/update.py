@@ -97,7 +97,7 @@ def stamp_problems(files: dict, manifest: dict) -> list:
     version, stamp = str(manifest.get("version", "")), str(manifest.get("hash", ""))
     if len(words) != 3 or words[1:] != [version, stamp]:
         return [f"{VERSION} says {' '.join(words) or 'nothing'}, {MANIFEST} says {version} {stamp}"]
-    if "subset" not in manifest and bundle_hash(files) != stamp:
+    if "subset" not in manifest and bundle_hash(files) != stamp:  # a chosen part cannot be hashed whole
         return [f"the contents do not hash to the stamp {stamp}"]
     return []
 
@@ -135,11 +135,16 @@ def raw_url(repo: str, ref: str, path: str) -> str:
 
 
 def remote_version(repo: str, ref: str) -> str:
+    return remote_stamp(repo, ref)[0]
+
+
+def remote_stamp(repo: str, ref: str) -> tuple:
+    """(version, short hash) from VERSION at ref."""
     """The version string of the bundle at ref, from its VERSION file."""
     text = fetch(raw_url(repo, ref, f"{BUNDLE}/VERSION")).decode("utf-8").split()
     if len(text) < 2 or text[0] != NAME:
         raise UpdateError(f"{repo}@{ref} has no {BUNDLE}/VERSION in the expected format")
-    return text[1]
+    return text[1], text[2] if len(text) > 2 else ""
 
 
 def remote_manifest(repo: str, ref: str):
@@ -179,7 +184,7 @@ def bundle_from_archive(data: bytes) -> dict:
     out: dict = {}
     total = 0
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
-        for member in tar.getmembers():
+        for member in tar:
             parts = PurePosixPath(member.name).parts
             if len(parts) < 3 or parts[1] != BUNDLE:
                 continue
@@ -215,6 +220,8 @@ def verify(files: dict) -> dict:
     listed = manifest.get("files") if isinstance(manifest, dict) else None
     if not isinstance(listed, dict) or not listed:
         raise UpdateError(f"the new bundle's {MANIFEST} has no files table")
+    if "subset" in manifest:
+        raise UpdateError("the source is an app's copy with chosen files only; use a release or a checkout")
     problems = [f"missing {rel}" for rel in listed if rel not in files]
     problems += [f"corrupt {rel}" for rel, h in listed.items() if rel in files and digest(files[rel]) != h]
     problems += [f"unlisted {rel}" for rel in files if rel not in listed and rel != MANIFEST]
@@ -234,8 +241,8 @@ def read_manifest(folder: Path):
         return None
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except ValueError as exc:
-        raise UpdateError(f"{path} is not valid JSON: {exc}") from exc
+    except ValueError:  # cut short: the same as none, and a rerun writes it again
+        return None
     if not isinstance(data, dict) or not isinstance(data.get("files"), dict):
         return None
     for rel in data["files"]:
@@ -266,7 +273,7 @@ def damage(folder: Path, manifest, reference=None) -> list:
     changed against its own files.json, a stamp that does not fit the contents, and (given
     `reference`, the published files.json of the same version) against the release itself."""
     if manifest is None:
-        return [f"missing {MANIFEST}"] if folder.is_dir() and any(folder.iterdir()) else []
+        return [f"missing or unreadable {MANIFEST}"] if folder.is_dir() and any(folder.iterdir()) else []
     files, problems = {}, []
     table = dict(manifest["files"])
     if reference and reference.get("hash") == manifest.get("hash"):
@@ -327,7 +334,7 @@ def describe(manifest) -> str:
 # ---------------------------------------------------------------- the target folder
 
 
-TEMP_NAME = re.compile(r"^\.(.+)\.[A-Za-z0-9_]{8}$")
+TEMP_NAME = re.compile(r"^\.(.+)\.tf-[A-Za-z0-9_]{8}$")
 
 
 def leftover_temp(rel: str, owned: set) -> bool:
@@ -343,9 +350,12 @@ def local_state(folder: Path, new_files: dict):
     A bundle file counts as edited only if it matches neither the installed
     manifest nor the new bundle, so a run that stopped half way (a file held
     open on Windows) resumes cleanly. A missing bundle file is simply written
-    again. With no files.json (a copy made before files.json existed) the
-    bundle owns exactly the paths the new bundle ships; a non-empty folder
-    without a VERSION that names the bundle is refused."""
+    again. A file the installed manifest does not list, at a path the new bundle
+    adds, is the app's own and counts as edited too. With no readable files.json the
+    bundle owns exactly the paths the new bundle ships: every ThemeForge x.y.z had that
+    table, so its loss hides edits and each file that differs counts as edited; a copy
+    from before it (a date stamp or an older name in VERSION) has none to lose. A non-empty
+    folder without a VERSION that names the bundle is refused."""
     if not folder.exists():
         return None, [], []
     have = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*")
@@ -360,7 +370,11 @@ def local_state(folder: Path, new_files: dict):
             raise UpdateError(f"{folder} is not empty and is not a ui-theme folder (no VERSION/files.json); "
                               "pick an empty or new folder")
         owned = set(new_files)
-        return None, [], [rel for rel in have if rel not in owned and rel != MANIFEST
+        edited = []
+        if version_file.is_file() and re.match(NAME + r" \d+\.\d+\.\d+ ", version_file.read_text(encoding="utf-8", errors="replace")):
+            edited = [rel for rel, data in sorted(new_files.items()) if rel not in (MANIFEST, VERSION)
+                      and (folder / rel).is_file() and digest((folder / rel).read_bytes()) != digest(data)]
+        return None, edited, [rel for rel in have if rel not in owned and rel != MANIFEST
                           and not leftover_temp(rel, owned)]
     owned = set(manifest["files"]) | set(new_files)
     edited = []
@@ -370,6 +384,9 @@ def local_state(folder: Path, new_files: dict):
         # files.json was changed to match.
         edited = [rel for rel, data in sorted(new_files.items()) if rel != MANIFEST and (folder / rel).is_file()
                   and digest((folder / rel).read_bytes()) != digest(data)]
+    edited += [rel for rel, data in sorted(new_files.items())
+               if rel not in manifest["files"] and rel != MANIFEST and rel not in edited and (folder / rel).is_file()
+               and digest((folder / rel).read_bytes()) != digest(data)]
     for rel, expected in manifest["files"].items():
         path = folder / rel
         if not path.is_file():
@@ -389,7 +406,7 @@ def write_file(path: Path, data: bytes) -> None:
         umask = os.umask(0)
         os.umask(umask)
         mode = 0o666 & ~umask
-    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.tf-", dir=path.parent)
     try:
         os.chmod(tmp, mode)
         with os.fdopen(fd, "wb") as fh:
@@ -476,11 +493,11 @@ def main(argv=None) -> int:
         if args.check and not args.source:
             installed = read_manifest(target)
             if args.ref == "latest":
-                version = remote_version(args.repo, "main")
+                version, stamp = remote_stamp(args.repo, "main")
                 ref = "v" + version
             else:
                 ref = args.ref
-                version = remote_version(args.repo, ref)
+                version, stamp = remote_stamp(args.repo, ref)
             print(f"{target}\n  installed: {describe(installed)}\n  available: {NAME} {version} ({args.repo}@{ref})")
             current = installed.get("version") if installed else None
             reference = remote_manifest(args.repo, ref) if current == version else None
@@ -496,8 +513,8 @@ def main(argv=None) -> int:
                 return 1 if problems else 0
             if problems:
                 print("  the copy is not whole: run update.py again to complete it (--force replaces changed files)")
-            elif reference and reference.get("hash") != installed.get("hash"):
-                print(f"  the same version number, but another build ({ref} is {reference.get('hash')}): "
+            elif current == version and stamp != installed.get("hash"):
+                print(f"  the same version number, but another build ({ref} is {stamp}): "
                       "run update.py to install that one")
                 return 1
             print("  update available" if current != version else "  up to date" if not problems else
@@ -558,6 +575,10 @@ def main(argv=None) -> int:
     if same and not edited and not args.force:
         print("  already up to date")
         return 0
+    if subset:
+        print("error: this copy holds chosen files only, by the app's forgeui.json; update.py knows only the "
+              "whole bundle. Update it with: python -m forgeui vendor", file=sys.stderr)
+        return 1
     if edited and not args.force:
         print("error: refusing to overwrite the files above. The bundle is replaced whole on every "
               "update: move your changes into your app's own CSS, then rerun (or pass --force).",

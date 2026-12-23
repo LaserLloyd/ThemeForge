@@ -71,13 +71,15 @@ there with the same meaning. Raise `"version"` in `forgeui.json` to `"2.1"`, run
   `setStrings()` are kept, and an app that calls `loadLocale()` decides alone.
   `data-locale="off"` on the script tag keeps English and asks for nothing.
 - **Page resets no longer break the parts.** After `* { margin: 0 }` a dialog stays centred, and after
-  `button { background: none }` hover and press are still drawn.
+  `button { background: none }` hover and press are still drawn. An app rule on the bare element
+  (`dialog { margin: 40px }`) therefore no longer moves a `.ui-dialog`: write it for `.ui-dialog`.
 - **Wide tables and code blocks can be reached with Tab** while they overflow, so the arrow keys
   scroll them.
 - **Without `ui-components.js`,** buttons that only it can fill and name (an empty copy, clear,
   reset or close button) are not shown. One with text or an `aria-label` stays.
 - **Quasar buttons and tabs keep their labels as written** (`adapters/quasar.css`); Quasar's own
-  uppercase is off. `.q-btn, .q-tab { text-transform: uppercase; }` after the adapter brings it back.
+  uppercase is off. A button with an `uppercase` class keeps it; for a class of your own, or for all
+  of them, set `text-transform: uppercase` in a rule loaded after the adapter.
 
 A service worker or offline cache list that names the bundle's files should add the language files
 the app's pages use, and `ui-layered.css`, `ui-layered-nobase.css` or `ui-icon-masks.css` if the app
@@ -201,7 +203,8 @@ vendored code.
 | `<old> -> <new> is a major release` | `update.py` stopped before a major release (2.0 and later). Read `CHANGELOG.md`, then rerun with `--ref v<new>`. |
 | `does not match given name 'forgeui'` (uv), `does not start with 'forgeui'` (pip) | The requirement still says `forgeui` and the tag is 2.0. Rename it to `themeforge`; the tag is fine. See [Moving from 1.x to 2.0](#moving-from-1x-to-20). |
 | `newer than the latest published release` | The copy is ahead of the newest release. Nothing to do; `--ref v<older>` goes back on purpose. |
-| `DAMAGED ...`, `the copy is not whole` | A file is missing or changed. Run `update.py` again; `--force` replaces changed files. |
+| `DAMAGED ...`, `the copy is not whole` | A file is missing or changed. Run `update.py` again; `--force` replaces changed files. Without a readable `files.json` every file that differs counts as changed. |
+| `this copy holds chosen files only` | The app's `forgeui.json` names `files` or `adapters`: update with `python -m forgeui vendor`. |
 | `the same version number, but another build` | The copy was made from a development tree of this version. Run `update.py` to install the released build. |
 | Browser console: `ThemeForge: ui-components.js is ... but ...` | The page mixes files of two versions: a stale cache, or half a copy. Reload without the cache, then check the copy with `--verify` or `forgeui vendor --check`. |
 | `cannot verify HTTPS certificates` | A python.org build on macOS: run "Install Certificates.command" from its folder in Applications. |

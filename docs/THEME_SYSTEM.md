@@ -205,7 +205,7 @@ theme choice lives (it replaces the same list copied into Python, HTML and JavaS
 | `dest` | Where the repo keeps its copy, relative to the manifest. Required. It must be the `ui-theme` folder itself, not its parent. |
 | `version` | The bundle versions this app accepts: `1.2.3` exact, `1.2` any patch, `1` any minor. `--version` overrides it for one run. |
 | `adapters` | Adapter families to ship (`quasar`, `tailwind`, `tailwind-v3`). Omit for all, `[]` for none. |
-| `files` | Only these bundle files, e.g. `["ui-theme.js", "ui-theme.css", "locales/"]` (a name ending in `/` is a whole folder; `VERSION` and `files.json` always come along). Omit for the whole bundle. |
+| `files` | Only these bundle files, e.g. `["ui-theme.js", "ui-theme.css", "locales/"]` (a name ending in `/` is a whole folder; `VERSION` and `files.json` always come along). Without `locales/`, put `data-locale="off"` on the `ui-components.js` tag. Such a copy is updated with `vendor`, not `update.py`. Omit for the whole bundle. |
 | `extra_files` | App-owned overlays copied beside the bundle: target inside `dest` to a source file in the repo. |
 | `settings` | `themes`, `default` (a slug or `auto`), `default_dark`, `default_light`, `storage_key`. Checked against the bundle's theme list. |
 

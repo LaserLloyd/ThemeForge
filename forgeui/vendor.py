@@ -61,6 +61,8 @@ from typing import Dict, List, Optional, Tuple
 MANIFEST_NAME = "forgeui.json"
 FILES = "files.json"
 VERSION = "VERSION"
+#: Far above the size of the repository (a few MB): a wrong or hostile archive stops here.
+MAX_BYTES = 64 * 1024 * 1024
 #: Names a copy's VERSION line may carry: the bundle's stamp, and the names it shipped under.
 KNOWN_NAMES = ("ThemeForge", "ForgeUI", "unifyingTheme", "ui-theme")
 MANIFEST_KEYS = {"dest", "version", "adapters", "files", "extra_files", "settings", "comment", "$comment"}
@@ -260,9 +262,13 @@ def _bundle_root(names: List[str]) -> str:
 
 def _from_archive(data: bytes, name: str) -> Dict[str, bytes]:
     members: Dict[str, bytes] = {}
+    total = 0
     if name.lower().endswith((".tar.gz", ".tgz", ".tar")):
         with tarfile.open(fileobj=io.BytesIO(data), mode="r:*") as tar:
-            for m in tar.getmembers():
+            for m in tar:
+                total += m.size
+                if total > MAX_BYTES:
+                    raise VendorError(f"{name} unpacks to more than {MAX_BYTES // 2**20} MB; refusing it")
                 if m.isdir():
                     continue
                 if not m.isfile():
@@ -270,6 +276,8 @@ def _from_archive(data: bytes, name: str) -> Dict[str, bytes]:
                 members[m.name] = tar.extractfile(m).read()  # type: ignore[union-attr]
     else:
         with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            if sum(info.file_size for info in zf.infolist()) > MAX_BYTES:
+                raise VendorError(f"{name} unpacks to more than {MAX_BYTES // 2**20} MB; refusing it")
             for info in zf.infolist():
                 if info.is_dir():
                     continue
@@ -293,6 +301,8 @@ def verify(files: Dict[str, bytes]) -> dict:
     listed = manifest.get("files") if isinstance(manifest, dict) else None
     if not isinstance(listed, dict) or not listed:
         raise VendorError(f"the source's {FILES} has no files table")
+    if "subset" in manifest:
+        raise VendorError("the source is an app's copy with chosen files only; use a release or a checkout")
     for rel in listed:
         _safe_rel(rel, f"{FILES} path")
     problems = [f"missing {rel}" for rel in listed if rel not in files]
@@ -405,8 +415,8 @@ def read_installed(dest: Path) -> Optional[dict]:
         return None
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except ValueError as exc:
-        raise VendorError(f"{path} is not valid JSON: {exc}") from exc
+    except ValueError:  # cut short: the same as none, and a rerun writes it again
+        return None
     if not isinstance(data, dict) or not isinstance(data.get("files"), dict):
         return None
     for rel in data["files"]:
@@ -423,12 +433,13 @@ def listing(dest: Path) -> List[str]:
                   if p.is_file() and "__pycache__" not in p.parts)
 
 
-def is_bundle_copy(dest: Path) -> bool:
+def version_line(dest: Path) -> str:
     version = dest / VERSION
-    if not version.is_file():
-        return False
-    text = version.read_text(encoding="utf-8", errors="replace")
-    return text.startswith(tuple(n + " " for n in KNOWN_NAMES))
+    return version.read_text(encoding="utf-8", errors="replace") if version.is_file() else ""
+
+
+def is_bundle_copy(dest: Path) -> bool:
+    return version_line(dest).startswith(tuple(n + " " for n in KNOWN_NAMES))
 
 
 @dataclass
@@ -447,7 +458,7 @@ class State:
 def table_problem(installed: Optional[dict], expected: dict) -> Optional[str]:
     """None when the copy's files.json says what the source's would; else what differs."""
     if installed is None:
-        return "missing"
+        return "missing or unreadable"
     keys = ("version", "hash", "files", "subset")
     return None if all(installed.get(k) == expected.get(k) for k in keys) else "differs from the source"
 
@@ -490,10 +501,14 @@ def inspect(manifest: Manifest, source: Source, chosen: Dict[str, bytes]) -> Sta
             # The copy's files.json does not own this path, so it is the app's own file that
             # happens to share a name with one the new bundle adds: never overwrite it silently.
             state.edited.append(rel)
-        else:  # no files.json to compare with: a copy from before files.json existed
+        elif re.match(KNOWN_NAMES[0] + r" \d+\.\d+\.\d+ ", version_line(dest)):
+            state.edited.append(rel)  # every ThemeForge x.y.z had files.json: its loss hides edits
+        else:  # a copy from before files.json existed, or a first run that stopped
             state.stale.append(rel)
     for rel, expected in old.items():
         if rel not in chosen and (dest / rel).is_file():
+            if rel in manifest.extra_files:
+                continue  # the app's overlay takes this path over: it is written, not removed
             if digest((dest / rel).read_bytes()) != expected:
                 state.edited.append(rel)
             state.removable.append(rel)
@@ -509,7 +524,7 @@ def inspect(manifest: Manifest, source: Source, chosen: Dict[str, bytes]) -> Sta
     return state
 
 
-TEMP_NAME = re.compile(r"^\.(.+)\.[A-Za-z0-9_]{8}$")
+TEMP_NAME = re.compile(r"^\.(.+)\.tf-[A-Za-z0-9_]{8}$")
 
 
 def _leftover_temp(rel: str, owned: set) -> bool:
@@ -573,7 +588,7 @@ def write_file(path: Path, data: bytes) -> None:
     file held open on Windows refuses it)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     mode = _file_mode(path)
-    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.tf-", dir=path.parent)
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(data.replace(b"\r\n", b"\n"))

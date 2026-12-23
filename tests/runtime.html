@@ -1362,6 +1362,17 @@
     check('page language: data-locale="off" asks for nothing', await seen('ja', 'data-locale="off"'), [[], 'Cancel']);
     check('data-locale="auto" asks for a language the app added itself', (await seen('nl', 'data-locale="auto"'))[0], ['nl.json']);
     check('data-locale="auto" tries the region first', (await seen('zh-TW', 'data-locale="auto"'))[0], ['zh-tw.json', 'zh.json']);
+    check('page language: Traditional Chinese is not given Simplified words unasked', await seen('zh-TW'), [[], 'Cancel']);
+    // Inlined: the script cannot tell where locales/ is, and must not read the app's own files beside the page.
+    const source = (await (await fetch(COMP)).text()).replace(/<\/script/g, '<\\/script');
+    preset({ t43: null });
+    const inl = await frame({ attrs: attrsFor('t43'), css: true, head: lang('fr').head + count, probe: `<script>${source}<\/script>` });
+    await tick(200);
+    check('page language: an inlined script asks for nothing', inl.contentWindow.asked, []);
+    U.setStrings({ cancel: 'Mine' });
+    await U.loadLocale('fr');
+    root.lang = 'de';
+    check('loadLocale() replaces a word set before it', U.t('cancel'), 'Annuler');
     const own = await comp('<script>UIComponents.loadLocale("fr");<\/script>', { head: lang('ja').head + count });
     await tick(300);
     check('page language: an app that loads its own language at start is left alone',
@@ -1379,6 +1390,28 @@
     check('setLabels: renames the plain picker, not the one with its own words',
           [d.getElementById('p').getAttribute('aria-label'), d.getElementById('own').getAttribute('aria-label')], ['Thema', 'Farben']);
     check('setLabels: the picker still shows the theme in use', d.getElementById('p').value, 'paper');
+  }
+
+  // 45b2. What the app wrote itself is left alone when the language file arrives.
+  {
+    const f = await comp('<button class="ui-search__clear" id="c1" type="button"></button><button class="ui-search__clear" id="c2" type="button"></button>');
+    const w = f.contentWindow, d = f.contentDocument, U = w.UIComponents, p = d.getElementById('p');
+    p.setAttribute('aria-label', 'App label');
+    p.add(new w.Option('Extra', 'x'));
+    d.getElementById('c1').setAttribute('aria-label', 'App clear');
+    w.UITheme.setLabels({ systemLabel: 'Follow OS' });
+    U.setStrings({ ok: 'Fine' });
+    U.toast('Up', { timeout: 0 });
+    await U.loadLocale('ja');
+    check('language change: the app\'s label and option survive', [p.getAttribute('aria-label'), p.options[p.options.length - 1].text], ['App label', 'Extra']);
+    check('language change: a renamed button keeps its name, the other follows', ['c1', 'c2'].map((i) => d.getElementById(i).getAttribute('aria-label')), ['App clear', U.t('clear')]);
+    check('language change: a toast already showing follows', [d.querySelector('.ui-toasts'), d.querySelector('.ui-toast__close')].map((n) => n.getAttribute('aria-label')), [U.t('notifications'), U.t('dismiss')]);
+    const g = await frame({ attrs: Object.assign(attrsFor('t43'), { 'data-default': 'auto' }), css: true, probe: `<script src="${COMP}"><\/script>` });
+    g.contentWindow.UITheme.setLabels({ systemLabel: 'Follow OS' });
+    g.contentWindow.UIComponents.setStrings({ ok: 'Fine' });
+    check('setLabels() of the app is not undone by setStrings()', g.contentDocument.getElementById('p').options[0].text, 'Follow OS');
+    await g.contentWindow.UIComponents.loadLocale('ja');
+    check('the "match system" option speaks the new language', g.contentDocument.getElementById('p').options[0].text, g.contentWindow.UIComponents.t('matchSystem'));
   }
 
   // 45c. Dialog helpers: name, outside press; a toast already up joins a dialog opened later.
@@ -1432,6 +1465,15 @@
     check('overflowing table: a named Tab stop', a('wide'), ['0', 'group', 'Prices']);
     check('table that fits: untouched', a('fits'), [null, null, null]);
     check('a tabindex of the app is left alone', a('mine'), ['-1', null, null]);
+    const pre = await comp('<figure class="ui-codeblock" style="width: 300px"><pre id="pre"><code id="code">x</code></pre></figure>');
+    const P = pre.contentDocument.getElementById('pre'), C = pre.contentDocument.getElementById('code');
+    await tick(100);
+    C.textContent = 'x'.repeat(300);
+    await tick(150);
+    check('code streamed in later: a Tab stop once it overflows', P.getAttribute('tabindex'), '0');
+    C.firstChild.data = 'x';
+    await tick(150);
+    check('... and none when it fits again', P.getAttribute('tabindex'), null);
     $('wide').style.width = '900px';
     await tick(150);
     check('no longer a Tab stop once it fits', a('wide'), [null, null, null]);
@@ -1490,14 +1532,14 @@
   {
     const f = await comp('<style>* { margin: 0; padding: 0 } button { background: none }</style>' +
       '<button class="ui-btn ui-btn--ghost" id="g">x</button><button class="ui-btn ui-btn--ghost ui-btn--danger" id="gd">Delete</button>' +
-      '<span style="color: var(--danger-text)" id="red"></span><span class="ui-avatar" id="av" style="font-size: 30px">AB</span>' +
+      '<span style="color: var(--danger-text)" id="red"></span><span class="ui-avatar" id="av" style="--fs-xs: 24px">AB</span><span class="ui-avatar" id="av2" style="font-size: 24px">A</span>' +
       '<dialog class="ui-dialog" id="dg" style="width: 300px">x</dialog>' +
       '<button class="ui-btn" id="mb" popovertarget="mm">Menu</button><div class="ui-menu" popover id="mm"><button class="ui-menu__item">One</button></div>');
     const w = f.contentWindow, d = f.contentDocument, cs = (id) => w.getComputedStyle(d.getElementById(id));
     d.getElementById('g').style.setProperty('--ui-layer', 'rgb(9, 8, 7)');
     check('page reset: the hover and press layer is still drawn', cs('g').backgroundImage.includes('rgb(9, 8, 7)'), true);
     check('ghost + danger: quiet, in the danger colour', [cs('gd').backgroundColor, cs('gd').color === cs('red').color], ['rgba(0, 0, 0, 0)', true]);
-    check('avatar grows with its text', d.getElementById('av').getBoundingClientRect().width >= 60, true);
+    check('avatar grows with the text scale, not with a font size the app gives it', ['av', 'av2'].map((i) => d.getElementById(i).getBoundingClientRect().width), [60, 32]);
     d.getElementById('mb').click();
     await tick(200);
     check('page reset: a menu keeps its gap to the button', cs('mm').marginTop, '6px');
@@ -1530,6 +1572,13 @@
     check('UIComponents.version is the runtime\'s', f.contentWindow.UIComponents.version, f.contentWindow.UITheme.version);
     html(f).style.setProperty('--ui-file-components', '"1.9.0"');
     check('two releases: the odd file is named', [f.contentWindow.UIComponents.checkBundle(), f.contentWindow.warned.length], [['ui-components.css is 1.9.0'], 1]);
+  }
+
+  // 45g2. A page that leaves a stylesheet out on purpose is not told its copy is incomplete.
+  {
+    const f = await frame({ attrs: attrsFor('t43'), probe: `<script src="${COMP}"><\/script>` });
+    await tick(50);
+    check('no stylesheet linked: no warning', f.contentWindow.UIComponents.checkBundle(), []);
   }
 
   // 45h. ui-layered-nobase.css: the components and tokens, none of the base layer's element rules.

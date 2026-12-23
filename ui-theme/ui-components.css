@@ -1,7 +1,7 @@
 /* GENERATED component layer: ThemeForge 2.1.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: d6642dfd06beb79d */
+   body sha256: 68d8570e47e37373 */
 /* ============================================================================
    components.css — the component layer. Theme-agnostic.
    ----------------------------------------------------------------------------
@@ -2428,8 +2428,8 @@ html[data-motion="reduce"] .ui-typing > span { animation: none; }
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: max(32px, 2.5em);  /* grows with the reader's text size, so initials are never cut */
-  height: max(32px, 2.5em);
+  width: max(32px, 2.5 * var(--fs-xs));  /* grows with the reader's text size, so initials are never cut */
+  height: max(32px, 2.5 * var(--fs-xs));
   border-radius: var(--avatar-shape-person);
   background: var(--surface-4);
   outline: 1px solid var(--border);
@@ -2442,8 +2442,8 @@ html[data-motion="reduce"] .ui-typing > span { animation: none; }
   user-select: none;
 }
 .ui-avatar--assistant { border-radius: var(--avatar-shape-assistant); }
-.ui-avatar--sm { width: max(24px, 2.1em); height: max(24px, 2.1em); font-size: var(--fs-micro); }
-.ui-avatar--lg { width: max(48px, 2.5em); height: max(48px, 2.5em); font-size: var(--fs-md); }
+.ui-avatar--sm { width: max(24px, 2.1 * var(--fs-micro)); height: max(24px, 2.1 * var(--fs-micro)); font-size: var(--fs-micro); }
+.ui-avatar--lg { width: max(48px, 2.5 * var(--fs-md)); height: max(48px, 2.5 * var(--fs-md)); font-size: var(--fs-md); }
 
 /* ---- Chips ------------------------------------------------------------------------------------
    <span class="ui-chip">python <button class="ui-chip__remove" aria-label="Remove python"></button></span>

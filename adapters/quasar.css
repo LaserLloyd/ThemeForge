@@ -108,8 +108,9 @@ a:focus-visible {
   color: var(--text-secondary);
 }
 
-/* Labels as written: Quasar's uppercase would shout beside every .ui- control. */
-.q-btn, .q-tab { text-transform: none; }
+/* Labels as written: Quasar's uppercase would shout beside every .ui- control.
+   A button with an "uppercase" class of its own (Tailwind's, or the app's) keeps it. */
+:is(.q-btn, .q-tab):not(:where([class*="uppercase"])) { text-transform: none; }
 
 .q-tab--active {
   color: var(--text-primary);
