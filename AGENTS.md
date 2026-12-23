@@ -368,7 +368,7 @@ repeat section 8. More in `docs/UPDATING.md`.
 **An app already on 1.x**, on its first 2.0 update:
 
 1. `forgeui.json` apps: on pip, run `pip uninstall forgeui` first. Then install the `themeforge`
-   line from section 2, set `"version"` to `"2.0"`, and run `python -m forgeui vendor`. Why the
+   line from section 2, set `"version"` to `"2.1"`, and run `python -m forgeui vendor`. Why the
    order matters, and the errors you may see: [`docs/UPDATING.md`](docs/UPDATING.md#moving-from-1x-to-20).
    `update.py` apps: `python3 static/ui-theme/update.py --ref v2.1.0`.
 2. A service worker or offline cache list: add `icons.svg` and the `locales/` files to it.
@@ -393,7 +393,7 @@ repeat section 8. More in `docs/UPDATING.md`.
 | `update.py` says "edited by hand" | Something changed a file in `ui-theme/`. Move the change into app CSS, then rerun with `--force`. |
 | `update.py` says "newer than the latest published release" | The copy is ahead of the newest release: nothing to do. |
 | `update.py` says "is a major release" | Expected from 2.0: read `CHANGELOG.md`, then rerun with `--ref v<new>`. |
-| `does not match given name 'forgeui'` (uv), `does not start with 'forgeui'` (pip) | The requirement still says `forgeui` and the tag is 2.0. Rename it to `themeforge`; the tag is fine. See [Moving from 1.x to 2.0](docs/UPDATING.md#moving-from-1x-to-20). |
+| `does not match given name 'forgeui'` (uv), `does not start with 'forgeui'` (pip) | The requirement still says `forgeui` and the tag is 2.x. Rename it to `themeforge`; the tag is fine. See [Moving from 1.x to 2.0](docs/UPDATING.md#moving-from-1x-to-20). |
 
 ## 12. Reference
 

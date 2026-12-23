@@ -64,7 +64,6 @@ there with the same meaning. Raise `"version"` in `forgeui.json` to `"2.1"`, run
   their signature colour and a dark label (it was a dark fill weaker than a pressed toggle);
   Paper's actions, links and focus ring are blue-black ink instead of red, so Primary no longer
   looks like Delete. Screenshots and tests that pinned those colours need updating.
-
 - **The JavaScript helpers speak the page's language.** When `<html lang>` is `ar`, `de`, `es`, `fr`,
   `ja`, `pt` or `zh`, `ui-components.js` fetches that file from `locales/` by itself (one small
   request) and "Cancel", "Copy" and the theme picker's words are no longer English. Words set with
@@ -96,12 +95,12 @@ base layer out.
 
 The distribution is now `themeforge`, and two edits go together: the install requirement changes
 its name from `forgeui @ git+…` to `themeforge @ git+…@v2.1.0`, and `"version"` in `forgeui.json`
-changes to `"2.0"` (a `1.x` pin refuses a 2.0 bundle). Keep the old name with the new tag and pip
+changes to `"2.1"` (a `1.x` pin refuses a 2.x bundle). Keep the old name with the new tag and pip
 or uv refuses the tree:
 
 ```
 uv:   Package metadata name 'themeforge' does not match given name 'forgeui'
-pip:  .dist-info directory 'themeforge-2.0.0.dist-info' does not start with 'forgeui'
+pip:  .dist-info directory 'themeforge-2.1.0.dist-info' does not start with 'forgeui'
 ```
 
 That error means "rename the requirement", not "the tag is broken". Swap the package once:
@@ -111,7 +110,7 @@ Nothing in the bundle is renamed. `sync_theme.py install` is gone; an app it use
 
 If `pip uninstall forgeui` ran after `themeforge` was installed, it deleted files both packages
 share. Then `python -m forgeui` fails with `No module named forgeui.__main__` while `pip list` shows
-`themeforge 2.0.0`. Recover with:
+`themeforge 2.1.0`. Recover with:
 
 ```
 pip install --force-reinstall "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.1.0"
@@ -201,7 +200,7 @@ vendored code.
 | `the source failed verification` (forgeui) | The zip, wheel or folder given to `--source` is incomplete or altered; nothing was written. |
 | `not a ui-theme folder` | `--dest` points at a folder with other files and no `VERSION`. Pick an empty or new folder. |
 | `<old> -> <new> is a major release` | `update.py` stopped before a major release (2.0 and later). Read `CHANGELOG.md`, then rerun with `--ref v<new>`. |
-| `does not match given name 'forgeui'` (uv), `does not start with 'forgeui'` (pip) | The requirement still says `forgeui` and the tag is 2.0. Rename it to `themeforge`; the tag is fine. See [Moving from 1.x to 2.0](#moving-from-1x-to-20). |
+| `does not match given name 'forgeui'` (uv), `does not start with 'forgeui'` (pip) | The requirement still says `forgeui` and the tag is 2.x. Rename it to `themeforge`; the tag is fine. See [Moving from 1.x to 2.0](#moving-from-1x-to-20). |
 | `newer than the latest published release` | The copy is ahead of the newest release. Nothing to do; `--ref v<older>` goes back on purpose. |
 | `DAMAGED ...`, `the copy is not whole` | A file is missing or changed. Run `update.py` again; `--force` replaces changed files. Without a readable `files.json` every file that differs counts as changed. |
 | `this copy holds chosen files only` | The app's `forgeui.json` names `files` or `adapters`: update with `python -m forgeui vendor`. |
