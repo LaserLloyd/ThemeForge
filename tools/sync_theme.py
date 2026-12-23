@@ -21,6 +21,7 @@ What build writes into ui-theme/:
   ui-theme-base.css   element layer (src/css/theme-base.css section C) + text standard (text.css)
   ui-components.css   component classes (src/css/components.css + the right-to-left icon rule)
   ui-layered.css      optional entry: the three stylesheets in cascade layers (tf.base < tf.components < tf.themes)
+  ui-layered-nobase.css  the same without the base layer, for an app with base styles of its own
   ui-components.js    dialog, toast and icon helpers (src/ui-components.js + the emoji map)
   ui-theme.d.ts       TypeScript declarations for the two globals (src/ui-theme.d.ts + icon names)
   icons.svg           the icon sprite, one <symbol> per icon (src/icons)
@@ -502,6 +503,93 @@ LAYERED = """/* ui-layered.css: the ThemeForge stylesheets in cascade layers ({n
 """
 
 
+LAYERED_NOBASE = """/* ui-layered-nobase.css: ui-layered.css without the base layer ({name} {version}).
+   For an app that has element styles of its own (body, headings, links, scrollbars) and wants
+   only the tokens and the .ui- components, with every unlayered app rule winning. The layers
+   have the same names and order, so an app can move to ui-layered.css later. An unlayered
+   reset (* { margin: 0; padding: 0 }) beats the components too: put it in a layer declared
+   first (@layer reset, tf.base, tf.components, tf.themes;). */
+@layer tf.base, tf.components, tf.themes;
+@import url("ui-components.css") layer(tf.components);
+@import url("ui-theme.css") layer(tf.themes);
+"""
+
+CONTROLS_START = "/* ---- Checkbox, radio, switch"
+CONTROLS_END = "/* ---- Cards, wells and stats"
+NATIVE = {
+    ".ui-checkbox": 'input[type="checkbox"]:where(:not([role="switch"], [class*="ui-"]))',
+    ".ui-radio": 'input[type="radio"]:where(:not([class*="ui-"]))',
+    ".ui-switch": 'input[type="checkbox"][role="switch"]:where(:not([class*="ui-"]))',
+}
+NATIVE_CSS = """
+/* ---- Plain controls (opt in) --------------------------------------------------------------------
+   class="ui-native" on <html> or on one panel draws every plain checkbox, radio and
+   role="switch" checkbox inside it like .ui-checkbox, .ui-radio and .ui-switch (the rules
+   are generated from those), gives scrollbars the theme's colours, and makes [hidden] win over
+   the app's own display rules. For markup you cannot give classes to: a form library,
+   rendered markdown, an add-on's settings page. A control with a ui- class is left alone. */
+
+.ui-native [hidden]:not([hidden="until-found"]) { display: none !important; }
+:where(.ui-native, .ui-native *) { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
+"""
+
+
+def native_controls(components: str) -> str:
+    """The checkbox, radio and switch rules again, for plain inputs inside .ui-native."""
+    if CONTROLS_START not in components or CONTROLS_END not in components:
+        raise SyncError("components.css: the control section markers are missing")
+    section = COMMENT.sub("", components[components.index(CONTROLS_START):components.index(CONTROLS_END)])
+    out = [NATIVE_CSS]
+    wanted = re.compile(r"\.ui-(checkbox|radio|switch)(?![\w-])")
+
+    def swap(selector: str) -> str:
+        return wanted.sub(lambda m: f".ui-native {NATIVE[m.group(0)]}", selector.strip())
+
+    for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", section):
+        parts = [s for s in split_selectors(selectors) if wanted.match(s.strip())]
+        if parts:
+            out.append(",\n".join(swap(s) for s in parts) + " {" + body + "}")
+    every = [f".ui-native {NATIVE[c]}" for c in (".ui-checkbox", ".ui-radio", ".ui-switch")]
+    marks = ", ".join(f"{s}::{p}" for s in every for p in ("before", "after"))
+    out.append("@media (forced-colors: active) {\n  " + ", ".join(every)
+               + " { appearance: auto; -webkit-appearance: auto; box-shadow: none; }\n  " + marks + " { content: none; }\n}")
+    return "\n".join(out) + "\n"
+
+
+def split_selectors(text: str) -> list[str]:
+    """Split a selector list on its top-level commas (not those inside :not(...) or [...])."""
+    parts, depth, current = [], 0, ""
+    for ch in text:
+        depth += ch in "(["
+        depth -= ch in ")]"
+        if ch == "," and not depth:
+            parts.append(current)
+            current = ""
+        else:
+            current += ch
+    return [*parts, current]
+
+
+KEYFRAMES = re.compile(r"@keyframes ([\w-]+)\s*\{(?:[^{}]*\{[^{}]*\})*\s*\}")
+
+
+def keyframes_for(components: str, base: str) -> str:
+    """The base layer's @keyframes that the components use, repeated in ui-components.css, so
+    a spinner turns on a page that does not load the base layer (or failed to)."""
+    used = set(re.findall(r"animation(?:-name)?:\s*(ui-[\w-]+)", components))
+    found = {m.group(1): m.group(0) for m in KEYFRAMES.finditer(base)}
+    if used - set(found):
+        raise SyncError(f"components.css animates with {sorted(used - set(found))}, not in theme-base.css")
+    return ("\n/* Animations, as in ui-theme-base.css (generated), for pages without it. */\n"
+            + "\n".join(re.sub(r"\s+", " ", found[n]) for n in sorted(used)) + "\n")
+
+
+def file_mark(name: str, version: str) -> str:
+    """The release a stylesheet belongs to, readable from a page: ui-components.js compares the
+    marks once and says so when files of two releases are mixed (a stale cache, half a copy)."""
+    return f'\n:root {{ --ui-file-{name}: "{version}"; }}\n'
+
+
 def icon_license(icons: dict) -> str:
     src = icons["source"]
     return (f"The icons in icons.svg were drawn for {src['name']} ({src['url']}) and, like everything in\n"
@@ -561,24 +649,26 @@ def bundle_files(data: dict) -> dict[str, str]:
     icons = load_icons()
     base_body = layer + "\n" + read(CSS / "text.css")
     css_body = tokens + base_scope(tokens) + themes_css + "\n" + locale
-    components = read(CSS / "components.css") + mirror_css(icons)
+    components = read(CSS / "components.css") + native_controls(read(CSS / "components.css")) \
+        + keyframes_for(read(CSS / "components.css"), layer) + mirror_css(icons)
     files = {
         "ui-theme.js": header("theme runtime", runtime, version) + runtime,
-        "ui-theme-base.css": header("base layer", base_body, version) + base_body,
-        "ui-components.css": header("component layer", components, version) + components,
-        "ui-theme.css": header("theme tokens", css_body, version) + css_body,
+        "ui-theme-base.css": header("base layer", base_body, version) + base_body + file_mark("base", version),
+        "ui-components.css": header("component layer", components, version) + components + file_mark("components", version),
+        "ui-theme.css": header("theme tokens", css_body, version) + css_body + file_mark("theme", version),
         "themes.json": public_registry(data),
         "README.md": read(SRC / "bundle-README.md").replace("{version}", version).replace("{repo}", REPO),
         "update.py": read(ROOT / "tools" / "update.py").replace('REPO = "LaserLloyd/ThemeForge"', f'REPO = "{REPO}"'),
     }
     files["ui-theme.d.ts"] = render_types(icons)
-    helpers = render_components(icons)
+    helpers = VERSION_RE.sub(lambda _m: f"/*@version*/'{version}'", render_components(icons))
     files["ui-components.js"] = header("component helpers", helpers, version) + helpers
     files["icons.svg"] = icon_sprite(icons, version)
     files["icons.json"] = icon_registry(icons, version)
     files["icons-LICENSE.txt"] = icon_license(icons)
     files["ui-icon-masks.css"] = icon_masks(icons, version)
     files["ui-layered.css"] = LAYERED.replace("{name}", NAME).replace("{version}", version)
+    files["ui-layered-nobase.css"] = LAYERED_NOBASE.replace("{name}", NAME).replace("{version}", version)
     for path in sorted((SRC / "locales").glob("*.json")):
         files[f"locales/{path.name}"] = read(path)
     for path in sorted(ADAPTERS.iterdir()):

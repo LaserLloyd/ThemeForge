@@ -119,7 +119,7 @@ states read by shape as well as colour in every theme. More in
 | `ui-theme.js` | the runtime: applies the saved theme before first paint, follows the OS light/dark setting with `data-default="auto"`, fills pickers, syncs tabs, exposes `window.UITheme` |
 | `ui-theme-base.css` | element defaults, focus ring, scrollbars, reduced motion, text tiers, `.ui-markdown`, highlight.js colours |
 | `ui-components.css` | buttons, fields, checkboxes, radios, switches, cards, badges, callouts, banners, tabs, segmented controls, toolbars, tables, list rows, search, dialogs and bottom sheets, menus, tooltips, toasts, progress, code blocks, chat parts (thread, bubbles, composer, reactions), an app shell and a phone tab bar |
-| `ui-layered.css`, `ui-icon-masks.css` | optional: the stylesheets in cascade layers; every icon as a CSS mask |
+| `ui-layered.css`, `ui-layered-nobase.css`, `ui-icon-masks.css` | optional: the stylesheets in cascade layers, with and without the element defaults; every icon as a CSS mask |
 | `ui-theme.css` | the tokens of all thirteen themes (about 26 KB gzipped) |
 | `ui-components.js` | optional: themed `confirm()`, `alert()`, `prompt()` and toasts, copy-to-clipboard, inline validation, settings rows, icon and emoji helpers, translatable words (`locales/`) |
 | `icons.svg`, `icons.json` | 107 outline icons in one sprite, and their names, labels, and the emoji and Material Icons names each replaces (license in `icons-LICENSE.txt`) |

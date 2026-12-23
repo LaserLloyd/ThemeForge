@@ -54,6 +54,8 @@ declare global {
       target: HTMLSelectElement | HTMLElement | string,
       options?: { label?: string; coreLabel?: string; optInLabel?: string; systemLabel?: string }
     ): HTMLSelectElement | null;
+    /** The words of every mounted picker that was not given its own (ui-components.js calls this with its string table). */
+    setLabels(words: { label?: string; systemLabel?: string; coreLabel?: string; optInLabel?: string }): void;
   }
 
   interface UIDialogOptions {
@@ -63,6 +65,8 @@ declare global {
     confirmLabel?: string;
     cancelLabel?: string;
     danger?: boolean;
+    /** A press outside the box answers as Cancel (default false). */
+    dismissable?: boolean;
   }
 
   interface UIPromptOptions extends UIDialogOptions {
@@ -73,7 +77,8 @@ declare global {
 
   /** Words ui-components.js puts on the page; see locales/en.json. */
   type UIStringKey = 'cancel' | 'ok' | 'confirm' | 'input' | 'message' | 'value' | 'copy' | 'copied' |
-    'copyFailed' | 'reset' | 'resetNamed' | 'basic' | 'advanced' | 'setByEnv';
+    'copyFailed' | 'reset' | 'resetNamed' | 'basic' | 'advanced' | 'setByEnv' | 'close' | 'dismiss' | 'clear' |
+    'notifications' | 'code' | 'table' | 'theme' | 'matchSystem' | 'themesCore' | 'themesOptIn';
 
   /** An icon in ui-theme/icons.svg (docs/ICONS.md). */
   type UIIconName = /*@icon-names*/string/*@end-icon-names*/;
@@ -88,6 +93,9 @@ declare global {
   }
 
   interface UIComponentsApi {
+    readonly version: string;
+    /** Compares the release of every bundle file on the page; the ones that differ (also warned about once, at load). */
+    checkBundle(): string[] | undefined;
     confirm(options: UIDialogOptions | string): Promise<boolean>;
     alert(options: UIDialogOptions | string): Promise<void>;
     prompt(options: UIPromptOptions | string): Promise<string | null>;
@@ -128,7 +136,7 @@ declare global {
     /** Merge translated words over the table. */
     setStrings(map: Partial<Record<UIStringKey, string>> & Record<string, string>): Record<string, string>;
     resetStrings(): Record<string, string>;
-    /** Fetch locales/<lang>.json next to ui-components.js and merge it; resolves true when applied. */
+    /** Fetch locales/<lang>.json next to ui-components.js and merge it; resolves true when applied. Until it is called the words follow <html lang>. */
     loadLocale(lang?: string, url?: string): Promise<boolean>;
     /** The page language (<html lang>), else the browser's. */
     locale(): string;

@@ -216,6 +216,25 @@ class IconTests(unittest.TestCase):
                                    ("ui-theme.css", "tf.themes")])
         self.assertIn("ui-layered.css", json.loads(self.bundle["files.json"])["files"])
 
+    def test_the_layered_entry_without_base_has_the_same_layers(self):
+        full, nobase = self.bundle["ui-layered.css"], self.bundle["ui-layered-nobase.css"]
+        order = re.compile(r"^@layer [^;{]+;", re.M)
+        self.assertEqual(order.findall(full), order.findall(nobase))
+        self.assertEqual([u for u in re.findall(r'^@import url\("([^"]+)"\)', full, re.M) if "base" not in u],
+                         re.findall(r'^@import url\("([^"]+)"\)', nobase, re.M))
+
+    def test_the_script_knows_the_languages_that_ship(self):
+        listed = re.search(r"var SHIPPED = \[([^\]]+)\]", self.bundle["ui-components.js"]).group(1)
+        self.assertEqual(sorted(re.findall(r"'(\w+)'", listed) + ["en"]),
+                         sorted(rel[8:-5] for rel in self.bundle if rel.startswith("locales/")))
+
+    def test_every_language_file_has_every_word(self):
+        words = {rel: json.loads(text) for rel, text in self.bundle.items() if rel.startswith("locales/")}
+        for rel, table in words.items():
+            with self.subTest(rel=rel):
+                self.assertEqual(set(table), set(words["locales/en.json"]))
+                self.assertTrue(all(isinstance(v, str) and v.strip() for v in table.values()))
+
     def test_types_name_every_icon(self):
         dts = self.bundle["ui-theme.d.ts"]
         for name in self.icons["icons"]:
@@ -1020,6 +1039,45 @@ class UpdateTests(unittest.TestCase):
             update.MAX_BYTES = real
         self.assertEqual((code, "refusing it" in out), (2, True), out)
 
+    # -- a copy newer than the latest release (from a checkout, or a release not published yet)
+
+    def test_a_copy_newer_than_the_latest_release_is_left_alone(self):
+        self.run_update()
+        before = {p: p.read_bytes() for p in self.dest.rglob("*") if p.is_file()}
+        for extra in ([], ["--check"], ["--force"]):
+            with self.subTest(extra=extra):
+                code, out, urls = self.run_latest(*extra, latest="2.0.1")
+                self.assertEqual(code, 0, out)
+                self.assertIn("newer than the latest published release (2.0.1)", out)
+                self.assertNotIn("update available", out)
+                self.assertEqual([u for u in urls if "codeload" in u], [])
+        self.assertEqual({p: p.read_bytes() for p in self.dest.rglob("*") if p.is_file()}, before)
+        code, out, urls = self.run_latest("--ref", "v2.0.1", latest="2.0.1")  # named: the deliberate way back
+        self.assertTrue([u for u in urls if u.endswith("/v2.0.1")], urls)
+        self.assertNotIn("nothing to update", out)
+
+    def test_a_damaged_copy_newer_than_the_latest_release_is_not_called_fine(self):
+        self.run_update()
+        (self.dest / "ui-components.css").unlink()
+        for extra in ([], ["--check"]):
+            with self.subTest(extra=extra):
+                code, out, _ = self.run_latest(*extra, latest="2.0.1")
+                self.assertEqual((code, "2.0.1 cannot repair it" in out), (1, True), out)
+        self.assertFalse((self.dest / "ui-components.css").exists())
+
+    def test_versions_compare_as_numbers(self):
+        self.assertTrue(update.is_newer("2.10.0", "2.9.9"))
+        for a, b in (("2.1.0", "2.1.0"), ("2.0.1", "2.1.0"), ("", "2.1.0"), ("20261201", "2.1.0")):
+            self.assertFalse(update.is_newer(a, b), (a, b))
+
+    def test_another_build_of_the_same_version_is_not_up_to_date(self):
+        self.run_update()
+        published = json.loads(self.bundle["files.json"])
+        published["hash"] = "abc123def456"
+        with mock.patch.object(update, "remote_manifest", return_value=published):
+            code, out, _ = self.run_latest("--check", latest=self.version)
+        self.assertEqual((code, "another build" in out, "up to date" in out), (1, True, False), out)
+
     def test_an_explicit_ref_or_source_is_the_yes_to_a_major(self):
         self.run_update()
         self.set_installed("1.4.0")
@@ -1036,7 +1094,7 @@ class UpdateTests(unittest.TestCase):
 
     def test_minor_patch_and_first_installs_are_not_held_back(self):
         self.run_update()
-        for installed, latest in (("2.0.0", "2.1.0"), ("2.0.0", "2.0.1"), ("1.2.0", "1.3.0"), ("2.0.0", "1.9.0")):
+        for installed, latest in (("2.0.0", "2.1.0"), ("2.0.0", "2.0.1"), ("1.2.0", "1.3.0")):
             with self.subTest(installed=installed, latest=latest):
                 self.set_installed(installed)
                 code, out, urls = self.run_latest(latest=latest)

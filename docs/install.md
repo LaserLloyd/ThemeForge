@@ -247,7 +247,8 @@ its `ui-theme/` folder. If you were handed `ThemeForge.zip` (the release zip), u
 `python3 ThemeForge-<version>/ui-theme/update.py --source ThemeForge-<version>/ui-theme --dest static/ui-theme`.
 <!-- install:end -->
 
-- **`update.py` route:** `python3 static/ui-theme/update.py` updates; `--check` reports only (exit 1 when an update exists);
+- **`update.py` route:** `python3 static/ui-theme/update.py` updates; `--check` reports only (exit 1 when an update exists or the copy is damaged);
+  `--verify` checks the copy without the network;
   `--ref vX.Y.Z` pins a release. To roll back, run it again with `--ref` set to the release you had (the
   `VERSION` file of a copy names it). To uninstall, delete the `static/ui-theme` folder and the theme lines in your pages.
 - **Python package route:** raise the tag in the install line (for example `@v2.1.0` to a later release), then run `vendor` again;

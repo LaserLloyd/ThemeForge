@@ -119,7 +119,9 @@ Since 2.1, `ui-layered.css` is a second entry that loads the same three files in
 `tf.base < tf.components < tf.themes`; every rule an app writes outside a layer then wins,
 whatever its specificity. The component files themselves stay unlayered, so an app on the classic
 order sees no change. An app that layers its own CSS declares its layers after ThemeForge's
-(`@layer tf.base, tf.components, tf.themes, app;`).
+(`@layer tf.base, tf.components, tf.themes, app;`). `ui-layered-nobase.css` is the same entry without
+the base layer, for an app with element styles of its own; an app's reset belongs in a layer
+declared before `tf.base` ([UPDATING.md](UPDATING.md#moving-from-20-to-21)).
 
 ### Microcopy rules
 
@@ -203,6 +205,7 @@ theme choice lives (it replaces the same list copied into Python, HTML and JavaS
 | `dest` | Where the repo keeps its copy, relative to the manifest. Required. It must be the `ui-theme` folder itself, not its parent. |
 | `version` | The bundle versions this app accepts: `1.2.3` exact, `1.2` any patch, `1` any minor. `--version` overrides it for one run. |
 | `adapters` | Adapter families to ship (`quasar`, `tailwind`, `tailwind-v3`). Omit for all, `[]` for none. |
+| `files` | Only these bundle files, e.g. `["ui-theme.js", "ui-theme.css", "locales/"]` (a name ending in `/` is a whole folder; `VERSION` and `files.json` always come along). Omit for the whole bundle. |
 | `extra_files` | App-owned overlays copied beside the bundle: target inside `dest` to a source file in the repo. |
 | `settings` | `themes`, `default` (a slug or `auto`), `default_dark`, `default_light`, `storage_key`. Checked against the bundle's theme list. |
 

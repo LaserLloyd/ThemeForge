@@ -17,5 +17,11 @@
   "close": "Schließen",
   "dismiss": "Ausblenden",
   "clear": "Leeren",
-  "notifications": "Benachrichtigungen"
+  "notifications": "Benachrichtigungen",
+  "code": "Code",
+  "table": "Tabelle",
+  "theme": "Design",
+  "matchSystem": "Wie im System",
+  "themesCore": "Standard",
+  "themesOptIn": "Weitere"
 }

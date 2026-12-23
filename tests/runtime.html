@@ -1331,6 +1331,220 @@
           fc.contentWindow.getComputedStyle(fc.contentDocument.getElementById('cb2')).backgroundColor !== 'rgb(1, 2, 3)', true);
   }
 
+  // 45. The page's language, plain controls, missing parts.
+  // 45a. The words follow <html lang> with no attribute at all, and the app's own words win.
+  {
+    const lang = (v) => ({ head: `<script>document.documentElement.lang = "${v}"<\/script>` });
+    const wait = async (fn) => { for (let i = 0; i < 40 && !fn(); i++) await tick(50); return fn(); };
+    const f = await comp('', lang('ja-JP'));
+    const U = f.contentWindow.UIComponents, root = html(f);
+    check('page language: words follow <html lang> by themselves', await wait(() => U.t('cancel') === 'キャンセル'), true);
+    check('page language: the theme picker speaks it too', f.contentDocument.getElementById('p').getAttribute('aria-label'), 'テーマ');
+    U.setStrings({ ok: 'My OK' });
+    root.lang = 'de';
+    check('page language: a change of lang changes the words', await wait(() => U.t('cancel') === 'Abbrechen'), true);
+    check('page language: words the app set are kept', U.t('ok'), 'My OK');
+    root.lang = 'nl';
+    check('page language: a language that is not shipped goes back to English', await wait(() => U.t('cancel') === 'Cancel'), true);
+    await U.loadLocale('fr');
+    root.lang = 'ja';
+    await tick(300);
+    check('page language: after loadLocale() the app decides', U.t('cancel'), 'Annuler');
+
+    const count = '<script>window.asked = []; const real = window.fetch; window.fetch = function (u) { asked.push(String(u).split("/").pop()); return real.apply(this, arguments); };<\/script>';
+    const seen = async (v, scriptAttrs) => {
+      const g = await comp('', { head: lang(v).head + count, scriptAttrs });
+      await tick(200);
+      return [g.contentWindow.asked, g.contentWindow.UIComponents.t('cancel')];
+    };
+    check('page language: an English page asks for nothing', await seen('en-GB'), [[], 'Cancel']);
+    check('page language: nor does a language that is not shipped', await seen('nl'), [[], 'Cancel']);
+    check('page language: data-locale="off" asks for nothing', await seen('ja', 'data-locale="off"'), [[], 'Cancel']);
+    check('data-locale="auto" asks for a language the app added itself', (await seen('nl', 'data-locale="auto"'))[0], ['nl.json']);
+    check('data-locale="auto" tries the region first', (await seen('zh-TW', 'data-locale="auto"'))[0], ['zh-tw.json', 'zh.json']);
+    const own = await comp('<script>UIComponents.loadLocale("fr");<\/script>', { head: lang('ja').head + count });
+    await tick(300);
+    check('page language: an app that loads its own language at start is left alone',
+          [own.contentWindow.asked, own.contentWindow.UIComponents.t('cancel')], [['fr.json'], 'Annuler']);
+  }
+
+  // 45b. The picker's words: options given to mountPicker() win, and the choice survives.
+  {
+    const f = await comp('<select id="own"></select>', {});
+    const w = f.contentWindow, d = f.contentDocument;
+    w.UITheme.mountPicker('#own', { label: 'Colours' });
+    w.UITheme.mountPicker('#own', { label: 'Farben' });
+    w.UITheme.set('paper');
+    w.UITheme.setLabels({ label: 'Thema' });
+    check('setLabels: renames the plain picker, not the one with its own words',
+          [d.getElementById('p').getAttribute('aria-label'), d.getElementById('own').getAttribute('aria-label')], ['Thema', 'Farben']);
+    check('setLabels: the picker still shows the theme in use', d.getElementById('p').value, 'paper');
+  }
+
+  // 45c. Dialog helpers: name, outside press; a toast already up joins a dialog opened later.
+  {
+    const f = await comp('');
+    const w = f.contentWindow, d = f.contentDocument, U = w.UIComponents;
+    const top = () => [...d.querySelectorAll('dialog.ui-dialog')].pop();
+    const press = (node, x, y, up = [x, y, node]) => {
+      node.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y }));
+      up[2].dispatchEvent(new w.MouseEvent('click', { bubbles: true, clientX: up[0], clientY: up[1] }));
+    };
+    let done = U.confirm('Delete this?');
+    check('confirm without a title is named by its question', d.getElementById(top().getAttribute('aria-labelledby')).textContent, 'Delete this?');
+    press(top(), 1, 1);
+    check('confirm: an outside press does nothing by default', top().open, true);
+    top().close('cancel');
+    await done;
+    done = U.confirm({ message: 'Close me', dismissable: true });
+    let r = top().getBoundingClientRect();
+    press(top(), r.left + 5, r.top + 5);
+    check('dismissable: a press inside keeps it', top().open, true);
+    press(top(), r.left + 5, r.top + 5, [1, 1, top()]);
+    check('dismissable: a drag from inside to outside keeps it', top().open, true);
+    press(top(), 1, 1);
+    check('dismissable: a press outside is Cancel', await done, false);
+    done = U.prompt({ title: 'Name', value: 'x', dismissable: true });
+    press(top(), 1, 1);
+    check('dismissable: prompt gives null', await done, null);
+
+    U.toast('Still here', { timeout: 0 });
+    const m = d.createElement('dialog');
+    m.className = 'ui-dialog';
+    m.textContent = 'A dialog of the app';
+    d.body.appendChild(m);
+    m.showModal();
+    await tick(200);
+    check('a toast already showing moves into a dialog opened after it', !!d.querySelector('.ui-toasts').closest('dialog'), true);
+    m.close();
+    await tick(200);
+    check('... and back out when it closes', [!!d.querySelector('.ui-toasts').closest('dialog'), d.querySelector('.ui-toast').textContent.includes('Still here')], [false, true]);
+  }
+
+  // 45d. A table or code block that overflows is a named Tab stop; one that fits is not.
+  {
+    const f = await comp('<div class="ui-table-wrap" id="wide" style="width: 200px"><table class="ui-table"><caption>Prices</caption>' +
+      '<tr><td style="min-width: 600px">x</td></tr></table></div>' +
+      '<div class="ui-table-wrap" id="fits" style="width: 600px"><table class="ui-table"><tr><td>x</td></tr></table></div>' +
+      '<div class="ui-table-wrap" id="mine" tabindex="-1" style="width: 200px"><table class="ui-table"><tr><td style="min-width: 600px">x</td></tr></table></div>');
+    await tick(150);
+    const $ = (id) => f.contentDocument.getElementById(id), a = (id) => ['tabindex', 'role', 'aria-label'].map((n) => $(id).getAttribute(n));
+    check('overflowing table: a named Tab stop', a('wide'), ['0', 'group', 'Prices']);
+    check('table that fits: untouched', a('fits'), [null, null, null]);
+    check('a tabindex of the app is left alone', a('mine'), ['-1', null, null]);
+    $('wide').style.width = '900px';
+    await tick(150);
+    check('no longer a Tab stop once it fits', a('wide'), [null, null, null]);
+  }
+
+  // 45e. .ui-native draws plain controls like the classes; a classed control and the rest of the page keep theirs.
+  {
+    const three = (id) => `<input type="checkbox" id="${id}c" checked><input type="radio" id="${id}r" checked><input type="checkbox" role="switch" id="${id}s" checked>`;
+    const f = await comp('<input type="checkbox" class="ui-checkbox" id="kc" checked><input type="radio" class="ui-radio" id="kr" checked>' +
+      '<input type="checkbox" role="switch" class="ui-switch" id="ks" checked>' + `<div class="ui-native">${three('n')}<p hidden id="h" style="display: block">x</p></div>${three('o')}`);
+    const w = f.contentWindow, d = f.contentDocument;
+    const look = (id) => { const c = w.getComputedStyle(d.getElementById(id)); return [c.appearance, c.width, c.height, c.borderRadius, c.backgroundColor]; };
+    for (const k of ['c', 'r', 's']) check(`ui-native: ${k} looks like its class`, look('n' + k), look('k' + k));
+    check('ui-native: outside it the browser draws', look('oc')[0], 'auto');
+    check('ui-native: [hidden] wins', w.getComputedStyle(d.getElementById('h')).display, 'none');
+  }
+
+  // 45f. The component stylesheet alone, no base layer and no script; then with the script.
+  {
+    const files = CSS.filter((h) => !h.includes('base')).map((h) => `<link rel="stylesheet" href="${h}">`).join('');
+    const body = '<div style="width: 300px"><input class="ui-input" id="field"></div><span class="ui-spinner" id="spin"></span>' +
+      '<button class="ui-copy__button ui-btn" id="nameless"></button><button class="ui-search__clear" id="named" aria-label="Clear"></button>' +
+      '<dialog class="ui-dialog" open id="dg"><button class="ui-dialog__close" id="shut" type="button" aria-label="Close"></button></dialog>';
+    const f = await frame({ attrs: attrsFor('t43'), head: files, probe: body });
+    await tick(50);
+    const w = f.contentWindow, d = f.contentDocument, cs = (id) => w.getComputedStyle(d.getElementById(id));
+    check('without the base layer: a full-width field stays in its column', d.getElementById('field').getBoundingClientRect().width <= 300, true);
+    check('without the base layer: the spinner turns', d.getElementById('spin').getAnimations().length, 1);
+    check('without the script: a button nobody named is not shown', cs('nameless').display, 'none');
+    check('without the script: buttons the app named stay', [cs('named').display !== 'none', cs('shut').display !== 'none'], [true, true]);
+    const g = await comp(body);
+    check('with the script: the button is there and named', [g.contentWindow.getComputedStyle(g.contentDocument.getElementById('nameless')).display !== 'none',
+          g.contentDocument.getElementById('nameless').textContent], [true, 'Copy']);
+  }
+
+  // 45k. Added and removed code lines are readable on the code card in every theme.
+  {
+    const f = await comp('<figure class="ui-codeblock"><pre id="pre"><code><span class="hljs-addition" id="add">+ a</span> <span class="hljs-deletion" id="del">- b</span></code></pre></figure>');
+    const w = f.contentWindow, d = f.contentDocument, ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const paint = (...layers) => { for (const c of layers) { ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); } return [...ctx.getImageData(0, 0, 1, 1).data]; };
+    const lum = (c) => c.slice(0, 3).map((v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+    const low = [];
+    for (const t of ['purple', 'midnight-gold', 'glacier', 'forest', 'paper', 'daylight', 'slate', 'high-contrast', 'high-contrast-light', 'electric-yellow', 'laserlloyd', 'laserlloyd-light', 'night-red']) {
+      html(f).setAttribute('data-palette', t);
+      const card = w.getComputedStyle(d.getElementById('pre').closest('figure')).backgroundColor, floor = t.startsWith('high') ? 7 : 4.5;
+      for (const id of ['add', 'del']) {
+        const c = w.getComputedStyle(d.getElementById(id)), a = lum(paint('#000', card, c.backgroundColor)), b = lum(paint('#000', c.color));
+        const ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+        if (ratio < floor) low.push(`${t} ${id} ${ratio.toFixed(2)}`);
+      }
+    }
+    check('code diff lines: readable in every theme', low, []);
+  }
+
+  // 45i. A page reset (* { margin: 0 }, button { background: none }) and larger text do not break the parts.
+  {
+    const f = await comp('<style>* { margin: 0; padding: 0 } button { background: none }</style>' +
+      '<button class="ui-btn ui-btn--ghost" id="g">x</button><button class="ui-btn ui-btn--ghost ui-btn--danger" id="gd">Delete</button>' +
+      '<span style="color: var(--danger-text)" id="red"></span><span class="ui-avatar" id="av" style="font-size: 30px">AB</span>' +
+      '<dialog class="ui-dialog" id="dg" style="width: 300px">x</dialog>' +
+      '<button class="ui-btn" id="mb" popovertarget="mm">Menu</button><div class="ui-menu" popover id="mm"><button class="ui-menu__item">One</button></div>');
+    const w = f.contentWindow, d = f.contentDocument, cs = (id) => w.getComputedStyle(d.getElementById(id));
+    d.getElementById('g').style.setProperty('--ui-layer', 'rgb(9, 8, 7)');
+    check('page reset: the hover and press layer is still drawn', cs('g').backgroundImage.includes('rgb(9, 8, 7)'), true);
+    check('ghost + danger: quiet, in the danger colour', [cs('gd').backgroundColor, cs('gd').color === cs('red').color], ['rgba(0, 0, 0, 0)', true]);
+    check('avatar grows with its text', d.getElementById('av').getBoundingClientRect().width >= 60, true);
+    d.getElementById('mb').click();
+    await tick(200);
+    check('page reset: a menu keeps its gap to the button', cs('mm').marginTop, '6px');
+    d.getElementById('mm').hidePopover();
+    d.getElementById('dg').showModal();
+    const r = d.getElementById('dg').getBoundingClientRect();
+    check('page reset: a dialog stays centred', Math.abs(r.left - (w.innerWidth - r.right)) <= 1 && r.left > 100, true);
+  }
+
+  // 45j. No script, no base layer: a menu opens at its button, and nothing loops under reduced motion.
+  {
+    const files = CSS.filter((h) => !h.includes('base')).map((h) => `<link rel="stylesheet" href="${h}">`).join('');
+    const f = await frame({ attrs: attrsFor('t43'), head: files, probe: '<button class="ui-btn" id="mb" popovertarget="mm" style="position: absolute; left: 200px; top: 150px">Menu</button>' +
+      '<div class="ui-menu" popover id="mm"><button class="ui-menu__item">One</button></div><span class="ui-spinner" id="spin"></span>' });
+    await tick(50);
+    const d = f.contentDocument, box = (id) => d.getElementById(id).getBoundingClientRect();
+    d.getElementById('mb').click();
+    await tick(300);
+    check('without the script: a menu opens under its button', [Math.abs(box('mm').left - box('mb').left) < 3, Math.abs(box('mm').top - box('mb').bottom) < 12], [true, true]);
+    html(f).setAttribute('data-motion', 'reduce');
+    check('without the base layer: reduced motion stops the spinner', d.getElementById('spin').getAnimations().length, 0);
+  }
+
+  // 45g. Files of two releases on one page are reported once, in the console; one release is not.
+  {
+    const spy = '<script>window.warned = []; console.warn = (m) => warned.push(String(m));<\/script>';
+    const f = await comp('', { head: spy });
+    await tick(50);
+    check('one release: no warning', [f.contentWindow.UIComponents.checkBundle(), f.contentWindow.warned], [[], []]);
+    check('UIComponents.version is the runtime\'s', f.contentWindow.UIComponents.version, f.contentWindow.UITheme.version);
+    html(f).style.setProperty('--ui-file-components', '"1.9.0"');
+    check('two releases: the odd file is named', [f.contentWindow.UIComponents.checkBundle(), f.contentWindow.warned.length], [['ui-components.css is 1.9.0'], 1]);
+  }
+
+  // 45h. ui-layered-nobase.css: the components and tokens, none of the base layer's element rules.
+  {
+    const L = new URL('../ui-theme/ui-layered-nobase.css', location.href).href;
+    const app = '<style>button { background-color: rgb(1, 2, 3); }</style>';
+    const f = await frame({ attrs: attrsFor('t43'), head: `<link rel="stylesheet" href="${L}">${app}`, probe: '<button class="ui-btn" id="b">x</button><h1 id="h">x</h1>' });
+    await tick(50);
+    const w = f.contentWindow, d = f.contentDocument;
+    check('layered without base: an app rule beats .ui-btn, whose other rules apply',
+          [w.getComputedStyle(d.getElementById('b')).backgroundColor, w.getComputedStyle(d.getElementById('b')).display], ['rgb(1, 2, 3)', 'inline-flex']);
+    check('layered without base: tokens resolve, the body is not styled',
+          [w.UITheme.token('--surface-0') !== '', w.getComputedStyle(d.body).backgroundColor], [true, 'rgba(0, 0, 0, 0)']);
+  }
+
   // Report.
   const list = document.getElementById('results');
   for (const r of results) {

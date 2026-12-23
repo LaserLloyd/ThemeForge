@@ -109,7 +109,8 @@ Three rules, each for a reason:
 **Or one stylesheet in cascade layers:** replace the three `<link>`s with
 `<link rel="stylesheet" href="/static/ui-theme/ui-layered.css">` before the app's CSS. It puts the
 base, component and token files in layers (`tf.base < tf.components < tf.themes`), so every app rule
-outside a layer wins whatever its order or specificity. Choose one way per page; the classic order
+outside a layer wins whatever its order or specificity. `ui-layered-nobase.css` leaves the base file out, for an app
+with element styles of its own. Choose one way per page; the classic order
 above is unchanged and stays the default.
 
 `ui-components.js` (dialogs, toasts, menus' keyboard) is optional and may be deferred; an app script that
@@ -247,8 +248,8 @@ Also in `ui-components.js`: `UIComponents.copy(button)` and the `.ui-copy` field
 with a fallback for plain `http://` pages), `UIComponents.validate(input, 'message')` (inline
 error: `aria-invalid`, `aria-describedby`, announced; `null` clears it), `.ui-setting` rows with a
 reset-to-default button, `.ui-progress-row` with a cancel slot, and `.ui-empty__actions`. Every word
-it shows comes from a string table you can translate (`UIComponents.setStrings`, `loadLocale('ja')`,
-`data-locale="auto"`); see `docs/COMPONENTS.md`.
+it shows comes from a string table that follows `<html lang>` in eight languages; change words with
+`UIComponents.setStrings`, or the language with `loadLocale('ja')`; see `docs/COMPONENTS.md`.
 
 Icons: never an emoji in a button, tab, menu, nav item or status line. Use one of the 107 icons
 in `icons.svg` (names, and the emoji and Material Icons names each replaces: `docs/ICONS.md`, or
@@ -356,7 +357,7 @@ never emoji; update it with `python3 static/ui-theme/update.py`.
 ## 10. Updating later
 
 `python3 static/ui-theme/update.py` installs the latest release (`--check` only reports;
-`--ref v2.1.0` pins a version). From 2.0 it stops before a major release unless you pass `--ref`
+`--verify` checks the copy without the network; `--ref v2.1.0` pins a version). From 2.0 it stops before a major release unless you pass `--ref`
 or `--source`, which is the deliberate yes. An app with a `forgeui.json` raises `"version"` there and, for a
 major, renames its requirement to `themeforge` in the same edit (the old name with the new tag
 fails), then runs `python -m forgeui vendor` instead. It replaces only the files it owns, leaves
@@ -372,8 +373,8 @@ repeat section 8. More in `docs/UPDATING.md`.
    `update.py` apps: `python3 static/ui-theme/update.py --ref v2.1.0`.
 2. A service worker or offline cache list: add `icons.svg` and the `locales/` files to it.
 3. Swap the UI emoji for icons (section 8, step 5): `<svg class="ui-icon"><use href=".../icons.svg#name"/></svg>`.
-4. Where the app picks its language, call `UIComponents.loadLocale(lang)`, or put `data-locale="auto"`
-   on the `ui-components.js` script tag.
+4. Where the app picks its language, set `<html lang>`: the words follow it. An app that keeps the
+   language elsewhere calls `UIComponents.loadLocale(lang)`.
 
 ## 11. Troubleshooting
 
@@ -390,6 +391,7 @@ repeat section 8. More in `docs/UPDATING.md`.
 | Tailwind `rounded-md` / `font-sans` changed | Expected: the theme defines `--radius-*` and `--font-*`, and its values win. |
 | A library reacts to `data-theme` | The runtime sets `<html data-theme>`; see section 3. |
 | `update.py` says "edited by hand" | Something changed a file in `ui-theme/`. Move the change into app CSS, then rerun with `--force`. |
+| `update.py` says "newer than the latest published release" | The copy is ahead of the newest release: nothing to do. |
 | `update.py` says "is a major release" | Expected from 2.0: read `CHANGELOG.md`, then rerun with `--ref v<new>`. |
 | `does not match given name 'forgeui'` (uv), `does not start with 'forgeui'` (pip) | The requirement still says `forgeui` and the tag is 2.0. Rename it to `themeforge`; the tag is fine. See [Moving from 1.x to 2.0](docs/UPDATING.md#moving-from-1x-to-20). |
 

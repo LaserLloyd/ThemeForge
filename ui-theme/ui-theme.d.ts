@@ -54,6 +54,8 @@ declare global {
       target: HTMLSelectElement | HTMLElement | string,
       options?: { label?: string; coreLabel?: string; optInLabel?: string; systemLabel?: string }
     ): HTMLSelectElement | null;
+    /** The words of every mounted picker that was not given its own (ui-components.js calls this with its string table). */
+    setLabels(words: { label?: string; systemLabel?: string; coreLabel?: string; optInLabel?: string }): void;
   }
 
   interface UIDialogOptions {
@@ -63,6 +65,8 @@ declare global {
     confirmLabel?: string;
     cancelLabel?: string;
     danger?: boolean;
+    /** A press outside the box answers as Cancel (default false). */
+    dismissable?: boolean;
   }
 
   interface UIPromptOptions extends UIDialogOptions {
@@ -73,7 +77,8 @@ declare global {
 
   /** Words ui-components.js puts on the page; see locales/en.json. */
   type UIStringKey = 'cancel' | 'ok' | 'confirm' | 'input' | 'message' | 'value' | 'copy' | 'copied' |
-    'copyFailed' | 'reset' | 'resetNamed' | 'basic' | 'advanced' | 'setByEnv';
+    'copyFailed' | 'reset' | 'resetNamed' | 'basic' | 'advanced' | 'setByEnv' | 'close' | 'dismiss' | 'clear' |
+    'notifications' | 'code' | 'table' | 'theme' | 'matchSystem' | 'themesCore' | 'themesOptIn';
 
   /** An icon in ui-theme/icons.svg (docs/ICONS.md). */
   type UIIconName = /*@icon-names*/'plus' | 'x' | 'check' | 'pencil' | 'trash' | 'copy' | 'save' | 'download' | 'upload' | 'refresh-cw' | 'shuffle' | 'undo-2' | 'reply' | 'search' | 'link' | 'unlink' | 'external-link' | 'pin' | 'archive' | 'tag' | 'flag' | 'eraser' | 'eye' | 'eye-off' | 'sliders-horizontal' | 'user-plus' | 'list-checks' | 'menu' | 'ellipsis' | 'ellipsis-vertical' | 'chevron-down' | 'chevron-up' | 'chevron-right' | 'chevron-left' | 'arrow-left' | 'arrow-right' | 'arrow-up' | 'arrow-down' | 'arrow-up-down' | 'grip-vertical' | 'list' | 'maximize-2' | 'info' | 'triangle-alert' | 'circle-check' | 'circle-x' | 'ban' | 'circle-question-mark' | 'bell' | 'clock' | 'history' | 'activity' | 'cloud-off' | 'settings' | 'wrench' | 'palette' | 'sun' | 'moon' | 'folder' | 'file-text' | 'book-open' | 'clipboard-list' | 'paperclip' | 'image' | 'image-off' | 'camera' | 'message-circle' | 'messages-square' | 'mail' | 'mail-open' | 'inbox' | 'send' | 'chart-column' | 'puzzle' | 'code' | 'music' | 'target' | 'user' | 'users' | 'bot' | 'brain' | 'sparkles' | 'life-buoy' | 'lock' | 'lock-open' | 'log-out' | 'key' | 'shield' | 'shield-check' | 'shield-alert' | 'monitor' | 'smartphone' | 'terminal' | 'cpu' | 'database' | 'gauge' | 'power' | 'plug' | 'globe' | 'flask-conical' | 'zap' | 'play' | 'pause' | 'square' | 'mic' | 'thumbs-up' | 'thumbs-down'/*@end-icon-names*/;
@@ -88,6 +93,9 @@ declare global {
   }
 
   interface UIComponentsApi {
+    readonly version: string;
+    /** Compares the release of every bundle file on the page; the ones that differ (also warned about once, at load). */
+    checkBundle(): string[] | undefined;
     confirm(options: UIDialogOptions | string): Promise<boolean>;
     alert(options: UIDialogOptions | string): Promise<void>;
     prompt(options: UIPromptOptions | string): Promise<string | null>;
@@ -128,7 +136,7 @@ declare global {
     /** Merge translated words over the table. */
     setStrings(map: Partial<Record<UIStringKey, string>> & Record<string, string>): Record<string, string>;
     resetStrings(): Record<string, string>;
-    /** Fetch locales/<lang>.json next to ui-components.js and merge it; resolves true when applied. */
+    /** Fetch locales/<lang>.json next to ui-components.js and merge it; resolves true when applied. Until it is called the words follow <html lang>. */
     loadLocale(lang?: string, url?: string): Promise<boolean>;
     /** The page language (<html lang>), else the browser's. */
     locale(): string;

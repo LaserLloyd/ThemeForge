@@ -17,5 +17,11 @@
   "close": "إغلاق",
   "dismiss": "تجاهل",
   "clear": "مسح",
-  "notifications": "الإشعارات"
+  "notifications": "الإشعارات",
+  "code": "شيفرة",
+  "table": "جدول",
+  "theme": "المظهر",
+  "matchSystem": "مطابقة النظام",
+  "themesCore": "الأساسية",
+  "themesOptIn": "إضافية"
 }

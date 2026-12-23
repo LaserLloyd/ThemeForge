@@ -28,6 +28,19 @@ lists each visible change and how to keep the 2.0 look where you want it.
   others (`--selected`, the chart ramps, the new surface roles and washes) kept the page's
   values. Every theme, the base one included, can now be shown inside a container (a theme
   preview card).
+- A page reset no longer breaks the parts: a dialog stays centred after `* { margin: 0 }`, and hover
+  and press are still drawn after `button { background: none }`.
+- `ui-components.css` works on a page without `ui-theme-base.css`: fields stay inside their column,
+  spinners turn, and loops stop under reduced motion.
+- Added and removed lines in a code block could not be read in High Contrast Light (1.1:1): the
+  lines are now tinted from their own text colour in every theme.
+- On a page without `ui-components.js` (not used, or it failed to load) a menu opens under its button,
+  and buttons that only the script can name are not shown.
+- `update.py` and `forgeui vendor --check` could call a copy fine when a file was missing, when
+  `files.json` had been changed to match an edit, or when two versions were mixed. They now name
+  what is wrong, and a rerun completes a half-made copy. A download cut short is a plain error.
+- `update.py` offered the latest release to a copy that was already newer. It now says the copy is
+  ahead and changes nothing; `--ref` goes back on purpose.
 
 **Accessibility**
 
@@ -50,6 +63,13 @@ lists each visible change and how to keep the 2.0 look where you want it.
   right-to-left page, also when the sprite is inlined from another origin. The `mirror` flag in
   `icons.json` says which; the rule has no specificity, so an app's own transform wins.
 - The composer shows a focus ring around the whole field when its text area has focus.
+- The words of the JavaScript helpers and of the theme picker follow `<html lang>` in the eight
+  languages that ship; before, they stayed English until the app loaded a language.
+  `data-locale="off"` keeps English.
+- A confirm or alert without a title is named by its message, not by an English "Confirm".
+- A table or code block that is wider than its column is a named Tab stop while it overflows.
+- Avatars and tab bar counts grow with the reader's text size.
+- A toast that is showing when a dialog opens moves into the dialog, where it can be read and closed.
 - Code blocks and copy fields read left to right on a right-to-left page.
 - Forced colours: rules for every new part, and the unread and current marks keep the system
   highlight colour.
@@ -86,6 +106,9 @@ lists each visible change and how to keep the 2.0 look where you want it.
   `.ui-separator` (`--unread`), `.ui-jump`, `.ui-reaction`, `.ui-typing-row`, `.ui-composer`,
   `.ui-attachment`, `.ui-avatar--assistant`, `.ui-textarea--auto`; `.ui-focus-all` (opt-in focus
   ring for an app's own controls).
+- `.ui-native` draws plain checkboxes, radios and switches like the classes, for markup you cannot
+  give classes to. `ui-btn--ghost ui-btn--danger` is a quiet destructive button.
+- NiceGUI/Quasar buttons and tabs keep their labels as written instead of in capitals.
 - Every neutral control reacts to hover and press with the same state layer; secondary buttons
   are a tonal fill; buttons scale down slightly when pressed.
 - Bubbles take their text direction from their content (`unicode-bidi: plaintext`).
@@ -104,10 +127,19 @@ lists each visible change and how to keep the 2.0 look where you want it.
 - `ui-layered.css`: the three stylesheets in cascade layers (`tf.base < tf.components < tf.themes`);
   `forgeui.head_html(layered=True)` writes the head for it. The classic files are unchanged and
   unlayered.
+- `ui-layered-nobase.css`: the layered entry without the element styles
+  (`forgeui.head_html(layered=True, base=False)`; `base=False` works for the classic files too).
+- `forgeui.json` takes `"files"`: a copy of only the bundle files the app uses.
+- `update.py --verify` checks a copy without the network.
+- `UIComponents.checkBundle()` compares the versions of the bundle's files on the page and warns once
+  in the console when they differ (a stale cache, half a copy). `UIComponents.version`.
+- `dismissable: true` for `confirm()`, `alert()` and `prompt()`: a press outside answers as Cancel.
+- `UITheme.setLabels()` sets the words of the theme pickers.
 - `ui-icon-masks.css`: every icon as `--ui-mask-<name>`, for CSS masks.
 - Icons `log-out` and `shuffle` (107 in all).
 - `UIComponents.dismissToast()`, `toastLog()`, `autosize()`; `toast()` takes `action` and `close`.
-  Locale keys `close`, `dismiss`, `clear`, `notifications` in all eight languages.
+  Locale keys `close`, `dismiss`, `clear`, `notifications`, `code`, `table`, `theme`, `matchSystem`,
+  `themesCore`, `themesOptIn` in all eight languages.
 - No `style` attributes anywhere: `ui-components.js` uses the CSSOM, and the sprite's symbols
   no longer carry one (the stroke width comes from `.ui-icon { stroke-width: var(--icon-stroke,
   2) }`), so pages with a strict Content-Security-Policy (no `'unsafe-inline'` for styles) work.

@@ -108,6 +108,9 @@ a:focus-visible {
   color: var(--text-secondary);
 }
 
+/* Labels as written: Quasar's uppercase would shout beside every .ui- control. */
+.q-btn, .q-tab { text-transform: none; }
+
 .q-tab--active {
   color: var(--text-primary);
 }

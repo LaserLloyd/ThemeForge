@@ -17,5 +17,11 @@
   "close": "关闭",
   "dismiss": "忽略",
   "clear": "清除",
-  "notifications": "通知"
+  "notifications": "通知",
+  "code": "代码",
+  "table": "表格",
+  "theme": "主题",
+  "matchSystem": "跟随系统",
+  "themesCore": "标准",
+  "themesOptIn": "更多"
 }

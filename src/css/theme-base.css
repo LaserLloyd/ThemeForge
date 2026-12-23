@@ -763,7 +763,9 @@ html[data-reading="comfort"] {
 .hljs-meta, .hljs-meta .hljs-keyword, .hljs-comment.hljs-doctag { color: var(--syn-meta); }
 .hljs-operator, .hljs-bullet, .hljs-link { color: var(--syn-operator); }
 .hljs-punctuation, .hljs-subst { color: var(--syn-punctuation); }
-.hljs-deletion { color: var(--syn-deletion); background: var(--diff-remove-bg); }
-.hljs-addition { color: var(--syn-addition); background: var(--diff-add-bg); }
+/* Tinted from their own text colour: the code card is dark in light themes too, where the page's
+   --diff-*-bg washes are pale and the line could not be read. */
+.hljs-deletion { color: var(--syn-deletion); background: color-mix(in srgb, var(--syn-deletion) 14%, transparent); }
+.hljs-addition { color: var(--syn-addition); background: color-mix(in srgb, var(--syn-addition) 14%, transparent); }
 .hljs-emphasis { font-style: italic; }
 .hljs-strong { font-weight: var(--fw-bold); }

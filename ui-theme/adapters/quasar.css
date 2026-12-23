@@ -1,7 +1,7 @@
 /* GENERATED adapter quasar.css: ThemeForge 2.1.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 90952938c17de7b0 */
+   body sha256: fb7e2fac81f25e88 */
 
 /* ============================================================================
    adapter: quasar.css — contract tokens onto Quasar (NiceGUI 3.x)
@@ -111,6 +111,9 @@ a:focus-visible {
 .q-tab {
   color: var(--text-secondary);
 }
+
+/* Labels as written: Quasar's uppercase would shout beside every .ui- control. */
+.q-btn, .q-tab { text-transform: none; }
 
 .q-tab--active {
   color: var(--text-primary);

@@ -107,6 +107,14 @@ class PackageTests(Base):
         self.assertEqual([re.search(r'(?:src|href)="([^"]+)"', l).group(1) for l in lines],
                          ["/theme/ui-theme.js", "/theme/ui-layered.css", "/app.css", "/theme/ui-components.js"])
 
+    def test_head_html_without_the_base_layer(self):
+        classic = forgeui.head_html(components=True, base=False)
+        self.assertNotIn("ui-theme-base.css", classic)
+        self.assertLess(classic.index("ui-components.css"), classic.index("ui-theme.css"))
+        layered = forgeui.head_html(layered=True, base=False)
+        self.assertIn("ui-layered-nobase.css", layered)
+        self.assertNotIn("ui-layered.css", layered)
+
     def test_head_html_versions_urls_by_content_hash(self):
         head = forgeui.head_html()
         want = json.loads((BUNDLE / "files.json").read_text(encoding="utf-8"))["files"]["ui-theme.css"][:10]
@@ -558,6 +566,28 @@ class VendorTests(Base):
         self.assertNotIn("adapters/tailwind.css", files["files"])
         self.assertEqual(files["subset"], {"adapters": ["quasar"]})
         self.assertEqual(run_vendor("--check", cwd=self.repo)[0], 0)
+
+    def test_a_copy_of_chosen_files_only(self):
+        self.manifest(files=["ui-theme.js", "ui-theme.css", "ui-components.css", "ui-components.js", "locales/"])
+        code, out = run_vendor(cwd=self.repo)
+        self.assertEqual(code, 0, out)
+        have = {p.relative_to(self.dest).as_posix() for p in self.dest.rglob("*") if p.is_file()}
+        self.assertEqual({h for h in have if not h.startswith("locales/")},
+                         {"VERSION", "files.json", "ui-theme.js", "ui-theme.css", "ui-components.css", "ui-components.js"})
+        self.assertIn("locales/ja.json", have)
+        self.assertEqual(run_vendor("--check", cwd=self.repo)[0], 0)
+        self.manifest()  # the whole bundle again
+        self.assertEqual(run_vendor("--check", cwd=self.repo)[0], 1)
+        self.assertEqual(run_vendor(cwd=self.repo)[0], 0)
+        self.assertTrue((self.dest / "icons.svg").is_file())
+
+    def test_chosen_files_must_exist_and_bring_what_they_load(self):
+        for files, words in ((["ui-them.css"], "does not have"), (["ui-layered.css"], "name those too"), ([], "must be a list")):
+            with self.subTest(files=files):
+                self.manifest(files=files)
+                code, out = run_vendor(cwd=self.repo)
+                self.assertEqual((code, words in out), (2, True), out)
+                self.assertFalse(self.dest.exists())
 
     def test_no_adapters_and_unknown_adapter(self):
         self.manifest(adapters=[])

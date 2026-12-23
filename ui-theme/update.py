@@ -27,6 +27,10 @@ stops half way (a file held open) is safe to repeat: it resumes. A copy with a
 file missing is never reported as up to date, and running the script again
 completes it.
 
+The latest release can be older than the copy (a copy taken from a checkout or from a
+release that is not published yet). The script then says so and changes nothing: going
+back to an older release is done only with --ref or --source.
+
 A new major version may remove what an app uses, so moving to one is a decision:
 when the folder holds an older major and neither --ref nor --source names the
 target, nothing is written; it says to read CHANGELOG.md and rerun with --ref
@@ -298,6 +302,17 @@ def is_major_jump(old: str, new: str) -> bool:
     return bool(a and b and int(a.group(1)) < int(b.group(1)))
 
 
+def is_newer(a: str, b: str) -> bool:
+    """True when both are x.y.z versions and a is the higher one."""
+    x, y = (re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", v or "") for v in (a, b))
+    return bool(x and y and tuple(map(int, x.groups())) > tuple(map(int, y.groups())))
+
+
+def ahead_message(old: str, latest: str) -> str:
+    return (f"this copy is {old}, newer than the latest published release ({latest}): nothing to update. "
+            f"To go back to {latest} on purpose, pass --ref v{latest}")
+
+
 def major_message(repo: str, old: str, new: str) -> str:
     return (f"{old} -> {new} is a major release: read CHANGELOG.md "
             f"(https://github.com/{repo}/blob/main/CHANGELOG.md), then rerun with --ref v{new}")
@@ -468,14 +483,25 @@ def main(argv=None) -> int:
                 version = remote_version(args.repo, ref)
             print(f"{target}\n  installed: {describe(installed)}\n  available: {NAME} {version} ({args.repo}@{ref})")
             current = installed.get("version") if installed else None
-            problems = damage(target, installed, remote_manifest(args.repo, ref) if current == version else None)
+            reference = remote_manifest(args.repo, ref) if current == version else None
+            problems = damage(target, installed, reference)
             for line in problems:
                 print(f"  DAMAGED {line}")
+            old = installed_version(target, installed)
+            if args.ref == "latest" and is_newer(old, version):
+                print("  " + ahead_message(old, version))
+                if problems:
+                    print(f"  the copy is not whole, and {version} cannot repair it: copy {old} again from "
+                          "where it came from (--source, or --ref with its branch or commit)")
+                return 1 if problems else 0
             if problems:
                 print("  the copy is not whole: run update.py again to complete it (--force replaces changed files)")
+            elif reference and reference.get("hash") != installed.get("hash"):
+                print(f"  the same version number, but another build ({ref} is {reference.get('hash')}): "
+                      "run update.py to install that one")
+                return 1
             print("  update available" if current != version else "  up to date" if not problems else
                   "  the right version, but damaged")
-            old = installed_version(target, installed)
             if current != version and args.ref == "latest" and is_major_jump(old, version):
                 print("  " + major_message(args.repo, old, version))
             return 0 if current == version and not problems else 1
@@ -488,6 +514,14 @@ def main(argv=None) -> int:
             ref = resolve_ref(args.repo, args.ref)
             if args.ref == "latest":  # a new major version is installed only when --ref (or --source) says so
                 old = installed_version(target, read_manifest(target))
+                if is_newer(old, ref[1:]):  # --force does not mean "go back" either
+                    print(f"{target}\n  {ahead_message(old, ref[1:])}")
+                    whole = not damage(target, read_manifest(target))
+                    if not whole:
+                        print(f"error: the copy is not whole (--verify lists what), and {ref[1:]} cannot repair it: "
+                              f"copy {old} again from where it came from (--source, or --ref with its branch or commit)",
+                              file=sys.stderr)
+                    return 0 if whole else 1
                 if is_major_jump(old, ref[1:]):
                     print(major_message(args.repo, old, ref[1:]), file=sys.stderr)
                     return 1

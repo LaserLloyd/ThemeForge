@@ -17,5 +17,11 @@
   "close": "閉じる",
   "dismiss": "消す",
   "clear": "クリア",
-  "notifications": "通知"
+  "notifications": "通知",
+  "code": "コード",
+  "table": "表",
+  "theme": "テーマ",
+  "matchSystem": "システムに合わせる",
+  "themesCore": "標準",
+  "themesOptIn": "追加"
 }

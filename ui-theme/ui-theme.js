@@ -1,7 +1,7 @@
 /* GENERATED theme runtime: ThemeForge 2.1.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 9ee2fdc48205eadf */
+   body sha256: 9557a5465e36c4cb */
 /* ============================================================================
    ui-theme.js — the theme runtime · ThemeForge
    ----------------------------------------------------------------------------
@@ -422,6 +422,19 @@
     return out;
   }
 
+  // The picker's own words, in English until setLabels() (ui-components.js calls it with its
+  // string table, so they follow the page's language) or mountPicker()'s options say otherwise.
+  var LABELS = { label: 'Theme', systemLabel: 'Match system', coreLabel: 'Core', optInLabel: 'Opt-in' };
+  var mounted = [];
+  function setLabels(words) {
+    var changed = false;
+    for (var k in LABELS) {
+      if (words && typeof words[k] === 'string' && words[k] && words[k] !== LABELS[k]) { LABELS[k] = words[k]; changed = true; }
+    }
+    if (!changed) return;
+    mounted.forEach(function (select) { mountPicker(select, select.__uiThemeOptions); });
+  }
+
   // Fills a <select> (or appends one to a container) with the enabled themes
   // and keeps it in step with every theme change, including other tabs.
   function mountPicker(target, options) {
@@ -429,15 +442,19 @@
     var host = typeof target === 'string' ? doc.querySelector(target) : target;
     if (!host) return null;
     var select = host.tagName === 'SELECT' ? host : host.appendChild(doc.createElement('select'));
-    var labelled = select.getAttribute('aria-label') || select.getAttribute('aria-labelledby') ||
+    var labelled = (select.getAttribute('aria-label') && !select.__uiThemeNamed) || select.getAttribute('aria-labelledby') ||
       (select.labels && select.labels.length);
-    if (!labelled) select.setAttribute('aria-label', opts.label || 'Theme');
+    if (!labelled) {
+      select.setAttribute('aria-label', opts.label || LABELS.label);
+      select.__uiThemeNamed = true;
+    }
 
+    select.__uiThemeOptions = options;  // setLabels() fills the list again with the same ones
     while (select.firstChild) select.removeChild(select.firstChild);
     if (auto) {
       var system = doc.createElement('option');
       system.value = '';
-      system.textContent = opts.systemLabel || 'Match system';
+      system.textContent = opts.systemLabel || LABELS.systemLabel;
       select.appendChild(system);
     }
     var themes = list();
@@ -446,7 +463,7 @@
     themes.forEach(function (t) {
       var parent = select;
       if (grouped) {
-        var label = t.set === 'core' ? (opts.coreLabel || 'Core') : (opts.optInLabel || 'Opt-in');
+        var label = t.set === 'core' ? (opts.coreLabel || LABELS.coreLabel) : (opts.optInLabel || LABELS.optInLabel);
         if (!groups[label]) {
           groups[label] = doc.createElement('optgroup');
           groups[label].setAttribute('label', label);
@@ -466,6 +483,7 @@
 
     if (!select.__uiThemeMounted) {
       select.__uiThemeMounted = true;
+      mounted.push(select);
       select.addEventListener('change', function () {
         if (select.value === '') reset(); else set(select.value);
       });
@@ -588,6 +606,8 @@
      UITheme.color(name)            -> the token as an rgb()/rgba() string (for canvas)
      UITheme.colors(names)          -> {name: rgb()} for several tokens
      UITheme.mountPicker(target[, {label, coreLabel, optInLabel, systemLabel}]) -> the <select>
+     UITheme.setLabels({label, systemLabel, coreLabel, optInLabel}) -> the words of every
+                                       mounted picker that did not get its own
      document 'ui-theme-change' event carries the same detail as onChange. */
   global.UITheme = {
     version: /*@version*/'2.1.0',
@@ -604,6 +624,7 @@
     tokens: tokens,
     color: color,
     colors: colors,
-    mountPicker: mountPicker
+    mountPicker: mountPicker,
+    setLabels: setLabels
   };
 })(window);

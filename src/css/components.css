@@ -38,8 +38,13 @@
 /* ---- Shared ----------------------------------------------------------------
    [hidden] wins over a component's own display (a .ui-btn is inline-flex, which
    would otherwise beat the browser's [hidden] rule). A focus ring for every
-   component, at zero specificity, for apps that do not load the base layer. */
+   component, at zero specificity, for apps that do not load the base layer; and for
+   the same apps, sizes that include padding and border (a full-width field would
+   otherwise stick out of its column). */
 
+:where([class^="ui-"], [class*=" ui-"]),
+:where([class^="ui-"], [class*=" ui-"])::before,
+:where([class^="ui-"], [class*=" ui-"])::after { box-sizing: border-box; }
 :where([class^="ui-"], [class*=" ui-"])[hidden]:not([hidden="until-found"]) { display: none !important; }
 :where([class^="ui-"], [class*=" ui-"]):focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring);
@@ -47,11 +52,12 @@
 }
 
 /* The state layer: a component sets --ui-layer on hover and press; the fill is
-   drawn as a background image over its own background colour. */
-:where(.ui-btn, .ui-nav__item, .ui-menu__item, .ui-chip, .ui-item, .ui-tabbar__item,
-       .ui-reaction, .ui-segmented > button, .ui-details > summary, .ui-codeblock__button,
-       .ui-chip__remove, .ui-dialog__close, .ui-toast__close, .ui-search__clear,
-       .ui-attachment__remove, .ui-jump) {
+   drawn as a background image over its own background colour. The selectors weigh one
+   class, so a page reset (button { background: none }) does not take the feedback away. */
+.ui-btn, .ui-nav__item, .ui-menu__item, .ui-chip, .ui-item, .ui-tabbar__item,
+.ui-reaction, .ui-segmented > button, .ui-details > summary, .ui-codeblock__button,
+.ui-chip__remove, .ui-dialog__close, .ui-toast__close, .ui-search__clear,
+.ui-attachment__remove, .ui-jump {
   background-image: linear-gradient(var(--ui-layer, transparent), var(--ui-layer, transparent));
 }
 :where(.ui-btn, .ui-nav__item, .ui-menu__item, .ui-chip:is(button, a), .ui-item:is(a, button, [tabindex]),
@@ -334,7 +340,8 @@ html:has(.ui-app > .ui-app__header) { --scroll-pad-top: var(--header-h); }
 /* ---- Buttons ----------------------------------------------------------------
    <button class="ui-btn ui-btn--primary">Save</button>
    Variants: --primary, (secondary is the default: a tonal fill), --ghost,
-   --outline, --danger, --cta. Sizes: --sm, --lg. Shape: --icon (square),
+   --outline, --danger, --cta; --ghost and --danger together for a quiet
+   destructive action. Sizes: --sm, --lg. Shape: --icon (square),
    --block. Busy: aria-busy="true" adds a spinner. A press scales the button
    down a little (not under reduced motion). */
 
@@ -400,6 +407,10 @@ html:has(.ui-app > .ui-app__header) { --scroll-pad-top: var(--header-h); }
   font-weight: var(--fw-semibold);
 }
 .ui-btn--danger:hover { border-color: transparent; background-color: var(--danger); color: var(--on-danger); --ui-layer: transparent; }
+
+/* Quiet but destructive: ui-btn--ghost and ui-btn--danger together. */
+.ui-btn--ghost.ui-btn--danger { border-color: transparent; background-color: transparent; color: var(--danger-text); --state-layer: var(--danger-text); }
+.ui-btn--ghost.ui-btn--danger:hover { background-color: var(--danger-subtle); color: var(--danger-text); }
 
 .ui-btn--cta {
   height: auto;
@@ -952,7 +963,7 @@ html:has(.ui-app > .ui-app__header) { --scroll-pad-top: var(--header-h); }
   display: inline-grid;
   place-items: center;
   min-width: 20px;
-  height: 20px;
+  min-height: 20px;  /* not a height: at 200% text the figure needs more */
   padding-inline: 6px;
   border-radius: var(--radius-pill);
   background: var(--surface-4);
@@ -1258,6 +1269,12 @@ th.num .ui-table__sort { width: 100%; justify-content: flex-end; }
   .ui-skeleton { background: var(--surface-3); animation: none; }
 }
 html[data-motion="reduce"] .ui-skeleton { background: var(--surface-3); animation: none; }
+/* The base layer stops every loop under reduced motion; these three stop without it as well. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-spinner, .ui-dot--live, .ui-btn[aria-busy="true"]::before { animation: none; }
+}
+html[data-motion="reduce"] :is(.ui-spinner, .ui-dot--live) { animation: none; }
+html[data-motion="reduce"] .ui-btn[aria-busy="true"]::before { animation: none; }
 
 /* ---- Code block --------------------------------------------------------------------------
    <figure class="ui-codeblock">
@@ -1370,6 +1387,7 @@ html[data-motion="reduce"] .ui-skeleton { background: var(--surface-3); animatio
               overlay var(--dur-base) allow-discrete,
               display var(--dur-base) allow-discrete;
 }
+.ui-dialog:where(dialog) { margin: auto; }  /* the browser's own centring, which a page reset (* { margin: 0 }) removes */
 .ui-dialog:where(dialog:not([open])) {
   opacity: 0;
   translate: 0 calc(8px * var(--motion-shift, 1));
@@ -1533,11 +1551,27 @@ dialog.ui-dialog:not([open])::backdrop { opacity: 0; }
    an inline top or left written after opening switches it off. */
 :where(.ui-menu, .ui-popover):where([popover][data-ui-anchored]:not([style*=" top:"], [style^="top:"], [style*=" left:"], [style^="left:"], [style*="inset"], [style*="position-area"])) {
   inset: auto;
-  margin: 6px 0;
   position-area: block-end span-inline-end;
   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
 }
+/* The gap weighs one class, so a page reset (* { margin: 0 }) does not close it. */
+.ui-menu:where([popover][data-ui-anchored]:not([style*=" top:"], [style^="top:"], [style*=" left:"], [style^="left:"], [style*="inset"], [style*="position-area"])),
+.ui-popover:where([popover][data-ui-anchored]:not([style*=" top:"], [style^="top:"], [style*=" left:"], [style^="left:"], [style*="inset"], [style*="position-area"])) { margin: 6px 0; }
 :where(.ui-menu, .ui-popover):where([popover][data-ui-placed]) { position-area: none; margin: 0; }
+/* Without ui-components.js (not used on the page, or it failed to load) the browser still
+   opens the menu; these put it under the button that did. anchor() falls back to the
+   top-left corner when nothing opened it, and any app rule for top or left wins. */
+:where(html:not([data-ui-js])) :where(.ui-menu, .ui-popover):where([popover]) {
+  position-anchor: auto;  /* the button; without it anchor() finds nothing here */
+  right: auto;
+  bottom: auto;
+  top: calc(anchor(bottom, -6px) + 6px);
+  left: anchor(left, 0px);
+}
+:where(html:not([data-ui-js])) :where(.ui-menu, .ui-popover):where([popover]:dir(rtl)) {
+  left: auto;
+  right: anchor(right, 0px);
+}
 .ui-menu__item {
   position: relative;
   display: flex;
@@ -2390,8 +2424,8 @@ html[data-motion="reduce"] .ui-typing > span { animation: none; }
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: max(32px, 2.5em);  /* grows with the reader's text size, so initials are never cut */
+  height: max(32px, 2.5em);
   border-radius: var(--avatar-shape-person);
   background: var(--surface-4);
   outline: 1px solid var(--border);
@@ -2404,8 +2438,8 @@ html[data-motion="reduce"] .ui-typing > span { animation: none; }
   user-select: none;
 }
 .ui-avatar--assistant { border-radius: var(--avatar-shape-assistant); }
-.ui-avatar--sm { width: 24px; height: 24px; font-size: var(--fs-micro); }
-.ui-avatar--lg { width: 48px; height: 48px; font-size: var(--fs-md); }
+.ui-avatar--sm { width: max(24px, 2.1em); height: max(24px, 2.1em); font-size: var(--fs-micro); }
+.ui-avatar--lg { width: max(48px, 2.5em); height: max(48px, 2.5em); font-size: var(--fs-md); }
 
 /* ---- Chips ------------------------------------------------------------------------------------
    <span class="ui-chip">python <button class="ui-chip__remove" aria-label="Remove python"></button></span>
@@ -2577,6 +2611,18 @@ html[data-motion="reduce"] .ui-typing > span { animation: none; }
   background: var(--surface-2);
   box-shadow: inset 0 -1px 0 var(--border);
 }
+
+/* ---- When a script did not load -----------------------------------------------------------------
+   ui-components.js sets data-ui-js on <html>. Until it does (it is still loading, it failed, or
+   the page does not use it), the parts that only it can work or name are not shown: a button
+   that does nothing, with no name, is worse than none. A button the app names itself (text or
+   aria-label) stays, since the app may work it with a script of its own. The theme picker is
+   filled by ui-theme.js, so an empty one is hidden too. */
+
+:where(html:not([data-ui-js])) :is(.ui-copy__button, .ui-codeblock__button, .ui-setting__reset, .ui-search__clear,
+  .ui-dialog__close[type="button"]):empty:not([aria-label], [aria-labelledby], [title], [commandfor], [onclick]),
+:where(html:not([data-ui-js])) .ui-dialog .ui-dialog__handle:not([aria-label], [aria-labelledby]),
+select[data-ui-theme-picker]:empty { display: none; }
 
 /* ---- Media -------------------------------------------------------------------------------------
    Images and video opt in to the theme's media filter: none in most themes;

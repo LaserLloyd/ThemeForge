@@ -127,7 +127,8 @@ figures), `.ui-kbd` (a key), `.ui-code` (inline code), `.ui-divider` (`<hr>`). T
 <div class="ui-btn-group"><button class="ui-btn">Day</button><button class="ui-btn">Week</button></div>
 ```
 
-Sizes `--sm`, `--lg`; `--block` for full width. Works on `<a>` too.
+Sizes `--sm`, `--lg`; `--block` for full width. Works on `<a>` too. `ui-btn--ghost ui-btn--danger`
+together is a quiet destructive action, for a Delete in every row of a list.
 
 ## Icons and emoji
 
@@ -267,6 +268,13 @@ The switch is 44 by 24 and the checkbox 20px; the `.ui-check` label around them 
 at least `--target-min` tall. A settings row whose control is a switch keeps the switch at the end
 of the row, level with the label.
 
+### Plain controls you cannot give a class
+
+`class="ui-native"` on `<html>` or on one panel draws every plain checkbox, radio and `role="switch"`
+checkbox inside it like the classes above, gives scrollbars the theme's colours, and makes
+`[hidden]` win over the app's own `display` rules. Use it for markup you do not write: a form
+library, rendered markdown, an add-on's settings. A control that has a `ui-` class keeps it.
+
 `.ui-range` is a native range input coloured with `--slider-color`.
 
 ## Segmented control and tabs
@@ -339,6 +347,10 @@ Variants `--info`, `--success`, `--warning`, `--danger` (use `role="alert"` for 
 <ul class="ui-list"><li>…</li></ul>
 ```
 
+A table wider than its `.ui-table-wrap` scrolls sideways. `ui-components.js` makes the wrap a Tab stop,
+named by the table's `<caption>`, for as long as it overflows, so the arrow keys scroll it; a
+`tabindex` and name of your own, as above, are left alone. Code blocks get the same.
+
 `--compact` tightens rows. `aria-selected="true"` marks a selected row.
 
 Sortable headers: the app sorts its own rows and updates `aria-sort` on the `th` and the icon's
@@ -409,6 +421,9 @@ await UIComponents.prompt({ title: 'Rename', value: 'draft', placeholder: 'Name'
 UIComponents.toast('Settings saved', { kind: 'success', timeout: 4000 });  // 0 keeps it
 ```
 
+`dismissable: true` lets a press outside the box answer as Cancel (off by default). Without a
+`title` or `label`, a confirm or alert is named by its message.
+
 All text is set as text, never HTML, so user input is safe to show.
 
 ### Words and languages
@@ -420,16 +435,23 @@ every key. `pt` is European Portuguese and `zh` is Simplified Chinese, so a `pt-
 page falls back to them. An app that needs Traditional Chinese can ship `locales/zh-tw.json` as an
 `extra_files` overlay in `forgeui.json`, since `loadLocale('zh-TW')` looks for `zh-tw.json` before `zh.json`.
 
+The words follow `<html lang>` by themselves: a page in one of the seven gets its file, also when
+`lang` changes later. An English page, or one in a language that is not here, asks for nothing.
+To choose yourself:
+
 ```js
 UIComponents.setStrings({ cancel: 'Annuler', ok: 'OK' });   // merge your own words
 await UIComponents.loadLocale('ja');                         // fetch locales/ja.json (true if applied)
 ```
 
-`loadLocale()` changes the words only. It does not set `lang` or `dir`, so an Arabic page sets
+After `loadLocale()` the page's `lang` is no longer followed; words set with `setStrings()` are kept
+when the language follows `lang`, and replaced by a later `loadLocale()`. It changes the words only. It does not set `lang` or `dir`, so an Arabic page sets
 `<html lang="ar" dir="rtl">` itself; the `:lang(ar)` rules and the right-to-left layout need both.
 
 ```html
-<script src="/static/ui-theme/ui-components.js" data-locale="auto" defer></script>  <!-- follows <html lang> -->
+<script src="/static/ui-theme/ui-components.js" data-locale="auto" defer></script>  <!-- follows <html lang>, languages you added included -->
+<script src="/static/ui-theme/ui-components.js" data-locale="ja" defer></script>    <!-- always this one -->
+<script src="/static/ui-theme/ui-components.js" data-locale="off" defer></script>   <!-- English, no request -->
 <html lang="fr" data-ui-str-cancel="Annuler">   <!-- or on any element: its subtree uses these words -->
 ```
 

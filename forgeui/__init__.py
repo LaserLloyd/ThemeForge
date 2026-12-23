@@ -139,7 +139,7 @@ def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = N
               *, default_dark: Optional[str] = None, default_light: Optional[str] = None,
               adapters: Iterable[str] = (), components: bool = False, extra_css: Iterable[str] = (),
               extra_js: Iterable[str] = (), app_css: Iterable[str] = (), nonce: Optional[str] = None,
-              folder: Optional[Path] = None, layered: bool = False) -> str:
+              folder: Optional[Path] = None, layered: bool = False, base: bool = True) -> str:
     """The ``<head>`` tags that wire the bundle into a page, in the required order.
 
     ``themes``       slugs the picker offers, in order (default: the core set).
@@ -158,6 +158,9 @@ def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = N
                      cascade layers) in place of the three files, so every unlayered app rule
                      wins; ``app_css`` then follows it. The component stylesheet comes with it
                      either way; ``components`` still decides ``ui-components.js``.
+    ``base``         ``False`` leaves out the base layer (element styles for body, headings,
+                     links), for an app that has its own; with ``layered`` it loads
+                     ``ui-layered-nobase.css``.
 
     ``app_css``      URLs of the app's own stylesheets, emitted after the base and component
                      layers and before ``ui-theme.css`` (the tokens load last, so no old
@@ -180,7 +183,7 @@ def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = N
             raise ValueError(f"{label} {slug!r} is not a theme of the bundle")
     if not storage_key:
         raise ValueError("storage_key must not be empty")
-    base = "/" + prefix.strip("/") if prefix.strip("/") else ""
+    root = "/" + prefix.strip("/") if prefix.strip("/") else ""
 
     def url(rel: str, owned: bool = True) -> str:
         # Bundle files must exist; an app-owned overlay may live only in the vendored copy.
@@ -188,7 +191,7 @@ def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = N
             raise FileNotFoundError(f"{rel} is not in the bundle folder {folder}")
         present = (folder / rel).is_file()
         query = f"?v={_file_version(folder, rel)}" if version_query and present else ""
-        return html.escape(f"{base}/{rel}{query}", quote=True)
+        return html.escape(f"{root}/{rel}{query}", quote=True)
 
     n = f' nonce="{html.escape(nonce, quote=True)}"' if nonce else ""
     attrs = {"data-themes": ",".join(chosen), "data-default": default, "data-default-dark": default_dark,
@@ -210,10 +213,11 @@ def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = N
              if not rel.endswith(".preset.js")]
     app_links = [f'<link rel="stylesheet" href="{html.escape(href, quote=True)}"{n}>' for href in app_css]
     if layered:
-        tags.append(link("ui-layered.css"))
+        tags.append(link("ui-layered.css" if base else "ui-layered-nobase.css"))
         tags += app_links
     else:
-        tags.append(link("ui-theme-base.css"))
+        if base:
+            tags.append(link("ui-theme-base.css"))
         if components:
             tags.append(link("ui-components.css"))
         tags += app_links

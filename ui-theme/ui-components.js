@@ -1,7 +1,7 @@
 /* GENERATED component helpers: ThemeForge 2.1.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 19360ff9c0670e0c */
+   body sha256: dbd281d68674a757 */
 /* ============================================================================
    ui-components.js — behaviour for the component layer (optional) · ThemeForge
    ----------------------------------------------------------------------------
@@ -15,6 +15,7 @@
                                       confirmLabel: 'Delete', danger: true })) { ... }
      await UIComponents.alert('Saved.');
      const name = await UIComponents.prompt({ title: 'Rename', value: 'draft-1' });  // null on cancel
+     // dismissable: true on any of the three: a press outside the box cancels
      UIComponents.toast('Settings saved', { kind: 'success' });  // kind: info|success|warning|danger
      UIComponents.toast('Message deleted', { action: { label: 'Undo', onClick: restore } });
      UIComponents.toastLog();                               // every toast so far, newest last
@@ -52,8 +53,14 @@
 
      UIComponents.setStrings({ cancel: 'キャンセル', ok: 'OK' });   // merge overrides
      await UIComponents.loadLocale('ja');          // fetches locales/ja.json next to this file
-     <script src=".../ui-components.js" data-locale="auto">   // loads the page's <html lang>
+     <script src=".../ui-components.js" data-locale="ja">     // that language, whatever <html lang> says
+     <script src=".../ui-components.js" data-locale="auto">   // <html lang>, also a language you added
+     <script src=".../ui-components.js" data-locale="off">    // English until you load one
      <html data-ui-str-cancel="Annuler">           // any element: its subtree uses this word
+
+   With no data-locale the words follow the page too: when <html lang> is one of the shipped
+   languages, its file is loaded by itself, and again when lang changes. That stops as soon
+   as the app calls loadLocale(), and words set with setStrings() are kept.
 
    Order of precedence for a word: a data-ui-str-<key> attribute on the element
    or an ancestor, then setStrings()/loadLocale(), then the English default.
@@ -91,12 +98,22 @@
     close: 'Close',
     dismiss: 'Dismiss',
     clear: 'Clear',
-    notifications: 'Notifications'
+    notifications: 'Notifications',
+    code: 'Code',
+    table: 'Table',
+    theme: 'Theme',
+    matchSystem: 'Match system',
+    themesCore: 'Core',
+    themesOptIn: 'Opt-in'
   };
+  // The languages in locales/ besides English (a test compares them with the folder).
+  var SHIPPED = ['ar', 'de', 'es', 'fr', 'ja', 'pt', 'zh'];
   var table = {};
+  var appWords = {};  // words the app set itself: a file loaded by the page's lang keeps them
 
   function resetStrings() {
     table = {};
+    appWords = {};
     for (var k in DEFAULTS) if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) table[k] = DEFAULTS[k];
     return strings();
   }
@@ -107,15 +124,28 @@
     return copy;
   }
 
-  function setStrings(map) {
+  function merge(map, own) {
     if (map && typeof map === 'object') {
       for (var k in map) {
         if (Object.prototype.hasOwnProperty.call(map, k) && k.charAt(0) !== '$' && typeof map[k] === 'string') {
+          if (own === false && Object.prototype.hasOwnProperty.call(appWords, k)) continue;
           table[k] = map[k];
+          if (own) appWords[k] = true;
         }
       }
     }
+    labelPickers();
     return strings();
+  }
+
+  function setStrings(map) { return merge(map, true); }
+
+  // The theme picker's own words ("Match system") belong to ui-theme.js, which has no string
+  // table: hand it ours.
+  function labelPickers() {
+    var T = global.UITheme;
+    if (!T || typeof T.setLabels !== 'function') return;
+    T.setLabels({ label: t('theme'), systemLabel: t('matchSystem'), coreLabel: t('themesCore'), optInLabel: t('themesOptIn') });
   }
 
   function kebab(key) {
@@ -156,11 +186,18 @@
   var localeWords = [];
 
   function loadLocale(lang, url) {
+    follow = false;  // the app chooses from here on
+    return load(lang, url, false);
+  }
+
+  function load(lang, url, auto) {
     var call = ++localeCall;
     lang = String(lang || locale()).toLowerCase().replace(/_/g, '-');
     if (!url && /^en(-|$)/.test(lang)) {  // English is built in
-      resetStrings();
+      if (auto) forget({});
+      else resetStrings();
       localeWords = [];
+      labelPickers();
       init(doc);
       return Promise.resolve(true);
     }
@@ -168,26 +205,55 @@
     var tries = url ? [url] : [base + 'locales/' + lang + '.json'];
     if (!url && lang.indexOf('-') > 0) tries.push(base + 'locales/' + lang.split('-')[0] + '.json');
     function attempt(i) {
-      if (i >= tries.length) return Promise.resolve(false);
+      if (i >= tries.length) {
+        if (auto && localeWords.length) {  // the page changed to a language without a file: English, not the last one
+          forget({});
+          localeWords = [];
+          labelPickers();
+          init(doc);
+        }
+        return Promise.resolve(false);
+      }
       return global.fetch(tries[i], { credentials: 'same-origin' }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }).then(function (map) {
         if (call !== localeCall) return false;  // a later call won
-        for (var w = 0; w < localeWords.length; w++) {
-          var key = localeWords[w];
-          if (!Object.prototype.hasOwnProperty.call(map, key)) {
-            if (Object.prototype.hasOwnProperty.call(DEFAULTS, key)) table[key] = DEFAULTS[key];
-            else delete table[key];
-          }
-        }
-        setStrings(map);
+        forget(map);
+        merge(map, auto ? false : undefined);
         localeWords = Object.keys(map).filter(function (k) { return k.charAt(0) !== '$' && typeof map[k] === 'string'; });
         init(doc);
         return true;
       }).catch(function () { return call === localeCall ? attempt(i + 1) : false; });
     }
     return attempt(0);
+  }
+
+  // Words of the previous language file that `map` does not replace go back to English.
+  function forget(map) {
+    for (var w = 0; w < localeWords.length; w++) {
+      var key = localeWords[w];
+      if (Object.prototype.hasOwnProperty.call(map, key) || Object.prototype.hasOwnProperty.call(appWords, key)) continue;
+      if (Object.prototype.hasOwnProperty.call(DEFAULTS, key)) table[key] = DEFAULTS[key];
+      else delete table[key];
+    }
+  }
+
+  // The words follow <html lang> until the app says otherwise. Only a language that ships is
+  // asked for, so a page in English or in any other language costs no request.
+  // data-locale="auto" is the app saying that its languages are there, its own files included
+  // (locales/nl.json, locales/zh-tw.json): any language is asked for, the browser's when the
+  // page names none.
+  var follow = false;
+  var followed = null;
+  function followPage() {
+    if (!follow) return;
+    var base2 = String(doc.documentElement.lang || '').toLowerCase().split(/[-_]/)[0];
+    var want = wanted === 'auto' ? locale().toLowerCase() : SHIPPED.indexOf(base2) >= 0 ? base2 : 'en';
+    if (/^en(-|$)/.test(want)) want = 'en';
+    if (want === followed || (want === 'en' && followed === null)) return;
+    followed = want;
+    load(want, null, true);
   }
 
   // Locale-aware numbers and dates (Intl), in the page's language.
@@ -258,6 +324,12 @@
     node.setAttribute('role', 'status');
     node.setAttribute('aria-live', 'polite');
     node.setAttribute('data-ui-live', '');
+    // Out of sight without the stylesheet too.
+    var st = node.style;
+    st.position = 'absolute';
+    st.width = st.height = '1px';
+    st.overflow = 'hidden';
+    st.clipPath = 'inset(50%)';
     return node;
   }
 
@@ -301,6 +373,12 @@
 
   /* ---- Dialogs ---------------------------------------------------------- */
 
+  // Whether a pointer event on a dialog element fell on its backdrop.
+  function onBackdrop(d, e) {
+    var r = d.getBoundingClientRect();
+    return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+  }
+
   // One modal at a time; each call resolves with the result of its own dialog.
   function modal(kind, arg) {
     var o = options(arg);
@@ -314,13 +392,16 @@
         h.id = id + '-title';
         dialog.setAttribute('aria-labelledby', h.id);
         form.appendChild(h);
+      } else if (o.message && !o.label && kind !== 'prompt') {
+        // No title: the question itself is the name, in the reader's language already.
+        dialog.setAttribute('aria-labelledby', id + '-body');
       } else {
         dialog.setAttribute('aria-label', o.label || t(kind === 'confirm' ? 'confirm' : kind === 'prompt' ? 'input' : 'message'));
       }
       var body = el('div', 'ui-dialog__body');
       body.id = id + '-body';
       if (o.message) body.appendChild(el('p', null, o.message));
-      dialog.setAttribute('aria-describedby', body.id);
+      if (dialog.getAttribute('aria-labelledby') !== body.id) dialog.setAttribute('aria-describedby', body.id);
       var input = null;
       if (kind === 'prompt') {
         input = el('input', 'ui-input');
@@ -366,6 +447,13 @@
         input.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); dialog.close('ok'); }
         });
+      }
+      // dismissable: a press outside answers as Cancel does. Both ends of the press must be
+      // outside, so a selection dragged out of the field does not throw the text away.
+      if (o.dismissable) {
+        var pressed = false;
+        dialog.addEventListener('pointerdown', function (e) { pressed = onBackdrop(dialog, e); });
+        dialog.addEventListener('click', function (e) { if (pressed && onBackdrop(dialog, e)) dialog.close('cancel'); });
       }
       doc.body.appendChild(dialog);
       dialog.returnValue = '';
@@ -442,6 +530,13 @@
     placeRegion(next);
   }
   doc.addEventListener('close', function (e) { rescueRegion(e.target); }, true);
+  // A modal opened while a toast is showing would cover it and make it inert: bring it along.
+  doc.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (e.newState !== 'open' || !d || d.tagName !== 'DIALOG' || !region || !region.firstElementChild) return;
+    var host = layer(null);
+    if (host === d && region.parentNode !== d) placeRegion(d);
+  }, true);
 
   // The longest transition on a node, in ms (0 under reduced motion).
   function exitTime(node) {
@@ -877,6 +972,10 @@
       global.console.warn('UIComponents.icon: no icon named "' + name + '" (see ui-theme/icons.json)');
     }
     var svg = doc.createElementNS(SVG, 'svg');
+    // A size of its own, for a page where the stylesheet is late or missing (an <svg> with
+    // none is 300 by 150 px); .ui-icon and its sizes in the stylesheet override it.
+    svg.setAttribute('width', '20');
+    svg.setAttribute('height', '20');
     svg.setAttribute('class', 'ui-icon' + (opts.size ? ' ui-icon--' + opts.size : '') +
       (opts.className ? ' ' + opts.className : ''));
     if (opts.label) {
@@ -1244,6 +1343,73 @@
     return c;
   }
 
+  /* ---- Areas that scroll --------------------------------------------------- */
+
+  // A table or a code block wider than its column scrolls sideways, and in some browsers only
+  // a pointer can do it. While it overflows it is a named Tab stop, so the arrow keys scroll
+  // it; when it fits again it is none. Markup that sets its own tabindex is left alone.
+  var SCROLLERS = '.ui-table-wrap, .ui-codeblock pre';
+  var sizes = null;
+
+  function scrollStop(node) {
+    var over = node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1;
+    if (over && !node.__uiScroll && !node.hasAttribute('tabindex')) {
+      node.__uiScroll = [];
+      var put = function (name, value) {
+        if (node.hasAttribute(name)) return;
+        node.setAttribute(name, value);
+        node.__uiScroll.push(name);
+      };
+      put('tabindex', '0');
+      if (!node.hasAttribute('aria-labelledby')) {
+        var head = node.matches('pre') ? node.closest('.ui-codeblock').querySelector('.ui-codeblock__bar > :not(button)') : node.querySelector('caption');
+        put('role', 'group');
+        put('aria-label', (head && head.textContent.trim()) || t(node.matches('pre') ? 'code' : 'table', node));
+      }
+    } else if (!over && node.__uiScroll && node !== doc.activeElement) {
+      node.__uiScroll.forEach(function (name) { node.removeAttribute(name); });
+      node.__uiScroll = null;
+    }
+  }
+
+  function watchScroll(node) {
+    if (!global.ResizeObserver) return scrollStop(node);
+    if (!sizes) {
+      sizes = new global.ResizeObserver(function (entries) {
+        entries.forEach(function (e) {
+          var box = e.target.closest(SCROLLERS);
+          if (box) scrollStop(box);
+        });
+      });
+    }
+    sizes.observe(node);  // calls back once at the start as well
+    if (node.firstElementChild) sizes.observe(node.firstElementChild);
+  }
+
+  /* ---- One bundle, one version ---------------------------------------------- */
+
+  // A browser cache or a half-finished copy can pair this script with stylesheets of another
+  // release, and the page then looks broken for no visible reason. Say so once, in the console.
+  var VERSION = /*@version*/'2.1.0';
+  function checkBundle() {
+    if (!VERSION || !global.console || !global.getComputedStyle) return;
+    var css = global.getComputedStyle(doc.documentElement);
+    var bad = [];
+    var note = function (file, found, needed) {
+      found = String(found || '').replace(/["'\s]/g, '');
+      if (found ? found !== VERSION : needed) bad.push(file + (found ? ' is ' + found : ' is missing or older'));
+    };
+    if (global.UITheme) note('ui-theme.js', global.UITheme.version, true);
+    note('ui-theme.css', css.getPropertyValue('--ui-file-theme'), true);
+    note('ui-components.css', css.getPropertyValue('--ui-file-components'), true);
+    note('ui-theme-base.css', css.getPropertyValue('--ui-file-base'), false);
+    if (bad.length) {
+      global.console.warn('ThemeForge: ui-components.js is ' + VERSION + ' but ' + bad.join(', ') +
+        '. Reload without the cache; if it stays, the ui-theme/ copy is incomplete (forgeui vendor --check, or update.py --verify).');
+    }
+    return bad;
+  }
+
   /* ---- Page wiring ------------------------------------------------------ */
 
   // init([root]): fills empty copy buttons with the word for "Copy", wires every
@@ -1286,6 +1452,9 @@
     for (var b = 0; b < boxes.length; b++) rove(boxes[b], null);
     var areas2 = root.querySelectorAll('textarea.ui-textarea--auto, textarea.ui-composer__input');
     for (var z = 0; z < areas2.length; z++) autosize(areas2[z]);
+    var scrollers = [].slice.call(root.querySelectorAll(SCROLLERS));
+    if (root.matches && root.matches(SCROLLERS)) scrollers.unshift(root);
+    scrollers.forEach(watchScroll);
   }
 
   // One delegated handler, so copy buttons added later work too.
@@ -1296,13 +1465,26 @@
   });
 
   resetStrings();
-  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { init(doc); });
-  else init(doc);
-
+  doc.documentElement.setAttribute('data-ui-js', '');  // the stylesheet shows the parts this file works
   var wanted = script && script.getAttribute('data-locale');
-  if (wanted) loadLocale(wanted === 'auto' ? locale() : wanted);
+  follow = !wanted || wanted === 'auto';
+  var start = function () {
+    init(doc);
+    // After the app's own scripts had their turn: a loadLocale() of theirs wins.
+    global.setTimeout(followPage, 0);
+  };
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start);
+  else start();
+  if (follow && global.MutationObserver) {
+    new global.MutationObserver(followPage).observe(doc.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+  if (!follow && wanted !== 'off') load(wanted, null, true);
+  if (doc.readyState === 'complete') checkBundle();
+  else global.addEventListener('load', checkBundle);
 
   global.UIComponents = {
+    version: VERSION,
+    checkBundle: checkBundle,
     confirm: function (arg) { return modal('confirm', arg); },
     alert: function (arg) { return modal('alert', arg); },
     prompt: function (arg) { return modal('prompt', arg); },
