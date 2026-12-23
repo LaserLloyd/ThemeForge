@@ -109,3 +109,9 @@ Bootstrap is the better pick when you want dozens of components with their JavaS
 ## License and contact
 
 [MIT-0](LICENSE): use, copy, change, sell or ship any of it, the icons included, with no conditions. Details in [docs/overview.md](docs/overview.md#license-details). Articles and other projects: [laserlloyd.com](https://www.laserlloyd.com/).
+
+## Recent updates
+
+- **2026-12-23 (2.1.0):** Taller controls that suit touch screens, menus that open beside their button, toasts with Undo, and ready-made chat and list parts. Built-in words follow the page's language, code diffs are readable in every theme, and the updater says plainly when a copy is damaged or already newer than the latest release.
+
+Everything older is in the [changelog](CHANGELOG.md).
