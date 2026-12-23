@@ -507,11 +507,11 @@ def inspect(manifest: Manifest, source: Source, chosen: Dict[str, bytes]) -> Sta
             state.stale.append(rel)
     for rel, expected in old.items():
         if rel not in chosen and (dest / rel).is_file():
-            if rel in manifest.extra_files:
-                continue  # the app's overlay takes this path over: it is written, not removed
-            if digest((dest / rel).read_bytes()) != expected:
+            have, overlay = digest((dest / rel).read_bytes()), manifest.extra_files.get(rel)
+            if have != expected and not (overlay and have == digest(overlay.read_bytes())):
                 state.edited.append(rel)
-            state.removable.append(rel)
+            if not overlay:  # an overlay takes the path over: it is written, not removed
+                state.removable.append(rel)
     for target, src in manifest.extra_files.items():
         path = _within(dest, target, "extra_files target")
         if target in chosen:

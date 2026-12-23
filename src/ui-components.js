@@ -258,7 +258,7 @@
   // (locales/nl.json, locales/zh-tw.json): any language is asked for, the browser's when the
   // page names none.
   var follow = false;
-  var TRADITIONAL = /^zh[-_](.*[-_])?(hant|tw|hk|mo)\b/i;  // zh.json is Simplified Chinese: not for these pages unasked
+  var TRADITIONAL = /^zh[-_](?!hans\b)(.*[-_])?(hant|tw|hk|mo)\b/i;  // zh.json is Simplified Chinese: not for these pages unasked
   var followed = null;
   function followPage() {
     if (!follow) return;

@@ -1363,6 +1363,7 @@
     check('data-locale="auto" asks for a language the app added itself', (await seen('nl', 'data-locale="auto"'))[0], ['nl.json']);
     check('data-locale="auto" tries the region first', (await seen('zh-TW', 'data-locale="auto"'))[0], ['zh-tw.json', 'zh.json']);
     check('page language: Traditional Chinese is not given Simplified words unasked', await seen('zh-TW'), [[], 'Cancel']);
+    check('page language: Simplified Chinese in Hong Kong is', (await seen('zh-Hans-HK'))[0], ['zh.json']);
     // Inlined: the script cannot tell where locales/ is, and must not read the app's own files beside the page.
     const source = (await (await fetch(COMP)).text()).replace(/<\/script/g, '<\\/script');
     preset({ t43: null });
@@ -1410,6 +1411,15 @@
     g.contentWindow.UITheme.setLabels({ systemLabel: 'Follow OS' });
     g.contentWindow.UIComponents.setStrings({ ok: 'Fine' });
     check('setLabels() of the app is not undone by setStrings()', g.contentDocument.getElementById('p').options[0].text, 'Follow OS');
+    await g.contentWindow.UIComponents.loadLocale('ja');
+    const gp = g.contentDocument.getElementById('p'), sp = gp.parentNode;
+    const groups = (o) => { const s = d24.body.appendChild(d24.createElement('select')); w24.UITheme.mountPicker(s, o); const n = s.querySelectorAll('optgroup').length; s.remove(); return n; };
+    check('two groups given one label are one group', [groups({}), groups({ coreLabel: 'A', optInLabel: 'A' })], [2, 1]);
+    gp.remove();
+    await g.contentWindow.UIComponents.loadLocale('fr');
+    sp.append(gp);
+    await tick(50);
+    check('a picker put back after a language change speaks it', gp.getAttribute('aria-label'), g.contentWindow.UIComponents.t('theme'));
     await g.contentWindow.UIComponents.loadLocale('ja');
     check('the "match system" option speaks the new language', g.contentDocument.getElementById('p').options[0].text, g.contentWindow.UIComponents.t('matchSystem'));
   }

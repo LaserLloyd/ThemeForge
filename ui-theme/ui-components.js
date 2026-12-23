@@ -1,7 +1,7 @@
 /* GENERATED component helpers: ThemeForge 2.1.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 96a8bf0a5ae64bd1 */
+   body sha256: 48801c74e0df0a4a */
 /* ============================================================================
    ui-components.js — behaviour for the component layer (optional) · ThemeForge
    ----------------------------------------------------------------------------
@@ -262,7 +262,7 @@
   // (locales/nl.json, locales/zh-tw.json): any language is asked for, the browser's when the
   // page names none.
   var follow = false;
-  var TRADITIONAL = /^zh[-_](.*[-_])?(hant|tw|hk|mo)\b/i;  // zh.json is Simplified Chinese: not for these pages unasked
+  var TRADITIONAL = /^zh[-_](?!hans\b)(.*[-_])?(hant|tw|hk|mo)\b/i;  // zh.json is Simplified Chinese: not for these pages unasked
   var followed = null;
   function followPage() {
     if (!follow) return;

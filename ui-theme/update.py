@@ -139,8 +139,7 @@ def remote_version(repo: str, ref: str) -> str:
 
 
 def remote_stamp(repo: str, ref: str) -> tuple:
-    """(version, short hash) from VERSION at ref."""
-    """The version string of the bundle at ref, from its VERSION file."""
+    """(version, short hash) of the bundle at ref, from its VERSION file."""
     text = fetch(raw_url(repo, ref, f"{BUNDLE}/VERSION")).decode("utf-8").split()
     if len(text) < 2 or text[0] != NAME:
         raise UpdateError(f"{repo}@{ref} has no {BUNDLE}/VERSION in the expected format")
@@ -185,6 +184,9 @@ def bundle_from_archive(data: bytes) -> dict:
     total = 0
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
         for member in tar:
+            total += member.size  # every member is unpacked to reach the next
+            if total > MAX_BYTES:
+                raise UpdateError(f"the archive unpacks to more than {MAX_BYTES // 2**20} MB; refusing it")
             parts = PurePosixPath(member.name).parts
             if len(parts) < 3 or parts[1] != BUNDLE:
                 continue
@@ -195,9 +197,6 @@ def bundle_from_archive(data: bytes) -> dict:
                 continue
             if not member.isfile():
                 raise UpdateError(f"unexpected link or device in archive: {member.name}")
-            total += member.size
-            if total > MAX_BYTES:
-                raise UpdateError(f"the archive unpacks to more than {MAX_BYTES // 2**20} MB; refusing it")
             handle = tar.extractfile(member)
             out[rel.as_posix()] = handle.read() if handle else b""
     if not out:
@@ -325,6 +324,12 @@ def major_message(repo: str, old: str, new: str) -> str:
             f"(https://github.com/{repo}/blob/main/CHANGELOG.md), then rerun with --ref v{new}")
 
 
+def repair_hint(manifest) -> str:
+    if manifest and "subset" in manifest:
+        return "run python -m forgeui vendor to complete it (this copy holds chosen files only)"
+    return "run update.py again to complete it (--force replaces changed files)"
+
+
 def describe(manifest) -> str:
     if not manifest:
         return "(nothing installed)"
@@ -366,7 +371,10 @@ def local_state(folder: Path, new_files: dict):
         names = tuple(n + " " for n in (NAME, *LEGACY_NAMES))
         is_bundle = version_file.is_file() and \
             version_file.read_text(encoding="utf-8", errors="replace").startswith(names)
-        if have and not is_bundle:
+        # A first run that stopped before VERSION left nothing but files of this bundle.
+        begun = all(leftover_temp(rel, set(new_files)) or (rel in new_files and
+                    digest((folder / rel).read_bytes()) == digest(new_files[rel])) for rel in have)
+        if have and not is_bundle and not begun:
             raise UpdateError(f"{folder} is not empty and is not a ui-theme folder (no VERSION/files.json); "
                               "pick an empty or new folder")
         owned = set(new_files)
@@ -384,6 +392,9 @@ def local_state(folder: Path, new_files: dict):
         # files.json was changed to match.
         edited = [rel for rel, data in sorted(new_files.items()) if rel != MANIFEST and (folder / rel).is_file()
                   and digest((folder / rel).read_bytes()) != digest(data)]
+    if "subset" in manifest:  # chosen files only: what its table does not list is the app's
+        new_files = {rel: data for rel, data in new_files.items() if rel in manifest["files"] or rel == MANIFEST}
+        edited = [rel for rel in edited if rel in new_files]
     edited += [rel for rel, data in sorted(new_files.items())
                if rel not in manifest["files"] and rel != MANIFEST and rel not in edited and (folder / rel).is_file()
                and digest((folder / rel).read_bytes()) != digest(data)]
@@ -487,20 +498,26 @@ def main(argv=None) -> int:
             for line in problems:
                 print(f"  DAMAGED {line}")
             print("  whole and unaltered" if not problems else
-                  f"  {len(problems)} problem(s): run update.py again to complete the copy (--force replaces changed files)")
+                  f"  {len(problems)} problem(s): {repair_hint(installed)}")
             return 1 if problems else 0
 
         if args.check and not args.source:
             installed = read_manifest(target)
             if args.ref == "latest":
-                version, stamp = remote_stamp(args.repo, "main")
+                version, _ = remote_stamp(args.repo, "main")
                 ref = "v" + version
             else:
                 ref = args.ref
-                version, stamp = remote_stamp(args.repo, ref)
+                version, _ = remote_stamp(args.repo, ref)
             print(f"{target}\n  installed: {describe(installed)}\n  available: {NAME} {version} ({args.repo}@{ref})")
             current = installed.get("version") if installed else None
             reference = remote_manifest(args.repo, ref) if current == version else None
+            stamp = reference.get("hash") if reference else None
+            if current == version and not stamp:  # the release's own files, never main's: that may be ahead
+                try:
+                    stamp = remote_stamp(args.repo, ref)[1]
+                except UpdateError:
+                    pass
             problems = damage(target, installed, reference)
             for line in problems:
                 print(f"  DAMAGED {line}")
@@ -512,7 +529,10 @@ def main(argv=None) -> int:
                           "where it came from (--source, or --ref with its branch or commit)")
                 return 1 if problems else 0
             if problems:
-                print("  the copy is not whole: run update.py again to complete it (--force replaces changed files)")
+                print("  the copy is not whole: " + repair_hint(installed))
+            elif current == version and not stamp:
+                print(f"  the right version; {ref} could not be read, so the builds were not compared")
+                return 0
             elif current == version and stamp != installed.get("hash"):
                 print(f"  the same version number, but another build ({ref} is {stamp}): "
                       "run update.py to install that one")

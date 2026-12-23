@@ -1,7 +1,7 @@
 /* GENERATED theme runtime: ThemeForge 2.1.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 8a6f9896cc14b36c */
+   body sha256: c65716d96f74a3cf */
 /* ============================================================================
    ui-theme.js — the theme runtime · ThemeForge
    ----------------------------------------------------------------------------
@@ -434,12 +434,18 @@
     if (!changed) return;
     // Only the words that are still as this file wrote them: an app may have changed the rest.
     mounted = mounted.filter(function (select) { return select.isConnected; });
-    mounted.forEach(function (select) {
-      select.__uiWords.forEach(function (w) {
-        var now = w.attr ? w.node.getAttribute(w.attr) : w.node.textContent;
-        if (now === w.last) write(w);
-      });
+    mounted.forEach(relabel);
+  }
+  function relabel(select) {
+    select.__uiWords.forEach(function (w) {
+      var now = w.attr ? w.node.getAttribute(w.attr) : w.node.textContent;
+      if (now === w.last) write(w);
     });
+  }
+  // A picker taken off the page and put back was not told of a language change in between.
+  function returned(select) {
+    if (mounted.indexOf(select) < 0) mounted.push(select);
+    relabel(select);
   }
   function write(w) {
     w.last = LABELS[w.key];
@@ -483,7 +489,7 @@
     themes.forEach(function (t) {
       var parent = select;
       if (grouped) {
-        var set = t.set === 'core' ? 'coreLabel' : 'optInLabel';
+        var set = t.set === 'core' || (opts.optInLabel && opts.optInLabel === opts.coreLabel) ? 'coreLabel' : 'optInLabel';
         if (!groups[set]) {
           groups[set] = doc.createElement('optgroup');
           word(select, groups[set], 'label', set, opts[set]);
@@ -520,11 +526,11 @@
 
   function mountIn(node) {
     if (node.nodeType !== 1) return;
-    if (node.hasAttribute('data-ui-theme-picker') && !node.__uiThemeMounted) mountPicker(node);
+    if (node.hasAttribute('data-ui-theme-picker')) { if (node.__uiThemeMounted) returned(node); else mountPicker(node); }
     if (node.hasAttribute('data-ui-theme-toggle')) mountToggle(node);
     var pickers = node.querySelectorAll('[data-ui-theme-picker]');
     for (var i = 0; i < pickers.length; i++) {
-      if (!pickers[i].__uiThemeMounted) mountPicker(pickers[i]);
+      if (pickers[i].__uiThemeMounted) returned(pickers[i]); else mountPicker(pickers[i]);
     }
     var toggles = node.querySelectorAll('[data-ui-theme-toggle]');
     for (var j = 0; j < toggles.length; j++) mountToggle(toggles[j]);

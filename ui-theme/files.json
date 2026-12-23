@@ -1,11 +1,11 @@
 {
   "name": "ThemeForge",
   "version": "2.1.0",
-  "hash": "391ecfb22721",
+  "hash": "238c46c4e027",
   "repo": "LaserLloyd/ThemeForge",
   "files": {
     "README.md": "7ab7ccafe626251a53edbe98421b4defcdfd12976f9d5c905178ef2d7b6dec0d",
-    "VERSION": "2883d33c5e2206d761affb7a17258b320b1c2023568dbfef3fcbee1ad5daf062",
+    "VERSION": "3f368bcdafedc31cea814ca711e113d26ea12dc48e8ac486d099985e5ce9043b",
     "adapters/quasar.css": "234bb999112fcacafa8346e14832835aa2dedb6b30979f0493861d22eee23253",
     "adapters/quasar.js": "0eb72ee6b8223d82266cf110b299e1381af2205caff7a1cdd607d921bc0bfba0",
     "adapters/tailwind-v3.preset.js": "71575425783e94beb3034a56d9138faa548ebefb69a49f0767b7e8d6ae6a9d41",
@@ -23,14 +23,14 @@
     "locales/zh.json": "cd636f6564f45c0d55f26813ffb455d215affd563a4573dedb935aad757c0a82",
     "themes.json": "680c606887c83096b9b316e7773a2ad4f5392f831e217493575b852edefc0b1d",
     "ui-components.css": "e53f414201e5ac6791562c4c55bf92d26af79e6cff4dd0fd085915e17f08e6df",
-    "ui-components.js": "6801f905114d492effe79dae5036d24eb5377f9b587e58f57dd3d83741a040a7",
+    "ui-components.js": "3894d029a28b71b23dee132b44b81339194ae9ef054d9396bd563de0c7276336",
     "ui-icon-masks.css": "797c753a16117ce49bc9b4132a7456abd9e95c2a7c7fbda40135e7745adc1a6b",
     "ui-layered-nobase.css": "45100dc84e12d47820ff2ff47e4eb66345d5322d2a87eff35c3d48b42b7bead8",
     "ui-layered.css": "d5a114c47a97f7162a4bd328752e4076b042ba0f8547a7f50871721eaf5957c4",
     "ui-theme-base.css": "165d9c158e9365af70b47bb3d92c474b368a6eda5a85f10b3b6118fee7059fad",
     "ui-theme.css": "5008e285dc133726d119ccdb0a35adb8ebe46c0fdf24b565f770314306955289",
     "ui-theme.d.ts": "4e1a2a457d26e5355fa2fca7134540798afa6b48e0a7f1ebf2f4a9f479384140",
-    "ui-theme.js": "1a6467e69c393e23552ac393222226045466bfc41fbd0b574cd5f8ac5f2fa180",
-    "update.py": "2790960e19386d9eb1fc74dae6f029c9e42287e7ccbad0b02f42d3ec180cd654"
+    "ui-theme.js": "05d59a0d7f8d0eec4b7a614d15af62da8ed1cc7d933c1e1a1a258532918cd0f4",
+    "update.py": "f971d09b4806e1c37382765936479a53ac9fc08d964eb41c84fc21bc3e8c0d38"
   }
 }

@@ -438,7 +438,8 @@ page falls back to them. An app that needs Traditional Chinese can ship `locales
 The words follow `<html lang>` by themselves: a page in one of the seven gets its file, also when
 `lang` changes later. An English page, or one in a language that is not here (Traditional Chinese, `zh-TW`, too), asks for
 nothing; nor does a script that was bundled or inlined and so cannot tell where `locales/` is.
-To choose yourself:
+To choose yourself (words for the
+theme picker too: `theme`, `matchSystem`, `themesCore`, `themesOptIn`):
 
 ```js
 UIComponents.setStrings({ cancel: 'Annuler', ok: 'OK' });   // merge your own words

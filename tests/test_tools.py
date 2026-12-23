@@ -1089,6 +1089,19 @@ class UpdateTests(unittest.TestCase):
             code, out = self.run_update(*extra)
             self.assertEqual((code, "forgeui vendor" in out), (1, True), out)
         self.assertEqual(table.read_text(encoding="utf-8"), json.dumps(manifest))
+        code, out = quiet(update.main, ["--dest", str(self.dest), "--verify"])
+        self.assertEqual((code, "forgeui vendor" in out), (1, True), out)
+
+    def test_an_overlay_in_a_copy_of_chosen_files_is_not_an_edit(self):
+        self.run_update()
+        table = self.dest / "files.json"
+        manifest = json.loads(table.read_text(encoding="utf-8"))
+        del manifest["files"]["ui-components.css"]
+        manifest["subset"] = {"files": ["ui-theme.css"]}
+        table.write_text(json.dumps(manifest), encoding="utf-8")
+        (self.dest / "ui-components.css").write_text("/* the app's overlay */", encoding="utf-8")
+        code, out = self.run_update("--check")
+        self.assertEqual((code, "up to date" in out), (0, True), out)
 
     def test_an_edit_is_not_lost_with_files_json_and_force_repairs_the_table(self):
         for damage in (None, '{"files": {'):
@@ -1111,10 +1124,27 @@ class UpdateTests(unittest.TestCase):
 
     def test_another_build_of_the_same_version_is_not_up_to_date(self):
         self.run_update()
-        with mock.patch.object(update, "remote_stamp", return_value=(self.version, "abc123def456")), \
-                mock.patch.object(update, "remote_manifest", return_value=None):  # files.json not to be had
-            code, out, _ = self.run_latest("--check", latest=self.version)
-        self.assertEqual((code, "another build" in out, "up to date" in out), (1, True, False), out)
+        def check(tagged, manifest=None):
+            def stamp(repo, ref):  # main moved on after the tag: its stamp decides nothing
+                if ref != "main" and not tagged:
+                    raise update.UpdateError("HTTP 500")
+                return self.version, "ffffffffffff" if ref == "main" else tagged
+            with mock.patch.object(update, "remote_stamp", stamp), \
+                    mock.patch.object(update, "remote_manifest", return_value=manifest):
+                code, out, _ = self.run_latest("--check", latest=self.version)
+            return code, "another build" in out, "not compared" in out
+        ours = json.loads(self.bundle["files.json"])
+        self.assertEqual(check("abc123def456"), (1, True, False))
+        self.assertEqual(check(ours["hash"]), (0, False, False))
+        self.assertEqual(check(None, ours), (0, False, False))
+        self.assertEqual(check(None), (0, False, True))
+
+    def test_a_first_install_that_stopped_early_resumes(self):
+        self.dest.mkdir(parents=True)
+        (self.dest / "README.md").write_bytes(self.bundle["README.md"].encode("utf-8"))
+        code, out = self.run_update()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(sync.folder_drift(self.dest, self.bundle), [])
 
     def test_an_explicit_ref_or_source_is_the_yes_to_a_major(self):
         self.run_update()

@@ -596,6 +596,13 @@ class VendorTests(Base):
         code, out = run_vendor(cwd=self.repo)
         self.assertEqual(code, 0, out)
         self.assertEqual((self.dest / "ui-components.css").read_text(encoding="utf-8"), ".mine {}\n")
+        self.manifest()  # and an edit at that path is still not lost silently
+        run_vendor("--force", cwd=self.repo)
+        (self.dest / "ui-components.css").write_text("/* edited */", encoding="utf-8")
+        self.manifest(files=["ui-theme.js", "ui-theme.css"], extra_files={"ui-components.css": "my.css"})
+        self.assertEqual(run_vendor(cwd=self.repo)[0], 1)
+        self.assertEqual((self.dest / "ui-components.css").read_text(encoding="utf-8"), "/* edited */")
+        self.assertEqual(run_vendor("--force", cwd=self.repo)[0], 0)
         self.assertEqual(run_vendor("--check", cwd=self.repo)[0], 0)
 
     def test_an_edit_is_not_lost_with_files_json(self):
