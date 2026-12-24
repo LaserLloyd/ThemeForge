@@ -1,7 +1,7 @@
 {
   "name": "ThemeForge",
   "version": "2.2.0",
-  "hash": "d57828075bc2",
+  "hash": "b26846baee3d",
   "repo": "LaserLloyd/ThemeForge",
   "parts": {
     "core": {
@@ -27,7 +27,7 @@
   },
   "files": {
     "README.md": "6b6f6ce53ec3fb4095d473db27fdbb5b295c80fdb0ed44040730cb63be22f8f1",
-    "VERSION": "0877664ad7abe846d9d0cf3ad6def3ddae6b9958abf9cb2bd6643c4c4cbc0faf",
+    "VERSION": "cc1a794b2d21c2ceb09224a02ad5ca1e9f9014e944e3f73180b61426857491ac",
     "adapters/quasar.css": "9f5a785237a00319cddecfdf6c9c26efb29e9c084d5c34766d0fbcf61d454e09",
     "adapters/quasar.js": "8d19dbd870d0feeca4ea66aca78095712040c449e72491a0f7630259e60bed4c",
     "adapters/tailwind-v3.preset.js": "196ae8e08b2fb83039540c30d39840bd662e36c8bcd6d72decdcc76414ac2fdd",
@@ -46,13 +46,13 @@
     "parts/core.md": "349fa70466533d6a4ed670b7c17fbc3f44b1d5c404b2500a08b2e513f90ce6b6",
     "parts/index.md": "a8ef98ce9c4efb100145079e479c00ffe354f8b6b543a781d19f3c9495568dc4",
     "parts/layers.md": "ea8d04eb54c13029985c06cf09b9ae5b902cbd28a4a342a58b591041da8429bb",
-    "parts/ui-layers.js": "416b3849129653297534039ecfdf22c5b5cfefd201dfee76686f41d0953e97d7",
+    "parts/ui-layers.js": "4528be96a8f172d514aed5f0e7f12e417fffb0c87a339a43c139595b5b2df117",
     "parts/ui-viewer.css": "898e97446f7883ad554477e206ba4fb8a9e8163515c511fc911332f12c072180",
-    "parts/ui-viewer.js": "ac2cc9c5101519a13a55526ba94549325f60406e8be8b65b9fd0d1cad60f76b2",
+    "parts/ui-viewer.js": "8883d425b6d05582af41e4790e382fb28f87540a82d68f8453f5cd637e093e30",
     "parts/ui-windows.css": "00b93ba2ede352a83e753cd02d52c6b138554c5ca212ad8563b19ab0ad73fa3c",
     "parts/ui-windows.js": "460f7983568a0919d08d22af922d8274ae452aea71372d621d6fb3476581a815",
     "parts/viewer.md": "e3fc4402a91cfcedb8e83f7edc96656c1116326226798b6c941e20f56f108877",
-    "parts/windows.md": "03aff61da19a8642d10aa20b1d80b53a42ca573c281019c0594966974b10f615",
+    "parts/windows.md": "88aad17afcd22058657321cd650f64d856e04f9807011e38423e4a712d2e252d",
     "themes.json": "9c34c9a26e583d68e1de02e4e8b6adf29f9b955ec70a09e3bc0eb456eb7e500f",
     "ui-components.css": "11b55f6b3b9900852c738f397dce93612fbc449e3ca6701366b137a54bbb306f",
     "ui-components.js": "191b9fbf263518aa67f76f9fd18722a866199a000fa9848adda07ff2aa6ffb9a",

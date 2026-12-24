@@ -37,9 +37,9 @@ Put both directly under the page, not inside a tab, a card or anything with `ove
 
 **Events** on the element, all bubble, `detail.name`: `ui-open`, `ui-minimise` (`detail.by`: `button`, `pull`, `back`, `escape`, or `app` for your own call or a newer window), `ui-close`, `ui-layout`, `ui-load`, `ui-unload`, and `ui-sleep` before an old `lazy` window is unloaded: `preventDefault()` keeps it.
 
-**Your main area** gets class `ui-beside-windows`, so it makes room for docked windows.
+**Your main area** gets class `ui-beside-windows`, so it makes room for docked windows. The class sets that element's padding: when your main area has padding or a centred width of its own, put the class on a plain element around it.
 
-**Built in, do not write again:** move, resize from every edge, snap to a side or full, double-click for full, arrow keys and Shift on the grip, a layout menu, F6 between windows and page, Escape and phone Back minimise and never close, full screen on a phone, pull a pill down to close it, right-to-left, reduced motion, and a saved place brought back when the screen got smaller.
+**Built in, do not write again:** move, resize from every edge, snap to a side or full, double-click for full, arrow keys and Shift on the grip, a layout menu, F6 between windows and page, Escape and phone Back minimise and never close, full screen on a phone, pull a pill up to close it, right-to-left, reduced motion, and a saved place brought back when the screen got smaller.
 
 **A framework that draws the page (Vue, React, NiceGUI):** use the tag like any other. The script writes only `data-ui-*` attributes on it, so a redraw changes nothing. In NiceGUI: `ui.element('ui-window').props('name=notes heading=Notes')`.
 

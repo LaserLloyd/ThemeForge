@@ -1,7 +1,7 @@
 /* GENERATED part ui-layers.js: ThemeForge 2.2.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 2a7cfd5ac9baf5f8 */
+   body sha256: 6456c8193899935e */
 /* ui-layers.js: the phone's Back button, dragging and swiping, for the parts that lie over the
    page (optional part of ThemeForge; needs ui-components.js). Directions: docs/parts/layers.md
 
@@ -145,6 +145,10 @@
       s = null;
     };
   }
+
+  // What a drag uncovers can be a picture or a link right where the press began. The browser would
+  // start dragging that instead, and cancel this one.
+  doc.addEventListener('dragstart', (e) => { if (doc.documentElement.hasAttribute('data-ui-dragging')) e.preventDefault(); }, true);
 
   const reducedMotion = () => {
     if (doc.documentElement.getAttribute('data-motion') === 'reduce') return true;

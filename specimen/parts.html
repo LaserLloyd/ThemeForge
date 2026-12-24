@@ -31,11 +31,12 @@
 <script src="../ui-theme/parts/ui-viewer.js" defer></script>
 </head>
 <body>
+<div class="ui-beside-windows">
 <header class="set-bar">
   <a class="ui-btn ui-btn--ghost ui-btn--sm" href="index.html"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#arrow-left"/></svg> All parts</a>
   <span class="set-bar__note">Windows and pictures, with made-up content</span>
 </header>
-<main class="set-main ui-beside-windows ui-stack">
+<main class="set-main ui-stack">
   <h1 class="ui-title">Windows and pictures</h1>
   <section class="ui-card ui-stack" aria-labelledby="p-windows">
     <h2 class="ui-heading" id="p-windows">Windows</h2>
@@ -59,6 +60,7 @@
     </div>
   </section>
 </main>
+</div>
 <ui-window name="notes" heading="Notes" icon="file-text" width="560" height="420">
   <div class="ui-stack" style="padding: var(--space-4)">
     <label class="ui-field"><span class="ui-label">Your text stays when you minimise this</span>

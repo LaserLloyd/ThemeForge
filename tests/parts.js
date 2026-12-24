@@ -228,7 +228,12 @@ window.partsTests = async function (env) {
   d = w.document; W = w.UIComponents.windows;
   await tick(60);
   const frameOf = (name) => part(el(name), 'frame');
-  const at = (name) => { const r = frameOf(name).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
+  // Where it comes to rest: the short move it opens with is skipped, or the numbers depend on the clock.
+  const at = (name) => {
+    frameOf(name).getAnimations().forEach((a) => a.finish());
+    const r = frameOf(name).getBoundingClientRect();
+    return [r.left, r.top, r.width, r.height].map(Math.round);
+  };
   check('windows: `open` starts open', el('c').getAttribute('data-ui-state'), 'open');
   await W.close('c');
   W.open('a');
@@ -247,8 +252,15 @@ window.partsTests = async function (env) {
   drag(w, part(el('a'), 'handle'), [p0[0] + 60, p0[1] + 20], [2, 400]);
   check('windows: let go at the left edge, it docks', [el('a').getAttribute('data-ui-layout'), at('a')], ['left', [0, 0, 600, 800]]);
   check('windows: the page is told how much room is taken', w.getComputedStyle(d.documentElement).getPropertyValue('--ui-dock-left'), '600px');
-  drag(w, part(el('a'), 'divider'), [595, 300], [495, 300]);
+  const native = () => !d.getElementById('from').dispatchEvent(new w.DragEvent('dragstart', { bubbles: true, cancelable: true }));
+  const split = part(el('a'), 'divider');
+  pointer(w, split, 'pointerdown', 595, 300);
+  pointer(w, split, 'pointermove', 545, 300);
+  const during = native();
+  pointer(w, split, 'pointermove', 495, 300);
+  pointer(w, split, 'pointerup', 495, 300);
   check('windows: the divider moves', at('a')[2], 500);
+  check('layers: what a drag uncovers is not dragged by the browser instead', [during, native()], [true, false]);
   key(w, part(el('a'), 'divider'), 'End');
   check('windows: the divider stops where the page needs its width', [at('a')[2], part(el('a'), 'divider').getAttribute('aria-valuenow')], [880, '880']);
   drag(w, part(el('a'), 'handle'), [60, 20], [400, 300]);
@@ -306,9 +318,27 @@ window.partsTests = async function (env) {
   check('viewer: the wheel zooms', pic().getBoundingClientRect().width > 410, true);
   key(w, view(), '0');
   check('viewer: 0 fits it again', Math.round(pic().getBoundingClientRect().width), 400);
+  // The stage captures the pointer, so the browser's click and dblclick name the stage.
+  const mouse = (type, x, y) => stage.dispatchEvent(new w.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+  const press = (node, x, y) => { pointer(w, node, 'pointerdown', x, y); pointer(w, node, 'pointerup', x, y); mouse('click', x, y); };
+  press(pic(), 500, 350);
+  check('viewer: a mouse click on the picture does not close it', !!view(), true);
+  if (!view()) return;
+  press(pic(), 500, 350); mouse('dblclick', 500, 350);
+  check('viewer: a double click zooms', Math.round(pic().getBoundingClientRect().width), 1000);
+  press(pic(), 500, 350); mouse('dblclick', 500, 350);
+  check('viewer: ... and another fits it again', Math.round(pic().getBoundingClientRect().width), 400);
   drag(w, stage, [700, 350], [300, 355], { pointerType: 'touch' });
   await tick(500);
   check('viewer: a swipe goes to the next', count(), '2 / 3');
+  const arrow = view().querySelector('.ui-viewer-prev');
+  drag(w, arrow, [40, 350], [40, 350], { pointerType: 'touch' });
+  check('viewer: a touch on an arrow does not hide the controls', view().classList.contains('ui-viewer-awake'), true);
+  drag(w, arrow, [40, 350], [440, 355], { pointerType: 'touch' });
+  await tick(500);
+  check('viewer: a swipe may start on an arrow', count(), '1 / 3');
+  drag(w, stage, [700, 350], [300, 355], { pointerType: 'touch' });
+  await tick(500);
   drag(w, stage, [500, 300], [503, 560], { pointerType: 'touch' });
   await tick(100);
   check('viewer: pulled down, it closes', !!view(), false);
@@ -317,5 +347,11 @@ window.partsTests = async function (env) {
   w.history.back();
   await tick(300);
   check('viewer: Back closes it', !!view(), false);
+  d.getElementById('p1').click();
+  await tick(100);
+  const ground = view().querySelector('.ui-viewer-slide-cur');
+  pointer(w, ground, 'pointerdown', 200, 60); pointer(w, ground, 'pointerup', 200, 60);
+  view().querySelector('.ui-viewer-stage').dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, clientX: 200, clientY: 60 }));
+  check('viewer: a mouse click beside the picture closes it', !!view(), false);
   if (env.done) env.done(w);
 };

@@ -1832,7 +1832,7 @@
   await window.partsTests({
     check, tick, real: true,
     done: () => { if (partFrame) partFrame.remove(); partFrame = null; },
-    async load(body, { parts = [], css = parts.filter((p) => p !== 'layers'), width = 800, height = 600, before }) {
+    async load(body, { parts = [], css = parts.filter((p) => p !== 'layers'), phone = false, width = phone ? 390 : 800, height = phone ? 700 : 600, before }) {
       const f = partFrame = document.createElement('iframe');
       f.style.width = width + 'px';
       f.style.height = height + 'px';

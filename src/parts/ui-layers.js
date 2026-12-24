@@ -142,6 +142,10 @@
     };
   }
 
+  // What a drag uncovers can be a picture or a link right where the press began. The browser would
+  // start dragging that instead, and cancel this one.
+  doc.addEventListener('dragstart', (e) => { if (doc.documentElement.hasAttribute('data-ui-dragging')) e.preventDefault(); }, true);
+
   const reducedMotion = () => {
     if (doc.documentElement.getAttribute('data-motion') === 'reduce') return true;
     try { return global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }

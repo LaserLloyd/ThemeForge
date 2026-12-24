@@ -743,6 +743,7 @@
     let lastTap = null;
     let lastType = 'mouse';
     let suppressClick = false;
+    let pressed = null;         // what the press began on: the stage captures the pointer, so a click names the stage
     const mid = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
     const spread = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
     const slideTo = (dy, animate) => {
@@ -753,7 +754,10 @@
     stage.addEventListener('pointerdown', (e) => {
       lastType = e.pointerType || 'mouse';
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (e.target.closest(`button, a, .${chromeCls}`)) return;
+      pressed = e.target;
+      // The arrows lie where a thumb starts a swipe: a finger may swipe from one, a tap presses it.
+      const arrow = e.pointerType === 'touch' && !!e.target.closest('.ui-viewer-nav');
+      if (!arrow && e.target.closest(`button, a, .${chromeCls}`)) return;
       if (current && current.tagName === 'VIDEO' && e.target === current) return;   // its own controls
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       try { stage.setPointerCapture(e.pointerId); } catch { /* not every pointer can be captured */ }
@@ -764,7 +768,7 @@
       }
       if (pts.size > 2) return;
       const now = global.performance.now();
-      const base = { x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, lt: now, t0: now, vx: 0, vy: 0, type: e.pointerType };
+      const base = { x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, lt: now, t0: now, vx: 0, vy: 0, type: e.pointerType, arrow };
       if (e.pointerType === 'mouse') {
         e.preventDefault();
         g = view.s > 1 && e.target === current ? { kind: 'pan', ...base } : { kind: 'mouse', ...base };
@@ -838,6 +842,7 @@
       }
       // A touch that hardly moved is a tap, zoomed in or not (zoomed, a drag pans instead).
       if ((s.kind === 'pending' || (s.kind === 'pan' && Math.hypot(dx, dy) < 10)) && s.type !== 'mouse') {
+        if (s.arrow) return;   // the arrow answers it
         // A touch tap: show or hide the controls; a second tap close by zooms.
         const tap = { x: e.clientX, y: e.clientY, t: global.performance.now() };
         if (isPic() && isDoubleTap(lastTap, tap)) { lastTap = null; chrome.tap(); toggleZoomAt(tap.x, tap.y); return; }
@@ -848,7 +853,7 @@
     listen(global, 'pointerup', (e) => endPointer(e, false));
     listen(global, 'pointercancel', (e) => endPointer(e, true));
     stage.addEventListener('dblclick', (e) => {
-      if (lastType === 'touch' || !isPic() || e.target !== current) return;
+      if (lastType === 'touch' || !isPic() || (e.target !== current && pressed !== current)) return;
       e.preventDefault();
       toggleZoomAt(e.clientX, e.clientY);
     });
@@ -857,7 +862,7 @@
     stage.addEventListener('click', (e) => {
       if (lastType === 'touch' || lastType === 'pen') return;
       if (suppressClick) { suppressClick = false; return; }
-      if (e.target.closest('button, a, .ui-viewer-media, .ui-viewer-ph, .ui-viewer-error')) return;
+      if ([e.target, pressed].some((n) => n && n.closest('button, a, .ui-viewer-media, .ui-viewer-ph, .ui-viewer-error'))) return;
       if (nearControl(e.clientX, e.clientY)) return;
       close();
     });
