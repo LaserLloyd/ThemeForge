@@ -113,6 +113,8 @@ Bootstrap is the better pick when you want dozens of components with their JavaS
 
 ## Recent updates
 
-- **2026-12-23 (2.1.0):** Taller controls that suit touch screens, menus that open beside their button, toasts with Undo, and ready-made chat and list parts. Built-in words follow the page's language, code diffs are readable in every theme, and the updater says plainly when a copy is damaged or already newer than the latest release.
+- **2026-12-23 (2.1.0):** Taller controls that suit touch screens, menus that open beside their button, toasts with Undo, and ready-made chat and list parts. Built-in words follow the page's language, code diffs are readable in every theme, and the updater says plainly when a copy is damaged or already newer than the latest release. Some values move, so read [the upgrade notes](docs/UPDATING.md#moving-from-20-to-21).
+- **2026-10-22 (2.0.1):** The licence holder's name in the licence files. No code change.
+- **2026-10-21 (2.0.0):** MIT-0, ThemeForge's own icons, eight languages, and the Python distribution renamed to `themeforge`.
 
 Everything older is in the [changelog](CHANGELOG.md).
