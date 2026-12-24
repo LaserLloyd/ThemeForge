@@ -78,7 +78,8 @@ declare global {
   /** Words ui-components.js puts on the page; see locales/en.json. */
   type UIStringKey = 'cancel' | 'ok' | 'confirm' | 'input' | 'message' | 'value' | 'copy' | 'copied' |
     'copyFailed' | 'reset' | 'resetNamed' | 'basic' | 'advanced' | 'setByEnv' | 'close' | 'dismiss' | 'clear' |
-    'notifications' | 'code' | 'table' | 'theme' | 'matchSystem' | 'themesCore' | 'themesOptIn';
+    'notifications' | 'code' | 'table' | 'theme' | 'matchSystem' | 'themesCore' | 'themesOptIn' |
+    'back' | 'save' | 'discard' | 'saving' | 'saved' | 'notSaved' | 'unsaved' | 'settingsFound' | 'settingsNone';
 
   /** An icon in ui-theme/icons.svg (docs/ICONS.md). */
   type UIIconName = /*@icon-names*/string/*@end-icon-names*/;
@@ -89,6 +90,26 @@ declare global {
   interface UISettingController {
     /** Re-read the control and show or hide the reset button. */
     update(): void;
+    destroy(): void;
+  }
+
+  interface UISettingsPageController {
+    /** Open a section by id, or the section that holds the element with that id. False when there is none. */
+    show(id: string, options?: { history?: boolean; focus?: boolean }): boolean;
+    /** Filter every row; returns how many match. An empty string ends the search. */
+    search(text: string): number;
+    current(): string | null;
+    destroy(): void;
+  }
+
+  interface UISaveBarController {
+    /** Count the changed fields again and show or hide the bar; returns the count. */
+    update(): number;
+    save(): Promise<boolean>;
+    discard(): void;
+    /** Take the values as they stand now for the saved ones. */
+    reset(): void;
+    dirty(): boolean;
     destroy(): void;
   }
 
@@ -126,6 +147,17 @@ declare global {
     validate(field: Element, message: string | null | undefined, options?: { focus?: boolean; announce?: boolean }): HTMLElement | null;
     /** Wire a .ui-setting row: reset-to-default, translated badges, env lock. */
     setting(row: Element, options?: { default?: string | boolean; onReset?: (control: HTMLElement, row: Element) => void }): UISettingController;
+    /** Say beside a row's control what happened to it; null clears it. 'saved' clears itself. */
+    settingState(row: Element, state: 'saving' | 'saved' | 'error' | null, message?: string): HTMLElement;
+    /** Run a .ui-settings-page: one section at a time, search, Back on a narrow page. init() does this for every one on the page. */
+    settingsPage(root: Element, options?: { hash?: boolean; onShow?: (id: string, pane: Element) => void }): UISettingsPageController;
+    /** Run a .ui-savebar for fields that save together. A rejected onSave keeps the changes and shows its message; false means the app showed what is wrong itself. */
+    saveBar(bar: HTMLElement, options?: {
+      watch?: Element;
+      onSave?: (changed: HTMLElement[]) => unknown;
+      onDiscard?: (changed: HTMLElement[]) => void;
+      guard?: boolean;
+    }): UISaveBarController;
     /** Say something politely to assistive technology; `from` (optional) places the live region inside the modal dialog that holds it. */
     announce(message: string, from?: Element | null): void;
     /** Wire copy buttons and data-default settings rows under a root (default: the document). */

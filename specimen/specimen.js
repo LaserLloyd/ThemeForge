@@ -56,6 +56,26 @@
   render();
   T.onChange(render);
 
+  // The list of parts: mark the one in view, and keep it under the header, whose height differs by theme.
+  var header = document.querySelector('.spec-header');
+  function measure() {
+    document.documentElement.style.setProperty('--spec-header-h', header.offsetHeight + 'px');
+  }
+  measure();
+  new ResizeObserver(measure).observe(header);
+  var links = [].slice.call(document.querySelectorAll('.spec-nav .ui-nav__item'));
+  function mark() {
+    var line = Math.min(window.innerHeight * 0.4, 320), now = links[0];
+    links.forEach(function (a) {
+      if (document.getElementById(a.hash.slice(1)).getBoundingClientRect().top <= line) now = a;
+    });
+    links.forEach(function (a) {
+      if (a === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  document.addEventListener('scroll', mark, { passive: true });
+  mark();
+
   var indet = document.getElementById('spec-indet');
   if (indet) indet.indeterminate = true;
 

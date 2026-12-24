@@ -23,5 +23,14 @@
   "theme": "Theme",
   "matchSystem": "Match system",
   "themesCore": "Core",
-  "themesOptIn": "Opt-in"
+  "themesOptIn": "Opt-in",
+  "back": "Back",
+  "save": "Save changes",
+  "discard": "Discard changes",
+  "saving": "Saving…",
+  "saved": "Saved",
+  "notSaved": "Not saved. Try again.",
+  "unsaved": "Unsaved changes: {count}",
+  "settingsFound": "Settings found: {count}",
+  "settingsNone": "No setting matches “{query}”."
 }

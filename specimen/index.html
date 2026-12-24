@@ -54,6 +54,22 @@
   </div>
 </header>
 
+<div class="spec-body">
+<nav class="spec-nav" aria-label="Parts">
+  <div class="ui-nav">
+    <a class="ui-nav__item" href="#states">Buttons and fields</a>
+    <a class="ui-nav__item" href="#surfaces">Surfaces</a>
+    <a class="ui-nav__item" href="#text">Text</a>
+    <a class="ui-nav__item" href="#status">Status</a>
+    <a class="ui-nav__item" href="#icons">Icons and emoji</a>
+    <a class="ui-nav__item" href="#data">Tables and charts</a>
+    <a class="ui-nav__item" href="#settings">Settings and forms</a>
+    <a class="ui-nav__item" href="#structure">Navigation</a>
+    <a class="ui-nav__item" href="#conversation">Chat and lists</a>
+    <a class="ui-nav__item" href="#overlays">Dialogs and code</a>
+  </div>
+  <a class="ui-btn spec-nav__page" href="settings.html">Sample settings page</a>
+</nav>
 <main class="ui-container spec-main">
 
   <section class="spec-section" id="states">
@@ -117,7 +133,7 @@
     </div>
   </section>
 
-  <section class="spec-section">
+  <section class="spec-section" id="surfaces">
     <h2 class="ui-heading">Surfaces</h2>
     <div class="spec-swatches">
       <div><span style="background:var(--surface-void)"></span>void</div>
@@ -132,7 +148,7 @@
     </div>
   </section>
 
-  <section class="spec-section">
+  <section class="spec-section" id="text">
     <h2 class="ui-heading">Text</h2>
     <div class="ui-grid" style="--ui-grid-min: 420px">
       <div class="ui-card">
@@ -152,7 +168,7 @@
     </div>
   </section>
 
-  <section class="spec-section">
+  <section class="spec-section" id="status">
     <h2 class="ui-heading">Status</h2>
     <div class="ui-row">
       <span class="ui-badge">neutral</span>
@@ -187,7 +203,7 @@
     <p data-ui-emoji="color">Colour: 👍 ❤️ 🎉 ⚠️ ✅</p>
   </section>
 
-  <section class="spec-section">
+  <section class="spec-section" id="data">
     <h2 class="ui-heading">Data</h2>
     <div class="ui-table-wrap" tabindex="0" role="region" aria-label="Jobs">
       <table class="ui-table ui-table--hover">
@@ -293,7 +309,7 @@
     </div>
   </section>
 
-  <section class="spec-section">
+  <section class="spec-section" id="structure">
     <h2 class="ui-heading">Navigation and structure</h2>
     <nav aria-label="Breadcrumb"><ol class="ui-breadcrumbs">
       <li><a href="#states">Home</a></li><li><a href="#states">Jobs</a></li><li><span aria-current="page">render-12</span></li>
@@ -411,7 +427,7 @@
     </dialog>
   </section>
 
-  <section class="spec-section">
+  <section class="spec-section" id="overlays">
     <h2 class="ui-heading">Overlays, chat and code</h2>
     <div class="ui-grid" style="--ui-grid-min: 300px">
       <div class="ui-stack">
@@ -455,6 +471,7 @@
   </section>
 
 </main>
+</div>
 <script src="specimen.js"></script>
 </body>
 </html>

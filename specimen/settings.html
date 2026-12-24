@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings page: ThemeForge specimen</title>
+<!-- A whole settings screen built from the parts in ui-components.css: copy it and change the
+     rows. Demo data; nothing leaves this page. ?theme=<slug> picks a theme. -->
+<script>
+  try {
+    var shot = new URLSearchParams(location.search).get('theme');
+    if (shot) localStorage.setItem('ui-theme-specimen', shot);
+  } catch (e) { /* storage blocked: the default paints */ }
+</script>
+<script src="../ui-theme/ui-theme.js"
+        data-themes="purple,midnight-gold,glacier,forest,paper,daylight,slate,high-contrast,high-contrast-light,electric-yellow,laserlloyd,laserlloyd-light,night-red"
+        data-default="auto"
+        data-default-dark="midnight-gold"
+        data-default-light="daylight"
+        data-families="true"
+        data-storage-key="ui-theme-specimen"></script>
+<link rel="stylesheet" href="../ui-theme/ui-theme-base.css">
+<link rel="stylesheet" href="../ui-theme/ui-components.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="../ui-theme/ui-theme.css">
+<script src="../ui-theme/ui-components.js" defer></script>
+</head>
+<body>
+<header class="set-bar">
+  <a class="ui-btn ui-btn--ghost ui-btn--sm" href="index.html"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#arrow-left"/></svg> All parts</a>
+  <span class="set-bar__note">A sample screen with made-up settings</span>
+</header>
+<main class="set-main">
+  <div class="ui-settings-page" id="settings-page">
+    <div class="ui-settings-page__side">
+      <h1 class="ui-settings-page__title">Settings</h1>
+      <div class="ui-search">
+        <svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#search"/></svg>
+        <input class="ui-input" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off">
+        <button class="ui-search__clear" type="button"></button>
+      </div>
+      <nav class="ui-nav" aria-label="Settings sections">
+        <a class="ui-nav__item" href="#general"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#settings"/></svg><span class="ui-settings-page__name">General<span class="ui-settings-page__hint">Language, start-up</span></span></a>
+        <a class="ui-nav__item" href="#appearance"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#palette"/></svg><span class="ui-settings-page__name">Appearance<span class="ui-settings-page__hint">Theme, text size</span></span></a>
+        <a class="ui-nav__item" href="#notifications"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#bell"/></svg><span class="ui-settings-page__name">Notifications<span class="ui-settings-page__hint">Sounds, quiet hours</span></span></a>
+        <a class="ui-nav__item" href="#connection"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#link"/></svg><span class="ui-settings-page__name">Connection<span class="ui-settings-page__hint">Server, access key</span></span></a>
+        <a class="ui-nav__item" href="#storage"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#database"/></svg><span class="ui-settings-page__name">Storage<span class="ui-settings-page__hint">Space used, clean-up</span></span></a>
+      </nav>
+    </div>
+    <div class="ui-settings-page__main">
+        <section class="ui-settings-pane" id="general" aria-labelledby="general-title">
+          <header class="ui-settings-pane__head">
+            <button class="ui-btn ui-btn--ghost ui-btn--icon ui-settings-pane__back" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#arrow-left"/></svg></button>
+            <h2 class="ui-settings-pane__title" id="general-title">General</h2>
+            <p class="ui-settings-pane__desc">What you see first, and how the app speaks to you.</p>
+          </header>
+          <div class="ui-settings-group">
+            <h3 class="ui-settings-group__title">Basics</h3>
+            <div class="ui-settings">
+              <div class="ui-setting" data-default="Match this device" data-keywords="locale translation">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="g-lang">Language</label></div>
+                  <p class="ui-setting__desc" id="g-lang-desc">Menus and messages. Your own notes stay as you wrote them.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <select class="ui-select" id="g-lang" aria-describedby="g-lang-desc"><option selected>Match this device</option><option>English</option><option>Deutsch</option><option>日本語</option></select>
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+              <div class="ui-setting" data-default="Where I left off" data-keywords="home start page">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="g-start">Open with</label></div>
+                  <p class="ui-setting__desc" id="g-start-desc">The page you land on when the app starts.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <select class="ui-select" id="g-start" aria-describedby="g-start-desc"><option selected>Where I left off</option><option>Today</option><option>All notes</option></select>
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ui-settings-group">
+            <h3 class="ui-settings-group__title">Start-up</h3>
+            <div class="ui-settings">
+              <div class="ui-setting" data-default="true" data-keywords="autostart launch login boot">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="g-boot">Start when I sign in</label></div>
+                  <p class="ui-setting__desc" id="g-boot-desc">Runs in the background so search is ready when you need it.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <input type="checkbox" role="switch" class="ui-switch" id="g-boot" checked aria-describedby="g-boot-desc">
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+              <div class="ui-setting" data-default="false" data-keywords="tray background exit">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="g-tray">Keep running when I close the window</label></div>
+                  <p class="ui-setting__desc" id="g-tray-desc">Close with Quit in the menu instead.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <input type="checkbox" role="switch" class="ui-switch" id="g-tray" aria-describedby="g-tray-desc">
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ui-settings-pane" id="appearance" aria-labelledby="appearance-title">
+          <header class="ui-settings-pane__head">
+            <button class="ui-btn ui-btn--ghost ui-btn--icon ui-settings-pane__back" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#arrow-left"/></svg></button>
+            <h2 class="ui-settings-pane__title" id="appearance-title">Appearance</h2>
+            <p class="ui-settings-pane__desc">Pick the look. It changes at once, on this device only.</p>
+          </header>
+          <div class="ui-settings-group">
+            <h3 class="ui-settings-group__title" id="theme-title">Theme</h3>
+            <div class="set-themes" id="set-themes" role="radiogroup" aria-labelledby="theme-title" data-ui-search-item data-keywords="dark light colour color contrast"></div>
+          </div>
+          <div class="ui-settings-group">
+            <h3 class="ui-settings-group__title">Reading</h3>
+            <div class="ui-settings">
+              <div class="ui-setting" data-default="Standard" data-keywords="font zoom bigger">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="a-size">Text size</label></div>
+                  <p class="ui-setting__desc" id="a-size-desc">Larger text also widens the line spacing.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <select class="ui-select" id="a-size" aria-describedby="a-size-desc"><option>Small</option><option selected>Standard</option><option>Large</option></select>
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+              <div class="ui-setting" data-default="true" data-keywords="motion reduce transitions">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="a-motion">Show animations</label></div>
+                  <p class="ui-setting__desc" id="a-motion-desc">Off is calmer, and saves battery on older devices.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <input type="checkbox" role="switch" class="ui-switch" id="a-motion" checked aria-describedby="a-motion-desc">
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ui-settings-pane" id="notifications" aria-labelledby="notifications-title">
+          <header class="ui-settings-pane__head">
+            <button class="ui-btn ui-btn--ghost ui-btn--icon ui-settings-pane__back" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#arrow-left"/></svg></button>
+            <h2 class="ui-settings-pane__title" id="notifications-title">Notifications</h2>
+            <p class="ui-settings-pane__desc">Choose what may interrupt you, and when.</p>
+          </header>
+          <div class="ui-settings-group">
+            <h3 class="ui-settings-group__title">What to send</h3>
+            <div class="ui-settings">
+              <div class="ui-setting" data-default="true">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="n-done">A long job finishes</label></div>
+                </div>
+                <div class="ui-setting__control">
+                  <input type="checkbox" role="switch" class="ui-switch" id="n-done" checked>
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+              <div class="ui-setting" data-default="true">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="n-share">Someone shares a note with you</label></div>
+                </div>
+                <div class="ui-setting__control">
+                  <input type="checkbox" role="switch" class="ui-switch" id="n-share" checked>
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+              <div class="ui-setting" data-default="false">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="n-tips">Tips and news</label></div>
+                  <p class="ui-setting__desc" id="n-tips-desc">At most one a month.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <input type="checkbox" role="switch" class="ui-switch" id="n-tips" aria-describedby="n-tips-desc">
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ui-settings-group">
+            <h3 class="ui-settings-group__title">Quiet hours</h3>
+            <div class="ui-settings">
+              <div class="ui-setting" data-default="true" data-keywords="do not disturb dnd sleep mute">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="n-quiet">Pause at night</label></div>
+                  <p class="ui-setting__desc" id="n-quiet-desc">Nothing makes a sound between these times. It waits in the list instead.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <input type="checkbox" role="switch" class="ui-switch" id="n-quiet" checked aria-describedby="n-quiet-desc">
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+              <div class="ui-setting" data-default="22:00">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="n-from">From</label></div>
+                </div>
+                <div class="ui-setting__control">
+                  <input class="ui-input" id="n-from" value="22:00" type="time">
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+              <div class="ui-setting" data-default="07:00">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="n-to">Until</label></div>
+                </div>
+                <div class="ui-setting__control">
+                  <input class="ui-input" id="n-to" value="07:00" type="time">
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ui-settings-pane" id="connection" aria-labelledby="connection-title">
+          <header class="ui-settings-pane__head">
+            <button class="ui-btn ui-btn--ghost ui-btn--icon ui-settings-pane__back" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#arrow-left"/></svg></button>
+            <h2 class="ui-settings-pane__title" id="connection-title">Connection</h2>
+            <p class="ui-settings-pane__desc">Where your notes sync. These save together, because half a change would disconnect you.</p>
+          </header>
+          <form id="connection-form" novalidate class="set-form">
+          <div class="ui-settings-group">
+            <h3 class="ui-settings-group__title">Server</h3>
+            <div class="ui-settings">
+              <div class="ui-setting" data-keywords="url host sync">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="c-url">Address</label></div>
+                  <p class="ui-setting__desc" id="c-url-desc">The full address, starting with https://.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <input class="ui-input" id="c-url" value="https://notes.example.net" aria-describedby="c-url-desc" type="url" inputmode="url" autocomplete="off" spellcheck="false">
+                </div>
+              </div>
+              <div class="ui-setting" data-keywords="token password secret api">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="c-key">Access key</label></div>
+                  <p class="ui-setting__desc" id="c-key-desc">From your account page on the server. It is shown only to you.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <input class="ui-input" id="c-key" value="demo-key-not-real" aria-describedby="c-key-desc" type="password" autocomplete="off">
+                </div>
+              </div>
+            </div>
+          </div>
+          <details class="ui-details ui-settings-more">
+            <summary>Advanced<span class="ui-settings-more__names">Port, time limit, log detail</span></summary>
+            <div class="ui-settings">
+              <div class="ui-setting" data-default="8080">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="c-port">Port</label></div>
+                  <p class="ui-setting__desc" id="c-port-desc">Change it only if another program uses 8080.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <input class="ui-input" id="c-port" value="8080" aria-describedby="c-port-desc" inputmode="numeric">
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+              <div class="ui-setting" data-default="30" data-keywords="timeout">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="c-wait">Give up after</label></div>
+                  <p class="ui-setting__desc" id="c-wait-desc">Seconds to wait for the server before saying it is unreachable.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <input class="ui-input" id="c-wait" value="30" aria-describedby="c-wait-desc" inputmode="numeric">
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+              <div class="ui-setting" data-default="Normal" data-keywords="debug level" data-source="env">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="c-log">Log detail</label><span class="ui-badge ui-badge--info ui-setting__env"></span></div>
+                  <p class="ui-setting__desc" id="c-log-desc">This one is fixed by the server&rsquo;s own configuration, so it cannot be changed here.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <select class="ui-select" id="c-log" aria-describedby="c-log-desc"><option selected>Normal</option><option>Everything</option></select>
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <div class="ui-savebar" id="connection-bar" hidden>
+            <span class="ui-savebar__text"></span>
+            <button class="ui-btn ui-btn--ghost" type="button" data-ui-discard></button>
+            <button class="ui-btn ui-btn--primary" type="button" data-ui-save></button>
+          </div>
+          </form>
+        </section>
+
+        <section class="ui-settings-pane" id="storage" aria-labelledby="storage-title">
+          <header class="ui-settings-pane__head">
+            <button class="ui-btn ui-btn--ghost ui-btn--icon ui-settings-pane__back" type="button"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#arrow-left"/></svg></button>
+            <h2 class="ui-settings-pane__title" id="storage-title">Storage</h2>
+            <p class="ui-settings-pane__desc">How much is kept here, and for how long.</p>
+          </header>
+          <div class="ui-settings-group" data-ui-search-item data-keywords="disk space free cache">
+            <h3 class="ui-settings-group__title">Space used</h3>
+            <div class="ui-progress-row">
+              <div class="ui-progress-row__body">
+                <div class="ui-progress-row__head"><span class="ui-progress-row__label" id="s-used">Notes and pictures</span><span class="ui-progress-row__value">3.1 of 10 GB</span></div>
+                <progress class="ui-progress" value="31" max="100" aria-labelledby="s-used"></progress>
+              </div>
+            </div>
+          </div>
+          <div class="ui-settings-group">
+            <h3 class="ui-settings-group__title">Clean-up</h3>
+            <div class="ui-settings">
+              <div class="ui-setting" data-default="30 days" data-keywords="trash bin retention restore">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label"><label for="s-keep">Keep deleted notes for</label></div>
+                  <p class="ui-setting__desc" id="s-keep-desc">You can bring a note back until then.</p>
+                </div>
+                <div class="ui-setting__control">
+                  <select class="ui-select" id="s-keep" aria-describedby="s-keep-desc"><option>7 days</option><option selected>30 days</option><option>1 year</option></select>
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-setting__reset" type="button" hidden></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ui-settings-group">
+            <h3 class="ui-settings-group__title">Remove from this device</h3>
+            <div class="ui-settings">
+              <div class="ui-setting" data-keywords="erase reset wipe clear">
+                <div class="ui-setting__text">
+                  <div class="ui-setting__label">Delete the local copy</div>
+                  <p class="ui-setting__desc">Notes stay on the server. Anything that has not synced yet is lost.</p>
+                </div>
+                <div class="ui-setting__control"><button class="ui-btn ui-btn--danger" type="button" id="s-wipe">Delete local copy</button></div>
+              </div>
+            </div>
+          </div>
+        </section>
+    </div>
+  </div>
+</main>
+<script src="settings.js" defer></script>
+</body>
+</html>

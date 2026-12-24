@@ -227,6 +227,111 @@ table, and each reset button is named for its setting ("Reset Port to default").
 compute, call `UIComponents.setting(row, { default: '8080', onReset(control, row) { ... } })`.
 Keep Basic settings free of jargon: say what the setting does, not how it works.
 
+## Settings page
+
+A whole settings screen: sections in a side list, a search over every setting, one section at a
+time. Under 720px of its own width (a container query, so a dialog counts too) it shows the list
+first, then the section with a Back button. The [sample settings page](../specimen/settings.html)
+is a complete one to copy from.
+
+```html
+<div class="ui-settings-page">
+  <div class="ui-settings-page__side">
+    <h1 class="ui-settings-page__title">Settings</h1>
+    <div class="ui-search">
+      <input class="ui-input" type="search" placeholder="Search settings" aria-label="Search settings">
+      <button class="ui-search__clear" type="button"></button>
+    </div>
+    <nav class="ui-nav" aria-label="Settings sections">
+      <a class="ui-nav__item" href="#general" aria-current="page">
+        <span class="ui-settings-page__name">General<span class="ui-settings-page__hint">Language, start page</span></span>
+      </a>
+      <a class="ui-nav__item" href="#storage">...</a>
+    </nav>
+  </div>
+  <div class="ui-settings-page__main">
+    <section class="ui-settings-pane" id="general" aria-labelledby="general-title">
+      <header class="ui-settings-pane__head">
+        <button class="ui-btn ui-btn--ghost ui-btn--icon ui-settings-pane__back" type="button">...</button>
+        <h2 class="ui-settings-pane__title" id="general-title">General</h2>
+        <p class="ui-settings-pane__desc">What you see first.</p>
+      </header>
+      <div class="ui-settings-group">
+        <h3 class="ui-settings-group__title">Basics</h3>
+        <div class="ui-settings"> <!-- .ui-setting rows --> </div>
+      </div>
+      <details class="ui-settings-more">
+        <summary>Advanced <span class="ui-settings-more__names">Port, log detail</span></summary>
+        <div class="ui-settings"> ... </div>
+      </details>
+    </section>
+  </div>
+</div>
+```
+
+`UIComponents.init()` runs every one on the page. What it does:
+
+- **Sections** are the `.ui-settings-pane[id]` elements; a `.ui-nav__item` opens the one its `href`
+  (or `data-pane`) names. The section is kept in the address, and a link to one setting
+  (`#port`) opens its section, and the drop-down around it, and puts the focus there. Set `data-hash="off"` when the app
+  uses the address for something else.
+- **Search** looks in each row's label, description, choices, group and section names, and in
+  `data-keywords` (put the words people type there: "dark mode", "sound"). Mark anything that is
+  not a `.ui-setting` row with `data-ui-search-item`. Matches from every section show together,
+  drop-downs open for them and close again after, and Esc ends the search.
+- From script: `const page = UIComponents.settingsPage(root, { hash, onShow(id, pane) {} })` returns
+  `{ show(id), search(text), current(), destroy() }`.
+- Without the script every section shows, one under the other.
+
+Name what a drop-down hides in `.ui-settings-more__names`, so nobody opens it to find out. In a settings
+page a switch row has no reset button: the switch is its own undo.
+
+**Saying that a choice was saved.** Save a switch or a menu as it changes, and say so in the row:
+
+```js
+UIComponents.settingState(row, 'saving');
+UIComponents.settingState(row, 'saved');   // goes away by itself
+UIComponents.settingState(row, 'error', 'Not saved: the server did not answer. Try again.');
+```
+
+An error stays, marks the control invalid and is read out.
+
+**Fields that save together** (an address and its key, anything typed) get a save bar. It appears
+when a value differs from the saved one, counts the changes, and stays in view:
+
+```html
+<form id="connection">
+  ...
+  <div class="ui-savebar" hidden>
+    <span class="ui-savebar__text"></span>
+    <button class="ui-btn" type="button" data-ui-discard></button>
+    <button class="ui-btn ui-btn--primary" type="button" data-ui-save></button>
+  </div>
+</form>
+```
+
+```js
+UIComponents.saveBar(bar, {
+  watch: form,
+  async onSave(changed) {
+    if (!valid(form)) return false;       // you showed what is wrong (UIComponents.validate)
+    await send(form);                     // a rejection keeps the changes and shows its message
+  },
+});
+```
+
+`saveBar()` returns `{ update(), save(), discard(), reset(), dirty(), destroy() }`.
+
+- Call `reset()` after filling the fields from script: what they hold then counts as saved.
+- Enter in the form saves, unless your own `submit` handler prevents the default first.
+- `onDiscard(changed)` runs after Discard has put the saved values back.
+- The bar waits until `onSave` answers, so reject when your request takes too long. A request
+  that got no answer or ran out of time (`TypeError`, `TimeoutError`, `AbortError`) is said in
+  plain words.
+- On a settings page the list marks the section with unsaved changes, and a search never hides
+  the bar.
+- Leaving the page with unsaved changes asks first (`guard: false` turns that off).
+
 ## Copy to clipboard
 
 ```html

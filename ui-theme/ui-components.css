@@ -1,7 +1,7 @@
 /* GENERATED component layer: ThemeForge 2.1.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 68d8570e47e37373 */
+   body sha256: c7d3b88f1e04359d */
 /* ============================================================================
    components.css — the component layer. Theme-agnostic.
    ----------------------------------------------------------------------------
@@ -1840,7 +1840,9 @@ dialog.ui-dialog:not([open])::backdrop { opacity: 0; }
   border-radius: var(--radius-container);
   background: var(--surface-2);
 }
+/* A search looks through every row, so what it finds shows whatever the filter says. */
 .ui-settings[data-level-filter="basic"] > .ui-setting[data-level="advanced"] { display: none; }
+[data-searching] .ui-settings[data-level-filter="basic"] > .ui-setting[data-level="advanced"]:not([data-ui-miss]) { display: flex; }
 .ui-setting {
   display: flex;
   flex-wrap: wrap;
@@ -1893,6 +1895,220 @@ dialog.ui-dialog:not([open])::backdrop { opacity: 0; }
   border-radius: var(--radius-pill);
   background: var(--selected);
   vertical-align: middle;
+}
+
+/* ---- Settings page -------------------------------------------------------------------------
+   A whole settings screen: a list of sections with a search field, one section at a time,
+   groups of rows inside it, rarely used rows folded away, and a bar for changes that need
+   saving. Give it a definite width; it lays itself out by its own width, not the window's, so
+   it also works in a dialog or beside a chat. Under 720px it shows the list first and then
+   one section with a Back button.
+
+   <div class="ui-settings-page">
+     <div class="ui-settings-page__side">
+       <h1 class="ui-settings-page__title">Settings</h1>
+       <div class="ui-search">…<input class="ui-input" type="search" placeholder="Search settings" aria-label="Search settings">…</div>
+       <nav class="ui-nav" aria-label="Settings">
+         <a class="ui-nav__item" href="#general"><svg class="ui-icon">…</svg>
+           <span class="ui-settings-page__name">General<span class="ui-settings-page__hint">Language, start-up</span></span></a>
+       </nav>
+     </div>
+     <div class="ui-settings-page__main">
+       <section class="ui-settings-pane" id="general">
+         <header class="ui-settings-pane__head">
+           <button class="ui-btn ui-btn--ghost ui-btn--icon ui-settings-pane__back" type="button">…</button>
+           <h2 class="ui-settings-pane__title">General</h2>
+           <p class="ui-settings-pane__desc">How the app starts and speaks.</p>
+         </header>
+         <div class="ui-settings-group">
+           <h3 class="ui-settings-group__title">Start-up</h3>
+           <div class="ui-settings"> rows </div>
+         </div>
+         <details class="ui-details ui-settings-more">
+           <summary>Advanced<span class="ui-settings-more__names">Port, log level</span></summary>
+           <div class="ui-settings"> rows </div>
+         </details>
+       </section>
+     </div>
+   </div>
+
+   ui-components.js runs the switching, the search and the Back button. Without it every
+   section is on the page, one under the other, and the list links to them. */
+
+.ui-settings-page {
+  container: ui-settings-page / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-5) var(--space-6);
+  width: 100%;
+}
+.ui-settings-page__side {
+  position: sticky;
+  top: var(--ui-settings-top, 0px);
+  flex: 0 0 var(--ui-settings-nav-w, 232px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  max-height: calc(100dvh - var(--ui-settings-top, 0px));
+}
+/* A long list scrolls by itself. The room around it is for the focus ring. */
+.ui-settings-page__side > .ui-nav { min-height: 0; margin: -4px; padding: 4px; overflow-y: auto; }
+.ui-settings-page .ui-setting { padding-block: max(var(--space-3), calc(var(--fs-xs) + 6px)); }
+.ui-settings-page__main {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  min-width: 0;
+  max-width: var(--ui-settings-w, 760px);
+}
+.ui-settings-page__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-snug);
+}
+.ui-settings-page__name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+/* The hint is for the list on a narrow page, where there is room under the name. */
+.ui-settings-page__hint { display: none; }
+.ui-settings-page__none { margin: 0; color: var(--text-secondary); font-size: var(--fs-control); overflow-wrap: anywhere; }
+
+.ui-settings-pane { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; scroll-margin-top: var(--space-4); }
+.ui-settings-page[data-ui-ready]:not([data-searching]) .ui-settings-pane:not([data-current]) { display: none; }
+.ui-settings-pane__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-2); align-items: center; }
+.ui-settings-pane__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-snug);
+  text-wrap: balance;
+}
+.ui-settings-pane__title:focus { outline: none; }
+.ui-settings-pane__desc {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--text-secondary);
+  font-size: var(--fs-control);
+  line-height: var(--lh-snug);
+  text-wrap: pretty;
+}
+.ui-settings-pane__back { display: none; }
+
+.ui-settings-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.ui-settings-group__title { margin: 0; color: var(--text-primary); font-size: var(--fs-control); font-weight: var(--fw-semibold); }
+.ui-settings-group__desc { margin: 0; max-width: 62ch; color: var(--text-secondary); font-size: var(--fs-xs); line-height: var(--lh-snug); }
+
+/* Rarely used rows. The summary names what is inside, so nobody opens it to find out. */
+.ui-details.ui-settings-more > summary { flex-wrap: wrap; padding-block: var(--space-2); }
+.ui-settings-more__names {
+  flex: 1 1 12rem;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+  overflow-wrap: anywhere;
+}
+.ui-settings-more[open] > summary { border-bottom: 1px solid var(--divider); }
+.ui-settings-more > .ui-settings { border: 0; background: none; }
+
+/* Changes in this section are not saved yet (saveBar puts it in the list). */
+.ui-settings-page__unsaved { flex: none; width: 8px; height: 8px; margin-inline-start: auto; border-radius: var(--radius-pill); background: var(--text-link); }
+
+/* Search: rows, groups and sections with no match step aside. */
+[data-searching] [data-ui-miss] { display: none; }
+[data-searching] .ui-nav__item[data-ui-miss] { display: flex; color: var(--text-tertiary); }
+
+/* What happened to a choice that saves as you make it: UIComponents.settingState(row, 'saved'). */
+.ui-setting__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+}
+.ui-setting__status:empty { display: none; }
+/* It goes in the row's own bottom space, so nothing moves when the word comes and goes. */
+.ui-setting__control:has(> .ui-setting__status) { position: relative; }
+.ui-setting__status:not([data-state="error"]) {
+  position: absolute;
+  top: calc(100% + 3px);
+  inset-inline-start: 0;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ui-setting__status[data-state="saved"] { color: var(--success-text); }
+.ui-setting__status[data-state="error"] { flex-basis: 100%; color: var(--danger-text); font-weight: var(--fw-medium); }
+/* Under a switch it ends where the switch ends. Flipping the switch back is its reset. */
+.ui-setting__control:has(> :is(.ui-switch, .ui-check > .ui-switch)) > .ui-setting__status:not([data-state="error"]) { inset-inline: auto 0; }
+.ui-setting__control:has(> :is(.ui-switch, .ui-check > .ui-switch)) > .ui-setting__status[data-state="error"] { order: -1; }
+.ui-settings-page .ui-setting__control:has(> :is(.ui-switch, .ui-check > .ui-switch)) > .ui-setting__reset { display: none; }
+
+/* Unsaved changes. Shown only while there are some; it stays in view at the bottom of the
+   page or dialog that scrolls. */
+.ui-savebar {
+  position: sticky;
+  bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-container);
+  background: var(--surface-3);
+  box-shadow: var(--shadow-2);
+}
+.ui-savebar__text { flex: 1 1 12rem; min-width: 0; color: var(--text-primary); font-size: var(--fs-control); overflow-wrap: anywhere; }
+/* A field the keyboard moves to stops above the bar, not behind it. saveBar() sets both the
+   mark and the room on the bar's parent; :has() here would cost every page on every change. */
+[data-ui-savebar] :is(input, select, textarea, button, summary, a) { scroll-margin-bottom: var(--ui-savebar-room, 7rem); }
+.ui-savebar :is(button, a) { scroll-margin-bottom: 0; }
+.ui-savebar[data-state="error"] { border-color: var(--danger-border); }
+.ui-savebar[data-state="error"] .ui-savebar__text { color: var(--danger-text); font-weight: var(--fw-medium); }
+
+@container ui-settings-page (max-width: 719.98px) {
+  .ui-settings-page__side { position: static; flex: 1 1 100%; gap: var(--space-4); max-height: none; }
+  .ui-settings-more__names { flex-basis: 100%; }
+  .ui-settings-page__main { flex: 1 1 100%; max-width: none; }
+  /* The list first, then the section it opens. On paper both, or the page prints no setting. */
+  @media not print {
+    .ui-settings-page[data-ui-ready][data-open]:not([data-searching]) > .ui-settings-page__side,
+    .ui-settings-page[data-ui-ready]:not([data-open], [data-searching]) > .ui-settings-page__main { display: none; }
+  }
+  .ui-settings-page[data-searching] .ui-settings-page__side > .ui-nav { display: none; }
+  .ui-settings-page__side > .ui-nav { gap: 0; margin: 0; padding: 0; overflow: visible; border: 1px solid var(--border); border-radius: var(--radius-container); background: var(--surface-2); }
+  .ui-settings-page__side .ui-nav__item { min-height: 56px; padding: var(--space-2) var(--space-4); border-radius: 0; color: var(--text-primary); }
+  .ui-settings-page__side .ui-nav__item:first-child { border-start-start-radius: var(--radius-container); border-start-end-radius: var(--radius-container); }
+  .ui-settings-page__side .ui-nav__item:last-child { border-end-start-radius: var(--radius-container); border-end-end-radius: var(--radius-container); }
+  .ui-settings-page__side .ui-nav__item + .ui-nav__item { border-top: 1px solid var(--divider); }
+  .ui-settings-page__side .ui-nav__item[aria-current]:not([aria-current="false"]) { background-color: transparent; font-weight: inherit; }
+  .ui-settings-page__side .ui-nav__item[aria-current]:not([aria-current="false"])::before { content: none; }
+  .ui-settings-page__side .ui-nav__item::after {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-inline-end: 2px solid var(--text-tertiary);
+    border-top: 2px solid var(--text-tertiary);
+    transform: rotate(45deg);
+  }
+  .ui-settings-page__side .ui-nav__item:dir(rtl)::after { transform: rotate(-45deg); }
+  .ui-settings-page__hint { display: block; color: var(--text-secondary); font-size: var(--fs-xs); font-weight: var(--fw-regular); line-height: var(--lh-snug); }
+  [data-ui-ready]:not([data-searching]) .ui-settings-pane__head { grid-template-columns: auto minmax(0, 1fr); }
+  [data-ui-ready]:not([data-searching]) .ui-settings-pane__back { display: inline-flex; margin-inline-start: calc(-1 * var(--space-2)); }
+  [data-ui-ready]:not([data-searching]) .ui-settings-pane__desc { grid-column: 1 / -1; }
+  .ui-savebar > .ui-btn { flex: 1 1 auto; }
+  /* Controls take the whole line, so nothing is squeezed; a switch still sits at the end. */
+  .ui-setting__control:not(:has(> :is(.ui-switch, .ui-check > .ui-switch))) { flex: 1 1 100%; }
 }
 
 /* ---- Copy to clipboard ---------------------------------------------------------------------
@@ -2624,7 +2840,7 @@ html[data-motion="reduce"] .ui-typing > span { animation: none; }
    filled by ui-theme.js, so an empty one is hidden too. */
 
 :where(html:not([data-ui-js])) :is(.ui-copy__button, .ui-codeblock__button, .ui-setting__reset, .ui-search__clear,
-  .ui-dialog__close[type="button"]):empty:not([aria-label], [aria-labelledby], [title], [commandfor], [onclick]),
+  .ui-settings-pane__back, .ui-dialog__close[type="button"]):empty:not([aria-label], [aria-labelledby], [title], [commandfor], [onclick]),
 :where(html:not([data-ui-js])) .ui-dialog .ui-dialog__handle:not([aria-label], [aria-labelledby]),
 select[data-ui-theme-picker]:empty { display: none; }
 
@@ -2658,7 +2874,7 @@ select[data-ui-theme-picker]:empty { display: none; }
   .ui-app { display: block; min-height: 0; }
   .ui-app__header { position: static; }
   .ui-app__nav, .ui-toasts, .ui-menu, .ui-drawer, [data-ui-tooltip]::after,
-  .ui-setting__reset, .ui-copy__button, .ui-progress-row__cancel,
+  .ui-setting__reset, .ui-savebar, .ui-copy__button, .ui-progress-row__cancel,
   .ui-tabbar, .ui-composer, .ui-jump, .ui-banner .ui-btn { display: none !important; }
   .ui-card, .ui-table-wrap, .ui-callout, .ui-codeblock, .ui-bubble { break-inside: avoid; box-shadow: none; }
   .ui-table-wrap--scroll, .ui-thread { max-height: none; overflow: visible; }

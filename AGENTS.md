@@ -15,7 +15,7 @@ and the versioning policy are in `docs/THEME_SYSTEM.md`.
 **What you get.** Thirteen colour themes (including a neutral default, Slate, and a high-contrast pair) and a picker; 314 design tokens (colours, type,
 spacing, radii, shadows, motion); an element base layer (body text, links, focus ring,
 scrollbars); text tiers and a markdown style; component classes (buttons, form fields,
-switches, cards, badges, callouts, tabs, tables, dialogs, menus, toasts, an app shell);
+switches, cards, badges, callouts, tabs, tables, dialogs, menus, toasts, an app shell, a settings page with search and a save bar);
 themed `confirm()`/`alert()`/`prompt()`; 107 outline icons that follow the theme, with a map
 from the emoji and Material Icons names apps use for them; adapters for NiceGUI/Quasar and Tailwind.
 **What you do not get:** fonts (stacks fall back to system fonts; see

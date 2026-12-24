@@ -32,6 +32,7 @@ A CSS theme system for web apps: thirteen themes, a theme picker, design tokens,
 - Every theme as W3C design tokens for design tools: [`tokens/`](tokens/)
 - TypeScript declarations for `window.UITheme` and `window.UIComponents`
 - Guides for Flask, FastAPI, Django, Vite, React, Vue, Svelte, NiceGUI, Tailwind and Electron: [integrations](docs/INTEGRATIONS.md)
+- A ready-made settings page with search, named "Advanced" drop-downs and one save bar, made for desktop and phone: [settings page](docs/COMPONENTS.md#settings-page), [picture](docs/images/settings-page.png)
 - A specimen page showing every component in every theme: [`specimen/index.html`](specimen/index.html)
 - A read-only Docker preview of the specimen: [Docker](docs/deploy/docker.md)
 

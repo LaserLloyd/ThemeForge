@@ -717,6 +717,222 @@
     check('setting: the controller has update and destroy', [typeof ctl.update, typeof ctl.destroy], ['function', 'function']);
   }
 
+  // 43f2. Settings page, row state, save bar.
+  {
+    const srow = (id, extra = '', control = `<input type="checkbox" role="switch" class="ui-switch" id="${id}-c">`) =>
+      `<div class="ui-setting" id="${id}" ${extra}><div class="ui-setting__text"><div class="ui-setting__label"><label for="${id}-c">${id} row</label></div></div>` +
+      `<div class="ui-setting__control">${control}</div></div>`;
+    const pane = (id, title, body) => `<section class="ui-settings-pane" id="${id}"><header class="ui-settings-pane__head">` +
+      `<button class="ui-btn ui-settings-pane__back" type="button">&lt;</button><h2 class="ui-settings-pane__title">${title}</h2></header>${body}</section>`;
+    const page = (width) => `<div style="width:${width}px"><div class="ui-settings-page" id="sp" data-hash="off"><div class="ui-settings-page__side">` +
+      '<div class="ui-search"><input class="ui-input" type="search" id="q" aria-label="Search"></div>' +
+      '<nav class="ui-nav"><a class="ui-nav__item" id="l1" href="#one">One</a><a class="ui-nav__item" id="l2" href="#two" aria-current="page">Two</a></nav></div>' +
+      '<div class="ui-settings-page__main">' +
+      pane('one', 'Basics', `<div class="ui-settings-group"><h3 class="ui-settings-group__title">Sound</h3><div class="ui-settings">${srow('chime', 'data-keywords="ringtone"')}${srow('café')}</div></div>`) +
+      pane('two', 'Network', `<div class="ui-settings-group"><div class="ui-settings">${srow('proxy')}</div></div>` +
+        `<details class="ui-settings-more" id="more"><summary>Advanced</summary><div class="ui-settings">${srow('port')}</div></details>`) +
+      '</div></div></div>';
+    const f = await comp(page(780));
+    const w = f.contentWindow, d = f.contentDocument, U = w.UIComponents, g = (id) => d.getElementById(id);
+    const shown = (n) => n.getClientRects().length > 0;
+    const type = (text) => { g('q').value = text; g('q').dispatchEvent(new w.Event('input', { bubbles: true })); };
+    check('settings page: opens the section the list marks, alone', [shown(g('two')), shown(g('one'))], [true, false]);
+    g('l1').click();
+    check('settings page: a press in the list switches section, mark and focus',
+          [shown(g('one')), shown(g('two')), g('l1').getAttribute('aria-current'), g('l2').hasAttribute('aria-current'), d.activeElement.textContent], [true, false, 'page', false, 'Basics']);
+    type('port');
+    check('settings page: search finds a row in another section and opens its drop-down', [shown(g('port')), shown(g('proxy')), shown(g('one')), g('more').open], [true, false, false, true]);
+    type('ringtone');
+    check('settings page: search reads data-keywords', [shown(g('chime')), shown(g('café'))], [true, false]);
+    type('CAFE');
+    check('settings page: search ignores case and accents', [shown(g('café')), shown(g('chime'))], [true, false]);
+    type('sound');
+    check('settings page: a group name finds its rows', [shown(g('café')), shown(g('chime')), shown(g('two'))], [true, true, false]);
+    type('zebra');
+    check('settings page: nothing found is said', d.querySelector('.ui-settings-page__none').textContent, 'No setting matches “zebra”.');
+    g('q').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    check('settings page: Esc ends the search and closes what it opened', [g('q').value, shown(g('one')), shown(g('two')), g('more').open], ['', true, false, false]);
+    const ctl = U.settingsPage(g('sp'), { hash: false });
+    check('settings page: show(id of a row) opens its section and drop-down', [ctl.show('port'), ctl.current(), g('more').open, shown(g('port'))], [true, 'two', true, true]);
+    check('settings page: show() of an unknown id changes nothing', [ctl.show('nope'), ctl.current()], [false, 'two']);
+    ctl.destroy();
+    check('settings page: destroyed, or without the script, every section shows', [shown(g('one')), shown(g('two'))], [true, true]);
+
+    const n = await comp(page(390)), nd = n.contentDocument, ng = (id) => nd.getElementById(id);
+    check('settings page, narrow: the list first', [shown(ng('l1')), shown(ng('one')), shown(ng('two'))], [true, false, false]);
+    ng('l1').click();
+    const backBtn = ng('one').querySelector('.ui-settings-pane__back');
+    check('settings page, narrow: then the section, with a named Back button', [shown(ng('l1')), shown(ng('one')), shown(backBtn), backBtn.getAttribute('aria-label')], [false, true, true, 'Back']);
+    backBtn.click();
+    check('settings page, narrow: Back returns to the list and the item', [shown(ng('l1')), shown(ng('one')), nd.activeElement.id], [true, false, 'l1']);
+
+    // Row state.
+    const r = g('chime'), c = g('chime-c');
+    const note = U.settingState(r, 'saving');
+    check('settingState: saving', [note.textContent, note.getAttribute('data-state')], ['Saving…', 'saving']);
+    U.settingState(r, 'error', 'Not saved: offline.');
+    check('settingState: an error marks and describes the control', [note.textContent, c.getAttribute('aria-invalid'), (c.getAttribute('aria-describedby') || '').split(' ').includes(note.id)], ['Not saved: offline.', 'true', true]);
+    U.settingState(r, 'saved');
+    check('settingState: saved clears the error', [note.textContent, c.hasAttribute('aria-invalid'), c.hasAttribute('aria-describedby')], ['Saved', false, false]);
+    U.settingState(r, null);
+    check('settingState: null clears it', [note.textContent, note.hasAttribute('data-state')], ['', false]);
+
+    // Save bar.
+    const b = await comp('<form id="fm"><input class="ui-input" id="host" value="a"><input type="checkbox" id="tls">' +
+      '<label><input type="radio" name="m" id="m1" checked>1</label><label><input type="radio" name="m" id="m2">2</label>' +
+      '<div class="ui-savebar" id="bar" hidden><span class="ui-savebar__text"></span><button type="button" data-ui-discard></button><button type="button" data-ui-save></button></div></form>');
+    const bw = b.contentWindow, bd = b.contentDocument, bg = (id) => bd.getElementById(id);
+    let answer = () => Promise.resolve();
+    const seen = [];
+    const bar = bw.UIComponents.saveBar(bg('bar'), { watch: bg('fm'), guard: false, onSave: (list) => { seen.push(list.map((x) => x.id)); return answer(); } });
+    const words = () => bd.querySelector('.ui-savebar__text').textContent;
+    const put = (value) => { bg('host').value = value; bg('host').dispatchEvent(new bw.Event('input', { bubbles: true })); };
+    check('save bar: hidden and named while nothing changed', [bg('bar').hidden, bd.querySelector('[data-ui-save]').textContent, bd.querySelector('[data-ui-discard]').textContent], [true, 'Save changes', 'Discard changes']);
+    put('b'); bg('m2').click();
+    check('save bar: counts changes, a radio group once', [bg('bar').hidden, words()], [false, 'Unsaved changes: 2']);
+    put('a');
+    check('save bar: typing the old value back is not a change', words(), 'Unsaved changes: 1');
+    put('b');
+    bar.discard();
+    check('save bar: discard restores every field', [bg('host').value, bg('m1').checked, bg('bar').hidden, bar.dirty()], ['a', true, true, false]);
+    put('c');
+    answer = () => Promise.reject(new Error('Not saved: offline.'));
+    check('save bar: a failed save keeps the change and says why', [await bar.save(), words(), bg('bar').getAttribute('data-state'), bg('host').value, bar.dirty()], [false, 'Not saved: offline.', 'error', 'c', true]);
+    answer = () => false;
+    check('save bar: false means the app showed the problem', [await bar.save(), bar.dirty()], [false, true]);
+    answer = () => { bg('host').value = 'later'; return Promise.resolve(); };
+    check('save bar: what was typed while saving still counts', [await bar.save(), bar.dirty()], [true, true]);
+    answer = () => Promise.resolve();
+    check('save bar: saved, the bar goes and the fields are the ones that changed', [await bar.save(), bg('bar').hidden, seen.at(-1)], [true, true, ['host']]);
+    // Enter in a field, a second bar on the same element, and words that follow the language.
+    put('e1');
+    seen.length = 0;
+    const go = new bw.Event('submit', { bubbles: true, cancelable: true });
+    bg('fm').dispatchEvent(go);
+    await tick(60);
+    check('save bar: Enter saves instead of loading the page again', [go.defaultPrevented, seen], [true, [['host']]]);
+    bg('host').insertAdjacentHTML('afterend', '<input class="ui-input" id="key">');
+    put('e1b');
+    seen.length = 0;
+    const enter = (id, more) => bg(id).dispatchEvent(new bw.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...more }));
+    enter('host', { isComposing: true });
+    await tick(60);
+    check('save bar: Enter that commits typed Japanese does not save', seen, []);
+    enter('host');
+    await tick(60);
+    check('save bar: Enter saves a form with two fields and no submit button', [seen, bar.dirty()], [[['host']], false]);
+    bg('key').remove();
+    answer = () => Promise.reject(new bw.TypeError('Failed to fetch'));
+    put('e2');
+    check('save bar: no answer at all is said in plain words', [await bar.save(), words()], [false, 'Not saved. Try again.']);
+    answer = () => Promise.reject(new bw.DOMException('signal timed out', 'TimeoutError'));
+    check('save bar: nor is a request that ran out of time', [await bar.save(), words()], [false, 'Not saved. Try again.']);
+    bw.UIComponents.setStrings({ save: 'Guardar', discard: 'Descartar', notSaved: 'Nada', unsaved: 'Sin guardar: {count}' });
+    bw.UIComponents.init();
+    check('save bar: its words follow the language', [bd.querySelector('[data-ui-save]').textContent, bd.querySelector('[data-ui-discard]').textContent, words()], ['Guardar', 'Descartar', 'Nada']);
+    put('e3');
+    check('save bar: the count too', words(), 'Sin guardar: 1');
+    const twice = bw.UIComponents.saveBar(bg('bar'), { watch: bg('fm'), guard: false, onSave: (list) => { seen.push(list.map((x) => x.id)); } });
+    seen.length = 0;
+    put('e4');
+    bd.querySelector('[data-ui-save]').click();
+    await tick(60);
+    check('save bar: a second one replaces the first', seen, [['host']]);
+    const fired = [];
+    bg('fm').addEventListener('change', (e) => fired.push(e.target.id));
+    bg('m2').click();
+    fired.length = 0;
+    twice.discard();
+    check('save bar: discard tells the radio that is on again', [fired, bd.activeElement.id], [['m1'], 'm1']);
+    bg('bar').insertAdjacentHTML('beforebegin', '<select id="late"><option>x</option><option>y</option></select><select id="many" multiple><option selected>x</option><option>y</option></select>' +
+      '<details id="fold"><summary>More</summary><input id="deep" value="1"></details>');
+    bg('late').value = 'y';
+    check('save bar: a menu that came later counts', twice.update(), 1);
+    bg('many').options[1].selected = true;
+    check('save bar: so does a second choice in a list', twice.update(), 2);
+    twice.discard();
+    check('save bar: discard puts both back', [bg('late').value, [...bg('many').selectedOptions].map((x) => x.value)], ['x', ['x']]);
+    bg('deep').value = '2'; twice.update();
+    bd.querySelector('[data-ui-save]').focus();
+    await twice.save();
+    check('save bar: focus goes to what is in sight', bd.activeElement.tagName, 'SUMMARY');
+    twice.destroy();
+
+    // The settings page and the save bar together, and what a search may hide.
+    const m = await comp(`<div style="width:780px"><div class="ui-settings-page" id="sp" data-hash="off"><div class="ui-settings-page__side">` +
+      '<div class="ui-search"><input class="ui-input" type="search" id="q" aria-label="Search"></div>' +
+      '<nav class="ui-nav"><a class="ui-nav__item" id="l1" href="#one" aria-current="page">One</a><a class="ui-nav__item" id="l2" href="#two">Two</a></nav></div><div class="ui-settings-page__main">' +
+      pane('one', 'Basics', `<form id="f1"><div class="ui-settings">${srow('host', '', '<input class="ui-input" id="host-c" value="a">')}</div><div class="ui-savebar" id="sb" hidden><button type="button" data-ui-discard></button><button type="button" data-ui-save></button></div></form>`) +
+      pane('two', 'Network', `<div class="ui-settings">${srow('proxy', 'data-default="false"', '<input type="checkbox" role="switch" class="ui-switch" id="proxy-c" checked><button class="ui-setting__reset" type="button"></button>')}</div>` +
+        `<details id="fold"><summary>Advanced <span class="ui-settings-more__names">Gateway</span></summary><div class="ui-settings">${srow('port')}</div></details>` +
+        `<div data-ui-search-item id="wrap"><p>Accounts</p><div class="ui-settings">${srow('mail')}</div></div>`) + '</div></div></div>');
+    const mw = m.contentWindow, md = m.contentDocument, mg = (id) => md.getElementById(id);
+    const find = (text) => { mg('q').value = text; mg('q').dispatchEvent(new mw.Event('input', { bubbles: true })); };
+    mw.UIComponents.saveBar(mg('sb'), { watch: mg('f1'), guard: false });
+    mg('host-c').value = 'b'; mg('host-c').dispatchEvent(new mw.Event('input', { bubbles: true }));
+    const dot = () => md.querySelector('.ui-settings-page__unsaved');
+    check('settings page: the list marks the section with unsaved changes', [dot() && dot().parentNode.id, dot() && dot().getAttribute('aria-label')], ['l1', 'Unsaved changes: 1']);
+    find('port');
+    check('settings page: search never hides unsaved changes', [shown(mg('sb')), shown(mg('host')), shown(mg('port'))], [true, false, true]);
+    find('reset');
+    check('settings page: search does not read the reset buttons', shown(mg('proxy')), false);
+    find('gateway');
+    check('settings page: a drop-down is found by its own line', [shown(mg('port')), shown(mg('proxy'))], [true, false]);
+    find('accounts');
+    check('settings page: a marked block is shown whole', shown(mg('mail')), true);
+    find('mail');
+    check('settings page: a row in a marked block is found', [shown(mg('mail')), shown(mg('port'))], [true, false]);
+    find('advanced port');
+    check('settings page: a word from the row and one from its drop-down', [shown(mg('port')), shown(mg('proxy'))], [true, false]);
+    mg('port').parentNode.setAttribute('data-level-filter', 'basic');
+    mg('port').setAttribute('data-level', 'advanced');
+    find('port');
+    check('settings page: search finds what the Basic filter hides', shown(mg('port')), true);
+    find('');
+    mg('fold').open = true;
+    check('settings page: and only a search does', shown(mg('port')), false);
+    mg('fold').open = false;
+    // Two bars in one section, and a bar in a box that a search put away.
+    mg('f1').insertAdjacentHTML('afterend', `<form id="f2"><div class="ui-settings">${srow('user', '', '<input class="ui-input" id="user-c" value="a">')}</div><footer><div class="ui-savebar" id="sb2" hidden><button type="button" data-ui-discard></button><button type="button" data-ui-save></button></div></footer></form>`);
+    mw.UIComponents.saveBar(mg('sb2'), { watch: mg('f2'), guard: false });
+    find('user');
+    mg('user-c').value = 'b'; mg('user-c').dispatchEvent(new mw.Event('input', { bubbles: true }));
+    check('settings page: a bar in a box of its own comes up during a search', shown(mg('sb2')), true);
+    check('settings page: the mark counts both bars', dot().getAttribute('aria-label'), 'Unsaved changes: 2');
+    find('mail');
+    mg('sb2').querySelector('[data-ui-save]').focus();
+    mg('sb2').querySelector('[data-ui-save]').click();
+    await tick(60);
+    check('settings page: focus after saving a row the search hides', md.activeElement.id, 'q');
+    find('');
+    check('settings page: one bar done, the other still marks the list', dot() && dot().getAttribute('aria-label'), 'Unsaved changes: 1');
+    mg('sb').querySelector('[data-ui-discard]').click();
+    check('settings page: no mark once nothing is unsaved', dot(), null);
+    mg('sp').parentNode.style.width = '390px';
+    await tick(60);
+    check('settings page: someone at work in a section stays there when it gets narrow', [shown(mg('host')), shown(mg('l1'))], [true, false]);
+
+    // The bar comes up under the field in use: the field moves out from behind it.
+    const v = await comp(`<div style="height:190px;overflow-y:auto" id="box"><form id="vf"><div class="ui-settings">${srow('r1', '', '<input class="ui-input" id="r1-c" value="a">')}${srow('r2', '', '<input class="ui-input" id="r2-c" value="a">')}</div>` +
+      '<div class="ui-savebar" id="vb" hidden><button class="ui-btn" type="button" data-ui-discard></button><button class="ui-btn" type="button" data-ui-save></button></div></form><div style="height:500px"></div></div>');
+    const vw = v.contentWindow, vg = (id) => v.contentDocument.getElementById(id);
+    vw.UIComponents.saveBar(vg('vb'), { watch: vg('vf'), guard: false });
+    vg('r2-c').focus();
+    vg('r2-c').value = 'b'; vg('r2-c').dispatchEvent(new vw.Event('input', { bubbles: true }));
+    await tick(60);
+    check('save bar: it never covers the field in use', vg('r2-c').getBoundingClientRect().bottom <= vg('vb').getBoundingClientRect().top, true);
+    check('save bar: its parent knows the room it takes', parseFloat(vg('vf').style.getPropertyValue('--ui-savebar-room')) >= vg('vb').offsetHeight, true);
+    vg('vb').querySelector('[data-ui-discard]').click();
+    check('save bar: and gets it back', vg('vf').hasAttribute('data-ui-savebar'), false);
+
+    // A :has() with nothing in front of it is checked on every change anywhere in a page:
+    // with 3000 chat bubbles that was 240 ms for each new one.
+    const slow = [];
+    (function walk(rules) { for (const x of rules) { if (x.selectorText && /(^|[\s,>+~]):has\(/.test(x.selectorText)) slow.push(x.selectorText); if (x.cssRules) walk(x.cssRules); } })(
+      [...v.contentDocument.styleSheets].flatMap((x) => [...x.cssRules]).flatMap((x) => x.styleSheet ? [...x.styleSheet.cssRules] : [x]));
+    check('no :has() without a class or tag in front', slow, []);
+  }
+
   // 43g. Progress row, empty state action slot, new classes exist.
   {
     const f = await comp(

@@ -23,5 +23,14 @@
   "theme": "Design",
   "matchSystem": "Wie im System",
   "themesCore": "Standard",
-  "themesOptIn": "Weitere"
+  "themesOptIn": "Weitere",
+  "back": "Zurück",
+  "save": "Änderungen speichern",
+  "discard": "Änderungen verwerfen",
+  "saving": "Wird gespeichert…",
+  "saved": "Gespeichert",
+  "notSaved": "Nicht gespeichert. Bitte erneut versuchen.",
+  "unsaved": "Nicht gespeicherte Änderungen: {count}",
+  "settingsFound": "Gefundene Einstellungen: {count}",
+  "settingsNone": "Keine Einstellung passt zu „{query}“."
 }

@@ -4,6 +4,22 @@ Versions follow [Semantic Versioning](https://semver.org/). A release is a git t
 `ui-theme/VERSION` and `UITheme.version` carry the same number. Token names are the public
 API: removing or renaming one is a major version.
 
+## Unreleased
+
+A minor change: everything is added, nothing is renamed, removed or recoloured.
+
+- **Settings page** (`.ui-settings-page`): a ready-made settings screen with sections in a side
+  list, a search over every setting, named "Advanced" drop-downs, and a list-then-section layout on
+  a phone or in a narrow dialog. `UIComponents.init()` runs it; see
+  [docs/COMPONENTS.md](docs/COMPONENTS.md#settings-page) and `specimen/settings.html`.
+- **Saved, saving, not saved**: `UIComponents.settingState(row, state)` says beside a control what
+  happened to it, and `UIComponents.saveBar(bar, options)` runs one save bar for fields that save
+  together: it counts the changes, waits for the app, keeps them when saving fails, and asks before
+  the page is left.
+- The specimen has a "Parts" list, so a component is one press away instead of a long scroll, and a
+  sample settings page. On a phone its theme tabs are one row.
+- Nine new words in all eight languages. The translations are machine drafts.
+
 ## 2.1.0
 
 A minor release: everything is added, nothing is renamed or removed, so a 2.0 app keeps working.
