@@ -58,7 +58,7 @@ mostly by the knob's position. The reverse rule holds too: the primary button is
 than an "on" control on the same screen. Since 2.1 Midnight Gold, Glacier and Forest fill it
 with their signature colour and a dark label, so it is as strong as a pressed toggle, and
 Paper's primary is blue-black ink, so it no longer shares Delete's red (a test holds every
-theme to both). The switch also carries a mark (a ring when off, a bar
+theme to both). The switch also carries a mark in its knob (a cross when off, a tick
 when on) and an optional On/Off label, so its state reads in grayscale and for colour-blind
 users.
 

@@ -6,8 +6,11 @@ API: removing or renaming one is a major version.
 
 ## Unreleased
 
-A minor change: everything is added, nothing is renamed, removed or recoloured.
+A minor change: nothing is renamed or removed. The one thing that looks different is the switch.
 
+- **Switches say on or off at a glance**: the knob holds a tick when on and a cross when off, in
+  place of the small bar and ring, whose ring read like an "O" for "on". It works in black and white,
+  and the NiceGUI/Quasar toggle matches. No markup changes.
 - **Settings page** (`.ui-settings-page`): a ready-made settings screen with sections in a side
   list, a search over every setting, named "Advanced" drop-downs, and a list-then-section layout on
   a phone or in a narrow dialog. `UIComponents.init()` runs it; see

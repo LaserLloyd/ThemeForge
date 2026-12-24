@@ -363,8 +363,8 @@ since the page behind it is inert). `.ui-codeblock__button` works the same way (
 ```
 
 The tick and dot are drawn from tokens, never the browser's white. A switch shows its state
-four ways: fill (hollow when off, `--selected` when on), knob size and colour, knob position,
-and a mark (a ring when off, a bar when on). `.ui-switch-state` prints "On" or "Off"; set
+without needing colour: a mark in the knob (a cross when off, a tick when on), the track (hollow
+when off, filled with `--selected` when on) and the knob's side. `.ui-switch-state` prints "On" or "Off"; set
 `data-on` / `data-off` on it for other words (it is `aria-hidden`: the switch announces its
 own state). An indeterminate checkbox (`el.indeterminate = true`) shows a dash. Under
 Windows high contrast the native controls come back.
