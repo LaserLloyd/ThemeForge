@@ -520,6 +520,12 @@ class ContrastTests(unittest.TestCase):
         self.assertEqual(mixed[3], 1.0)
         self.assertIsNone(contrast.parse_color("color-mix(in oklch, #fff, #000)"))
 
+    def test_outlined_quasar_buttons_use_the_text_shades(self):
+        css = (ROOT / "adapters" / "quasar.css").read_text(encoding="utf-8")
+        rule = re.search(r"\.q-btn--outline,\n\.q-btn--flat \{(.*?)\}", css, re.S).group(1)
+        for quasar, ours in (("positive", "success"), ("negative", "danger"), ("info", "info"), ("warning", "warning")):
+            self.assertRegex(rule, rf"--q-{quasar}:\s+var\(--{ours}-text\) !important")
+
     def test_state_step_ignores_profile_floors(self):
         checks = contrast.apply_profile(contrast.build_checks({}), "night")
         step = [c for c in checks if c["label"].startswith("text-secondary vs text-disabled")]

@@ -18,7 +18,7 @@ pip install themeforge
 Or straight from a release tag, which is what the repository documents and pins:
 
 ```
-pip install "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.1.0"
+pip install "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.2.0"
 ```
 
 ## Use
@@ -41,6 +41,7 @@ import forgeui
 forgeui.static_dir()                                   # the bundle folder inside the package
 forgeui.head_html(themes=["slate", "paper"], default="slate", storage_key="myapp.theme")
 forgeui.head_html_from_manifest("forgeui.json", prefix="/static/ui-theme")   # the <head> tags
+forgeui.head_html_from_manifest("static/ui-theme/app.json", prefix="/static/ui-theme")   # the same, inside an installed app
 forgeui.mount(app, "/static/ui-theme", folder="static/ui-theme")             # FastAPI or NiceGUI
 forgeui.quasar_icon("trash")                           # an icon for NiceGUI's icon=
 ```

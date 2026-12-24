@@ -1,7 +1,7 @@
-/* GENERATED adapter quasar.css: ThemeForge 2.1.0, drop-in bundle (ui-theme/).
+/* GENERATED adapter quasar.css: ThemeForge 2.2.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 443d90e2b62530ed */
+   body sha256: dccf2855ffae8518 */
 
 /* ============================================================================
    adapter: quasar.css — contract tokens onto Quasar (NiceGUI 3.x)
@@ -255,6 +255,16 @@ a:focus-visible {
 
 .q-btn.disabled {
   color: var(--text-disabled);
+}
+
+/* The brand variables above are fill shades. An outlined or flat button writes its label in one
+   on the page, where the light themes need the text shade (it was 1.5:1 on Paper). */
+.q-btn--outline,
+.q-btn--flat {
+  --q-positive: var(--success-text) !important;
+  --q-negative: var(--danger-text) !important;
+  --q-info:     var(--info-text) !important;
+  --q-warning:  var(--warning-text) !important;
 }
 
 /* ---- badges ------------------------------------------------------------

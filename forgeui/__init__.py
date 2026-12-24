@@ -136,12 +136,37 @@ def _adapter_files(folder: Path, name: str, suffix: str) -> "list[str]":
                   if p.suffix == suffix)
 
 
+def _with_needs(folder: Path, parts: Iterable[str]) -> "list[str]":
+    """The chosen parts and the ones they need, each after what it needs; ``core`` is not a file."""
+    wanted = [p for p in parts if p != "core"]
+    if not wanted:
+        return []
+    known = json.loads((folder / "files.json").read_text(encoding="utf-8")).get("parts") or {}
+    out: "list[str]" = []
+
+    def add(name: str) -> None:
+        if name not in known:
+            raise ValueError(f"unknown part {name!r}; the bundle has {sorted(known)}")
+        for need in known[name].get("needs") or []:
+            add(need)
+        if name not in out and name != "core":
+            out.append(name)
+    for name in wanted:
+        add(name)
+    return out
+
+
+def _part_files(folder: Path, parts: Iterable[str], suffix: str) -> "list[str]":
+    return [rel for rel in (f"parts/ui-{name}{suffix}" for name in parts) if (folder / rel).is_file()]
+
+
 def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = None,
               storage_key: str = "forgeui.theme", prefix: str = "/theme", version_query: bool = True,
               *, default_dark: Optional[str] = None, default_light: Optional[str] = None,
               adapters: Iterable[str] = (), components: bool = False, extra_css: Iterable[str] = (),
               extra_js: Iterable[str] = (), app_css: Iterable[str] = (), nonce: Optional[str] = None,
-              folder: Optional[Path] = None, layered: bool = False, base: bool = True) -> str:
+              folder: Optional[Path] = None, layered: bool = False, base: bool = True,
+              parts: Iterable[str] = ()) -> str:
     """The ``<head>`` tags that wire the bundle into a page, in the required order.
 
     ``themes``       slugs the picker offers, in order (default: the core set).
@@ -164,6 +189,8 @@ def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = N
                      links), for an app that has its own; with ``layered`` it loads
                      ``ui-layered-nobase.css``.
 
+    ``parts``        the separate parts the page uses, e.g. ``["windows", "viewer"]``; the parts
+                     they need come with them, and so do ``components``.
     ``app_css``      URLs of the app's own stylesheets, emitted after the base and component
                      layers and before ``ui-theme.css`` (the tokens load last, so no old
                      variable of the app can shadow one).
@@ -206,6 +233,8 @@ def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = N
     def link(rel: str, owned: bool = True) -> str:
         return f'<link rel="stylesheet" href="{url(rel, owned)}"{n}>'
 
+    part_names = _with_needs(folder, parts)
+    components = components or bool(part_names)
     adapter_names = list(adapters)
     for name in adapter_names:
         if not _adapter_files(folder, name, ".css") and not _adapter_files(folder, name, ".js"):
@@ -216,6 +245,7 @@ def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = N
     app_links = [f'<link rel="stylesheet" href="{html.escape(href, quote=True)}"{n}>' for href in app_css]
     if layered:
         tags.append(link("ui-layered.css" if base else "ui-layered-nobase.css"))
+        tags += [link(rel) for rel in _part_files(folder, part_names, ".css")]
         tags += app_links
     else:
         if base:
@@ -223,10 +253,12 @@ def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = N
         if components:
             tags.append(link("ui-components.css"))
         tags += app_links
+        tags += [link(rel) for rel in _part_files(folder, part_names, ".css")]
         tags.append(link("ui-theme.css"))
     tags += [link(rel) for name in adapter_names for rel in _adapter_files(folder, name, ".css")]
     if components:
         tags.append(script("ui-components.js", " defer"))
+    tags += [script(rel, " defer") for rel in _part_files(folder, part_names, ".js")]
     tags += [script(rel, owned=False) for rel in extra_js]
     tags += [link(rel, owned=False) for rel in extra_css]
     return "\n".join(tags) + "\n"
@@ -235,9 +267,13 @@ def head_html(themes: Optional[Sequence[str]] = None, default: Optional[str] = N
 def head_html_from_manifest(manifest: "str | Path" = "forgeui.json", **overrides: Any) -> str:
     """:func:`head_html` for the settings in a consumer's ``forgeui.json``
     (``settings.themes/default/storage_key``, ``adapters``, ``extra_files`` overlays).
+    ``manifest`` may also be the ``app.json`` that ``refresh`` writes into the copy, which an
+    installed package has when its repository root is not there.
     Keyword overrides win, e.g. ``prefix="/static/ui-theme"``."""
     path = Path(manifest)
     data = json.loads(path.read_text(encoding="utf-8"))
+    if path.name == "app.json":
+        data["dest"] = "."
     served = path.resolve().parent / str(data.get("dest") or "")
     settings = dict(data.get("settings") or {})
     kwargs: "dict[str, Any]" = {
@@ -245,6 +281,7 @@ def head_html_from_manifest(manifest: "str | Path" = "forgeui.json", **overrides
         "storage_key": settings.get("storage_key") or "forgeui.theme",
         "default_dark": settings.get("default_dark"), "default_light": settings.get("default_light"),
         "adapters": [a for a in data.get("adapters") or [] if a != "none"],
+        "parts": data.get("parts") or (),
         "extra_css": [t for t in (data.get("extra_files") or {}) if t.endswith(".css")],
         "extra_js": [t for t in (data.get("extra_files") or {}) if t.endswith(".js")],
     }

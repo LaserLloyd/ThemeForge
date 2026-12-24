@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows and pictures: ThemeForge specimen</title>
+<!-- The separate parts in ui-theme/parts/: windows and the picture viewer. Demo content; nothing
+     leaves this page. ?theme=<slug> picks a theme. -->
+<script>
+  try {
+    var shot = new URLSearchParams(location.search).get('theme');
+    if (shot) localStorage.setItem('ui-theme-specimen', shot);
+  } catch (e) { /* storage blocked: the default paints */ }
+</script>
+<script src="../ui-theme/ui-theme.js"
+        data-themes="purple,midnight-gold,glacier,forest,paper,daylight,slate,high-contrast,high-contrast-light,electric-yellow,laserlloyd,laserlloyd-light,night-red"
+        data-default="auto"
+        data-default-dark="midnight-gold"
+        data-default-light="daylight"
+        data-families="true"
+        data-storage-key="ui-theme-specimen"></script>
+<link rel="stylesheet" href="../ui-theme/ui-theme-base.css">
+<link rel="stylesheet" href="../ui-theme/ui-components.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-windows.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-viewer.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="../ui-theme/ui-theme.css">
+<script src="../ui-theme/ui-components.js" defer></script>
+<script src="../ui-theme/parts/ui-layers.js" defer></script>
+<script src="../ui-theme/parts/ui-windows.js" defer></script>
+<script src="../ui-theme/parts/ui-viewer.js" defer></script>
+</head>
+<body>
+<header class="set-bar">
+  <a class="ui-btn ui-btn--ghost ui-btn--sm" href="index.html"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#arrow-left"/></svg> All parts</a>
+  <span class="set-bar__note">Windows and pictures, with made-up content</span>
+</header>
+<main class="set-main ui-beside-windows ui-stack">
+  <h1 class="ui-title">Windows and pictures</h1>
+  <section class="ui-card ui-stack" aria-labelledby="p-windows">
+    <h2 class="ui-heading" id="p-windows">Windows</h2>
+    <p>Drag a window by its bar, pull an edge to resize it, or drop it on a side to dock it beside this
+      page. Minimise one and it waits as a pill. On a phone a window fills the screen.</p>
+    <div class="ui-row">
+      <button class="ui-btn ui-btn--primary" type="button" data-window="notes"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#file-text"/></svg> Open notes</button>
+      <button class="ui-btn" type="button" data-window="tasks"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#list"/></svg> Open tasks</button>
+      <button class="ui-btn" type="button" id="p-tell"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#bell"/></svg> Mark tasks as finished</button>
+      <button class="ui-btn ui-btn--ghost" type="button" id="p-away">Close all</button>
+    </div>
+  </section>
+  <section class="ui-card ui-stack" aria-labelledby="p-pictures">
+    <h2 class="ui-heading" id="p-pictures">Pictures</h2>
+    <p>Open one, then swipe or use the arrow keys. Wheel, double tap or pinch to zoom.</p>
+    <div class="ui-row">
+      <a href="../docs/images/specimen-glacier.png" data-ui-view="shots"><img class="ui-media" src="../docs/images/specimen-glacier.png" alt="The controls in Glacier" height="120"></a>
+      <a href="../docs/images/specimen-daylight.png" data-ui-view="shots"><img class="ui-media" src="../docs/images/specimen-daylight.png" alt="The controls in Daylight" height="120"></a>
+      <a href="../docs/images/settings-page.png" data-ui-view="shots"><img class="ui-media" src="../docs/images/settings-page.png" alt="A settings page" height="120"></a>
+      <a href="../docs/images/phone-glacier.png" data-ui-view="shots"><img class="ui-media" src="../docs/images/phone-glacier.png" alt="Chat on a phone in Glacier" height="120"></a>
+    </div>
+  </section>
+</main>
+<ui-window name="notes" heading="Notes" icon="file-text" width="560" height="420">
+  <div class="ui-stack" style="padding: var(--space-4)">
+    <label class="ui-field"><span class="ui-label">Your text stays when you minimise this</span>
+      <textarea class="ui-textarea" rows="8">Buy paint for the shed</textarea></label>
+  </div>
+</ui-window>
+<ui-window name="tasks" heading="Tasks" icon="list" width="460" height="380" badge="2">
+  <div class="ui-stack" style="padding: var(--space-4)">
+    <label class="ui-check"><input class="ui-checkbox" type="checkbox" checked> Order the timber</label>
+    <label class="ui-check"><input class="ui-checkbox" type="checkbox"> Measure the door</label>
+    <label class="ui-check"><input class="ui-checkbox" type="checkbox"> Ask about the roof</label>
+  </div>
+</ui-window>
+<ui-switcher></ui-switcher>
+<script>
+  document.addEventListener('click', function (e) {
+    var button = e.target.closest('button');
+    if (!button) return;
+    var windows = window.UIComponents && UIComponents.windows;
+    if (!windows) return;
+    if (button.dataset.window) windows.open(button.dataset.window);
+    if (button.id === 'p-tell') { windows.minimise('tasks'); windows.attention('tasks', true); }
+    if (button.id === 'p-away') windows.closeAll();
+  });
+</script>
+</body>
+</html>

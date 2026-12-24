@@ -8,16 +8,64 @@ Two tools do that safely, with the same guarantees (verified files, no overwriti
 ## With the Python package
 
 ```
-pip install --upgrade "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.1.0"   # the release your forgeui.json accepts (from the tag until it is on PyPI)
+pip install --upgrade "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.2.0"   # the release your forgeui.json accepts (from the tag until it is on PyPI)
 python -m forgeui vendor                      # write the new copy (VERSION last)
 python -m forgeui vendor --check              # CI: exit 1 when the copy drifted
-python -m forgeui vendor --source ThemeForge-2.1.0.zip   # offline: a release zip, wheel, archive or folder
+python -m forgeui vendor --source ThemeForge-2.2.0.zip   # offline: a release zip, wheel, archive or folder
 ```
 
 `--check` fails on a different version, a stale, edited or missing file, a `files.json` that is
 missing or does not match the source, a missing or changed overlay, or settings that name a theme the bundle does not have. A hand-edited bundle file is
 refused unless you pass `--force`: move the edit into an overlay (`extra_files`, e.g.
 `adapters/<app>-extra.css`) first. Overlays are never appended into bundle files.
+
+### Moving from 2.1 to 2.2
+
+2.2 adds and does not rename. Raise `"version"` in `forgeui.json` to `"2.2"` and update the copy.
+
+- **Switches look different:** the knob holds a tick when on and a cross when off. The markup is
+  the same; a screenshot test that shows a switch needs a new picture.
+- **Outlined and flat Quasar buttons** in the positive, negative, info and warning colours use the
+  text shade, so they are readable on light themes. Remove a rule of your own that did this.
+- **`parts/` is new:** windows, a picture viewer and touch gestures as separate files. Nothing loads
+  them until your page does. An app that names `files` in `forgeui.json` does not get them until it
+  names `parts` too; an app that names neither gets them all. Say `"parts": []` for none.
+- **An offline cache list** that names the bundle's files should add the parts the app loads.
+
+## Many repositories at once: `refresh`
+
+`forgeui vendor` updates one app from inside it. If you look after several, run this from a
+ThemeForge checkout instead:
+
+```
+python -m forgeui refresh ../app-one ../app-two --check          # what would change; writes nothing
+python -m forgeui refresh ../app-one ../app-two                  # from what this checkout has committed
+python -m forgeui refresh ../app-one --source v2.2.0             # from a release
+```
+
+Each repository gets one commit on its `dev` branch (`--branch` names another) with the parts its
+`forgeui.json` asks for, `forgeui.lock.json` (version, commit and a checksum of every copied file),
+`docs/UI.md` with directions for that app, a short section in its README and
+`scripts/themeforge/check.py`. The work happens in a temporary worktree, and the commands under
+`"test"` must pass before the branch moves. A repository that fails, has uncommitted changes, holds a
+copy edited by hand or says `"hold"` is left exactly as it was, and the others go on. Nothing is
+pushed or tagged. To go back, revert the commit.
+
+The app needs no ThemeForge afterwards, not even in its tests:
+
+```
+python scripts/themeforge/check.py              # is the copy whole, unedited and as the lock says?
+python scripts/themeforge/check.py --release    # also refuse a copy of an unreleased build
+```
+
+The copy describes itself in `app.json` (its parts, adapters and settings), so an app installed
+without its repository can build its page head from it:
+`forgeui.head_html_from_manifest("<dest>/app.json")`.
+
+An app with a lock file is updated only this way: `update.py` stops and says so. An app that copied
+the files by hand, with no manifest, is taken over when every file in the copy is one that
+ThemeForge had at some time. The keys are in
+[THEME_SYSTEM.md](THEME_SYSTEM.md#the-manifest-forgeuijson).
 
 ### Moving from 2.0 to 2.1
 
@@ -94,13 +142,13 @@ base layer out.
 ### Moving from 1.x to 2.0
 
 The distribution is now `themeforge`, and two edits go together: the install requirement changes
-its name from `forgeui @ git+…` to `themeforge @ git+…@v2.1.0`, and `"version"` in `forgeui.json`
-changes to `"2.1"` (a `1.x` pin refuses a 2.x bundle). Keep the old name with the new tag and pip
+its name from `forgeui @ git+…` to `themeforge @ git+…@v2.2.0`, and `"version"` in `forgeui.json`
+changes to `"2.2"` (a `1.x` pin refuses a 2.x bundle). Keep the old name with the new tag and pip
 or uv refuses the tree:
 
 ```
 uv:   Package metadata name 'themeforge' does not match given name 'forgeui'
-pip:  .dist-info directory 'themeforge-2.1.0.dist-info' does not start with 'forgeui'
+pip:  .dist-info directory 'themeforge-2.2.0.dist-info' does not start with 'forgeui'
 ```
 
 That error means "rename the requirement", not "the tag is broken". Swap the package once:
@@ -110,10 +158,10 @@ Nothing in the bundle is renamed. `sync_theme.py install` is gone; an app it use
 
 If `pip uninstall forgeui` ran after `themeforge` was installed, it deleted files both packages
 share. Then `python -m forgeui` fails with `No module named forgeui.__main__` while `pip list` shows
-`themeforge 2.1.0`. Recover with:
+`themeforge 2.2.0`. Recover with:
 
 ```
-pip install --force-reinstall "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.1.0"
+pip install --force-reinstall "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.2.0"
 ```
 
 ## With update.py
@@ -122,7 +170,7 @@ pip install --force-reinstall "themeforge @ git+https://github.com/LaserLloyd/Th
 python3 static/ui-theme/update.py            # install the latest release
 python3 static/ui-theme/update.py --check    # report only; exits 1 when an update exists or the copy is damaged
 python3 static/ui-theme/update.py --verify   # no network: is this copy whole and unaltered?
-python3 static/ui-theme/update.py --ref v2.1.0   # a specific release (or a branch or commit)
+python3 static/ui-theme/update.py --ref v2.2.0   # a specific release (or a branch or commit)
 ```
 
 (On Windows, `python` or `py` instead of `python3`.) It needs Python 3.9 or newer and nothing
@@ -166,7 +214,7 @@ a file missing is never called up to date; running it again completes it.
 unaltered, and that the installed copy was not edited. The short hash in `VERSION` is computed from
 the contents of all the other files, so two versions mixed in one folder are found too. It does not prove where they came
 from: that rests on HTTPS to `github.com`. To fix exactly what you get, pin a release tag
-(`--ref v2.1.0`) and review the diff in your app's version control after updating, like any
+(`--ref v2.2.0`) and review the diff in your app's version control after updating, like any
 vendored code.
 
 ## After updating
@@ -183,9 +231,9 @@ vendored code.
 ## Other ways
 
 - **git:** clone this repository (`--depth 1`), copy `ui-theme/` over the app's copy.
-- **degit:** `npx degit LaserLloyd/ThemeForge/ui-theme#v2.1.0 static/ui-theme --force`.
+- **degit:** `npx degit LaserLloyd/ThemeForge/ui-theme#v2.2.0 static/ui-theme --force`.
 - **CDN:** apps that load the files from jsDelivr update by changing the pinned version in the
-  URL: `https://cdn.jsdelivr.net/gh/LaserLloyd/ThemeForge@v2.1.0/ui-theme/ui-theme.css`.
+  URL: `https://cdn.jsdelivr.net/gh/LaserLloyd/ThemeForge@v2.2.0/ui-theme/ui-theme.css`.
   Never pin `@main`: the CDN caches it for up to 12 hours.
 - **Offline:** copy a release archive (`.tar.gz`) to the machine and run
   `python3 update.py --source <archive> --dest static/ui-theme` with the `update.py` from the

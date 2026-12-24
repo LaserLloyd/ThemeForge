@@ -1,6 +1,7 @@
 """``python -m forgeui``: vendor the bundle into a repository, print head tags, find the folder.
 
     python -m forgeui vendor [--check] [--force] [--version X] [--source S] [--manifest M]
+    python -m forgeui refresh REPO... [--source TAG] [--check]   bring other repositories up to this checkout
     python -m forgeui init --dest static/ui-theme   write a starter forgeui.json
     python -m forgeui head [--manifest M] [--prefix /theme]   the <head> tags for the manifest's settings
     python -m forgeui icons PATH... [--check] [--json] [--all]   find emoji and Material names an icon replaces
@@ -18,7 +19,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from . import __version__, bundle_version, head_html_from_manifest, static_dir
-from . import icons, vendor
+from . import icons, refresh, vendor
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -37,6 +38,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     vendor.build_parser(sub.add_parser("vendor", help="copy the bundle into this repository, or check the copy",
                                        description=vendor.__doc__,
                                        formatter_class=argparse.RawDescriptionHelpFormatter))
+    refresh.build_parser(sub.add_parser("refresh", help="bring the shared parts in other repositories up to this checkout",
+                                        description=refresh.__doc__,
+                                        formatter_class=argparse.RawDescriptionHelpFormatter))
     p = sub.add_parser("init", help="write a starter forgeui.json")
     p.add_argument("--dest", required=True, help="where the repo keeps its copy, e.g. static/ui-theme")
     p.add_argument("--manifest", default=vendor.MANIFEST_NAME)
@@ -53,6 +57,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.cmd == "vendor":
         return vendor.run(Path(args.manifest), source=args.source, version=args.version, check=args.check,
                           force=args.force)
+    if args.cmd == "refresh":
+        return refresh.run(args.repos, source=args.source, branch=args.branch, check=args.check, force=args.force,
+                           as_json=args.as_json, timeout=args.timeout)
     if args.cmd == "icons":
         return icons.run(args.paths, folder=args.folder, check=args.check, as_json=args.as_json,
                          show_all=args.show_all)

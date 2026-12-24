@@ -1,0 +1,6 @@
+{
+  "core": { "needs": [], "use": "themes, buttons, fields, lists, dialogs, menus, toasts, settings" },
+  "layers": { "needs": [], "use": "the phone's Back button, dragging and swiping for your own panels" },
+  "windows": { "needs": ["layers"], "use": "windows people keep open, docked beside the page or minimised to pills" },
+  "viewer": { "needs": ["layers"], "use": "full-screen pictures and videos with swipe, zoom and details" }
+}

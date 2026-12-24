@@ -253,6 +253,16 @@ a:focus-visible {
   color: var(--text-disabled);
 }
 
+/* The brand variables above are fill shades. An outlined or flat button writes its label in one
+   on the page, where the light themes need the text shade (it was 1.5:1 on Paper). */
+.q-btn--outline,
+.q-btn--flat {
+  --q-positive: var(--success-text) !important;
+  --q-negative: var(--danger-text) !important;
+  --q-info:     var(--info-text) !important;
+  --q-warning:  var(--warning-text) !important;
+}
+
 /* ---- badges ------------------------------------------------------------
    The base rule is plain CSS (`background-color: var(--q-primary); color:
    #fff`); only the hard-coded text colour needs fixing here. A colour= prop

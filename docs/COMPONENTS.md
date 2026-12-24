@@ -828,6 +828,28 @@ A wrapper that can scroll (sideways on a phone, or `--scroll`) takes `tabindex="
 and an `aria-label`: keyboard users can then focus it and scroll with the arrow keys, and screen
 readers announce what it holds.
 
+## Pages a framework draws
+
+`ui-components.js` fills in words, names and states on the elements it finds. A framework that owns the
+page (Vue, React, NiceGUI) may write over that, or never let the script see the element. Then write the
+finished markup yourself; the CSS needs nothing else. `<html data-ui-js>` must be there, because
+without it the buttons only the script can fill are hidden: the script sets it, or you do.
+
+| Component | What the finished element has |
+|---|---|
+| Close, handle, back, clear, dismiss buttons | `type="button"` and `aria-label` ("Close", "Back", "Clear", "Dismiss") |
+| Copy button | its word as text, or an `aria-label`; for two seconds after a press `data-copied="true"`, or `"failed"` |
+| Setting that differs from its default | `data-modified` on `.ui-setting`; in the reset button the text "Reset to default" and `aria-label="Reset Port to default"` |
+| Setting being saved | last in `.ui-setting__control`: `<span class="ui-setting__status" data-state="saving">Saving…</span>`, then `data-state="saved"` |
+| Setting not saved | the same span with `id` and `data-state="error"`; on the control `aria-invalid="true"` and that id in `aria-describedby` |
+| Field with an error | after the control `<span class="ui-error" id="port-error">Must be at least 1.</span>`; on the control `aria-invalid="true"` and that id in `aria-describedby` |
+| Save bar | no `hidden` while something waits; the count in `.ui-savebar__text`; `aria-busy="true"` on Save while it saves; `data-state="error"` on the bar with the reason as its text |
+| Settings page | on `.ui-settings-page`: `data-ui-ready`, and `data-open` while a phone shows a section; `data-current` on that `.ui-settings-pane`; `aria-current="page"` on its link |
+| Dialog | `aria-labelledby` its title, `aria-describedby` its text |
+
+Whatever the app reads out loud goes through `UIComponents.announce(text)`, which works beside any
+framework. So do `confirm()`, `toast()`, `layers`, the parts and everything else that makes its own elements.
+
 ## Printing and high contrast
 
 The runtime prints a dark theme in a light one (`data-print-theme` on the script tag changes

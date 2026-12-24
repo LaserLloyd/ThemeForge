@@ -6,7 +6,8 @@ The consumer keeps a ``forgeui.json`` manifest at its repository root:
       "dest": "frontend/static/ui-theme",        where the repo keeps its copy (relative)
       "version": "1.2",                          accepted bundle version: 1.2.3, 1.2 or 1
       "adapters": ["quasar"],                    adapters to ship; omit for all, [] for none
-      "files": ["ui-theme.js", "ui-theme.css"],  only these bundle files; omit for all of them
+      "files": ["ui-theme.js", "ui-theme.css"],  only these files of the core; omit for all of them
+      "parts": ["windows", "viewer"],            optional parts to ship; omit for all, [] for none
       "extra_files": {                           app-owned overlays, copied beside the bundle
         "adapters/myapp-extra.css": "frontend/overlays/myapp-extra.css"
       },
@@ -16,6 +17,9 @@ The consumer keeps a ``forgeui.json`` manifest at its repository root:
         "storage_key": "myapp.theme"
       }
     }
+
+Three more keys belong to ``python -m forgeui refresh`` (see refresh.py): project, test, hold.
+A repository with a forgeui.lock.json is kept up to date by that command, not by this one.
 
     python -m forgeui vendor                     write/update the copy from the installed package
     python -m forgeui vendor --check             exit 1 when the copy drifted (CI, a unit test)
@@ -65,7 +69,9 @@ VERSION = "VERSION"
 MAX_BYTES = 64 * 1024 * 1024
 #: Names a copy's VERSION line may carry: the bundle's stamp, and the names it shipped under.
 KNOWN_NAMES = ("ThemeForge", "ForgeUI", "unifyingTheme", "ui-theme")
-MANIFEST_KEYS = {"dest", "version", "adapters", "files", "extra_files", "settings", "comment", "$comment"}
+LOCK_NAME = "forgeui.lock.json"
+MANIFEST_KEYS = {"dest", "version", "adapters", "files", "extra_files", "settings", "comment", "$comment",
+                 "parts", "project", "test", "hold"}
 SETTINGS_KEYS = {"themes", "default", "default_dark", "default_light", "storage_key"}
 
 
@@ -113,12 +119,17 @@ def _within(folder: Path, rel: str, what: str) -> Path:
 @dataclass
 class Manifest:
     path: Path
-    dest: Path
+    dest: Path                      # the repository's root when has_dest is False
     version: Optional[str] = None
     adapters: Optional[List[str]] = None
     files: Optional[List[str]] = None
     extra_files: Dict[str, Path] = field(default_factory=dict)
     settings: dict = field(default_factory=dict)
+    parts: Optional[List[str]] = None
+    project: List[str] = field(default_factory=list)
+    test: List[str] = field(default_factory=list)
+    hold: Optional[dict] = None
+    has_dest: bool = True
 
     @property
     def root(self) -> Path:
@@ -139,12 +150,24 @@ def load_manifest(path: Path) -> Manifest:
     unknown = sorted(set(data) - MANIFEST_KEYS)
     if unknown:
         raise VendorError(f"{path.name}: unknown key(s) {unknown}; allowed: dest, version, adapters, "
-                          "files, extra_files, settings")
-    if not isinstance(data.get("dest"), str) or not data["dest"].strip("./\\"):
+                          "files, parts, extra_files, settings, project, test, hold")
+    lists = {}
+    for key in ("parts", "project", "test"):
+        value = data.get(key)
+        if value is not None and (not isinstance(value, list) or not all(isinstance(v, str) and v for v in value)):
+            raise VendorError(f"{path.name}: {key} must be a list of text")
+        lists[key] = value
+    hold = data.get("hold")
+    if hold is not None and not (isinstance(hold, dict) and hold.get("reason")
+                                 and set(hold) <= {"version", "reason", "until"}):
+        raise VendorError(f"{path.name}: hold needs a reason, and may have a version and an until date")
+    # An app without a page takes project parts only.
+    has_dest = "dest" in data or not lists["project"]
+    if has_dest and not (isinstance(data.get("dest"), str) and data["dest"].strip("./\\")):
         raise VendorError(f"{path.name}: dest is required (the folder that holds the copy, e.g. "
                           "static/ui-theme)")
     root = path.resolve().parent
-    dest = root / _safe_rel(data["dest"], "dest")
+    dest = root / _safe_rel(data["dest"], "dest") if has_dest else root
     version = data.get("version")
     if version is not None:
         if not isinstance(version, str):
@@ -186,7 +209,8 @@ def load_manifest(path: Path) -> Manifest:
     if not isinstance(settings, dict) or set(settings) - SETTINGS_KEYS:
         raise VendorError(f"{path.name}: settings may hold only {sorted(SETTINGS_KEYS)}")
     return Manifest(path=path.resolve(), dest=dest, version=version, adapters=adapters, files=only, extra_files=extras,
-                    settings=settings)
+                    settings=settings, parts=lists["parts"], project=lists["project"] or [], test=lists["test"] or [],
+                    hold=hold, has_dest=has_dest)
 
 
 def init_manifest(path: Path, dest: str, force: bool = False) -> None:
@@ -366,18 +390,54 @@ def adapter_name(rel: str) -> Optional[str]:
 IMPORT = re.compile(rb'@import url\("([^"]+)"\)')
 
 
-def selected_files(source: Source, adapters: Optional[List[str]], only: Optional[List[str]] = None) -> Dict[str, bytes]:
-    """The bundle files a copy carries: everything, or everything except the adapters the
-    manifest did not ask for, or just the files it names (an entry such as "locales/" is a whole
-    folder; VERSION and files.json always come along)."""
+def part_name(rel: str) -> Optional[str]:
+    """parts/ui-windows.js, parts/ui-windows.css and parts/windows.md belong to part windows."""
+    found = PurePosixPath(rel).parts
+    if len(found) != 2 or found[0] != "parts":
+        return None
+    stem = found[1].split(".")[0]
+    return stem[3:] if stem.startswith("ui-") else stem
+
+
+def with_needs(source: Source, parts: Optional[List[str]]) -> Optional[List[str]]:
+    """The parts asked for and what they need, in loading order. None: all of them."""
+    if parts is None:
+        return None
+    table = source.manifest.get("parts") or {}
+    unknown = [p for p in parts if p not in table]
+    if unknown:
+        raise VendorError(f"unknown part(s) {unknown}; ThemeForge {source.version} has {sorted(table)}")
+    order: List[str] = []
+
+    def add(name: str) -> None:
+        for need in table[name].get("needs", []):
+            add(need)
+        if name not in order:
+            order.append(name)
+    for name in ["core", *parts] if "core" in table else parts:
+        add(name)
+    return order
+
+
+def selected_files(source: Source, adapters: Optional[List[str]], only: Optional[List[str]] = None,
+                   parts: Optional[List[str]] = None) -> Dict[str, bytes]:
+    """The bundle files a copy carries: everything, or everything except the adapters and the
+    parts the manifest did not ask for, or of the core just the files it names (an entry such as
+    "locales/" is a whole folder; VERSION and files.json always come along)."""
     chosen = with_adapters(source, adapters)
+    wanted = with_needs(source, parts)
+    optional: Dict[str, bytes] = {}
+    if wanted is not None:
+        optional = {rel: data for rel, data in chosen.items() if part_name(rel) in [*wanted, "index"]}
+        chosen = {rel: data for rel, data in chosen.items() if part_name(rel) is None}
     if only is None:
-        return chosen
+        return {**chosen, **optional}
     unknown = [o for o in only if not any(rel == o or (o.endswith("/") and rel.startswith(o)) for rel in chosen)]
     if unknown:
         raise VendorError(f"files names {unknown}, which the bundle (with the adapters asked for) does not have")
     picked = {rel: data for rel, data in chosen.items() if rel in (FILES, VERSION)
               or any(rel == o or (o.endswith("/") and rel.startswith(o)) for o in only)}
+    picked.update(optional)
     for rel, data in picked.items():
         lost = [m.decode() for m in IMPORT.findall(data) if m.decode() not in picked] if rel.endswith(".css") else []
         if lost:
@@ -398,14 +458,14 @@ def with_adapters(source: Source, adapters: Optional[List[str]]) -> Dict[str, by
 
 
 def dest_manifest_text(source: Source, chosen: Dict[str, bytes], adapters: Optional[List[str]],
-                       only: Optional[List[str]] = None) -> str:
+                       only: Optional[List[str]] = None, parts: Optional[List[str]] = None) -> str:
     """The copy's files.json: the source's verbatim for a whole bundle, else the
     same table limited to the files the copy carries."""
-    if adapters is None and only is None:
+    if adapters is None and only is None and parts is None:
         return source.files[FILES].decode("utf-8")
     manifest = dict(source.manifest)
     manifest["files"] = {k: v for k, v in source.manifest["files"].items() if k in chosen}
-    manifest["subset"] = {k: sorted(v) for k, v in (("adapters", adapters), ("files", only)) if v is not None}
+    manifest["subset"] = {k: sorted(v) for k, v in (("adapters", adapters), ("files", only), ("parts", parts)) if v is not None}
     return json.dumps(manifest, indent=2) + "\n"
 
 
@@ -475,7 +535,7 @@ def inspect(manifest: Manifest, source: Source, chosen: Dict[str, bytes]) -> Sta
             raise VendorError(f"{dest} is not empty and is not a copy of the ui-theme bundle (no "
                               f"{FILES}/{VERSION}); point dest at the folder itself, e.g. static/ui-theme")
     state.table = table_problem(state.installed, json.loads(
-        dest_manifest_text(source, chosen, manifest.adapters, manifest.files)))
+        dest_manifest_text(source, chosen, manifest.adapters, manifest.files, manifest.parts)))
     old = (state.installed or {}).get("files", {})
     # The copy claims to be this very build, so a file that differs was changed here, whatever
     # its own files.json has been made to say.
@@ -640,7 +700,8 @@ def apply(manifest: Manifest, source: Source, chosen: Dict[str, bytes], state: S
         changed.append(f"{rel} (removed)")
     if state.table and state.installed is not None and not changed:
         changed.append(FILES)
-    write_file(dest / FILES, dest_manifest_text(source, chosen, manifest.adapters, manifest.files).encode("utf-8"))
+    write_file(dest / FILES, dest_manifest_text(source, chosen, manifest.adapters, manifest.files,
+                                                  manifest.parts).encode("utf-8"))
     version = dest / VERSION
     if not version.is_file() or digest(version.read_bytes()) != digest(chosen[VERSION]):
         changed.append(VERSION)
@@ -656,8 +717,14 @@ def run(manifest_path: Path, *, source: Optional[str] = None, version: Optional[
     """0 ok, 1 drift or refused, 2 error."""
     try:
         manifest = load_manifest(manifest_path)
+        if (manifest.root / LOCK_NAME).is_file() and not check:
+            out(f"error: {manifest.root.name} has a {LOCK_NAME}: update it with python -m forgeui refresh "
+                "<repository> from a ThemeForge checkout, so the lock, the directions and the copy stay together")
+            return 2
+        if not manifest.has_dest:
+            raise VendorError(f"{MANIFEST_NAME} names no dest, so there is no bundle to copy here")
         src = load_source(source)
-        chosen = selected_files(src, manifest.adapters, manifest.files)
+        chosen = selected_files(src, manifest.adapters, manifest.files, manifest.parts)
         problem = version_problem(manifest, src, version)
         if problem:
             out(f"error: {problem}")

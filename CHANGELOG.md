@@ -4,7 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org/). A release is a git t
 `ui-theme/VERSION` and `UITheme.version` carry the same number. Token names are the public
 API: removing or renaming one is a major version.
 
-## Unreleased
+## 2.2.0
 
 A minor change: nothing is renamed or removed. The one thing that looks different is the switch.
 
@@ -19,6 +19,26 @@ A minor change: nothing is renamed or removed. The one thing that looks differen
   happened to it, and `UIComponents.saveBar(bar, options)` runs one save bar for fields that save
   together: it counts the changes, waits for the app, keeps them when saving fails, and asks before
   the page is left.
+- **Parts** (`ui-theme/parts/`): bigger pieces in files of their own, loaded only by the apps that use them, each
+  with a short page of directions.
+  - *windows*: `<ui-window>` can be moved, resized, docked beside the page and minimised to a pill in
+    `<ui-switcher>`; on a phone it fills the screen. Every drag has a button or key that does the same.
+  - *viewer*: `UIComponents.viewer()` shows pictures full screen with zoom, swipe, details and the
+    app's own actions.
+  - *layers*: the phone's Back button closes what is on top, and dragging and swiping for your own panels.
+- **`UIComponents.layers`**: one list of what is open over the page; `layers.closeAll()` closes it all, for
+  an app that locks.
+- **`python -m forgeui refresh`** updates several repositories from one checkout: the copy, a lock file,
+  directions for that app and an offline check, kept only where the app's own tests pass. See
+  [docs/UPDATING.md](docs/UPDATING.md#many-repositories-at-once-refresh). `forgeui.json` takes `parts`,
+  `project`, `test` and `hold`.
+- **Outlined and flat Quasar buttons** in a status colour are readable on light themes (they were 1.5:1 on Paper).
+- **Pages a framework draws** (Vue, React, NiceGUI): [docs/COMPONENTS.md](docs/COMPONENTS.md#pages-a-framework-draws)
+  lists what the script adds to each component, so the framework can write it.
+- `src/names.json` lists every public name, and the build check fails when one goes missing.
+- `head_html(parts=[...])` writes the tags for the parts, and `head_html_from_manifest` also reads
+  the `app.json` inside a copy.
+- `specimen/parts.html` shows the windows and the viewer.
 - The specimen has a "Parts" list, so a component is one press away instead of a long scroll, and a
   sample settings page. On a phone its theme tabs are one row.
 - Nine new words in all eight languages. The translations are machine drafts.

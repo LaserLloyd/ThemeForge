@@ -588,6 +588,15 @@ class VendorTests(Base):
         self.assertIn("ui-theme.css", head)
         self.assertNotIn("ui-theme-base.css", head)
 
+    def test_head_html_loads_parts_after_what_they_need(self):
+        head = forgeui.head_html(parts=["windows", "core"], version_query=False)
+        order = [head.index(name) for name in ("ui-components.css", "ui-windows.css", "ui-theme.css",
+                                               "ui-components.js", "ui-layers.js", "ui-windows.js")]
+        self.assertEqual(order, sorted(order))
+        self.assertNotIn("ui-viewer", head)
+        with self.assertRaisesRegex(ValueError, "unknown part"):
+            forgeui.head_html(parts=["window"])
+
     def test_an_overlay_that_takes_over_a_dropped_bundle_path_is_kept(self):
         self.manifest()
         run_vendor(cwd=self.repo)

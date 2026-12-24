@@ -19,6 +19,7 @@
 <h1>ui-theme.js runtime tests</h1>
 <p id="summary">running…</p>
 <ol id="results"></ol>
+<script src="parts.js"></script>
 <script>
 (async function () {
   'use strict';
@@ -1819,6 +1820,35 @@
     check('layered without base: tokens resolve, the body is not styled',
           [w.UITheme.token('--surface-0') !== '', w.getComputedStyle(d.body).backgroundColor], [true, 'rgba(0, 0, 0, 0)']);
   }
+
+  // The optional parts, each on a page of its own (a real address, so Back can be tested).
+  const added = (d, tag, attrs) => new Promise((resolve, reject) => {
+    const node = Object.assign(d.createElement(tag), attrs);
+    node.onload = resolve;
+    node.onerror = () => reject(new Error('could not load ' + (attrs.src || attrs.href)));
+    d.head.append(node);
+  });
+  let partFrame = null;
+  await window.partsTests({
+    check, tick, real: true,
+    done: () => { if (partFrame) partFrame.remove(); partFrame = null; },
+    async load(body, { parts = [], css = parts.filter((p) => p !== 'layers'), width = 800, height = 600, before }) {
+      const f = partFrame = document.createElement('iframe');
+      f.style.width = width + 'px';
+      f.style.height = height + 'px';
+      f.src = 'parts-page.html';
+      document.body.append(f);
+      await new Promise((r) => f.addEventListener('load', r, { once: true }));
+      const w = f.contentWindow, d = w.document;
+      if (before) before(w);
+      for (const name of css) await added(d, 'link', { rel: 'stylesheet', href: `../ui-theme/parts/ui-${name}.css` });
+      d.body.innerHTML = body;
+      for (const file of ['ui-theme.js', 'ui-components.js', ...parts.map((n) => `parts/ui-${n}.js`)]) await added(d, 'script', { src: '../ui-theme/' + file });
+      await tick();
+      f.focus();
+      return w;
+    }
+  });
 
   // Report.
   const list = document.getElementById('results');

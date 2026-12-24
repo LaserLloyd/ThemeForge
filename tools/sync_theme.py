@@ -185,6 +185,22 @@ def contrast_module():
     return module
 
 
+def names_module():
+    spec = importlib.util.spec_from_file_location("public_names", ROOT / "tools" / "public_names.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def name_ledger(data: dict, bundle: dict[str, str]) -> tuple[str, list[str]]:
+    """src/names.json as it should be, and the names that went missing without a word."""
+    names = names_module()
+    path, now = SRC / "names.json", names.collect(bundle)
+    ledger = json.loads(read(path)) if path.is_file() else {}
+    changes = json.loads(bundle.get("changes.json", "{}"))
+    return names.dump(names.grow(ledger, now, data["version"])), names.problems(ledger, changes, now, data["version"])
+
+
 def root_blocks(css: str) -> list[str]:
     """The bodies of every `:root {` block, comments kept (they name the groups)."""
     out = []
@@ -640,6 +656,36 @@ def base_scope(tokens: str) -> str:
             f"[data-palette=\"{BASE_SLUG}\"] {{{body}}}\n")
 
 
+def part_files(version: str) -> dict[str, str]:
+    """The optional parts: ui-<name>.js, ui-<name>.css where it has one, and its directions."""
+    files = {}
+    for path in sorted((SRC / "parts").glob("ui-*")):
+        name, body = path.stem[3:], read(path)
+        if path.suffix == ".js":
+            if len(VERSION_RE.findall(body)) != 1:
+                raise SyncError(f"src/parts/{path.name} needs exactly one /*@version*/'...'")
+            body = VERSION_RE.sub(lambda _m: f"/*@version*/'{version}'", body)
+        else:
+            body += file_mark(name, version)
+        files[f"parts/{path.name}"] = header(f"part {path.name}", body, version) + body
+    for path in sorted((ROOT / "docs" / "parts").glob("*.md")):
+        files[f"parts/{path.name}"] = read(path)
+    parts = part_table()
+    for name in parts:
+        if f"parts/{name}.md" not in files or (name != "core" and f"parts/ui-{name}.js" not in files):
+            raise SyncError(f"src/parts/parts.json names {name}, which has no script or no docs/parts/{name}.md")
+    files["parts/index.md"] = "\n".join([
+        "# The parts of ThemeForge", "",
+        "An app names the ones it uses under `parts` in its `forgeui.json`; what a part needs comes along.", "",
+        "| Part | Use it for | Needs |", "|---|---|---|",
+        *(f"| {n} | {p['use']} | {', '.join(p['needs']) or 'core' if n != 'core' else ''} |" for n, p in parts.items()), ""])
+    return files
+
+
+def part_table() -> dict:
+    return json.loads(read(SRC / "parts" / "parts.json"))
+
+
 def bundle_files(data: dict) -> dict[str, str]:
     """Every file of the drop-in bundle, relative to ui-theme/."""
     version = data["version"]
@@ -675,10 +721,13 @@ def bundle_files(data: dict) -> dict[str, str]:
         if path.is_file() and path.suffix in (".css", ".js"):
             body = read(path)
             files[f"adapters/{path.name}"] = header(f"adapter {path.name}", body, version) + body
+    files.update(part_files(version))
+    if (SRC / "changes.json").is_file():
+        files["changes.json"] = read(SRC / "changes.json")
     files = {k: lf(v) for k, v in files.items()}
     digest = sha("".join(f"{k}\0{v}\0" for k, v in sorted(files.items())))[:12]
     files["VERSION"] = f"{NAME} {version} {digest}\n"
-    manifest = {"name": NAME, "version": version, "hash": digest, "repo": REPO,
+    manifest = {"name": NAME, "version": version, "hash": digest, "repo": REPO, "parts": part_table(),
                 "files": {k: sha(v) for k, v in sorted(files.items())}}
     files[MANIFEST] = json.dumps(manifest, indent=2) + "\n"
     return files
@@ -1235,7 +1284,9 @@ def cmd_build(args) -> int:
         print(f"docs/{THEME_SYSTEM} (theme list refreshed)")
     for rel in stamp_bootstrap(data):
         print(f"{rel} (installer URL stamped with v{data['version']})")
-    for problem in doc_consistency(data):
+    ledger, gone = name_ledger(data, bundle_files(data))
+    write_all(SRC, {"names.json": ledger}, args.quiet)
+    for problem in gone + doc_consistency(data):
         print("WARN", problem)
     print(open(BUNDLE / "VERSION", encoding="utf-8").read().strip())
     return 0
@@ -1253,6 +1304,10 @@ def cmd_check(args) -> int:
                      for rel in files if have.get(rel) != files[rel]]
         failures += [f"{label}: extra   {rel}" for rel in have
                      if rel.startswith("images/swatch-") and rel not in files]
+    ledger, gone = name_ledger(data, bundle_files(data))
+    if text_of(SRC / "names.json") != ledger:
+        failures.append("src/names.json: stale (run build)")
+    failures += [f"names: {p}" for p in gone]
     failures += [f"docs: {p}" for p in doc_consistency(data)]
     for f in failures:
         print("DRIFT", f)

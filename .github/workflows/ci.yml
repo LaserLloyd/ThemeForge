@@ -25,7 +25,7 @@ jobs:
       - name: Contrast
         run: python tools/check_contrast.py --fail-on any > /dev/null
       - name: Shipped JavaScript parses
-        run: for f in ui-theme/*.js ui-theme/adapters/*.js; do node --check "$f" || exit 1; done
+        run: for f in ui-theme/*.js ui-theme/adapters/*.js ui-theme/parts/*.js; do node --check "$f" || exit 1; done
       - name: Unit tests
         run: python -m unittest discover -s tests -v
       - name: Runtime tests in headless Chrome

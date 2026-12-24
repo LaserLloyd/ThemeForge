@@ -1,0 +1,3 @@
+{
+  "check": { "files": ["check.py"], "use": "finds a copied file that was edited, is missing or is out of date" }
+}

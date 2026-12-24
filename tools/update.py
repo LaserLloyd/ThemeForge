@@ -488,6 +488,12 @@ def main(argv=None) -> int:
         print("error: pass --dest <folder> (the bootstrap one-liner has no folder of its own)", file=sys.stderr)
         return 2
     target = Path(args.dest).resolve() if args.dest else Path(script).resolve().parent
+    locked = next((p for p in target.parents if (p / "forgeui.lock.json").is_file()), None)
+    if locked and not (args.check or args.verify):
+        print(f"error: {locked.name} has a forgeui.lock.json, so its copy is updated by "
+              "python -m forgeui refresh <repository> from a ThemeForge checkout; this script would leave the "
+              "lock and the directions behind", file=sys.stderr)
+        return 2
     try:
         if args.verify:
             installed = read_manifest(target)

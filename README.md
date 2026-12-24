@@ -24,7 +24,9 @@ A CSS theme system for web apps: thirteen themes, a theme picker, design tokens,
 
 **Tokens and components.** Colours, surfaces and text tiers are CSS variables (`var(--surface-2)`). Buttons, fields, switches, cards, tabs, tables, dialogs, menus, toasts and an app shell are classes (`ui-btn ui-btn--primary`). Adapters cover NiceGUI and Tailwind CSS v3 and v4.
 
-**One verified copy per app.** `python -m forgeui vendor` writes the folder from a `forgeui.json` manifest and `vendor --check` exits 1 on drift, so CI can fail when a copy is edited or stale. Apps without pip use `update.py`, which checks every file against a checksum list; `update.py --verify` checks a copy without the network.
+**Bigger parts, each in its own file.** Windows people can move, resize, dock and minimise to pills, a full-screen picture viewer with zoom and swipe, and the gestures under them. An app takes only the ones it uses, and each comes with a page of directions short enough to hand to a coding assistant: [parts](ui-theme/parts/index.md).
+
+**One verified copy per app.** `python -m forgeui vendor` writes the folder from a `forgeui.json` manifest and `vendor --check` exits 1 on drift, so CI can fail when a copy is edited or stale. Apps without pip use `update.py`, which checks every file against a checksum list; `update.py --verify` checks a copy without the network. With several apps, `python -m forgeui refresh` updates them all from one checkout and keeps an update only where the app's own tests pass: [updating](docs/UPDATING.md#many-repositories-at-once-refresh).
 
 **Additionally:**
 - 107 outline icons in one sprite that follow the theme colours: [icons](docs/ICONS.md)
@@ -45,11 +47,11 @@ Run from the app's root folder (Python 3.9 or newer; change `static/ui-theme` to
 you chose):
 
 ```
-python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.1.0/ui-theme/update.py').read())"
+python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.2.0/ui-theme/update.py').read())"
 ```
 
 On Windows use `python` (or `py`) instead of `python3`; the line is the same in PowerShell,
-cmd and bash. It runs the installer from the tagged release v2.1.0, which fetches the latest
+cmd and bash. It runs the installer from the tagged release v2.2.0, which fetches the latest
 release from GitHub, checks every file against its checksum list and writes the folder. Later updates are
 `python3 static/ui-theme/update.py`. Offline: download a release archive (`.tar.gz`) elsewhere,
 then run `python3 update.py --source <archive> --dest static/ui-theme` with the `update.py` from
@@ -77,7 +79,7 @@ If you work with a coding assistant, [`AGENTS.md`](AGENTS.md) holds the same ste
 
 ## Requirements
 
-Python 3.9 or newer to install (the theme itself needs none). Works in current Chrome, Edge, Firefox and Safari (2024 or newer). Version 2.1.0: see the [changelog](CHANGELOG.md).
+Python 3.9 or newer to install (the theme itself needs none). Works in current Chrome, Edge, Firefox and Safari (2024 or newer). Version 2.2.0: see the [changelog](CHANGELOG.md).
 
 ## Documentation
 
@@ -113,6 +115,7 @@ Bootstrap is the better pick when you want dozens of components with their JavaS
 
 ## Recent updates
 
+- **2.2.0:** Switches that show a tick or a cross, a ready-made settings page, windows and a picture viewer as separate parts, and one command that updates several apps. Nothing is renamed: [upgrade notes](docs/UPDATING.md#moving-from-21-to-22).
 - **2026-12-23 (2.1.0):** Taller controls that suit touch screens, menus that open beside their button, toasts with Undo, and ready-made chat and list parts. Built-in words follow the page's language, code diffs are readable in every theme, and the updater says plainly when a copy is damaged or already newer than the latest release. Some values move, so read [the upgrade notes](docs/UPDATING.md#moving-from-20-to-21).
 - **2026-10-22 (2.0.1):** The licence holder's name in the licence files. No code change.
 - **2026-10-21 (2.0.0):** MIT-0, ThemeForge's own icons, eight languages, and the Python distribution renamed to `themeforge`.

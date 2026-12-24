@@ -112,7 +112,50 @@
     notSaved: 'Not saved. Try again.',
     unsaved: 'Unsaved changes: {count}',
     settingsFound: 'Settings found: {count}',
-    settingsNone: 'No setting matches “{query}”.'
+    settingsNone: 'No setting matches “{query}”.',
+    // the windows part
+    winMinimise: 'Minimise',
+    winClose: 'Close {name}',
+    winLayout: 'Window layout',
+    winFloat: 'Float',
+    winDockLeft: 'Dock left',
+    winDockRight: 'Dock right',
+    winFull: 'Full screen',
+    winMove: '{name}. Drag to move. With the keyboard: arrows move it, Alt and arrows resize it, Enter fills the screen.',
+    winRestore: 'Open {name}',
+    winFinished: '{name} has something new',
+    winPaused: 'Asleep',
+    winAsleep: '{name} was put to sleep to save memory. Open it to reload it.',
+    winRelease: 'Let go to close',
+    winBusy: '{name} is still working on something. Close it anyway?',
+    winUnsaved: '{name} has changes that are not saved. Close it anyway?',
+    winCloseAnyway: 'Close',
+    winKeepOpen: 'Keep it open',
+    winNarrow: 'Not enough room to dock here. It fills the screen until the window is wider.',
+    winDivider: 'Resize the docked window',
+    winSwitcher: 'Minimised windows',
+    // the viewer part
+    viewerDialog: 'Picture viewer',
+    viewerPrevious: 'Previous picture',
+    viewerNext: 'Next picture',
+    viewerZoomIn: 'Zoom in',
+    viewerZoomOut: 'Zoom out',
+    viewerZoomFit: 'Fit to screen',
+    viewerOptions: 'Options',
+    viewerHideOptions: 'Hide options',
+    viewerToolbar: 'Picture tools',
+    viewerDetails: 'Details',
+    viewerPosition: 'Picture {n} of {total}',
+    viewerDownload: 'Download',
+    viewerOpenOriginal: 'Open original',
+    viewerCopyImage: 'Copy image',
+    viewerImageCopied: 'Image copied',
+    viewerRetry: 'Retry',
+    viewerLoadError: 'This picture could not be loaded.',
+    viewerFile: 'File',
+    viewerSize: 'Size',
+    viewerCopyText: 'Copy text',
+    viewerPicture: 'Picture'
   };
   // The languages in locales/ besides English (a test compares them with the folder).
   var SHIPPED = ['ar', 'de', 'es', 'fr', 'ja', 'pt', 'zh'];
@@ -144,6 +187,8 @@
       }
     }
     labelPickers();
+    // The other parts write their words again.
+    if (typeof global.CustomEvent === 'function') doc.dispatchEvent(new global.CustomEvent('ui-strings'));
     return strings();
   }
 
@@ -357,6 +402,46 @@
     st.overflow = 'hidden';
     st.clipPath = 'inset(50%)';
     return node;
+  }
+
+  /* ---- What is open on top of the page ---------------------------------- */
+
+  // Parts that put something over the page (a picture viewer, a window on a phone) say so here,
+  // so one place knows what Escape and Back should close, and an app that locks can close it all.
+  var openLayers = [];
+
+  // pushLayer({ node, close }) returns a function that takes the entry off again.
+  function pushLayer(entry) {
+    openLayers.push(entry);
+    return function () {
+      var i = openLayers.indexOf(entry);
+      if (i >= 0) openLayers.splice(i, 1);
+    };
+  }
+
+  // Closes everything above the page, newest first: registered layers, dialogs, popovers.
+  // Call it before an app draws its own lock screen: a dialog in the browser's top layer
+  // shows above any z-index.
+  function closeLayers() {
+    openLayers.slice().reverse().forEach(function (entry) {
+      try { entry.close(); } catch (e) { global.console.error('UIComponents: closing a layer failed', e); }
+    });
+    openLayers = [];
+    var pops = doc.querySelectorAll('[popover]:not(.ui-toasts)');
+    for (var p = 0; p < pops.length; p++) hidePop(pops[p]);
+    var boxes = doc.querySelectorAll('dialog[open]');
+    for (var i = boxes.length - 1; i >= 0; i--) boxes[i].close('cancel');
+  }
+
+  // Is a dialog, menu or registered layer open? Escape belongs to that one first.
+  function layerOpen(except) {
+    if (openLayers.some(function (entry) { return entry.node !== except; })) return true;
+    if (doc.querySelector('dialog[open]')) return true;
+    var pops = doc.querySelectorAll('.ui-menu[popover], .ui-popover[popover]');
+    for (var i = 0; i < pops.length; i++) {
+      try { if (pops[i].matches(':popover-open')) return true; } catch (e) { return false; }
+    }
+    return false;
   }
 
   // announce(message[, node]): `node` (optional) is where the message comes from, so a
@@ -1998,6 +2083,20 @@
     return bad;
   }
 
+  // An optional part (parts/ui-<name>.js) says here which release it and its stylesheet are.
+  var partFiles = {};
+  function part(name, version, styled) {
+    partFiles[name] = version;
+    if (!version || !VERSION) return;
+    var check = function () {
+      var css = styled ? String(global.getComputedStyle(doc.documentElement).getPropertyValue('--ui-file-' + name)).replace(/["'\s]/g, '') : version;
+      if (version === VERSION && css === version) return;
+      global.console.warn('ThemeForge: ui-components.js is ' + VERSION + ' but part ' + name + ' is ' + version +
+        (css === version ? '' : ' with ' + (css ? 'the stylesheet of ' + css : 'no ui-' + name + '.css')) + '. Copy the parts and the core together.');
+    };
+    if (doc.readyState === 'complete') check(); else global.addEventListener('load', check);
+  }
+
   /* ---- Page wiring ------------------------------------------------------ */
 
   // init([root]): fills empty copy buttons with the word for "Copy", wires every
@@ -2096,6 +2195,9 @@
     settingsPage: settingsPage,
     saveBar: saveBar,
     announce: announce,
+    part: part,
+    parts: partFiles,
+    layers: { push: pushLayer, closeAll: closeLayers, isOpen: layerOpen },
     init: init,
     t: t,
     strings: strings,

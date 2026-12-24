@@ -176,6 +176,49 @@ declare global {
     formatDate(value: Date | number | string, options?: Intl.DateTimeFormatOptions): string;
   }
 
+  /** Members the optional parts add; present once ui-theme/parts/ui-<name>.js is loaded. */
+  interface UIComponentsApi {
+    /** What is open over the page. closeAll() first when the app locks. */
+    layers: { push(layer: { node?: Element; close: () => void }): () => void; closeAll(): void; isOpen(except?: Element): boolean };
+    /** The parts loaded, with their versions. */
+    parts: Record<string, string>;
+    /** Part layers: run close when the person goes Back; the returned function takes it off again. */
+    back?: { (close: () => void): () => void; /** Runs fn once Back's entries are right. */ settled(fn: () => void): void };
+    /** Part layers: follow one pointer from a press on target; returns stop. */
+    drag?(target: Element, handlers: {
+      filter?: (event: PointerEvent) => boolean;
+      start?: (drag: UIDrag) => boolean | void;
+      move?: (drag: UIDrag) => void;
+      end?: (drag: UIDrag & { cancelled: boolean }) => void;
+      slop?: number;
+    }): () => void;
+    reducedMotion?(): boolean;
+    /** Part windows. */
+    windows?: {
+      open(name: string): boolean;
+      minimise(name: string): boolean | void;
+      close(name: string, options?: { force?: boolean }): Promise<boolean>;
+      layout(name: string, value?: 'float' | 'left' | 'right' | 'full'): string | null;
+      attention(name: string, on: boolean): boolean;
+      closeAll(): void;
+      store(name: string | null): void;
+      area(element: Element | null): void;
+      list(): { name: string; state: 'open' | 'min' | 'closed'; layout: string | null; asleep: boolean }[];
+      /** Names saved as open or minimised, for an app that makes its windows on demand. */
+      saved(): string[];
+      refresh(): void;
+    };
+    /** Part viewer. */
+    viewer?(options: { items: (string | UIViewerItem)[]; index?: number; actions?: { id: string; label: string; icon?: string; danger?: boolean }[]; onAction?: (id: string, data: unknown, item: UIViewerItem) => void }): HTMLDialogElement | null;
+  }
+
+  interface UIDrag { x: number; y: number; dx: number; dy: number; vx: number; vy: number; event: PointerEvent }
+
+  interface UIViewerItem {
+    src: string; thumb?: string; href?: string; name?: string; alt?: string; video?: boolean;
+    text?: string; textLabel?: string; copyLabel?: string; details?: { label: string; value: string }[]; data?: unknown;
+  }
+
   interface Window {
     UITheme: UIThemeApi;
     UIComponents: UIComponentsApi;
