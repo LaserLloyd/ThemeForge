@@ -220,6 +220,16 @@ window.partsTests = async function (env) {
   V({ items: [PIX] });
   w.UIComponents.layers.closeAll();
   check('viewer: a lock closes it', !!view(), false);
+  /* viewer: an action that keeps the viewer open */
+  let starred = false, finishStar = null, presses = 0;
+  V({ items: [{ src: PIX }], actions: () => [{ id: 'first', label: 'First', keep: true }, { id: 'star', label: starred ? 'Unstar' : 'Star', keep: true }], onAction: () => { presses++; return new Promise((yes) => { finishStar = yes; }); } });
+  if (view().querySelector('.ui-viewer-sheet').hidden) key(w, view(), 'i');     // the last choice is remembered
+  const star = () => view().querySelector('.ui-viewer-act[data-action="star"]');
+  star().focus(); star().click(); star().click();
+  check('viewer: keep: the viewer stays, the button is busy and focused, a second press does nothing', [view().open, star().getAttribute('aria-busy'), star().getAttribute('aria-disabled'), d.activeElement === star(), presses], [true, 'true', 'true', true, 1]);
+  starred = true; finishStar(); await tick(30);
+  check('viewer: keep: then the actions are drawn again, the focus on the same one', [star().textContent, star().hasAttribute('aria-busy'), d.activeElement === star()], ['Unstar', false, true]);
+  w.UIComponents.layers.closeAll();
   if (env.done) env.done(w);
 
   /* ---- Windows: on a real page --------------------------------------------- */

@@ -231,7 +231,7 @@ declare global {
       refresh(): void;
     };
     /** Part viewer. */
-    viewer?(options: { items: (string | UIViewerItem)[]; index?: number; actions?: UIViewerAction[] | ((data: any, item: UIViewerItem) => UIViewerAction[]); onAction?: (id: string, data: unknown, item: UIViewerItem) => void }): (HTMLDialogElement & { update(which: number | string, more: Partial<UIViewerItem>): boolean }) | null;
+    viewer?(options: { items: (string | UIViewerItem)[]; index?: number; actions?: UIViewerAction[] | ((data: any, item: UIViewerItem) => UIViewerAction[]); onAction?: (id: string, data: unknown, item: UIViewerItem) => unknown }): (HTMLDialogElement & { update(which: number | string, more: Partial<UIViewerItem>): boolean }) | null;
     /** For parts of your own: an element from a tag, attributes (`class`, `text`, `on`), and children; text is never read as HTML. */
     node?(tag: string, attributes?: Record<string, unknown> | null, ...children: unknown[]): HTMLElement;
     /** Whether an address may go into a link or a picture (no javascript: and the like). */
@@ -485,7 +485,7 @@ declare global {
 
   interface UIDrag { x: number; y: number; dx: number; dy: number; vx: number; vy: number; event: PointerEvent }
 
-  interface UIViewerAction { id: string; label: string; icon?: string; danger?: boolean }
+  interface UIViewerAction { id: string; label: string; icon?: string; danger?: boolean; keep?: boolean }
   interface UIViewerItem {
     src: string; thumb?: string; href?: string; name?: string; alt?: string; video?: boolean; loop?: boolean;   // a video repeats unless false
     text?: string; textLabel?: string; copyLabel?: string; details?: { label: string; value: string }[]; data?: unknown;

@@ -374,8 +374,9 @@
   /* ---- The viewer -----------------------------------------------------------
      items     [{ src, thumb, href, name, alt, video, text, textLabel, details, data }] or addresses
      index     the one to show first
-     actions   [{ id, label, icon, danger }]: the app's own buttons in the options
-     onAction  (id, data, item), called after the viewer has closed
+     actions   [{ id, label, icon, danger, keep }]: the app's own buttons in the options
+     onAction  (id, data, item), called after the viewer has closed; with `keep` while it stays
+               open, and a promise it returns holds that button busy
      Returns the dialog, or null when there is nothing to show. */
   function viewer({ items, index = 0, actions = [], onAction = null } = {}) {
     const given = (Array.isArray(items) ? items : [items]).map(cleanItem);
@@ -447,6 +448,7 @@
     let popViewer = null;
     let popSheet = null;
     let closed = false;
+    const busy = new WeakMap();    // item -> ids of kept actions still at work
     let current = null;            // the media element on screen
 
     const close = ({ fromHistory = false } = {}) => {
@@ -636,14 +638,37 @@
       if (!sheetOpen) return;
       const it = nav.current();
       fetchProbe(it);
-      const focusedIdx = [...sheetBody.querySelectorAll('button, a')].indexOf(doc.activeElement);
+      const had = doc.activeElement;
+      const focusedIdx = [...sheetBody.querySelectorAll('button, a')].indexOf(had);
+      const focusedId = focusedIdx >= 0 && had.getAttribute('data-action');
       const acts = el('div', { class: 'ui-viewer-acts' });
       // The page's own actions first, the viewer's after them, anything destructive last.
-      const appBtn = (a) => actBtn(a.label, UI.icon(a.icon || 'chevron-right'), () => {
+      // aria-disabled, not disabled: the button keeps the focus while it is busy.
+      const working = (b, on) => ['aria-busy', 'aria-disabled'].forEach((n) => (on ? b.setAttribute(n, 'true') : b.removeAttribute(n)));
+      const appBtn = (a) => {
+        const b = actBtn(a.label, UI.icon(a.icon || 'chevron-right'), () => {
           const item = nav.current();
-          close();
-          if (typeof onAction === 'function') onAction(a.id, item.data, item);
+          if (!a.keep) {
+            close();
+            if (typeof onAction === 'function') onAction(a.id, item.data, item);
+            return;
+          }
+          const ids = busy.get(item) || busy.set(item, new Set()).get(item);
+          if (ids.has(a.id)) return;
+          ids.add(a.id);
+          const after = () => { ids.delete(a.id); if (!closed) renderSheet(); };
+          const failed = (e) => { global.console.error('UIComponents.viewer: onAction failed', e); after(); };
+          let out;
+          try { out = typeof onAction === 'function' ? onAction(a.id, item.data, item) : null; } catch (e) { failed(e); return; }
+          if (!out || typeof out.then !== 'function') { after(); return; }
+          // Marked where it is: a redraw now would take the focus from under a dialog the app has opened.
+          sheetBody.querySelectorAll('[data-action]').forEach((n) => { if (n.getAttribute('data-action') === a.id && nav.current() === item) working(n, true); });
+          out.then(after, failed);
         }, a.danger ? 'ui-viewer-act-danger' : '');
+        b.setAttribute('data-action', a.id);
+        if (busy.has(it) && busy.get(it).has(a.id)) working(b, true);
+        return b;
+      };
       const mine = appActions(); acts.append(...mine.filter((a) => !a.danger).map(appBtn));
       const href = it.href;
       if (it.text) {
@@ -677,7 +702,11 @@
       }
       sheetBody.replaceChildren(...kids);
       // A re-render (the next picture, a size that arrived) keeps the focus on the same control.
-      if (focusedIdx >= 0) { const b = sheetBody.querySelectorAll('button, a')[focusedIdx]; if (b) b.focus(); }
+      if (focusedIdx >= 0) {
+        const all = [...sheetBody.querySelectorAll('button, a')];
+        const b = (focusedId && all.find((n) => n.getAttribute('data-action') === focusedId)) || all[Math.min(focusedIdx, all.length - 1)];
+        if (b) b.focus();
+      }
     }
     const setSheet = (on, { remember = true, fromHistory = false, focus = true } = {}) => {
       on = !!on;

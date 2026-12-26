@@ -131,6 +131,7 @@
 .ui-viewer .ui-viewer-act:hover { background: var(--surface-hover); }
 .ui-viewer-act .ui-icon { width: 18px; height: 18px; flex: none; }
 .ui-viewer .ui-viewer-act-danger { color: var(--danger-text); border-color: currentColor; }
+.ui-viewer .ui-viewer-act[aria-busy="true"] { opacity: .6; cursor: progress; }
 .ui-viewer-sub { font-size: 0.8125rem; color: var(--text-secondary); margin: 4px 0 6px; font-weight: 600; }
 .ui-viewer-rows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 14px; font-size: 0.8125rem; }
 .ui-viewer-rows dt { color: var(--text-secondary); }
