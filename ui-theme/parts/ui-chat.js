@@ -1,7 +1,7 @@
 /* GENERATED part ui-chat.js: ThemeForge 2.3.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: f00251a6f3ea15b1 */
+   body sha256: 1be7ba81d9de8e48 */
 /* ui-chat.js: a conversation with a model: replies that grow while they are written, following the
    end, thinking to fold away, tools to allow, versions of a reply (optional part of ThemeForge; needs
    ui-components.js and ui-waits.js).
@@ -31,7 +31,9 @@
   /* The words of one line or paragraph. `open` closes what has no end yet, so half a reply never shows its marks. */
   function words(text, o, depth = 0) {
     if (depth > 16) return [text];
-    const out = [], inner = (s, more) => words(s, more ? Object.assign({}, o, more) : o, depth + 1); let plain = '', i = 0;
+    const out = [], inner = (s, more) => words(s, more ? Object.assign({}, o, more) : o, depth + 1), none = {}; let plain = '', i = 0, pairs = null;
+    // Where each [ ends, found once: a wall of them must not be walked again for every one.
+    const ends = (at) => { if (!pairs) { pairs = new Map(); const open = []; for (let n = 0; n < text.length; n++) { const c = text[n]; if (c === '\\') n++; else if (c === '[') open.push(n); else if (c === ']' && open.length) pairs.set(open.pop(), n); } } return pairs.get(at); };
     const flush = () => { if (plain) { out.push(plain); plain = ''; } };
     const push = (...n) => { flush(); out.push(...n.flat()); };
     while (i < text.length) {
@@ -43,22 +45,21 @@
         if (end > 0 || o.open) { const code = text.slice(i + ticks.length, end > 0 ? end : undefined).replace(/^ (.+) $/s, '$1'); if (code) push(node('code', { text: code })); i = end > 0 ? end + ticks.length : text.length; continue; }
       }
       if ((ch === '!' && text[i + 1] === '[') || ch === '[') {
-        const pic = ch === '!', s = i + (pic ? 2 : 1); let depth = 1, e = s;
-        while (e < text.length && depth) { if (text[e] === '\\') e++; else if (text[e] === '[') depth++; else if (text[e] === ']') depth--; e++; }
-        const label = text.slice(s, depth ? undefined : e - 1), after = depth ? '' : text.slice(e);
+        const pic = ch === '!', s = i + (pic ? 2 : 1), close = ends(s - 1), wide = close === undefined, e = wide ? text.length : close + 1;
+        const label = text.slice(s, wide ? undefined : close), after = text.slice(e);
         m = after.match(/^\(\s*<?((?:[^\s()<>]|\([^\s()]*\))*)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/);
         if (m) { const kids = pic && !label ? [m[1]] : inner(label, { label: true }); push(pic && o.images && address(m[1]) ? node('img', { src: address(m[1]), alt: label, loading: 'lazy', referrerpolicy: 'no-referrer' }) : o.label ? kids : link(m[1], kids)); i = e + m[0].length; continue; }
-        if (o.open && (depth || (/^\([^)]*$/.test(after)))) { push(inner(label)); i = text.length; continue; }
+        if (o.open && (wide || (/^\([^)]*$/.test(after)))) { push(inner(label)); i = text.length; continue; }
       }
       m = rest.match(/^(\*\*\*|\*\*|\*|___|__|_|~~)(?=\S)/);
       if (m && !(ch === '_' && /[\p{L}\p{N}]/u.test(text[i - 1] || ''))) {
         // It ends at the last marks of a run that is long enough, so **a *b*** closes both.
         const mark = m[1], size = mark.length; let end = -1;
-        for (let at = i + size; ;) {
-          at = text.indexOf(ch, at); if (at < 0) break;
+        for (let at = i + size, tries = 0; !none[mark];) {
+          at = text.indexOf(ch, at); if (at < 0 || tries > 99) { none[mark] = true; break; }      // none from here is none further on
           let to = at; while (text[to] === ch) to++;
           const run = to - at, fits = size === 1 ? run === 1 || run === 3 : run >= size;
-          if (fits && at > i + size && !/\s/.test(text[at - 1]) && text[at - 1] !== '\\' && !(ch === '_' && /[\p{L}\p{N}]/u.test(text[to] || '')) && !inCode(text, i, at)) { end = to - size; break; }
+          if (fits && at > i + size && !/\s/.test(text[at - 1]) && text[at - 1] !== '\\' && !(ch === '_' && /[\p{L}\p{N}]/u.test(text[to] || '')) && ++tries && !inCode(text, i, at)) { end = to - size; break; }
           at = to;
         }
         if (end > 0 || (o.open && mark.length > 1)) {
@@ -84,7 +85,7 @@
   const FENCE = /^( {0,3})(`{3,}|~{3,})\s*([^\s`]*)[^`]*$/, ITEM = /^(\s*)([-*+]|\d{1,9}[.)])(\s+|$)(.*)$/, RULE = /^ {0,3}([-*_])(\s*\1){2,}\s*$/, HEAD = /^ {0,3}(#{1,6})\s+(.*)$/;
   const title = (s) => { s = s.trimEnd(); let i = s.length; while (s[i - 1] === '#') i--; return i && !/\s/.test(s[i - 1]) ? s : s.slice(0, i).trimEnd(); };
   const cells = (line) => { const s = line.trim().replace(/^\|/, '').replace(/\|$/, ''), out = ['']; for (let i = 0; i < s.length; i++) { if (s[i] === '\\' && s[i + 1] === '|') { out[out.length - 1] += '|'; i++; } else if (s[i] === '|') out.push(''); else out[out.length - 1] += s[i]; } return out.map((c) => c.trim()); };
-  const isTable = (a, b) => a !== undefined && b !== undefined && a.includes('|') && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(b) && b.includes('-') && cells(a).length === cells(b).length;
+  const isTable = (a, b) => a !== undefined && b !== undefined && a.includes('|') && b.includes('-') && b.length < 5000 && /^[\s|:-]+$/.test(b) && cells(b).every((c) => /^:?-+:?$/.test(c.trim())) && cells(a).length === cells(b).length;
 
   /* Only a list that starts at 1 may break into a paragraph: "The year was\n1984. It ..." is no list. */
   const starts = (line) => { const k = line.match(ITEM); return !!k && !!k[4] && !/^(?!1[.)])\d/.test(k[2]); };

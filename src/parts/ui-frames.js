@@ -460,7 +460,7 @@
     function begin(e, h, p) {
       const f = h.id && find(h.id);
       g = { pointer: e.pointerId, pen: e.pointerType === 'pen', touch: e.pointerType === 'touch', from: p, x: e.clientX, y: e.clientY, h, far: false, undo: back(), base: f && f.polygon, list, ids: new Set(h.kind === 'inside' ? (picked.has(h.id) ? picked : [h.id]) : h.id ? [h.id] : []), shift: e.shiftKey, many: e.shiftKey || e.ctrlKey || e.metaKey,
-        copy: h.id && h.kind !== 'gap' && !e.shiftKey && (e.ctrlKey || e.metaKey || (MAC && e.altKey)), option: MAC && e.altKey && h.kind === 'inside' };
+        copy: h.id && h.kind !== 'gap' && !e.shiftKey && (e.ctrlKey || e.metaKey || (MAC && e.altKey && h.kind === 'inside')), option: MAC && e.altKey && h.kind === 'inside' };
       g.gap = gutter(g.ids);
       try { svg.setPointerCapture(e.pointerId); } catch (err) { /* a made-up event */ }
       if (o.onBusy) o.onBusy(true);
@@ -502,13 +502,12 @@
       if (h.kind === 'none' && !on.sketch) { click(h, e.shiftKey); return; }
       if (touch && !(h.id && picked.has(h.id))) { tapOnly(e, p); return; }
       begin(e, h, p);
-      g.twice = twice && h.kind === 'corner';                               // away with it when it is let go, unless it is dragged
-      if (twice && h.kind === 'side') { hold(e, h, p); return; }            // the point is there, and follows until it is let go
-      if (touch && (h.kind === 'side' || h.kind === 'corner')) {
+      g.twice = twice && (h.kind === 'corner' || h.kind === 'side');        // when it is let go: dragged, it is one more try at moving it
+      if (touch && h.kind === 'side') {
         holdTimer = global.setTimeout(() => {
           if (!g || g.far) return;
           try { global.navigator.vibrate && global.navigator.vibrate(15); } catch (err) { /* not allowed */ }
-          if (h.kind === 'side') hold(e, h, p); else { finish(); dropCorner(h.id, h.k); }
+          hold(e, h, p);
         }, HOLD);
       }
     }
@@ -667,6 +666,7 @@
       if (e.type === 'pointercancel') { cancel(); return; }
       lastMove = lastMove || (g.far ? e : null);
       if (g.far) flush();
+      if (g.twice && !g.far && g.h.kind === 'side') { hold(e, g.h, g.from); if (!g) return; }
       const was = g;
       if (tool || was.h.kind === 'none') { toolUp(e); return; }
       if (!was.far && !was.added) {
@@ -990,9 +990,9 @@
       if (e.key !== ' ' || !space) return;
       const was = space;
       space = null; svg.style.cursor = cursor(hot);
-      if (!was.used && Date.now() - was.at < 400) key(e);
+      if (!was.used && Date.now() - was.at < 400 && host.contains(e.target)) key(e);
     };
-    const onBlur = () => { space = null; press = null; cancel(); };
+    const onBlur = () => { space = null; press = null; pan = null; cancel(); svg.style.cursor = cursor(hot); };
 
     /* ---- Zoom and pan: the pane scrolls, so a finger, a wheel and the bars all work ---- */
 
@@ -1122,7 +1122,7 @@
     /* ---- Start ---- */
 
     const heard = [[svg, 'pointerdown', down], [svg, 'pointermove', move], [svg, 'pointerup', up], [svg, 'pointercancel', up], [svg, 'pointerleave', leave], [svg, 'contextmenu', context], [svg, 'touchstart', touchStart, { passive: false }], [svg, 'touchmove', touchMove, { passive: false }],
-      [svg, 'touchend', touchEnd], [svg, 'touchcancel', touchEnd], [pane, 'wheel', wheel, { passive: false }], [host, 'keydown', onKey], [host, 'keyup', onKeyUp], [global, 'blur', onBlur]];
+      [svg, 'touchend', touchEnd], [svg, 'touchcancel', touchEnd], [pane, 'wheel', wheel, { passive: false }], [host, 'keydown', onKey], [global, 'keyup', onKeyUp], [global, 'blur', onBlur]];
     heard.forEach(([n, type, fn, opt]) => n.addEventListener(type, fn, opt));
     const sizes = global.ResizeObserver && new global.ResizeObserver(() => { if (!g) draw(); });
     if (sizes) sizes.observe(pane);

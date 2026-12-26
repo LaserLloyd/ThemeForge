@@ -1,7 +1,7 @@
 /* GENERATED part ui-files.js: ThemeForge 2.3.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 4e3aa9f2f0501111 */
+   body sha256: 3bc4341229c92300 */
 /* ui-files.js: files dropped, pasted or chosen, and the row of what waits to be sent
    (optional part of ThemeForge; needs ui-components.js). Directions: docs/parts/files.md
 
@@ -104,6 +104,7 @@
      one file and returns what the app needs of it; without send the files just wait. */
   function attachments(tray, options = {}) {
     if (trays.has(tray)) return trays.get(tray);
+    options = Object.assign({}, options);
     let list = [], count = 0;
     tray.classList.add('ui-tray');
     tray.setAttribute('role', 'list');
@@ -158,7 +159,8 @@
       add, remove,
       get items() { return list.map((x) => ({ id: x.id, file: x.file, state: x.state, result: x.result })); },
       get busy() { return list.some((x) => x.state === 'sending'); },
-      clear() { list.slice().forEach((x) => remove(x.id)); }
+      clear() { list.slice().forEach((x) => remove(x.id)); },
+      destroy() { options.onChange = null; me.clear(); trays.delete(tray); }
     };
     trays.set(tray, me);
     tell();

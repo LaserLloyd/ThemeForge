@@ -32,7 +32,8 @@
       autocomplete: 'current-password', inputmode: pin ? (global.matchMedia && global.matchMedia('(pointer: coarse)').matches ? 'none' : 'numeric') : null,
       maxlength: pin ? String(o.length || 32) : null, 'aria-describedby': id + '-m', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'go'
     });
-    const dots = pin && o.length ? node('div', { class: 'ui-lock__dots', 'aria-hidden': 'true' }, Array.from({ length: o.length }, () => node('i'))) : null;
+    const row = () => (pin && o.length ? node('div', { class: 'ui-lock__dots', 'aria-hidden': 'true' }, Array.from({ length: o.length }, () => node('i'))) : null);
+    let dots = row();
     const note = node('p', { class: 'ui-lock__note', id: id + '-m', role: 'alert' });
     const go = node('button', { class: 'ui-btn ui-btn--primary ui-lock__go', type: 'submit' }, t('lockOpen'));
     const label = node('label', { class: 'ui-lock__label', for: id + '-f', text: o.hint || t(pin ? 'lockPin' : 'lockPassword') });
@@ -91,6 +92,11 @@
       if (got === true || (got && got.ok)) { field.value = ''; finish(got); return; }
       const told = got || {};
       if (!told.keep) field.value = '';
+      if (pin && told.length !== undefined && told.length !== o.length) {             // the PIN is another one by now
+        o.length = told.length; field.maxLength = o.length || 32;
+        if (dots) dots.remove();
+        dots = row(); if (dots) field.after(dots);
+      }
       if (dots) [...dots.children].forEach((d, i) => d.toggleAttribute('data-ui-on', i < field.value.length));
       if (told.retryAfter > 0) { hold(told.retryAfter); return; }
       say(told.message || t(pin ? 'lockWrongPin' : 'lockWrong'));
@@ -144,7 +150,7 @@
       if (answer.ok && body.ok !== false) return Object.assign({ ok: true }, body);
       const after = +answer.headers.get('Retry-After') || +body.retry_after || 0;
       if (answer.status === 429) return { ok: false, retryAfter: after || 5 };
-      if (answer.status === 401 || answer.status === 403 || answer.ok) return { ok: false, retryAfter: after, message: typeof body.message === 'string' ? body.message : '' };
+      if (answer.status === 401 || answer.status === 403 || answer.ok) return { ok: false, retryAfter: after, message: typeof body.message === 'string' ? body.message : '', length: Number.isInteger(body.length) ? body.length : undefined };
       throw new Error('the server answered ' + answer.status);
     };
   };

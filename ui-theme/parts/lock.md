@@ -19,7 +19,7 @@ const idle = UIComponents.autoLock({ minutes: 15, busy: () => recording, onLock:
 |---|---|---|
 | `kind` | `pin` with a number pad, or `password` | `pin` |
 | `length` | digits; the last one sends it. Left out, the person presses Unlock | none |
-| `verify(secret, { remember })` | your check: true, or `{ ok, message, retryAfter }` | required |
+| `verify(secret, { remember })` | your check: true, or `{ ok, message, retryAfter, length }`; `length` when the PIN has a new one | required |
 | `title` `hint` `icon` `user` | words, an icon name, the name password managers save it under | "Locked" |
 | `remember` | shows "Remember this device" (true, or your own words) | off |
 | `mount` | an element to fill, for a sign-in page of its own | over the page |

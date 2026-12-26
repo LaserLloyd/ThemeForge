@@ -242,7 +242,8 @@
       update: apply,
       show(name, on) { if (on) hidden.delete(name); else hidden.add(name); apply(); save(); },
       // For UIComponents.menu: which columns show.
-      columns: () => heads.map((h, i) => ({ label: key(i), checked: !hidden.has(key(i)), stay: true, disabled: h.dataset.always !== undefined, run: (on) => me.show(key(i), on) }))
+      columns: () => heads.map((h, i) => ({ label: key(i), checked: !hidden.has(key(i)), stay: true, disabled: h.dataset.always !== undefined, run: (on) => me.show(key(i), on) })),
+      destroy() { if (field) field.removeEventListener('input', typed); global.clearTimeout(typed.t); tables.delete(el); }
     };
     tables.set(el, me);
     apply();

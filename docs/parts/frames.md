@@ -19,7 +19,7 @@ const editor = UIComponents.frames(document.querySelector('#page'), {
 | move one side | point at the side and drag; the corners follow along the sides next to it |
 | move one corner | drag the corner anywhere; Shift keeps the frame a box |
 | move both frames at a gap | drag in the middle of the gap, or Shift and drag a side |
-| add a point | double-click or right-click the side, keep holding to drag it |
+| add a point | double-click or right-click the side |
 | take a point away | double-click or right-click it, or Delete on a chosen corner |
 | copy a frame | Ctrl (Command on a Mac) and drag it, or Ctrl+D |
 | cut | X and a line across; with frames selected it cuts those, or else every frame it crosses |
@@ -30,7 +30,7 @@ const editor = UIComponents.frames(document.querySelector('#page'), {
 
 A press takes the smallest frame under it. Another click in the same place goes to the frame below, and a drag then moves that one. Hold Space and drag to move a zoomed picture.
 
-Touch: tap a frame to choose it, then drag; hold a side to add a point, hold a corner to take it away; two fingers zoom and move the picture. Keyboard: Tab to a frame, arrows move it (Shift by 10), S and C walk its sides and corners and the arrows move that one, Insert adds a point, Delete removes, Ctrl+Z and Ctrl+Y.
+Touch: tap a frame to choose it, then drag; hold a side to add a point and drag it, tap a corner twice to take it away; two fingers zoom and move the picture. Keyboard: Tab to a frame, arrows move it (Shift by 10), S and C walk its sides and corners and the arrows move that one, Insert adds a point, Delete removes, Ctrl+Z and Ctrl+Y.
 
 | Option | Meaning | Default |
 |---|---|---|

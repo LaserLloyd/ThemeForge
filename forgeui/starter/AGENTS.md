@@ -8,6 +8,6 @@
 - Every route goes through `Handler.answer()` in `app.py`. A new one needs a session unless it is named in `OPEN`, and it is named there
   only when it gives away nothing.
 - A change to a stored file raises its `version`, and the code still reads the older one.
-- Done means: `python -m unittest discover -s tests` and `python scripts/themeforge/check.py` pass, and the page was looked at with the
+- Done means: `python -m unittest discover -s tests` and `python scripts/themeforge/check.py` (there after the first refresh) pass, and the page was looked at with the
   keyboard alone and at phone width.
 - Work goes to `dev`. `main` is what people run.

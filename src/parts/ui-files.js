@@ -100,6 +100,7 @@
      one file and returns what the app needs of it; without send the files just wait. */
   function attachments(tray, options = {}) {
     if (trays.has(tray)) return trays.get(tray);
+    options = Object.assign({}, options);
     let list = [], count = 0;
     tray.classList.add('ui-tray');
     tray.setAttribute('role', 'list');
@@ -154,7 +155,8 @@
       add, remove,
       get items() { return list.map((x) => ({ id: x.id, file: x.file, state: x.state, result: x.result })); },
       get busy() { return list.some((x) => x.state === 'sending'); },
-      clear() { list.slice().forEach((x) => remove(x.id)); }
+      clear() { list.slice().forEach((x) => remove(x.id)); },
+      destroy() { options.onChange = null; me.clear(); trays.delete(tray); }
     };
     trays.set(tray, me);
     tell();

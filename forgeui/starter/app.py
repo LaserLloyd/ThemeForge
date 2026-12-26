@@ -269,7 +269,8 @@ class Handler(BaseHTTPRequestHandler):
         elif answer.retry_after:
             raise Refused(429, "too many tries", {"Retry-After": str(answer.retry_after)})
         else:
-            raise Refused(401, "wrong PIN")
+            # The length as well: the PIN may be another one since the page was loaded.
+            self.send(401, {"error": "wrong PIN", "length": self.server.lock.length})
 
     def cookie(self, value: str, seconds: Optional[int]) -> str:
         age = "" if seconds is None else f"; Max-Age={seconds}"

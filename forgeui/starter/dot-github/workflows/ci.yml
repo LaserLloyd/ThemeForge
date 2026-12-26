@@ -14,5 +14,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests
-      # Is the copy of ThemeForge whole and unedited? On main also: is it a release?
-      - run: python scripts/themeforge/check.py ${{ github.ref == 'refs/heads/main' && '--release' || '' }}
+      # Is the copy of ThemeForge whole and unedited? On main also: is it a release? The first refresh brings the script.
+      - if: hashFiles('scripts/themeforge/check.py') != ''
+        run: python scripts/themeforge/check.py ${{ github.ref == 'refs/heads/main' && '--release' || '' }}

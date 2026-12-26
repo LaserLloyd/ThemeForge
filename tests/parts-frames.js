@@ -77,7 +77,10 @@ window.partsFrames = async function (env) {
   check('frames: a double click on a side adds a point there', [near(shape(), [[100, 100], [200, 100], [300, 100], [300, 250], [100, 250]]), log.join()], [true, 'corner']);
   open([B]);
   press([200, 100]); drag([200, 100], [210, 40]);
-  check('frames: held, the new point follows, all in one step', [near(shape(), [[100, 100], [210, 40], [300, 100], [300, 250], [100, 250]]), log.join(), ed.undo() && shape().length], [true, 'corner', 4]);
+  check('frames: a second try at a side moves the side', [near(shape(), rect(100, 40, 300, 250)), log.join()], [true, 'shape']);
+  open([B]);
+  press([300, 250], { pointerType: 'touch' }); await tick(500); fire('pointerdown', [300, 250], { pointerType: 'touch' }); await tick(500); fire('pointerup', [300, 250], { pointerType: 'touch' });
+  check('frames: a finger that rests on a corner takes nothing away', shape().length, 4);
   open([B]);
   right([200, 100]);
   check('frames: a right click on a side adds one too', near(shape(), [[100, 100], [200, 100], [300, 100], [300, 250], [100, 250]]), true);

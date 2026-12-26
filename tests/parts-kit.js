@@ -40,6 +40,9 @@ window.partsKit = async function (env) {
   const hush = w.console.error; w.console.error = () => {};
   type(F(), '1111'); await tick(20); w.console.error = hush;
   check('lock: a server that does not answer is not a wrong PIN', [note() !== '', F().value], [true, '1111']);
+  reply = () => ({ ok: false, length: 6 }); type(F(), '1111'); await tick(20);
+  check('lock: a PIN with a new length can be typed', [F().maxLength, L().querySelectorAll('.ui-lock__dots i').length], [6, 6]);
+  reply = () => ({ ok: false, length: 4 }); type(F(), '111111'); await tick(20);
   L().querySelector('[name="remember"]').checked = true;
   reply = (secret) => secret === '4321';
   type(F(), '4321'); await tick(20);
@@ -187,6 +190,7 @@ window.partsKit = async function (env) {
   heads[1].click(); check('lists: ... empty ones last again', names(), 'b10,a,b9');
   type(d.getElementById('q'), 'X b'); check('lists: every word has to be there', names(), 'b10');
   type(d.getElementById('q'), '');
+  const tb = UI.table(d.querySelector('table')); tb.destroy(); type(d.getElementById('q'), 'zzz'); check('lists: taken apart, a table filters no more', names() !== '', true); type(d.getElementById('q'), '');
   UI.table(d.querySelector('table')).show('Note', false);
   check('lists: a column put away', [...d.querySelectorAll('tr')].every((r) => r.cells[2].hidden), true);
   so.move('three', 0); check('lists: moved by its name', so.order()[0], 'three');
@@ -298,7 +302,7 @@ window.partsKit = async function (env) {
   check('chat: a code block with no end yet', [mh.querySelector('code').textContent, mh.querySelectorAll('h1').length], ['let a = "<b>";\n\n# no heading', 0]);
   check('chat: marks inside marks', [md('**a *b***'), md('*a **b***'), md('[https://good.example](https://other.example)'), md('The year was\n1984. It was')], ['<p><strong>a <em>b</em></strong></p>', '<p><em>a <strong>b</strong></em></p>', '<p><a href="https://other.example">https://good.example</a></p>', '<p>The year was\n1984. It was</p>']);
   check('chat: a heading without its closing marks', [md('## Two ##'), md('# C#'), md('# ')], ['<h2>Two</h2>', '<h1>C#</h1>', '<h1></h1>']);
-  const deep = '>'.repeat(400) + ' x', slow = Date.now(); md(deep); md('*'.repeat(3000) + 'a'); md('['.repeat(3000)); md('**a '.repeat(2000)); md('`a'.repeat(3000)); md('# a' + ' '.repeat(9000) + 'b'); md('['.repeat(9000) + 'a' + '](http://a)'.repeat(9000)); md('x|'.repeat(600) + '\n' + '-|'.repeat(600) + '\n' + ('x|'.repeat(600) + '\n').repeat(100));
+  const deep = '>'.repeat(400) + ' x', slow = Date.now(); md(deep); md('*'.repeat(3000) + 'a'); md('['.repeat(3000)); md('**a '.repeat(2000)); md('`a'.repeat(3000)); md('# a' + ' '.repeat(9000) + 'b'); md('*a '.repeat(20000)); md('**a _a [a ~~a '.repeat(5000)); md('a|b\n' + ' '.repeat(90000) + 'x'); md('['.repeat(9000) + 'a' + '](http://a)'.repeat(9000)); md('x|'.repeat(600) + '\n' + '-|'.repeat(600) + '\n' + ('x|'.repeat(600) + '\n').repeat(100));
   check('chat: odd text does not hang the page', Date.now() - slow < 4000, true);
   const grow = UI.markdown(mh); mh.replaceChildren(); grow.set('First.\n\nSec', true); const first = mh.firstChild; grow.set('First.\n\nSecond.\n\nThird', true); grow.set('First.\n\nSecond.\n\nThird.');
   check('chat: only what changed is drawn again', [mh.firstChild === first, [...mh.children].map((c) => c.textContent)], [true, ['First.', 'Second.', 'Third.']]);
