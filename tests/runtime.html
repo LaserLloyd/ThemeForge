@@ -22,6 +22,7 @@
 <script src="parts.js"></script>
 <script src="parts-kit.js"></script>
 <script src="parts-stage.js"></script>
+<script src="parts-maker.js"></script>
 <script src="parts-frames.js"></script>
 <script>
 (async function () {
@@ -1852,7 +1853,7 @@
       return w;
     }
   };
-  for (const run of ['partsTests', 'partsKit', 'partsFrames', 'partsStage']) {
+  for (const run of ['partsTests', 'partsKit', 'partsFrames', 'partsStage', 'partsMaker']) {
     try { await window[run](partsEnv); } catch (e) { check(run + ' ran to its end', String((e && e.stack) || e), ''); }
     if (partFrame) partsEnv.done();
   }

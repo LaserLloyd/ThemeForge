@@ -21,8 +21,8 @@ refused unless you pass `--force`: move the edit into an overlay (`extra_files`,
 
 ### Moving from 2.3 to 2.4
 
-Nothing to change. Two parts are new, `stage` and `rigs`: add them to `parts` in `forgeui.json` if you want a
-character that talks ([directions](parts/stage.md)).
+Nothing to change. Three parts are new, `stage`, `rigs` and `maker`: add them to `parts` in `forgeui.json` if you want a
+character that talks ([directions](parts/stage.md)), and `maker` if people should make their own ([directions](AVATARS.md)).
 
 ### Moving from 2.2 to 2.3
 

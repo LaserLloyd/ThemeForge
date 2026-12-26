@@ -13,6 +13,10 @@ A minor change: nothing is renamed or removed.
   timings) and it does more. Everything that can go wrong ends at the still picture with a ring.
 - **Two ready characters**: the part *rigs*, a person drawn in shapes and a pixel frog. A character is a file of
   data; [docs/RIGS.md](docs/RIGS.md) is the format.
+- **Characters from your own pictures**: the part *maker* and the command `python -m forgeui avatar picture.png`.
+  Mark the eyes and the mouth and it talks, without any service. Lend it a vision model and an image model and it
+  finds the face and has better parts drawn; it names the cost first, checks every drawing, and keeps the picture
+  where one fails. [docs/AVATARS.md](docs/AVATARS.md) is for people, for apps and for AI agents.
 
 ## 2.3.0
 

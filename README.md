@@ -118,7 +118,7 @@ Bootstrap is the better pick when you want dozens of components with their JavaS
 
 ## Recent updates
 
-- **2.4.0:** A character that talks (parts `stage` and `rigs`): a picture or a rig in a circle that listens, thinks and speaks with your audio.
+- **2.4.0:** A character that talks (parts `stage` and `rigs`): a picture or a rig in a circle that listens, thinks and speaks with your audio. The part `maker` and `python -m forgeui avatar` make one from a single picture.
 - **2.3.0:** Twelve more parts (frame editor, board, chat, waiting animations, menus and command palette, panes, PIN page, character bar, sortable lists, file drop, live logs, forms in steps) and `python -m forgeui new` to start an app. Nothing is renamed: [upgrade notes](docs/UPDATING.md#moving-from-22-to-23).
 - **2.2.0:** Switches that show a tick or a cross, a ready-made settings page, windows and a picture viewer as separate parts, and one command that updates several apps. Nothing is renamed: [upgrade notes](docs/UPDATING.md#moving-from-21-to-22).
 - **2026-12-23 (2.1.0):** Taller controls that suit touch screens, menus that open beside their button, toasts with Undo, and ready-made chat and list parts. Built-in words follow the page's language, code diffs are readable in every theme, and the updater says plainly when a copy is damaged or already newer than the latest release. Some values move, so read [the upgrade notes](docs/UPDATING.md#moving-from-20-to-21).

@@ -29,6 +29,8 @@ That is the whole of level 0, and it will not change (`UIComponents.stage.contra
 
 **A tap** reaches your code and is never swallowed, so a button around the stage still interrupts or pauses.
 
+**Your own character** from one picture: [maker](maker.md).
+
 **When something fails** it ends at the still picture with the ring, and `error` fires once: a package that is broken or too new, a picture that does not load, three drawing errors in a row. A picture with no layers moves its head a little and leaves talking to the ring; so does a mouth under 12 px.
 
 **On a phone:** it draws less often while little moves, stops when out of sight, and steps down by itself when frames take too long. A browser starts sound only after a tap; until then it waits as usual. The microphone needs https or localhost: on your own network give the server a certificate the phone trusts (`tailscale cert`, or `mkcert` with its root installed on the phone).

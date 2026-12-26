@@ -1,0 +1,85 @@
+/* Checks of the part maker: the sums on made-up pictures, then the tool with a stand-in for the services.
+   tests/runtime.html runs them after tests/parts-stage.js, with the same env. */
+window.partsMaker = async function (env) {
+  'use strict';
+  const { check, tick, load, real } = env;
+  const N = 200, SKIN = [242, 192, 158], BACK = [120, 170, 210], HAIR = [60, 40, 66], RED = [150, 50, 60], DARK = [40, 30, 40], KEY = [0, 255, 0];
+  let w, d, UI, M;
+  /* A face in flat colours. `skip` leaves features out, `back` is the colour behind, `s` and `dx` move it all. */
+  const paint = (p, test, c) => { for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (test(x + .5, y + .5)) { const i = (y * p.w + x) * 4; p.d[i] = c[0]; p.d[i + 1] = c[1]; p.d[i + 2] = c[2]; p.d[i + 3] = 255; } return p; };
+  const oval = (cx, cy, rx, ry) => (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1, rect = (x0, y0, x1, y1) => (x, y) => x > x0 && x < x1 && y > y0 && y < y1;
+  const make = (what = {}) => {
+    const { skip = '', back = BACK, s = 1, dx = 0 } = what, p = M.blank(N, N), at = (test) => (x, y) => test((x - dx) / s, (y - dx) / s), on = (k) => skip.indexOf(k) < 0;
+    paint(p, () => true, back); if (on('body')) { paint(p, at(rect(88, 130, 112, 170)), SKIN); paint(p, at(rect(50, 160, 150, 201)), RED); }
+    if (on('head')) { paint(p, at(oval(100, 86, 52, 60)), HAIR); paint(p, at(oval(100, 92, 42, 50)), SKIN); if (on('eyes')) [80, 120].forEach((x) => { paint(p, at(oval(x, 84, 10, 7)), [255, 255, 255]); paint(p, at(oval(x, 84, 5, 5)), DARK); }); if (on('brows')) [80, 120].forEach((x) => paint(p, at(rect(x - 10, 66, x + 10, 70)), DARK)); if (on('mouth')) paint(p, at(rect(88, 116, 112, 120)), RED); }
+    return p;
+  };
+  const marks = () => ({ template: 'flat-front-face', confidence: 1, boxes: { head: [.24, .13, .52, .6], eyeL: [.35, .385, .1, .07], eyeR: [.55, .385, .1, .07], browL: [.35, .33, .1, .02], browR: [.55, .33, .1, .02], mouth: [.44, .58, .12, .02] }, neck: .74, eyes: 'present', brows: 'present', mouth: 'present', open: false });
+  const grid = (cols, rows, draw) => { const p = paint(M.blank(300, 200), () => true, KEY); for (let i = 0; i < cols * rows; i++) draw(p, (i % cols + .5) * 300 / cols, (Math.floor(i / cols) + .5) * 200 / rows, i); return p; };
+  const mouths = (bad) => grid(3, 2, (p, x, y, i) => { if (!(bad && i > 1)) paint(p, oval(x, y, 24, [3, 6, 20, 12, 18, 8][i]), RED); }), lids = () => grid(1, 2, (p, x, y, i) => [-40, 40].forEach((o) => paint(p, rect(x + o - 20, y - 2 - i * 8, x + o + 20, y + 2), DARK)));
+  const px = (p, x, y) => Array.from(p.d.subarray((y * p.w + x) * 4, (y * p.w + x) * 4 + 4)), close = (a, b, by = 14) => a.every((v, i) => i > 2 || Math.abs(v - b[i]) <= by);
+  const open = async (body, before) => { if (w && env.done) env.done(w); w = await load(body, { parts: ['stage', 'maker'], css: ['stage', 'maker'], before }); d = w.document; UI = w.UIComponents; M = UI.maker.sums; };
+
+  /* ---- The sums ---- */
+  await open('<div id="host"></div>');
+  const p = make(), r = M.read('<think>x</think>Here: ```json\n{"template":"beak","confidence":0.9,"head":[240,130,520,600],"neck":740,"eyes":{"state":"covered","left":[550,380,100,70],"right":[350,380,100,70]},"mouth":{"state":"present","box":[440,580,120,20],"open":true}}\n```');
+  check('maker: an answer in thousandths, wrapped in words, is read', [r.marks.template, r.marks.boxes.head[0], r.marks.neck, r.marks.open, r.marks.eyes, r.marks.brows], ['beak', .24, .74, true, 'covered', 'none']);
+  check('maker: left is left, whoever says it', r.marks.boxes.eyeL[0] < r.marks.boxes.eyeR[0], true);
+  const wild = M.read({ template: 'toString', head: [NaN, 0, 1, 1], eyes: { left: [-5, 9, 0, 0], right: 'no' }, mouth: null, confidence: 'high' }); check('maker: nonsense keeps the usual places and says so', [wild.marks.template, wild.marks.boxes.head[0], wild.marks.boxes.eyeL.every((v) => v >= 0 && v <= 1), wild.notes.length > 0], ['flat-front-face', .22, true, true]);
+  let said = ''; try { M.read('I cannot help with that.'); } catch (e) { said = e.message; } check('maker: an answer without marks is an error with a reason', /could not be read/.test(said), true);
+  check('maker: the question names every kind of face', Object.keys(UI.maker.templates).every((k) => M.lookPrompt(UI.maker.templates).includes('"' + k + '"')), true);
+  check('maker: the key colour is one the picture does not have', [M.keyColour(paint(M.blank(60, 60), () => true, [255, 0, 250])).join(), M.keyColour(paint(M.blank(60, 60), () => true, [10, 250, 10])).join() !== '0,255,0'], ['0,255,0', true]);
+  const cutOut = M.keyed(make({ back: KEY }), KEY); check('maker: the flat colour goes, the character stays', [px(cutOut, 2, 2)[3], px(cutOut, 100, 100)[3]], [0, 255]);
+  check('maker: a back that is not flat is turned down', M.keyed(paint(make({ back: KEY }), (x, y) => (Math.floor(x / 20) + Math.floor(y / 20)) % 2 === 0, BACK), KEY), null);
+  const f = M.fit(p, M.keyed(make({ back: KEY, skip: 'eyes brows mouth', s: 1.06, dx: -6 }), KEY)); check('maker: it finds how a sheet lies on the picture', [Math.abs(1 / f.s - 1.06) < .015, Math.abs(f.x - 6 / 1.06 / N) < .012, f.off < .1], [true, true, true]);
+  const loose = M.snug(p, [.33, .37, .13, .1]); check('maker: a loose box is drawn tight', [Math.abs(loose[0] - .35) < .012, Math.abs(loose[2] - .1) < .02, Math.abs(loose[3] - .07) < .02], [true, true, true]);
+  check('maker: a box on nothing stays', M.snug(p, [.45, .47, .1, .05]).join(), '0.45,0.47,0.1,0.05');
+  const flat = M.copy(p); M.smooth(flat, { x: 88, y: 116, w: 24, h: 4 }); check('maker: the mouth closes over in the colour of the skin', close(px(flat, 100, 118), SKIN), true);
+
+  const free = M.build(p, marks()), ids = (b) => b.rig.parts.map((x) => x.id).join();
+  check('maker: with no service there is a head with eyes, brows and a mouth', [ids(free), free.slots.mouth.from, free.slots.base.from], ['head,eyes,browL,browR,mouth', 'own', 'own']);
+  check('maker: the blank face has no eyes left', [close(px(free.rig.images.head, 80, 84), SKIN), close(px(free.rig.images.head, 100, 118), SKIN)], [true, true]);
+  const eyes = free.rig.images.eyes; check('maker: the cut eyes are the dots of the picture', [px(eyes, 80 - free.rig.parts[1].arts.rest.at[0], 84 - free.rig.parts[1].arts.rest.at[1]), px(eyes, 0, 0)[3]], [DARK.concat(255), 0]);
+  const ok = (b) => { const c = Object.assign({}, b.rig, { images: {} }); Object.keys(b.rig.images).forEach((k) => { c.images[k] = 'data:image/png;base64,AAAA'; }); return UI.stage.check(JSON.parse(JSON.stringify(c))).notes; };
+  check('maker: the stage takes it without a note', ok(free), []);
+  const hid = marks(); hid.eyes = 'covered'; hid.brows = 'none'; hid.mouth = 'covered'; const masked = M.build(p, hid); check('maker: behind sunglasses and a mask only the head moves', [ids(masked), ok(masked)], ['head', []]);
+  const bird = marks(); bird.template = 'beak'; bird.brows = 'none'; const owl = M.build(p, bird); check('maker: a beak stays and opens downwards', [ids(owl), owl.rig.parts[2].z > owl.rig.parts[3].z, ok(owl)], ['head,eyes,beak,mouth', true, []]);
+
+  const sheets = { base: make({ back: KEY, skip: 'eyes brows mouth', s: 1.03, dx: -3 }), body: make({ back: KEY, skip: 'head' }), mouths: mouths(), eyes: lids() }, full = M.build(p, marks(), sheets, undefined, { key: KEY });
+  check('maker: with four good sheets every part is drawn', ['base', 'body', 'eyes', 'mouth'].map((k) => full.slots[k].from + (full.slots[k].why || '')), ['drawn', 'drawn', 'drawn', 'drawn']);
+  check('maker: head and body come apart, and the stage takes it', [ids(full), px(full.rig.images.head, 3, 3)[3], px(full.rig.images.head, 100, 195)[3], px(full.rig.images.body, 100, 180)[3], ok(full)], ['body,head,eyes,browL,browR,mouth', 0, 0, 255, []]);
+  const mouth = full.rig.parts.find((x) => x.id === 'mouth'); check('maker: drawn mouths have the size of the mouth', [mouth.arts.closed.image, Math.abs(mouth.arts.open.at[2] - 25) < 3], ['mouth', true]);
+  const why = (bad) => M.build(p, marks(), Object.assign({}, sheets, bad), undefined, { key: KEY }).slots;
+  check('maker: another picture is turned down, the rest is kept', [why({ base: grid(1, 1, (q, x, y) => paint(q, oval(x, y, 90, 30), DARK)) }).base.from, why({ mouths: mouths(true) }).mouth.from, why({ mouths: mouths(true) }).eyes.from, why({ eyes: make() }).eyes.from, why({ body: grid(1, 1, () => {}) }).body.from], ['own', 'own', 'drawn', 'own', 'own']);
+  check('maker: each refusal has a reason', [why({ mouths: mouths(true) }).mouth.why, why({ eyes: make() }).eyes.why], ['only 2 of the 6 mouths can be used', 'its background is not one flat colour']);
+  const t0 = performance.now(); M.build(p, marks()); check('maker: a small picture takes under a second and a half', performance.now() - t0 < 1500, true);
+
+  /* ---- The tool. Where there is no canvas, one that knows only our made-up pictures. ---- */
+  const shown = {}; let n = 0;
+  const canvas = (win) => {
+    if (real) return; win.Path2D = class {};
+    const P = win.HTMLCanvasElement.prototype; P.toDataURL = function (type) { return 'data:' + type + ';base64,AAAA'; };
+    P.getContext = function () { const c = this; return this.g = this.g || new Proxy({ createImageData: (a, b) => ({ data: new win.Uint8ClampedArray(a * b * 4) }), getImageData: () => ({ data: c.from.d }), drawImage: (i) => { c.from = i.pic; } }, { get: (o, k) => (k in o ? o[k] : () => {}), set: () => true }); };
+    win.Image = class { set src(v) { this.pic = shown[v]; win.setTimeout(() => (this.pic || /AAAA/.test(v) ? this.onload() : this.onerror())); const q = this.pic || { w: 10, h: 10 }; this.naturalWidth = q.w; this.naturalHeight = q.h; } };
+  };
+  const url = (q) => { if (!real) { const u = 'data:image/png;base64,P' + ++n; shown[u] = q; return u; } const c = d.createElement('canvas'); c.width = q.w; c.height = q.h; const g = c.getContext('2d'), m = g.createImageData(q.w, q.h); m.data.set(q.d); g.putImageData(m, 0, 0); return c.toDataURL('image/png'); };
+  await open('<div id="host" style="width:700px"></div>', canvas); const host = d.getElementById('host'), calls = []; let reply = (s) => url({ base: sheets.base, body: sheets.body, mouths: sheets.mouths, eyes: sheets.eyes }[s]), got = null;
+  const m = marks(), answer = JSON.stringify({ template: m.template, confidence: .9, head: m.boxes.head, neck: m.neck, eyes: { state: 'present', left: m.boxes.eyeL, right: m.boxes.eyeR }, brows: { state: 'present', left: m.boxes.browL, right: m.boxes.browR }, mouth: { state: 'present', box: m.boxes.mouth } }), answers = ['Hm.', answer];
+  const tool = UI.maker(host, { picture: url(p), name: 'Robin', price: .043, provider: 'Example', look: async (q) => { calls.push(['look', q]); return answers.shift(); }, edit: async (q) => { calls.push([q.slot, q]); return reply(q.slot); }, onAccept: (a) => { got = a; } });
+  check('maker: a picture alone becomes a character', [await tool.ready, tool.made.rig.format, host.querySelectorAll('.ui-stage').length, host.querySelector('[role="status"]').textContent], [true, 'forge-rig', 1, '']);
+  check('maker: a muddled answer about the face is asked again once', [await tool.find(), calls.length, tool.marks.confidence], [true, 2, .9]);
+  const press = (t) => { const b = [...host.querySelectorAll('button')].find((x) => x.textContent === t && !x.hidden); b.click(); return b; };
+  calls.length = 0; press('Draw better parts'); await tick(5); check('maker: it names the pictures, the cost and the receiver before it sends', [calls.length, /4 pictures, about \$0\.17\. The picture is sent to Example\./.test(host.querySelector('.ui-maker__bill').textContent)], [0, true]);
+  press('Draw them'); for (let i = 0; i < 100 && (tool.busy || !calls.length); i++) await tick(20);
+  check('maker: each sheet is asked for once, in order', calls.map((c) => c[0]), ['base', 'body', 'mouths', 'eyes']);
+  check('maker: the prompt names the key colour and what to remove', [/#[0-9a-f]{6}/.test(calls[0][1].prompt), /eyes, brows, mouth/.test(calls[0][1].prompt), calls[0][1].aspect, calls[2][1].aspect], [true, true, '1:1', '3:2']);
+  press('Use this one'); check('maker: the app gets a finished character', [got.rig.name, got.rig.template, Object.values(got.rig.images).every((v) => /^data:image\//.test(v))], ['Robin', 'flat-front-face', true]);
+  calls.length = 0; reply = (s) => { if (s === 'body') throw new Error('the plan does not include this model'); return url(sheets[s]); }; check('maker: a refusal stops it, says why and is not tried again', [await tool.draw(), calls.map((c) => c[0]).join(), /plan does not include/.test(host.querySelector('[role="status"]').textContent), !!tool.made, tool.busy], [false, 'base,body', true, true, false]);
+  calls.length = 0; let hang; reply = () => new Promise((yes) => { hang = yes; }); const drawing = tool.draw(['mouths']); await tick(5); const next = tool.picture(url(make({ skip: 'brows' }))); hang(url(sheets.mouths)); check('maker: an answer for the last picture does not land on the next', [await next, await drawing, tool.made.slots.mouth.from, calls[0][1].signal.aborted], [true, false, 'own', true]);
+  const box = host.querySelector('[data-ui-kind="mouth"]'), x0 = tool.marks.boxes.mouth[0]; box.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); check('maker: the arrow keys move a box', Math.abs(tool.marks.boxes.mouth[0] - x0 - .005) < 1e-6, true);
+  const eyesPick = host.querySelector('select[aria-label="Eyes"]'); eyesPick.value = 'covered'; eyesPick.dispatchEvent(new w.Event('change')); await tick(400); check('maker: covered eyes are left alone', [tool.made.slots.eyes.from, host.querySelector('[data-ui-kind="eyeL"]').hidden], ['none', true]);
+  check('maker: a picture that will not open is said, the last one stays', [await tool.picture('data:image/png;base64,bad!'), host.querySelector('[role="status"]').dataset.uiState, !!tool.made], [false, 'error', true]);
+  tool.destroy(); check('maker: gone without a trace', host.children.length, 0);
+  const plain = UI.maker(host, {}); check('maker: without a picture it waits for one, and offers no service it does not have', [await plain.ready, host.querySelector('.ui-maker__work').hidden, /Draw better|Find the face/.test(host.textContent)], [false, true, false]); plain.destroy();
+  if (w && env.done) env.done(w);
+};

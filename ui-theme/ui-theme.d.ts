@@ -307,6 +307,7 @@ declare global {
     board?(host: HTMLElement, options: UIBoardOptions): UIBoard;
     /** Part stage: a character in a circle that listens, thinks and talks. */
     stage?: UIStageMaker;
+    maker?: UIMakerPart;
     /** Part frames: mark the panels of a page or the parts of a picture. */
     frames?(host: HTMLElement, options: UIFramesOptions): UIFrames;
   }
@@ -336,6 +337,20 @@ declare global {
     rigs: Record<string, UIRig>;
     readonly states: string[]; readonly moods: string[]; readonly visemes: string[]; readonly feel: Record<string, unknown>;
   }
+
+  type UIMakerBox = [number, number, number, number];
+  interface UIMakerMarks { template: string; confidence: number; boxes: Record<'head' | 'eyeL' | 'eyeR' | 'browL' | 'browR' | 'mouth', UIMakerBox>; neck: number; eyes: UIMakerSeen; brows: UIMakerSeen; mouth: UIMakerSeen; open: boolean }
+  type UIMakerSeen = 'present' | 'covered' | 'none';
+  type UIMakerSheet = 'base' | 'body' | 'mouths' | 'eyes';
+  type UIMakerSlots = Record<'base' | 'body' | 'eyes' | 'brows' | 'mouth', { from: 'drawn' | 'own' | 'none'; why?: string }>;
+  interface UIMakerOptions {
+    picture?: string | Blob; name?: string; price?: number; plan?: boolean; provider?: string; template?: string; templates?: Record<string, unknown>; size?: number; words?: Record<string, string>;
+    look?: ((request: { picture: string; prompt: string; signal: AbortSignal }) => Promise<string | object>) | null;
+    edit?: ((request: { slot: UIMakerSheet; pictures: string[]; prompt: string; aspect: string; area: string; signal: AbortSignal }) => Promise<string | Blob | { b64_json: string }>) | null;
+    onAccept?: (made: { rig: UIRig; slots: UIMakerSlots; marks: UIMakerMarks }) => void; onChange?: (made: { rig: UIRig; slots: UIMakerSlots }) => void;
+  }
+  interface UIMaker { el: HTMLElement; picture(source: string | Blob): Promise<boolean>; find(): Promise<boolean>; draw(sheets?: UIMakerSheet[]): Promise<boolean>; marks: UIMakerMarks; readonly made: { rig: UIRig; slots: UIMakerSlots } | null; readonly busy: boolean; ready: Promise<boolean>; destroy(): void }
+  interface UIMakerPart { (host: HTMLElement, options?: UIMakerOptions): UIMaker; templates: Record<string, unknown>; readonly sheets: UIMakerSheet[]; words: Record<string, string> }
 
   type UIWaitState = 'working' | 'thinking' | 'drafting' | 'searching' | 'reading' | 'loading' | 'model' | 'queued' | 'picture' | 'tool' | 'connecting' | 'saving' | 'listening' | 'speaking';
   interface UIWaitOptions {

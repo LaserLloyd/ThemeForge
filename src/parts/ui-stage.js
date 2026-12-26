@@ -659,6 +659,9 @@
       catch (e) { if (++faults >= 3) fail(e, 'drawing'); }
     }
 
+    /* With less motion a state is one picture: everything that would still swing has arrived. */
+    function settle() { for (let i = 0; i < 8; i++) brain.step(.05); if (doll) doll.reset(); paint(0, true); }
+
     let hold = 0;
     function step(dt) {
       if (over) return; dt = clamp(num(dt), 0, .5); clock += dt;
@@ -694,7 +697,7 @@
     const see = global.IntersectionObserver ? new global.IntersectionObserver((l) => { seen = l[l.length - 1].isIntersecting; }) : null; if (see) see.observe(el);
     const fit = global.ResizeObserver ? new global.ResizeObserver(() => { size(); paint(0, true); }) : null; if (fit) fit.observe(el);
     const calm = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    const change = () => { const s = lessMotion(); if (s !== still) { still = s; rebuild(); paint(0, true); } };
+    const change = () => { const s = lessMotion(); if (s !== still) { still = s; rebuild(); if (still) settle(); else paint(0, true); } };
     if (calm && calm.addEventListener) calm.addEventListener('change', change);
     const attr = new global.MutationObserver(change); attr.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
     const lost = (e) => { e.preventDefault(); }, back = () => { if (doll) doll.reset(); paint(0, true); };
@@ -707,8 +710,8 @@
     brain = make(null, null); tell('state', { state: 'idle', idle: 'attentive' });
     const me = {
       el,
-      state(s) { if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); if (still) { brain.step(0.02); paint(0); } return got; },
-      mood(m, amount) { const got = brain.mood(m, amount); el.dataset.uiMood = got; if (still) { brain.step(0.02); paint(0); } return got; },
+      state(s) { if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; },
+      mood(m, amount) { const got = brain.mood(m, amount); el.dataset.uiMood = got; if (still) settle(); return got; },
       level(v) { heard(clamp(num(+v))); return me; }, hear(v) { brain.hear(v); return me; }, viseme(v) { lastSound = clock; if (!led && !talk && shapeOf(v) !== 'closed') { talk = true; brain.state('talking'); } brain.viseme(v); return me; },
       say(given, time) { lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } return brain.say(given, time || (ear && ear.time) || undefined); },
       stop() { brain.stop(); if (talk) { talk = false; brain.state('idle'); } return me; },

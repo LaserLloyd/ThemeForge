@@ -3,6 +3,7 @@
     python -m forgeui vendor [--check] [--force] [--version X] [--source S] [--manifest M]
     python -m forgeui refresh REPO... [--source TAG] [--check]   bring other repositories up to this checkout
     python -m forgeui new FOLDER [--name N] [--git] start an app: server, PIN lock, page, tests
+    python -m forgeui avatar PICTURE [--out FILE]   turn one picture into a character that talks
     python -m forgeui init --dest static/ui-theme   write a starter forgeui.json
     python -m forgeui head [--manifest M] [--prefix /theme]   the <head> tags for the manifest's settings
     python -m forgeui icons PATH... [--check] [--json] [--all]   find emoji and Material names an icon replaces
@@ -20,7 +21,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from . import __version__, bundle_version, head_html_from_manifest, static_dir
-from . import icons, new, refresh, vendor
+from . import avatar, icons, new, refresh, vendor
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -44,6 +45,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                                         formatter_class=argparse.RawDescriptionHelpFormatter))
     new.build_parser(sub.add_parser("new", help="start a new app with the parts, a PIN lock and tests",
                                     description=new.__doc__, formatter_class=argparse.RawDescriptionHelpFormatter))
+    avatar.build_parser(sub.add_parser("avatar", help="turn one picture into a character that talks",
+                                       description=avatar.__doc__, formatter_class=argparse.RawDescriptionHelpFormatter))
     p = sub.add_parser("init", help="write a starter forgeui.json")
     p.add_argument("--dest", required=True, help="where the repo keeps its copy, e.g. static/ui-theme")
     p.add_argument("--manifest", default=vendor.MANIFEST_NAME)
@@ -69,6 +72,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return icons.run(args.paths, folder=args.folder, check=args.check, as_json=args.as_json,
                          show_all=args.show_all)
     try:
+        if args.cmd == "avatar":
+            return avatar.run(args)
         if args.cmd == "init":
             vendor.init_manifest(Path(args.manifest), args.dest, args.force)
             print(f"wrote {args.manifest}; edit it, then run: python -m forgeui vendor")

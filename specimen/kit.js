@@ -66,6 +66,7 @@
   [['Talk', () => { talking = performance.now() + 7000; cast.forEach((c) => c.state('auto')); }], ...['listening', 'thinking', 'working', 'error', 'idle'].map((s) => [s[0].toUpperCase() + s.slice(1), () => cast.forEach((c) => c.state(s))]),
     ...['happy', 'sad', 'surprised', 'neutral'].map((m) => [m[0].toUpperCase() + m.slice(1), () => cast.forEach((c) => c.mood(m))]), ['Fall asleep', () => cast.forEach((c) => { c.state('auto'); c.idle('asleep'); })]]
     .forEach(([label, run]) => $('cues').append(UI.node('button', { class: 'ui-btn ui-btn--sm', type: 'button', on: { click: run } }, label)));
+  UI.maker($('maker'), { onAccept: () => say('Your app gets the character here') });
   const chat = UI.chat($('chat'), {
     onRegenerate: (r) => answer(r.again()), onEdit: (q) => { chat.cut(q); answer(chat.add()); }, onAllow: (r, id, yes) => r.step({ id, state: yes ? 'done' : 'denied' })
   });

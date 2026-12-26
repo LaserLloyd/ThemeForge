@@ -87,6 +87,10 @@ dip before and a small overshoot after. Head and body choose apart, so eight pos
 A mouth stays at least 83 ms and closes within 150 ms of silence. Moving slowly all the time is what makes a
 puppet look cheap; holding still and then moving with purpose does not.
 
+## From a picture
+
+The part [maker](parts/maker.md) writes such a package from one picture; [AVATARS.md](AVATARS.md) says how.
+
 ## Not built, and where it would go
 
 An editor for clips, scenery behind and in front of the character, several characters on one stage, and
