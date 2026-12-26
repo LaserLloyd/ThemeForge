@@ -162,18 +162,25 @@ def specimen(browser: PipeBrowser, address: str) -> None:
     shape = lambda n=0: page.js(f"{ed}.value()[{n}].polygon.map((p) => p.map(Math.round))")  # noqa: E731
     left, top, k = page.js("(() => { const r = document.querySelector('#frames .ui-frames__shapes').getBoundingClientRect(); return [r.left, r.top, r.width / 900]; })()")
     at = lambda x, y: (left + x * k, top + y * k)  # noqa: E731
-    near = lambda q, want: len(q) == len(want) and all(abs(a - b) <= 3 for p, w in zip(q, want) for a, b in zip(p, w))  # noqa: E731
+
+    def is_at(name: str, want: list, got=None) -> None:
+        got = got or shape()
+        same = len(got) == len(want) and all(abs(a - b) <= 3 for p, w in zip(got, want) for a, b in zip(p, w))
+        check(name, want if same else got, want)
+
     page.mouse("mouseMoved", *at(300, 200))
     check("frames: over a side, the pointer says so", page.js("document.querySelector('#frames .ui-frames__shapes').style.cursor"), "ew-resize")
     page.drag(at(300, 200), at(380, 230))
-    check("frames: a side follows the mouse, and only that side", near(shape(), [[100, 100], [380, 100], [380, 300], [100, 300]]))
+    is_at("frames: a side follows the mouse, and only that side", [[100, 100], [380, 100], [380, 300], [100, 300]])
     page.drag(at(200, 200), at(260, 250))
-    check("frames: inside moves it all", near(shape(), [[160, 150], [440, 150], [440, 350], [160, 350]]))
+    is_at("frames: inside moves it all", [[160, 150], [440, 150], [440, 350], [160, 350]])
+    check("frames: nothing lies over a corner of the chosen frame", page.js(f"document.elementFromPoint({at(440, 350)[0]}, {at(440, 350)[1]}).closest('.ui-frames__shapes, .ui-frames > *').getAttribute('class')"), "ui-frames__shapes")
     page.drag(at(440, 350), at(500, 420))
-    check("frames: a corner goes alone", near(shape(), [[160, 150], [440, 150], [500, 420], [160, 350]]))
+    is_at("frames: a corner goes alone", [[160, 150], [440, 150], [500, 420], [160, 350]])
     page.js(f"{ed}.undo(); true")
     page.drag(at(300, 250), at(700, 300), keys=2)
-    check("frames: Ctrl and a drag leaves the first and makes a second", [page.js(f"{ed}.value().length"), near(shape(), [[160, 150], [440, 150], [440, 350], [160, 350]])], [2, True])
+    check("frames: Ctrl and a drag makes a second", page.js(f"{ed}.value().length"), 2)
+    is_at("frames: ... and leaves the first", [[160, 150], [440, 150], [440, 350], [160, 350]])
     page.js(f"{ed}.undo(); true")
     page.click(at(300, 150), 2)
     check("frames: a double-click on a side adds a point", len(shape()), 5)
