@@ -8,10 +8,10 @@ Two tools do that safely, with the same guarantees (verified files, no overwriti
 ## With the Python package
 
 ```
-pip install --upgrade "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.4.1"   # the release your forgeui.json accepts (from the tag until it is on PyPI)
+pip install --upgrade "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.4.2"   # the release your forgeui.json accepts (from the tag until it is on PyPI)
 python -m forgeui vendor                      # write the new copy (VERSION last)
 python -m forgeui vendor --check              # CI: exit 1 when the copy drifted
-python -m forgeui vendor --source ThemeForge-2.4.1.zip   # offline: a release zip, wheel, archive or folder
+python -m forgeui vendor --source ThemeForge-2.4.2.zip   # offline: a release zip, wheel, archive or folder
 ```
 
 `--check` fails on a different version, a stale, edited or missing file, a `files.json` that is
@@ -54,7 +54,7 @@ ThemeForge checkout instead:
 ```
 python -m forgeui refresh ../app-one ../app-two --check          # what would change; writes nothing
 python -m forgeui refresh ../app-one ../app-two                  # from what this checkout has committed
-python -m forgeui refresh ../app-one --source v2.4.1             # from a release
+python -m forgeui refresh ../app-one --source v2.4.2             # from a release
 ```
 
 Each repository gets one commit on its `dev` branch (`--branch` names another) with the parts its
@@ -156,13 +156,13 @@ base layer out.
 ### Moving from 1.x to 2.0
 
 The distribution is now `themeforge`, and two edits go together: the install requirement changes
-its name from `forgeui @ git+…` to `themeforge @ git+…@v2.4.1`, and `"version"` in `forgeui.json`
+its name from `forgeui @ git+…` to `themeforge @ git+…@v2.4.2`, and `"version"` in `forgeui.json`
 changes to `"2.3"` (a `1.x` pin refuses a 2.x bundle). Keep the old name with the new tag and pip
 or uv refuses the tree:
 
 ```
 uv:   Package metadata name 'themeforge' does not match given name 'forgeui'
-pip:  .dist-info directory 'themeforge-2.4.1.dist-info' does not start with 'forgeui'
+pip:  .dist-info directory 'themeforge-2.4.2.dist-info' does not start with 'forgeui'
 ```
 
 That error means "rename the requirement", not "the tag is broken". Swap the package once:
@@ -172,10 +172,10 @@ Nothing in the bundle is renamed. `sync_theme.py install` is gone; an app it use
 
 If `pip uninstall forgeui` ran after `themeforge` was installed, it deleted files both packages
 share. Then `python -m forgeui` fails with `No module named forgeui.__main__` while `pip list` shows
-`themeforge 2.4.1`. Recover with:
+`themeforge 2.4.2`. Recover with:
 
 ```
-pip install --force-reinstall "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.4.1"
+pip install --force-reinstall "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.4.2"
 ```
 
 ## With update.py
@@ -184,7 +184,7 @@ pip install --force-reinstall "themeforge @ git+https://github.com/LaserLloyd/Th
 python3 static/ui-theme/update.py            # install the latest release
 python3 static/ui-theme/update.py --check    # report only; exits 1 when an update exists or the copy is damaged
 python3 static/ui-theme/update.py --verify   # no network: is this copy whole and unaltered?
-python3 static/ui-theme/update.py --ref v2.4.1   # a specific release (or a branch or commit)
+python3 static/ui-theme/update.py --ref v2.4.2   # a specific release (or a branch or commit)
 ```
 
 (On Windows, `python` or `py` instead of `python3`.) It needs Python 3.9 or newer and nothing
@@ -228,7 +228,7 @@ a file missing is never called up to date; running it again completes it.
 unaltered, and that the installed copy was not edited. The short hash in `VERSION` is computed from
 the contents of all the other files, so two versions mixed in one folder are found too. It does not prove where they came
 from: that rests on HTTPS to `github.com`. To fix exactly what you get, pin a release tag
-(`--ref v2.4.1`) and review the diff in your app's version control after updating, like any
+(`--ref v2.4.2`) and review the diff in your app's version control after updating, like any
 vendored code.
 
 ## After updating
@@ -245,9 +245,9 @@ vendored code.
 ## Other ways
 
 - **git:** clone this repository (`--depth 1`), copy `ui-theme/` over the app's copy.
-- **degit:** `npx degit LaserLloyd/ThemeForge/ui-theme#v2.4.1 static/ui-theme --force`.
+- **degit:** `npx degit LaserLloyd/ThemeForge/ui-theme#v2.4.2 static/ui-theme --force`.
 - **CDN:** apps that load the files from jsDelivr update by changing the pinned version in the
-  URL: `https://cdn.jsdelivr.net/gh/LaserLloyd/ThemeForge@v2.4.1/ui-theme/ui-theme.css`.
+  URL: `https://cdn.jsdelivr.net/gh/LaserLloyd/ThemeForge@v2.4.2/ui-theme/ui-theme.css`.
   Never pin `@main`: the CDN caches it for up to 12 hours.
 - **Offline:** copy a release archive (`.tar.gz`) to the machine and run
   `python3 update.py --source <archive> --dest static/ui-theme` with the `update.py` from the

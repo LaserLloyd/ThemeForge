@@ -1,7 +1,7 @@
-/* GENERATED part ui-board.js: ThemeForge 2.4.1, drop-in bundle (ui-theme/).
+/* GENERATED part ui-board.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 5f12b1429ed74e6c */
+   body sha256: 49d0346470f4e429 */
 /* ui-board.js: a surface to arrange things on by hand: move, resize, line up, copy, undo
    (optional part of ThemeForge; needs ui-components.js, ui-layers.js and ui-menus.js).
    Directions: docs/parts/board.md
@@ -287,5 +287,5 @@
 
   UI.board = board;
   UI.board.sums = { free, align, touching };
-  UI.part('board', /*@version*/'2.4.1', true);
+  UI.part('board', /*@version*/'2.4.2', true);
 })(window);

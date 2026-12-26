@@ -49,11 +49,11 @@ Run from the app's root folder (Python 3.9 or newer; change `static/ui-theme` to
 you chose):
 
 ```
-python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.4.1/ui-theme/update.py').read())"
+python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.4.2/ui-theme/update.py').read())"
 ```
 
 On Windows use `python` (or `py`) instead of `python3`; the line is the same in PowerShell,
-cmd and bash. It runs the installer from the tagged release v2.4.1, which fetches the latest
+cmd and bash. It runs the installer from the tagged release v2.4.2, which fetches the latest
 release from GitHub, checks every file against its checksum list and writes the folder. Later updates are
 `python3 static/ui-theme/update.py`. Offline: download a release archive (`.tar.gz`) elsewhere,
 then run `python3 update.py --source <archive> --dest static/ui-theme` with the `update.py` from
@@ -118,6 +118,7 @@ Bootstrap is the better pick when you want dozens of components with their JavaS
 
 ## Recent updates
 
+- **2.4.2:** The picker can stand as a column or a grid with group headings, and there are fixes for chats in WebKit, for a talking character that is talked over, and for a warning from the lips part. Nothing is renamed.
 - **2.4.1:** Sortable lists move several rows and drop onto a folder or a bin, and menus, drop zones, the viewer and the frame editor got fixes from use in real apps. Nothing is renamed.
 - **2.4.0:** A character that talks (parts `stage` and `rigs`): a picture or a rig in a circle that listens, thinks and speaks with your audio. The part `maker` and `python -m forgeui avatar` make one from a single picture.
 - **2.3.0:** Twelve more parts (frame editor, board, chat, waiting animations, menus and command palette, panes, PIN page, character bar, sortable lists, file drop, live logs, forms in steps) and `python -m forgeui new` to start an app. Nothing is renamed: [upgrade notes](docs/UPDATING.md#moving-from-22-to-23).

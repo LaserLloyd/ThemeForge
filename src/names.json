@@ -38,9 +38,12 @@
     "token": ["--ui-file-maker", "--ui-file-motion", "--ui-file-stage", "--ui-mask-bookmark", "--ui-mask-git-branch", "--ui-motion-name", "--ui-motion-now", "--ui-stage-level", "--ui-stage-ring", "--ui-stage-size"]
   },
   "2.4.1": {
-    "attribute": ["data-ui-count", "data-ui-fixed", "data-ui-onto", "data-ui-orientation"],
-    "class": ["ui-picker__add", "ui-picker__dot--own", "ui-picker__group", "ui-picker__more", "ui-picker__own", "ui-picker__tile"],
+    "attribute": ["data-ui-count", "data-ui-onto"],
     "icon": ["star"],
     "token": ["--ui-mask-star"]
+  },
+  "2.4.2": {
+    "attribute": ["data-ui-fixed", "data-ui-orientation"],
+    "class": ["ui-picker__add", "ui-picker__dot--own", "ui-picker__group", "ui-picker__more", "ui-picker__own", "ui-picker__tile"]
   }
 }

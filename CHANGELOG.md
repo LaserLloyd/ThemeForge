@@ -4,9 +4,9 @@ Versions follow [Semantic Versioning](https://semver.org/). A release is a git t
 `ui-theme/VERSION` and `UITheme.version` carry the same number. Token names are the public
 API: removing or renaming one is a major version.
 
-## 2.4.1
+## 2.4.2
 
-Fixes from the first apps on 2.4, and small additions. Nothing is renamed or removed.
+Fixes and additions from the first apps and from running the open list in Firefox and WebKit; nothing is renamed or removed.
 
 - **The specimen pages** have what a try on a phone needs: a Microphone button on `face.html` and a list without
   handles on `kit.html`.
@@ -21,15 +21,20 @@ Fixes from the first apps on 2.4, and small additions. Nothing is renamed or rem
 - **The part lips** no longer warns on every page that its stylesheet is missing: it has none.
 - **Firefox and WebKit:** the browser tests' page and the specimen pages run clean there; the page no longer fails on its
   own account (frames kept in view, checks that expected Chrome's way of saying and timing things).
+- **Menus:** a `data` key that makes no attribute name is left out, and the menu still opens.
+- **The avatar maker** was tried with the live service ([docs/AVATARS.md](docs/AVATARS.md) has the times and what was turned down), and a service that does not answer in time says so, with the warning that the drawing may have been paid for.
+
+## 2.4.1
+
+Fixes from the first apps on 2.4, and small additions. Nothing is renamed or removed.
+
 - **Sortable lists** move all selected rows together (`selected`) and drop onto a folder, a tab or a bin (`onto`, `onDrop`).
 - **The frame editor** changes the app's own fields as a step that Undo knows (`data`).
 - **The viewer** takes news for an item while it is open (`update`).
 - **Menus** stay when the window changes its size, and a line takes `title`, `data`, `download` and an icon of your own.
-  A `data` key that makes no attribute name is left out, and the menu still opens.
 - **Lists** can be taken down inside `onChange`; `dragging` says whether a drag is running, `image` gives the picture that goes along.
 - **Drop zones** wait while a dialog is open over them, can be switched off (`disabled`), and `strict: false` lets every dropped file through.
 - **A refresh** calls the app what `name` in `forgeui.json` says. Icon `star`.
-- **The avatar maker** was tried with the live service ([docs/AVATARS.md](docs/AVATARS.md) has the times and what was turned down), and a service that does not answer in time says so, with the warning that the drawing may have been paid for.
 
 ## 2.4.0
 

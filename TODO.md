@@ -1,7 +1,7 @@
 # To do on dev
 
 What is left as of 2026-12-26, for whoever picks this up. `dev` is ahead of `main` by everything under
-"2.4.1" in [CHANGELOG.md](CHANGELOG.md). Edit `src/`, `tools/` and `forgeui/`, never `ui-theme/`: it is built.
+"2.4.1" and "2.4.2" in [CHANGELOG.md](CHANGELOG.md). Edit `src/`, `tools/` and `forgeui/`, never `ui-theme/`: it is built.
 Nothing on `dev` is half done. Take a line out of this file when it is finished.
 
 ## Where the checks stand
@@ -22,7 +22,7 @@ git diff 2be0ece..HEAD -- src/parts src/ui-theme.d.ts forgeui     # what a revie
 
 ## Must do before a release
 
-The number is set: **2.4.1**. Pushing `dev` to `main` publishes it and makes the tag `v2.4.1`, so the install lines in the docs
+The number is set: **2.4.2**. Pushing `dev` to `main` publishes it and makes the tag `v2.4.2`, so the install lines in the docs
 that name that tag work only from then on. The owner says when.
 
 2. **Look over the last fixes.** `git show 02c1eb1`: `ui-viewer.js` (`update`), `ui-files.js` (`shut`), `ui-lists.js`
