@@ -387,6 +387,54 @@ window.partsKit = async function (env) {
   tray.remove(tray.items[2].id); await tick(20);
   check('files: taking it off stops it', [ran, tray.items.length, tray.busy], [['stopped'], 2, false]);
   w.console.error = quiet;
+  /* files: two targets, no element, the guard, the app's words */
+  {
+  await open('<div id="z" style="width:600px;height:200px"><span id="in">x</span></div><button id="b">choose</button><input type="file" id="f"><div id="p" contenteditable="true"></div><div id="t"></div>', ['files']);
+  const dt = (...files) => { const x = new w.DataTransfer(); files.forEach((f) => x.items.add(f)); return x; };
+  const fire = (on, what, data) => { const e = new w.DragEvent(what, { bubbles: true, cancelable: true, composed: true, dataTransfer: data }); on.dispatchEvent(e); return e.defaultPrevented; };
+  const paste = (on, data) => on.dispatchEvent(new w.ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }));
+  const got6 = [], refused6 = [];
+  const z = d.getElementById('z');
+  const dz = UI.dropZone(z, { paste: d.getElementById('p'), targets: [{ id: 'attach', label: 'Attach' }, { id: 'read', label: 'Read text', accept: 'image/*' }], onFiles: (f, to) => got6.push([to, f[0].name]), onRefused: (l) => refused6.push(l[0].why) });
+  const box = z.querySelector('.ui-drop__targets'), [a, b] = box.children;
+  check('files: two targets, out of sight and of the screen reader until files come', [box.hidden, box.getAttribute('aria-hidden'), [a.textContent, b.textContent]], [true, 'true', ['Attach', 'Read text']]);
+  const pic = () => dt(file('a.png', 'image/png'));
+  fire(d.getElementById('in'), 'dragenter', pic()); fire(b, 'dragover', pic());
+  const wide = [a, b].map((x) => x.getBoundingClientRect());
+  check('files: ... then two areas side by side, the one under the pointer marked', [box.hidden, wide[0].width > 100, wide[1].left >= wide[0].right, a.hasAttribute('data-ui-over'), b.hasAttribute('data-ui-over')], [false, true, true, false, true]);
+  fire(b, 'drop', pic());
+  fire(a, 'dragenter', pic()); fire(a, 'drop', pic());
+  dz.take([file('c.png', 'image/png')]); paste(d.getElementById('p'), pic());
+  check('files: ... a drop says where, anything else gives the first', [got6, box.hidden], [[['read', 'a.png'], ['attach', 'a.png'], ['attach', 'c.png'], ['attach', 'a.png']], true]);
+  fire(b, 'drop', dt(file('n.txt', 'text/plain')));
+  check('files: ... and a target takes only its own kinds', [refused6, got6.length], [['type'], 4]);
+  dz.destroy();
+  check('files: ... destroy takes the areas away', [z.querySelector('.ui-drop__targets'), z.hasAttribute('data-ui-targets')], [null, false]);
+  const before = d.querySelectorAll('input[type=file]').length, one = [], other = [];
+  const n1 = UI.dropZone(null, { paste: d.getElementById('p'), onFiles: (f) => one.push(f.length) }), n2 = UI.dropZone(null, { accept: '.pdf', onFiles: (f) => other.push(f.length) });
+  paste(d.getElementById('p'), pic());
+  let opened6 = 0; const made = d.querySelectorAll('input[type=file]')[before + 1]; made.addEventListener('click', (e) => { e.preventDefault(); opened6++; }); n2.choose();
+  check('files: without an element: a paste, a chooser, side by side, and no drops', [n1 !== n2, one, other, opened6, made.accept, fire(d.body, 'dragover', pic())], [true, [1], [], 1, '.pdf', false]);
+  n1.destroy(); n2.destroy(); paste(d.getElementById('p'), pic());
+  check('files: ... destroy leaves nothing', [d.querySelectorAll('input[type=file]').length, one.length], [before, 1]);
+  const undo = UI.dropGuard();
+  const text = new w.DataTransfer(); text.setData('text/plain', 'words');
+  const carried = pic();
+  check('files: the guard stops a file that misses, not text, not a file field', [fire(d.body, 'dragover', pic()), fire(d.body, 'drop', pic()), fire(d.body, 'dragover', text), fire(d.getElementById('f'), 'drop', pic())], [true, true, false, false]);
+  const own = d.getElementById('p'), took = (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; };
+  let kept = ''; own.addEventListener('dragover', took); d.addEventListener('dragover', (e) => { kept = e.defaultPrevented; });
+  fire(own, 'dragover', carried);
+  fire(d.getElementById('b'), 'dragstart', carried);
+  check('files: ... nor what was taken, nor what is dragged within the page', [kept, fire(d.body, 'dragover', pic())], [true, false]);
+  fire(d.getElementById('b'), 'dragend', carried); undo();
+  check('files: ... and is undone', fire(d.body, 'dragover', pic()), false);
+  const make = w.URL.createObjectURL; let urls = 0; w.URL.createObjectURL = (x) => { urls++; return make.call(w.URL, x); };
+  const hush6 = w.console.error; w.console.error = () => {};
+  const own6 = UI.attachments(d.getElementById('t'), { thumbs: false, failed: (e, f) => e.message + ' for ' + f.name, retry: 'Once more', send: async () => { throw new Error('No room'); } });
+  own6.add([file('a.png', 'image/png')]); await tick(40); w.console.error = hush6; w.URL.createObjectURL = make;
+  const chip = d.querySelector('#t .ui-attachment'), again = chip.querySelector('.ui-btn');
+  check('files: no small picture, and the app says what went wrong and how to go on', [urls, !!chip.querySelector('img'), chip.querySelector('.ui-tray__note').textContent, again.textContent, again.getAttribute('aria-label'), again.hidden], [0, false, 'No room for a.png', 'Once more', 'Once more: a.png', false]);
+  }
 
   /* ---- Live ---- */
   await open('<div id="l" style="height:200px"></div><div id="j"></div>', ['live']);

@@ -76,7 +76,7 @@
   chat.add({ versions: ['Three boards and eight screws.', { text: lines, thought: 'A shelf with two sides and a top.', thoughtFor: 3.4, steps: [{ id: 'a', label: 'Read shelf.txt', detail: 'width 80\nheight 120', state: 'done' }], sources: [{ title: 'Wood weights', url: 'https://example.com/wood' }] }], meta: null }).done({ model: 'Small 9', tokens: 96, seconds: 4.2, context: [1900, 8192] });
   $('ask').addEventListener('click', () => { chat.add({ role: 'user', text: 'And the tools?' }); const r = chat.add(); r.step({ id: 'b', label: 'Look in the workshop list', detail: { list: 'workshop' }, state: 'ask' }); answer(r); });
 
-  UI.steps($('setup'), { onFinish: () => say('Finished') });
+  UI.steps($('setup'), { jump: true, onFinish: () => say('Finished') });
 
   const verify = async (pin) => pin === '1234';
   function mount() { UI.lock({ mount: $('lock'), length: 4, title: 'My app', icon: 'lock', verify, onUnlock: () => { say('Unlocked'); mount(); } }); $('lock').querySelector('input').blur(); }
