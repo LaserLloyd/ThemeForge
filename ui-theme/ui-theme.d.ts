@@ -338,6 +338,8 @@ declare global {
   interface UIStageVoice { add(chunk: string): UIStageVoice; end(): UIStageVoice; stop(): void }
   interface UIStage {
     readonly el: HTMLElement; readonly canvas: HTMLCanvasElement; readonly ready: Promise<boolean>;
+    /** Why there is no character, after `ready` gave false; else null. The event `error` carries the same. */
+    readonly problem: { where: 'avatar' | 'drawing'; word: 'format' | 'version' | 'large' | 'address' | 'load' | 'canvas' | 'drawing'; error: Error } | null;
     state(state: UIStageState | 'auto' | (string & {})): string; mood(mood: string, amount?: number): string;
     level(v: number): UIStage; hear(v: number): UIStage; viseme(v: string | number | Record<string, number>): UIStage; say(speech: UISpeech, time?: () => number): boolean; stop(): UIStage;
     /** Talks a text without sound while it arrives in pieces. `pace` is words a second (2.5), `behind` how many ms may wait to be spoken (3000; Infinity speaks all). */
@@ -363,7 +365,8 @@ declare global {
     create(host: HTMLElement, options?: UIStageOptions): UIStage;
     clock(): UIStageClock;
     readonly contract: 1;
-    check(rig: unknown): { rig: UIRig; notes: string[] };
+    /** `dataOnly`: every picture has to be inside the package. For one that came from a person. */
+    check(rig: unknown, options?: { dataOnly?: boolean }): { rig: UIRig; notes: string[] };
     open(file: Blob): Promise<UIRig>;
     rigs: Record<string, UIRig>;
     scenes: Record<string, UIScene>;

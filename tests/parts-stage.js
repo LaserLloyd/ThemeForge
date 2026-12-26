@@ -471,6 +471,16 @@ window.partsStage = async function (env) {
     check('read: after a hidden tab no old words are said', [old, s.talks], ['closed', undefined]); s.destroy();
   }
 
+  /* ---- Why there is no character ---- */
+  {
+    await open('<div id="host" style="width:200px"></div>'); const told2 = [], only = { dataOnly: true }, dot = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    check('check: pictures only from inside, when asked', [tiny({ images: { a: dot } }), tiny({ images: { a: 'face.png' } }), tiny({ still: 'face.png' }), tiny({ still: dot }), tiny()].map((r) => [throws(() => S.check(r)), throws(() => S.check(r, only))].map((x) => (x ? 'no' : 'yes')).join()), ['yes,yes', 'yes,no', 'yes,no', 'yes,yes', 'yes,yes']);
+    s = make({ avatar: { format: 'other' } }); s.on('error', (e) => told2.push([e.where, e.word])); const none2 = [await s.ready, s.problem && s.problem.where, s.problem && s.problem.word, s.problem && s.problem.error.message];
+    const why2 = []; for (const x of [tiny({ version: 99 }), tiny({ images: { a: 'https://example.org/a.png' } }), 'nowhere/at-all.json']) { await s.avatar(x); why2.push(s.problem && s.problem.word); }
+    check('stage: ready false comes with a reason', [none2, why2, told2.length >= 3 && told2[told2.length - 1]], [[false, 'avatar', 'format', 'not a character package'], ['version', 'address', 'load'], ['avatar', 'load']]);
+    check('stage: ... gone when one comes', [await s.avatar(S.rigs.person), s.problem], [true, null]); s.destroy();
+  }
+
   /* ---- The frog stays on its grid ---- */
   s = make({ avatar: S.rigs.frog, size: 192 }); await s.ready; s.state('talking');
   if (real) {
