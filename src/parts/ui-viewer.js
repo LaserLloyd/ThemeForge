@@ -976,7 +976,11 @@
       const was = Object.assign({}, it, { details: it.details.map(([label, value]) => ({ label, value })) });
       Object.assign(it, cleanItem(Object.assign(was, more, { src: it.src, video: it.video })));
       // The video on screen takes a new loop as it plays: the element is not made again.
-      if (nav.current() === it && current && current.tagName === 'VIDEO') current.loop = it.loop;
+      // One that has run to its end stands still; told to repeat, it begins again. (Asked first: with loop on, no video has ended.)
+      if (nav.current() === it && current && current.tagName === 'VIDEO') {
+        const over = current.ended && !current.loop; current.loop = it.loop;
+        if (over && it.loop) { const p = current.play(); if (p) p.catch(() => {}); }
+      }
       if (nav.current() === it) { dl.setAttribute('href', it.href); dl.setAttribute('download', it.name); renderSheet(); }
       return true;
     };

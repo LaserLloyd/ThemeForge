@@ -742,6 +742,9 @@ window.partsKit = async function (env) {
     const loops = [first.loop];
     for (const more of [{ details: [{ label: 'State', value: 'ready' }] }, { loop: true }, { name: 'z.mp4' }, { loop: false }]) { once.update(0, more); loops.push(film().loop); }
     check('viewer: loop false plays once, and an update changes the video on screen, not replaces it', [loops, film() === first], [[false, false, true, true, false], true]);
+    let plays = 0, atEnd2 = true; first.loop = false; Object.defineProperty(first, 'ended', { configurable: true, get: () => atEnd2 }); first.play = () => { plays++; return Promise.resolve(); };
+    once.update(0, { name: 'w.mp4' }); const rests = plays; once.update(0, { loop: true }); once.update(0, { loop: true }); const begun = plays; atEnd2 = false; once.update(0, { loop: false }); once.update(0, { loop: true });
+    check('viewer: a video that has ended begins again when loop turns on, and only then', [rests, begun, plays], [0, 1, 1]); once.update(0, { loop: false });
     once.update(1, { loop: false }); check('viewer: news for another video leaves the one on screen', film().loop, false); once.close();
     const both = UI.viewer({ items: ['y.mp4'] }); check('viewer: a video repeats unless told not to', both.querySelector('video').loop, true); both.close();
   }

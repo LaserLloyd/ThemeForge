@@ -49,7 +49,7 @@ Fixes and additions from the first apps and from running the open list in Firefo
 - **Firefox and WebKit:** the browser tests' page and the specimen pages run clean there; the page no longer fails on its
   own account (frames kept in view, checks that expected Chrome's way of saying and timing things).
 - **The viewer:** `loop: false` on an item plays a video once again (ignored since 2.4.0), and `update()` with `loop`
-  changes the video on screen as it plays.
+  changes the video on screen as it plays; one that has ended begins again when `loop` turns on.
 - **The picker and the palette** no longer match a group's name while anything matches without it: with a group
   "Actions", typing "ion" matched every action and Enter ran the first.
 - **Menus:** a `data` key that makes no attribute name is left out, and the menu still opens.
