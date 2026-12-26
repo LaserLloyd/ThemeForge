@@ -1,7 +1,7 @@
 /* GENERATED part ui-frames.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 67ee93b2f0b56c62 */
+   body sha256: 94e1d4e453f3cfa7 */
 /* ui-frames.js: frames on a picture. Mark the panels of a page, the parts of a picture or the
    areas of a scan, and put them right quickly (optional part of ThemeForge; needs
    ui-components.js and ui-menus.js). Directions: docs/parts/frames.md
@@ -302,7 +302,8 @@
     const glass = node('div', { class: 'ui-frames__glass', 'aria-hidden': 'true', hidden: true });
     const glassLines = make('svg'); glass.append(glassLines);
     const page = node('div', { class: 'ui-frames__page' }, img, svg);
-    const pane = node('div', { class: 'ui-frames__pane' }, page);
+    // Empty ground beside the picture: the pane takes the press and hands the focus to the drawing, where the keys are heard.
+    const pane = node('div', { class: 'ui-frames__pane', tabindex: '-1', on: { focus: () => svg.focus({ preventScroll: true }) } }, page);
     const bar = node('div', { class: 'ui-toolbar ui-frames__bar', role: 'toolbar', 'data-ui-roving': true });
     const note = node('p', { class: 'ui-frames__note', role: 'status' });
     host.classList.add('ui-frames');
@@ -764,10 +765,10 @@
 
     let lastPoint = null;
     function toolDown(e, p) {
-      if (tool === 'merge') { e.preventDefault(); partner(list.filter((f) => !picked.has(f.id) && inside(f.polygon, p)).sort((a, b) => area(a.polygon) - area(b.polygon))[0]); return; }
+      if (tool === 'merge') { e.preventDefault(); svg.focus({ preventScroll: true }); partner(list.filter((f) => !picked.has(f.id) && inside(f.polygon, p)).sort((a, b) => area(a.polygon) - area(b.polygon))[0]); return; }
       if (tool === 'draw') {
         // The corner is set when the pointer lets go, so that two fingers can still zoom.
-        e.preventDefault();
+        e.preventDefault(); svg.focus({ preventScroll: true });   // the press moves no focus of its own now
         if (press) { if (e.pointerId !== press.id && e.pointerType === 'touch') { press = null; draw(); } return; }
         press = { id: e.pointerId, x: e.clientX, y: e.clientY, p: snapped(p, e) };
         try { svg.setPointerCapture(e.pointerId); } catch (err) { /* made up */ }

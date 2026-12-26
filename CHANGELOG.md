@@ -38,6 +38,7 @@ Fixes and additions from the first apps and from running the open list in Firefo
 - **Lists:** rows can be dropped onto a target by keyboard: Alt+Enter, the arrows, Enter (`onto`, `onDrop`).
 - **Lists:** where `handle` matches the row itself, buttons, links and fields inside keep their clicks and keys. New
   `grip`: a keyboard grip in rows that are dragged anywhere.
+- **The frame editor** keeps the keys after a press on empty ground beside the picture, or with the draw tool.
 
 ## 2.4.1
 

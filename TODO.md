@@ -64,6 +64,3 @@ that name that tag work only from then on. The owner says when.
 12. **Movement maker records one slider at a time, and marks play no sound.** `src/parts/ui-motion.js` (`take`). Done when: two sliders record in one take, and a mark can name a sound that plays in the preview.
 13. **Several characters in one scene, and export to video.** `src/parts/ui-stage.js`. `stage.pose(clip, ms)` draws one moment, so an
     export can step through it. Done when: two characters share one clock, and a clip saves as a file that plays.
-14. **Frame editor: a click on empty ground takes the keys away.** `src/parts/ui-frames.js`. The focus goes to the page,
-    so N, Ctrl+Z and the other keys do nothing until a frame is pressed again (seen in Chromium and Firefox). Done when:
-    after a click on empty ground N still adds a frame.

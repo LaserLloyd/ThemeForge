@@ -224,6 +224,14 @@ def specimen(browser: PipeBrowser, address: str) -> None:
     page.click("document.querySelector('.ui-menu [role=\"menuitemcheckbox\"]')")
     check("frames: one press turns it off, and the list stays", [page.js(f"Object.values({ed}.features).includes(false)"), was, page.js("!!document.querySelector('.ui-menu')")], [True, True, True])
     page.press("Escape", 27)
+    # Empty ground: the grey beside a narrow picture, then a key.
+    page.js("document.getElementById('frames').style.setProperty('--ui-frames-fit', '300px'); document.getElementById('frames').scrollIntoView({ block: 'center' }); true")
+    time.sleep(0.4)
+    beside = page.js("(() => { const r = document.querySelector('#frames .ui-frames__pane').getBoundingClientRect(); document.activeElement.blur(); return [r.left + 8, r.top + 40, scrollY]; })()")
+    before = page.js(f"{ed}.value().length")
+    page.click(beside[:2])
+    page.press("n", 78)
+    check("frames: after a press on empty ground N still adds a frame, and nothing scrolls", [page.js(f"{ed}.value().length"), page.js("scrollY")], [before + 1, beside[2]])
     check("kit.html: no error", page.js("__bad"), [])
 
 

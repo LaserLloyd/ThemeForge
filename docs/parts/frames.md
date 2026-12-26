@@ -30,7 +30,7 @@ const editor = UIComponents.frames(document.querySelector('#page'), {
 
 A press takes the smallest frame under it. Another click in the same place goes to the frame below, and a drag then moves that one. Hold Space and drag to move a zoomed picture.
 
-Touch: tap a frame to choose it, then drag; hold a side to add a point and drag it, tap a corner twice to take it away; two fingers zoom and move the picture. Keyboard: Tab to a frame, arrows move it (Shift by 10), S and C walk its sides and corners and the arrows move that one, Insert adds a point, Delete removes, Ctrl+Z and Ctrl+Y.
+Touch: tap a frame to choose it, then drag; hold a side to add a point and drag it, tap a corner twice to take it away; two fingers zoom and move the picture. Keyboard: Tab to a frame, arrows move it (Shift by 10), S and C walk its sides and corners and the arrows move that one, Insert adds a point, Delete removes, Ctrl+Z and Ctrl+Y. A press on the empty ground beside the picture leaves the keys with the editor.
 
 | Option | Meaning | Default |
 |---|---|---|

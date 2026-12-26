@@ -55,6 +55,14 @@ window.partsFrames = async function (env) {
   drag([300, 250], [340, 300], { shiftKey: true });
   check('frames: with Shift a box stays a box', near(shape(), rect(100, 100, 340, 300)), true);
 
+  open([B]);
+  const btn = d.body.appendChild(d.createElement('button'));
+  btn.focus(); host.querySelector('.ui-frames__pane').focus();
+  check('frames: a press beside the picture gives the drawing the focus, so the keys go on', d.activeElement === svg, true);
+  btn.focus(); ed.setTool('draw'); fire('pointerdown', [500, 500]);
+  check('frames: ... and so does a press with the draw tool', d.activeElement === svg, true);
+  fire('pointerup', [500, 500]); ed.setTool(null); btn.remove();
+
   /* ---- Suggestions: a click takes one, and they never stand in front of a frame ---- */
   const dashed = () => host.querySelector('.ui-frames__suggest');
   const S2 = { suggestions: [rect(250, 200, 700, 500)] };
