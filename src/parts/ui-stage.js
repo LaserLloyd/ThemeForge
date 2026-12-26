@@ -650,21 +650,25 @@
 
   /* ---- One clock for every character on the page ---- */
 
-  const cast = new Set(); let frame = 0, before = 0;
+  const cast = new Set(); let frame = 0, before = 0, later = 0, beating = false;
+  /* Each says in how many ms it wants to be asked again. When none is in a hurry the page is not woken for every drawing. */
   function beatAll(at) {
-    frame = 0; const dt = before ? (at - before) / 1000 : 0; before = at;
-    cast.forEach((s) => { try { s(dt, at); } catch (e) { if (!s.said) { s.said = true; global.console.error(e); } } });       // one of them must not stop the others
-    if (cast.size && !doc.hidden) frame = global.requestAnimationFrame(beatAll); else before = 0;
+    frame = 0; beating = true; const dt = before ? (at - before) / 1000 : 0; before = at; let soon = 1000;
+    cast.forEach((s) => { try { soon = min(soon, num(s(dt, at))); } catch (e) { soon = 0; if (!s.said) { s.said = true; global.console.error(e); } } });       // one of them must not stop the others
+    beating = false;
+    if (!cast.size || doc.hidden) before = 0;
+    else if (soon > 34) later = global.setTimeout(() => { later = 0; frame = global.requestAnimationFrame(beatAll); }, soon - 8);
+    else frame = global.requestAnimationFrame(beatAll);
   }
-  const wake = () => { if (!frame && cast.size && !doc.hidden) { before = 0; frame = global.requestAnimationFrame(beatAll); } };
+  const wake = () => { if (beating) return; if (later) { global.clearTimeout(later); later = 0; if (cast.size) { frame = global.requestAnimationFrame(beatAll); return; } } if (!frame && cast.size && !doc.hidden) { before = 0; frame = global.requestAnimationFrame(beatAll); } };
   doc.addEventListener('visibilitychange', wake);
   /* stage.clock(): one time for several characters, which the app can stop and step. While it plays it is one member of the
      page's clock, so they are drawn in the same frame, and a hidden page rests it like any other. */
   const clocks = new WeakMap();
   function sharedClock() {
     const members = new Set(); let now = 0, playing = true;
-    const each = (fn) => members.forEach((m) => { try { fn(m); } catch (e) { if (!m.said) { m.said = true; global.console.error(e); } } });
-    const beat = (dt, at) => { now += clamp(num(dt), 0, .5) * 1000; each((m) => m.frame(dt, at)); };
+    const each = (fn) => { let soon = 1000; members.forEach((m) => { try { soon = min(soon, num(fn(m))); } catch (e) { if (!m.said) { m.said = true; global.console.error(e); } } }); return soon; };
+    const beat = (dt, at) => { now += clamp(num(dt), 0, .5) * 1000; return each((m) => m.frame(dt, at)); };
     const sync = () => { if (playing && members.size) { cast.add(beat); wake(); } else cast.delete(beat); };
     const clock = {
       get now() { return now; }, get playing() { return playing; },
@@ -744,6 +748,8 @@
     host.append(el);
 
     let doll = null, art = null, brain = null, rig = null, over = false, failed = false, faults = 0, led = false, lastSound = -9, clock = 0, seen = true, W = 0, due = 0, load = null, ear = null, micEar = null, talk = false, quiet = 9, cut = false, shownLevel = -1, name = o.name, keep = {}, mouths = null, tapped = null, told = -9, reading = null;
+    let owed = 0, turnAt = 0, lookAt = 0, covered = false, lived = global.performance.now();       // for the page's clock: time not yet given, when to draw next, when to look for a cover, when it last ran
+    const join = o.clock && clocks.get(o.clock);
     let following = null, held = false, soft = false, flash = 0;                 // a wait followed: it set the state; words may override it; when an error pose ends
     let prompt = null, onTap = null, asked = false, turn = 0, heldFor = 0, sounding = false;     // sound held back: the button; what a tap runs; whether the app said so; the app expects to be heard
     let tier = 0, spent = 0, frames = 0, tierAt = 0, risen = false, still = lessMotion();
@@ -752,7 +758,7 @@
     const label = () => { const s = el.dataset.uiState, w = WORDS[s]; el.setAttribute('aria-label', (name || '') + (w ? (name ? ', ' : '') + t(w, el) : '') || t('viewerPicture', el)); };
     const unmuteWords = () => (typeof o.unmute === 'string' && o.unmute) || t('stageUnmute', el);
     const make = (r, d) => mind({ seed: o.seed, has: d ? d.has : () => false, lips: () => !!d && d.lips && el.dataset.uiFar === undefined, clips: r && r.clips, extras: r ? r.extras : [], moods: r && r.moods, still, personality: Object.assign({}, r && r.personality, o.personality), tell });
-    function tell(type, detail) { if (type === 'state') { el.dataset.uiState = detail.state; el.dataset.uiIdle = detail.idle || ''; label(); showScenes(); } emit(type, detail); }
+    function tell(type, detail) { if (type === 'state') { turnAt = 0; wake(); el.dataset.uiState = detail.state; el.dataset.uiIdle = detail.idle || ''; label(); showScenes(); } emit(type, detail); }
     function rebuild() { const now = brain ? brain.now : null, was = brain ? brain.talk : null; brain = make(rig, doll); if (now) { brain.state(now.state); brain.mood(keep.mood || now.mood); brain.take(was); } if (keep.look) brain.look(...keep.look); if (doll) doll.reset(); }
 
     /* Every failure ends here: the still picture with the ring, and one word to the app. */
@@ -912,15 +918,42 @@
       } catch (e) { tapped = tapped || ear; lips(null); global.console.warn('stage: mouth shapes from the sound stopped, loudness goes on: ' + ((e && e.message) || e)); }
     }
     function lips(reader) { const old = tapped && mouths; tapped = null; mouths = reader && typeof reader.read === 'function' ? reader : null; if (old) { try { old.close(); } catch (e) { /* it is gone either way */ } } }
+    /* Behind a dialog that takes the page, or under something in full screen. A character inside a dialog is asked by what lies on it. */
+    function isCovered() {
+      const full = doc.fullscreenElement; if (full && !full.contains(el)) return true;
+      const modal = (x) => { try { return x.matches(':modal'); } catch (e) { return false; } }, all = [...doc.querySelectorAll('dialog[open]')].filter(modal);
+      if (!all.some((x) => !x.contains(el))) return false;
+      if (!all.some((x) => x.contains(el))) return true;
+      const b = el.getBoundingClientRect(), hit = doc.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2), on = hit && hit.closest('dialog'); return !!on && !on.contains(el);
+    }
+    /* Nothing is drawn, but what is being said goes by. */
+    function pass(seconds) { for (let left = seconds; left > 1e-3; left -= .5) step(min(left, .5)); hold = 0; }
+    const goesOn = () => talk || !!flash || brain.reading;
+    /* A hidden tab gets no drawings at all: on the way back, and when words come in meanwhile, the time that is gone is gone, so that no old words are said. */
+    function catchUp() {
+      const t = global.performance.now(), gone = t - lived; lived = t;
+      if (gone < 1500 || join || o.clock === 'manual' || !goesOn()) return false;
+      pass(min(gone / 1000, 60)); return true;
+    }
+    /* fps: a number, or one for each state ({ idle: 8 }). */
+    const rate = () => clamp(num(plain(o.fps) ? o.fps[brain.now.state] : o.fps), 0, 240);
     /* The page's clock. It draws less often while nothing much moves, and rests when nobody can see it. */
     function onFrame(dt, at) {
-      // Out of sight nothing is drawn, but what is being said goes by: on the way back it does not say old words.
-      if (!seen) { if (talk || flash || brain.reading) { step(dt); hold = 0; } return; }
+      owed += dt; const cap = rate() ? 1000 / rate() : 0;
+      if (at < turnAt - 9) return turnAt - at;
+      if (catchUp()) owed = 0;
+      dt = owed; owed = 0; turnAt = at + max(0, cap - 4);
+      if (at >= lookAt) { lookAt = at + 250; covered = isCovered(); }
+      if (!seen || covered) { if (goesOn()) pass(dt); turnAt = at + 150; return 150; }
+      draws(dt, at, cap); return max(0, turnAt - at);
+    }
+    function draws(dt, at, cap) {
       const began = global.performance.now();
+      for (; dt > .5; dt -= .5) step(.5);
       step(dt); if (still && !hold) return;
       const gap = rig && rig.style === 'stepped' ? 1000 / rig.rate : tier > 1 ? 66 : brain.out.calm ? 45 : tier ? 33 : 0;
       if (at < due) return; due = at + gap - 4;
-      const d = hold; hold = 0; paint(d); watch(dt, global.performance.now() - began, at);
+      const d = hold; hold = 0; paint(d); if (!cap) watch(dt, global.performance.now() - began, at);
     }
     /* Too slow for two seconds: draw less. It tries the better way once more, later. */
     function watch(dt, cost, at) {
@@ -930,7 +963,7 @@
       else if (tier && !risen && at - tierAt > 20000) { risen = true; tier--; size(); }
     }
 
-    const see = global.IntersectionObserver ? new global.IntersectionObserver((l) => { seen = l[l.length - 1].isIntersecting; }) : null; if (see) see.observe(el);
+    const see = global.IntersectionObserver ? new global.IntersectionObserver((l) => { seen = l[l.length - 1].isIntersecting; if (seen) { turnAt = 0; wake(); } }) : null; if (see) see.observe(el);
     const fit = global.ResizeObserver ? new global.ResizeObserver(() => { size(); again(); }) : null; if (fit) fit.observe(el);
     const calm = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
     const change = () => { const s = lessMotion(); if (s !== still) { still = s; rebuild(); if (still) settle(); else paint(0, true); } };
@@ -956,8 +989,8 @@
         brain.feed(words.map((w) => ({ text: w.text, start: w.start - ms, end: w.end - ms })));
       };
       const voice = {
-        add(chunk) { if (reading === mine && mine.open && chunk !== null && chunk !== undefined) { const ms = clock * 1000; speak(text.add(String(chunk), ms, !brain.reading), ms); } return voice; },
-        end() { if (reading === mine && mine.open) { mine.open = false; const ms = clock * 1000; speak(text.end(ms, !brain.reading), ms); } return voice; },
+        add(chunk) { if (reading === mine && mine.open && chunk !== null && chunk !== undefined) { catchUp(); const ms = clock * 1000; speak(text.add(String(chunk), ms, !brain.reading), ms); } return voice; },
+        end() { if (reading === mine && mine.open) { catchUp(); mine.open = false; const ms = clock * 1000; speak(text.end(ms, !brain.reading), ms); } return voice; },
         stop() { if (reading !== mine) return; unread(); if (talk && quiet >= FEEL.afterStop) { talk = false; brain.state('idle'); } }        // a sound that goes on keeps it talking
       };
       return voice;
@@ -1052,7 +1085,7 @@
       destroy() { if (over) return; unprompt(); over = true; films.forEach((f) => f.abort()); reading = null; unfollow(); if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); leave(); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
     };
     homes.set(host, me);
-    const join = o.clock && clocks.get(o.clock); let leave = () => {};
+    let leave = () => {};
     if (o.audio) me.audio(o.audio);
     if (o.lips) lips(o.lips);
     if (join) leave = join(onFrame, (ms) => me.step(ms)); else if (o.clock !== 'manual') { cast.add(onFrame); wake(); }

@@ -29,6 +29,8 @@ Fixes and additions from the first apps and from running the open list in Firefo
   `unmute` it also comes by itself when the app's Web Audio is held while it speaks. Event `blocked`; word `stageUnmute`.
 - **The movement maker** records several sliders in one take (button Record), adds marks, and plays the sound of a mark
   in the preview (option `sounds`).
+- **A character costs less:** `fps` (a number, or one for each state) caps its drawing; it rests behind a modal dialog, and
+  after a hidden tab it does not say old words.
 - **Several characters on one clock:** `UIComponents.stage.clock()`, given as the option `clock`, plays, pauses and steps
   them together.
 - **A movement as a video:** `bot.film(clip)` records a file that plays (mp4, else webm), with no dependency;

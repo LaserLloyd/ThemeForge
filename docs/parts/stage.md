@@ -43,7 +43,7 @@ between. An app that calls `stop()` and lets the sound play on gets a still char
 
 **When something fails** it ends at the still picture with the ring, and `error` fires once: a package that is broken or too new, a picture that does not load, three drawing errors in a row. A picture with no layers moves its head a little and leaves talking to the ring; so does a mouth under 12 px.
 
-**On a phone:** it draws less often while little moves, stops when out of sight, and steps down by itself when frames take too long. A browser starts sound only after a tap; until then it waits as usual. The microphone needs https or localhost: on your own network give the server a certificate the phone trusts (`tailscale cert`, or `mkcert` with its root installed on the phone).
+**On a phone:** it draws less often while little moves, stops when out of sight, behind a modal dialog or in a hidden tab ([more, and `fps`](stage.film.md)), and steps down by itself when frames take too long. A browser starts sound only after a tap; until then it waits as usual. The microphone needs https or localhost: on your own network give the server a certificate the phone trusts (`tailscale cert`, or `mkcert` with its root installed on the phone).
 
 **Built in, do not write again:** poses that hold and then snap, blinks, breath, glances, hair that follows, nods while listening, dips on stressed words, idle moods, reduced motion (one still pose for each state).
 

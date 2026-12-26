@@ -455,6 +455,22 @@ window.partsStage = async function (env) {
     await open('<div id="host" style="width:200px"></div>');
   }
 
+  if (real) {
+    /* Fewer drawings when asked, none behind a dialog, and a hidden tab. */
+    await open('<div id="host" style="width:200px"></div><dialog id="over"><p>x</p></dialog><dialog id="own"><div id="in" style="width:120px"></div></dialog>');
+    const raf = w.requestAnimationFrame; let asked = 0; w.requestAnimationFrame = (f) => { asked++; return raf.call(w, f); };
+    s = make({ clock: 'page', fps: { idle: 5 } }); await s.ready; await tick(300); asked = 0; let t0 = s.now.time; await tick(1000);
+    check('stage: fps caps what the page is woken for, and time goes on', [asked <= 9, s.now.time - t0 > .5], [true, true]);
+    s.state('listening'); await tick(250); asked = 0; const quick = d.createElement('i'); void quick; await tick(300); const free = asked; asked = 0; raf.call(w, function f() { asked++; if (asked < 1e4) raf.call(w, f); }); await tick(300); check('stage: ... a state without a number is not capped', free > asked * .3, true); asked = 1e4;
+    s.state('auto'); d.getElementById('over').showModal(); await tick(600); t0 = s.now.time; await tick(400); const rests = s.now.time - t0; d.getElementById('over').close(); await tick(900);
+    check('stage: behind a modal dialog it rests, and goes on after it', [rests, s.now.time > t0], [0, true]); s.destroy();
+    d.getElementById('own').showModal(); s = S(d.getElementById('in'), { avatar: S.rigs.person }); await s.ready; await tick(400); t0 = s.now.time; await tick(400); const lives = s.now.time > t0; d.getElementById('over').showModal(); await tick(700); t0 = s.now.time; await tick(400);
+    check('stage: ... in a dialog it lives, until another lies on it', [lives, s.now.time - t0], [true, 0]); d.getElementById('over').close(); d.getElementById('own').close(); s.destroy();
+    s = make({ clock: 'page' }); await s.ready; await tick(200); const kept = []; w.requestAnimationFrame = (f) => { kept.push(f); return 1e6; }; await tick(100);
+    const v3 = s.read(); v3.add('one two three four five '); await tick(2600); w.requestAnimationFrame = raf; kept.splice(0).forEach((f) => raf.call(w, f)); await tick(80); const old = s.now.mouth; v3.end();
+    check('read: after a hidden tab no old words are said', [old, s.talks], ['closed', undefined]); s.destroy();
+  }
+
   /* ---- The frog stays on its grid ---- */
   s = make({ avatar: S.rigs.frog, size: 192 }); await s.ready; s.state('talking');
   if (real) {
