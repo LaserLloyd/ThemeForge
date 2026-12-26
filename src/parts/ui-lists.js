@@ -61,6 +61,7 @@
     const items = () => [...list.querySelectorAll(o.items)].filter((n) => !n.hasAttribute('data-ui-marker') && !n.hidden);
     const id = (el) => (o.id ? o.id(el) : el.dataset.id || el.id || el.textContent.trim());
     const name = (el) => (o.name ? o.name(el) : el.dataset.name || el.getAttribute('aria-label') || el.textContent.trim()).slice(0, 80);
+    const shown = (n) => n.getClientRects().length > 0 && global.getComputedStyle(n).visibility !== 'hidden';
     const itemOf = (n) => { const own = items(); while (n && n !== list) { if (own.includes(n)) return n; n = n.parentElement; } return null; };
     const marker = node('div', { class: 'ui-sort__marker', 'data-ui-marker': true, 'aria-hidden': 'true' });
     let held = null, band = [], aim = null, ghost = null, over = null, at = 0, pageX = 0, pageY = 0, frame = 0, rest = 0, ripe = false, box = null;
@@ -86,11 +87,15 @@
       return true;
     }
 
+    /* May these rows go onto this target? */
+    const takes = (n, rows) => !n.contains(list) && !rows.some((x) => x.contains(n)) && (!o.filter || rows.every((x) => o.filter(x, n)));
+    const dropOn = (el, rows, into) => o.onDrop({ item: el, id: id(el), items: rows, ids: rows.map(id), from: list, target: into });
+
     /* The folder, tab or bin under the pointer. One that is a row itself takes things in its middle; at its edges they go beside it. */
     const target = () => {
-      const el = o.onto && o.onDrop && doc.elementFromPoint(pageX, pageY), n = el && el.closest(o.onto); if (!n || n.contains(list) || band.some((x) => x.contains(n))) return null;
+      const el = o.onto && o.onDrop && doc.elementFromPoint(pageX, pageY), n = el && el.closest(o.onto); if (!n) return null;
       if ([...all].some((l) => (l === self || (o.group && l.group === o.group)) && l.items().includes(n))) { const r = n.getBoundingClientRect(), y = (pageY - r.top) / (r.height || 1); if (y < .25 || y > .75) return null; }
-      return !o.filter || band.every((x) => o.filter(x, n)) ? n : null;
+      return takes(n, band) ? n : null;
     };
     const mark = (n) => { if (aim === n) return; if (aim) aim.removeAttribute('data-ui-onto'); aim = n; if (n) n.setAttribute('data-ui-onto', ''); };
     const show = () => {
@@ -128,9 +133,68 @@
       ghost = null; marker.remove();
       all.forEach((n) => n.removeAttribute('data-ui-held')); if (el) el.removeAttribute('data-ui-held');
       // Into a folder: what that means is up to the app, which also takes the rows away.
-      if (go && el && into) o.onDrop({ item: el, id: id(el), items: all, ids: all.map(id), from: list, target: into });
+      if (go && el && into) dropOn(el, all, into);
       else if (go && el && to) put(el, to.list, at, all);
     };
+    /* The same drop by keyboard: Alt+Enter, the arrows go through the targets, Enter drops. The focus stays on the row. */
+    let choosing = null;
+    const label = (n) => (items().includes(n) ? name(n) : (n.dataset.name || n.getAttribute('aria-label') || n.textContent.trim()).slice(0, 80));
+    const where = (key) => { const c = choosing, into = c.targets[c.n]; mark(into); into.scrollIntoView({ block: 'nearest', inline: 'nearest' }); UI.announce(t(key, list, { name: label(into), n: c.n + 1, total: c.targets.length }), list); };
+    const quit = (word) => {
+      if (!choosing) return;
+      choosing = null; mark(null);
+      doc.removeEventListener('keydown', chosen, true); doc.removeEventListener('pointerdown', away, true); list.removeEventListener('focusout', away);
+      if (word) UI.announce(t(word, list), list);
+    };
+    // Focus going anywhere, or a press: the person has left the choice.
+    const away = () => quit('sortKept');
+    function choose(el) {
+      const rows = along(el);
+      let modal = null; try { modal = list.closest('dialog:modal'); } catch (e) { /* an older browser */ }
+      const targets = [...(modal || doc).querySelectorAll(o.onto)].filter((n) => shown(n) && !n.closest('[inert]') && takes(n, rows));
+      if (!targets.length) { UI.announce(t('sortNoTarget', list), list); return; }
+      choosing = { el, rows, targets, n: 0, at: items().indexOf(el), focus: doc.activeElement };
+      doc.addEventListener('keydown', chosen, true); doc.addEventListener('pointerdown', away, true); list.addEventListener('focusout', away);
+      where('sortOnto');
+    }
+    // The app took the row away, and the focus with it: the next row has it then, or the list.
+    function refocus(c) {
+      const now = doc.activeElement;
+      if (!list.isConnected || (now && now !== doc.body && !c.el.contains(now))) return;
+      const rows = items().filter(shown);
+      if (rows.includes(c.el)) { if (!c.el.contains(now)) c.focus.focus(); return; }
+      const next = rows[Math.min(c.at, rows.length - 1)], grip = o.handle || o.grip;
+      const to = !next ? list : (grip && c.focus !== c.el && c.focus.matches(grip) && next.querySelector(grip)) || next;
+      to.focus();
+      if (doc.activeElement === to) return;
+      const inner = to.querySelector('a[href], button, input, [tabindex]');
+      if (inner) inner.focus(); else { to.tabIndex = -1; to.focus(); }
+    }
+    function dropChosen() {
+      const c = choosing, into = c.targets[c.n];
+      if (!into.isConnected || !c.rows.every((n) => n.isConnected)) { quit('sortKept'); return; }
+      const word = label(into), had = c.el.contains(doc.activeElement);
+      quit();
+      const done = dropOn(c.el, c.rows, into);
+      const after = () => { UI.announce(t('sortDropped', list, { name: word }), list); if (had) refocus(c); };
+      // A promise from onDrop: the rows may go only once it is kept.
+      if (done && done.then) done.then(after, (e) => global.console.error('UIComponents.sortable: onDrop failed', e)); else after();
+    }
+    function chosen(e) {
+      const c = choosing, k = e.key;
+      if (k === 'Tab') { quit('sortKept'); return; }
+      if (e.ctrlKey || e.metaKey) return;
+      const rtl = isRtl(list), by = { ArrowDown: 1, ArrowUp: -1, ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[k];
+      const to = k === 'Home' ? 0 : k === 'End' ? c.targets.length - 1 : by ? (c.n + by + c.targets.length) % c.targets.length : -1;
+      if (to < 0 && k !== 'Enter' && k !== 'Escape' && k !== ' ') return;
+      e.preventDefault(); e.stopPropagation();
+      if (k === 'Escape') quit('sortKept');
+      else if (k === 'Enter') { if (!e.repeat) dropChosen(); }
+      else if (to >= 0) { c.n = to; where('sortOntoAt'); }
+    }
+    // Where there is a target to choose, the row or grip in focus says which key starts it.
+    const hint = (e) => { if (o.onto && o.onDrop && itemOf(e.target) && !e.target.hasAttribute('aria-keyshortcuts') && !e.target.matches('input, textarea, select, [contenteditable]')) e.target.setAttribute('aria-keyshortcuts', 'Alt+Enter'); };
+    list.addEventListener('focusin', hint);
     let from = null;
     const stop = UI.drag(list, {
       slop: 5,
@@ -171,7 +235,9 @@
     const esc = (e) => { if (held && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); drop(false); } };
     const key = (e) => {
       const grip = o.handle && e.target.closest(o.handle), el = itemOf(e.target);
-      if (!el || !(e.altKey || grip) || e.ctrlKey || e.metaKey) return;
+      if (!el || e.ctrlKey || e.metaKey) return;
+      if (o.onto && o.onDrop && e.altKey && e.key === 'Enter' && !e.target.closest('input, textarea, select, [contenteditable]')) { e.preventDefault(); e.stopPropagation(); choose(el); return; }
+      if (!(e.altKey || grip)) return;
       const all = along(el), now = items().filter((n) => n === el || !all.includes(n)), i = now.indexOf(el), rtl = isRtl(list);
       const by = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[e.key];
       // In a grid up and down go a row, not a place.
@@ -201,7 +267,7 @@
     const self = {
       list, group: o.group, options: o, items, order: () => items().map(id), get dragging() { return !!held; },
       move: (el, index) => { const it = el && el.nodeType ? el : items().find((x) => id(x) === String(el)); if (it) put(it, list, index); },
-      destroy() { drop(false); stop(); lift(); lists.delete(list); all.delete(self); list.removeAttribute('data-ui-sortable'); list.removeEventListener('keydown', key); list.removeEventListener('pointerup', lift); list.removeEventListener('pointercancel', lift); list.removeEventListener('touchmove', block); doc.removeEventListener('keydown', esc, true); }
+      destroy() { quit(); list.removeEventListener('focusin', hint); drop(false); stop(); lift(); lists.delete(list); all.delete(self); list.removeAttribute('data-ui-sortable'); list.removeEventListener('keydown', key); list.removeEventListener('pointerup', lift); list.removeEventListener('pointercancel', lift); list.removeEventListener('touchmove', block); doc.removeEventListener('keydown', esc, true); }
     };
     lists.set(list, self); all.add(self);
     return self;

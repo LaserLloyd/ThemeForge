@@ -26,7 +26,7 @@ UIComponents.table(table, { filter: searchField });
 | `filter(el, list)` | false: not into that list, or not onto that target | |
 | `selected(el)` | the rows your app has selected; dragging one of them takes all | |
 | `image(el, all)` | an element that goes with the pointer in place of a copy of the row | the row |
-| `onto`, `onDrop({ item, id, items, ids, from, target })` | selector of folders, tabs or a bin that take what is dropped on them, inside the list or elsewhere on the page; a row that is one takes things in its middle | |
+| `onto`, `onDrop({ item, id, items, ids, from, target })` | selector of folders, tabs or a bin that take what is dropped on them, inside the list or elsewhere on the page; a row that is one takes things in its middle. By keyboard: below | |
 | `onChange({ item, id, items, ids, from, to, oldIndex, index, order })` | after a drop | |
 
 `sortable()` returns `{ order, dragging, move(id or element, index), destroy() }`. `table()` returns `{ sort(column, way), update(), show(column, on), columns() }`; call `update()` after you add rows.
@@ -43,4 +43,6 @@ A `th` with `data-sort` can be sorted: empty for words, `number`, `date`; `data-
 
 Buttons and links inside a row work without a handle too: a drag starts beside them. A row that is one whole link, label or button has no beside: give it a `handle`.
 
-`onDrop` only tells you: move the data, then take the rows away. Give the same move a place in a menu too, because the keyboard cannot drop onto a target.
+`onDrop` only tells you: move the data, then take the rows away. If they go only after a server answers, return the promise.
+
+**Onto a target by keyboard** (when `onto` and `onDrop` are set): Alt+Enter, where the sorting keys work, starts choosing. The arrows, Home and End go through the targets that are visible and that `filter` allows, each marked as under a pointer; Enter calls `onDrop` as a drag would, with every selected row; Escape, Tab or a press elsewhere cancels. It is all spoken, and the focused row or grip gets `aria-keyshortcuts="Alt+Enter"`. When the app takes the row away, the focus goes to the next one.

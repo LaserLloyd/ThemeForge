@@ -235,6 +235,26 @@ window.partsKit = async function (env) {
     gl.dir = 'rtl'; check('lists: ... the other way round in RTL', [press(0, 'ArrowRight'), press(0, 'ArrowDown')], ['0123465', '1230465']);
   }
 
+  await open('<ul id="k" style="padding:0"><li data-id="a" tabindex="0">a<input></li><li data-id="b" tabindex="0">b</li><li data-id="c" tabindex="0">c</li></ul><div class="bin" data-name="One">1</div><div class="bin" style="display:none">gone</div><div class="bin no">no</div><div class="bin" aria-label="Two">2</div>', ['layers', 'lists']);
+  {
+    const row = (x) => d.querySelector('#k [data-id="' + x + '"]'), bins = d.querySelectorAll('.bin'); let chosen = [], got = [], done = null;
+    const kl = UI.sortable(d.getElementById('k'), { selected: () => chosen, onto: '.bin', filter: (el, to) => !to.matches('.no'), onDrop: (x) => { got.push([x.ids.join(''), x.target.textContent]); if (done) return done(x); } });
+    const marked = () => [...d.querySelectorAll('[data-ui-onto]')].map((n) => n.textContent).join(), heard = async () => { await tick(350); return [...d.querySelectorAll('[aria-live]')].map((n) => n.textContent).join(''); };
+    const enter = (x) => key(row(x), 'Enter', { altKey: true });
+    chosen = [row('b'), row('c')]; row('b').focus(); enter('b');
+    const first = [marked(), await heard(), row('b').getAttribute('aria-keyshortcuts')];
+    key(row('b'), 'ArrowDown'); const second = [marked(), await heard()]; key(row('b'), 'ArrowDown'); const round = marked(); key(row('b'), 'End');
+    check('lists: Alt+Enter chooses a target, the arrows go through the visible and allowed ones', [first, second, round, marked()], [['1', 'One, 1 of 2. Arrows choose where to drop, Enter drops, Escape cancels', 'Alt+Enter'], ['2', 'Two, 2 of 2'], '1', '2']);
+    key(row('b'), 'Escape'); check('lists: ... Escape cancels, and says so', [marked(), await heard(), got.length, d.activeElement === row('b')], ['', 'Not dropped', 0, true]);
+    done = (x) => x.items.forEach((n) => n.remove()); enter('b'); key(row('b'), 'ArrowRight'); key(row('b'), 'Enter');
+    check('lists: ... Enter drops all the selected rows, and the focus goes to a row that is left', [got, marked(), await heard(), d.activeElement && d.activeElement.dataset.id], [[['bc', '2']], '', 'Dropped onto Two', 'a']);
+    enter('a'); d.querySelector('#k input').focus(); const left = marked(); key(d.querySelector('#k input'), 'Enter', { altKey: true });
+    check('lists: ... focus going elsewhere cancels, and a field keeps the key', [left, marked(), got.length], ['', '', 1]);
+    chosen = []; done = async (x) => { await tick(20); x.items.forEach((n) => n.remove()); }; row('a').focus(); enter('a'); key(row('a'), 'Enter'); await tick(80);
+    check('lists: ... rows taken later, by a promise: the focus goes to the empty list', [got.length, d.activeElement === d.getElementById('k')], [2, true]);
+    kl.destroy();
+  }
+
   /* ---- Picker ---- */
   await open('<div id="p"></div>', ['layers', 'menus', 'lists', 'picker']);
   let picked = [];

@@ -1,7 +1,7 @@
 /* GENERATED component helpers: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 93ba2e247b15fe11 */
+   body sha256: 834ae278f5cf1446 */
 /* ============================================================================
    ui-components.js — behaviour for the component layer (optional) · ThemeForge
    ----------------------------------------------------------------------------
@@ -185,6 +185,11 @@
     lockWrongPin: 'Wrong PIN. Try again.',
     lockWrong: 'Wrong password. Try again.',
     sortMoved: '{name}: place {n} of {total}',
+    sortOnto: '{name}, {n} of {total}. Arrows choose where to drop, Enter drops, Escape cancels',
+    sortOntoAt: '{name}, {n} of {total}',
+    sortDropped: 'Dropped onto {name}',
+    sortKept: 'Not dropped',
+    sortNoTarget: 'Nowhere to drop this',
     sortedUp: 'Sorted by {name}, lowest first',
     sortedDown: 'Sorted by {name}, highest first',
     tableFound: 'Rows found: {count}',
