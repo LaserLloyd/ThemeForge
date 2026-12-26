@@ -29,7 +29,7 @@ UIComponents.maker(host, {
 | returns | `picture(next)`, `find()`, `draw(['mouths'])`, `marks` (read or set), `made` (`{ rig, slots }`), `busy`, `ready`, `destroy()` |
 | `slots` | `base` `body` `eyes` `brows` `mouth`: `from` is `drawn`, `own` or `none`, and `why` a sheet was turned down |
 | kinds of face | `flat-front-face`, `wide-mouth`, `beak`. They are data (`UIComponents.maker.templates`): places, limits of movement, words for the drawing. Pass your own as `templates` |
-| texts | `UIComponents.maker.words` are English; pass translations as `words` |
+| texts | all in `UIComponents.maker.words`, English; pass translations as `words`: [maker.words.md](maker.words.md) |
 
 **What to give it:** one face from the front, both eyes to be seen, not cut off at the top, on a plain background. From the side or with hair across the eyes it still works, only less well. Set a feature to *Covered* or *None* and the character talks with its head instead. Pixel art comes out as a smooth picture; for true pixels write the rig by hand.
 

@@ -8,6 +8,8 @@ API: removing or renaming one is a major version.
 
 Fixes and additions from the first apps and from running the open list in Firefox and WebKit; nothing is renamed or removed.
 
+- **The maker's texts** are all in its `words`: the names of the kinds of face and of the sheets, the reasons a drawn part is
+  turned down, the error messages and the name of a saved file were English only.
 - **Jobs** have the states `paused` (the bar stays, `clear()` leaves it) and `unknown`; a state they do not know showed
   as "Done" and went with `clear()`, and now shows as unknown and stays. `actions` and `onAction` put the app's own buttons on a row.
 - **The lock** can ask for a user name (`userField`), say its own word on the button (`openLabel`), and ask password

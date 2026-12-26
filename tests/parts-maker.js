@@ -90,5 +90,79 @@ window.partsMaker = async function (env) {
   calls.length = 0; const slowUrl = url(sheets.base); reply = () => { setTimeout(() => press('Stop')); return { arrayBuffer() {}, get [Symbol.toStringTag]() { return 'Blob'; } }; }; w.FileReader = class { readAsDataURL() { setTimeout(() => { this.result = slowUrl; this.onload(); }, 30); } }; await tool.draw(['base', 'body']); check('maker: after Stop nothing more is asked for', calls.map((c) => c[0]), ['base']);
   tool.destroy(); check('maker: gone without a trace', host.children.length, 0);
   const plain = UI.maker(host, {}); check('maker: without a picture it waits for one, and offers no service it does not have', [await plain.ready, host.querySelector('.ui-maker__work').hidden, /Draw better|Find the face/.test(host.textContent)], [false, true, false]); plain.destroy();
+  /* ---- Every text is the app's to word: with a mark for each, nothing may be left without one. ---- */
+  {
+    await open('<div id="host" style="width:700px"></div>', canvas); const host = d.getElementById('host');
+    const marked = Object.fromEntries(Object.entries(UI.maker.words).map(([k, v]) => [k, '«' + k + ':' + (v.match(/\{\w+\}/g) || []).join('|') + '»']));
+    const bare = (t) => { let was; do { was = t; t = t.replace(/«[^«»]*»/g, ''); } while (t !== was); return /\p{L}/u.test(t); };
+    const left = new Set(), said = new Set(), look = () => {
+      const skip = (n) => !!n.closest('.ui-maker__stage'), walk = d.createTreeWalker(host, 4); let t;
+      while ((t = walk.nextNode())) if (!skip(t.parentElement)) { said.add(t.textContent); if (bare(t.textContent)) left.add(t.textContent); }
+      host.querySelectorAll('[aria-label],[title],[alt],[placeholder]').forEach((n) => { if (!skip(n)) ['aria-label', 'title', 'alt', 'placeholder'].forEach((a) => { const v = n.getAttribute(a); if (v) { said.add(v); if (bare(v)) left.add(a + ': ' + v); } }); });
+    };
+    const status = () => { look(); return host.querySelector('[role="status"]').textContent; }, press = (k, at = host) => [...at.querySelectorAll('button')].find((b) => b.textContent.startsWith('«' + k + ':') && !b.hidden).click();
+    let reply = (s) => url(sheets[s]), answer = () => 'Hm.';
+    const give = { words: marked, name: '«name»', look: async () => answer(), edit: async (q) => reply(q.slot) };
+    const tool = UI.maker(host, Object.assign({ price: .043 }, give)); look();
+    await tool.picture(url(p)); look();
+    press('find'); look(); press('cancel');
+    press('better'); const cost = host.querySelector('.ui-maker__bill p').textContent; look(); press('cancel');
+    const texts = { cost: /«bill:«cost:4\|0\.17»\|«goes:«provider:»»»/.test(cost) };
+    const seen = [];
+    await tool.find(); seen.push(status()); answer = () => new Promise(() => {}); tool.find(); seen.push(status()); press('stop'); look();
+    for (const src of ['javascript:alert(1)', 'data:image/png;base64,bad!', url(M.blank(200, 50))]) { await tool.picture(src); seen.push(status()); }
+    const Image = w.Image, Reader = w.FileReader;
+    w.Image = class { set src(v) { throw new w.DOMException('no', 'SecurityError'); } }; await tool.picture(url(p)); seen.push(status());
+    w.Image = class { set src(v) { w.setTimeout(() => this.onload()); } get naturalWidth() { return 0; } }; await tool.picture(url(p)); seen.push(status()); w.Image = Image;
+    w.FileReader = class { readAsDataURL() { w.setTimeout(() => this.onerror()); } }; await tool.picture(new w.File(['x'], 'x.png', { type: 'image/png' })); seen.push(status()); w.FileReader = Reader;
+    check('maker words: what goes wrong is said in the app\'s words', seen, ['notRead', 'finding', 'notPicture', 'cantOpen', 'longPicture', 'elsewhere', 'emptyPicture', 'cantRead'].map((k) => '«' + k + ':»'));
+
+    /* Each reason a drawn part is turned down, as the list shows it. */
+    const again = async (which, give = {}, picture = p) => { reply = (s) => url(give[s] || sheets[s]); await tool.picture(url(picture)); tool.marks = marks(); await tick(150); await tool.draw(which); look(); return tool.made.slots; };
+    const reasons = [], note = (slots, k) => { reasons.push(String(slots[k].why).replace(/:.*/, '').slice(1)); };
+    const one = (draw) => grid(1, 1, draw), two = (draw) => grid(1, 2, draw), flat = make(), off = sheets0(), thin = make({ back: KEY, skip: 'head' });
+    for (let i = 0; i < off.d.length; i += 4) if (!close(off.d.subarray(i, i + 3), KEY, 1)) off.d[i + 2] = Math.max(0, off.d[i + 2] - 100);
+    for (let i = 0; i < thin.d.length; i += 4) if (!close(thin.d.subarray(i, i + 3), KEY, 1)) thin.d[i + 3] = 128;
+    note(await again(['base'], { base: flat }), 'base'); note({ body: tool.made.slots.body }, 'body');
+    note(await again(['base'], { base: one((q, x, y) => paint(q, oval(x, y, 90, 30), DARK)) }), 'base');
+    note(await again(['base'], { base: off }), 'base');
+    note(await again(['base', 'body'], { body: flat }), 'body');
+    note(await again(['base', 'body'], { body: one((q) => paint(q, (x, y) => x > 10 && x < 290 && y > 10 && y < 190 && Math.floor(x / 15) % 2 === 0, DARK)) }), 'body');
+    note(await again(['base', 'body'], { body: thin }), 'body');
+    for (const eyes of [flat, two(() => {}), two((q, x, y) => paint(q, rect(x - 146, y - 46, x + 146, y + 46), DARK)), two((q, x, y, i) => { if (!i) paint(q, rect(x - 60, y, x + 60, y + 50), DARK); }), two((q, x, y) => paint(q, rect(x - 20, y - 20, x + 20, y + 20), DARK))]) note(await again(['eyes'], { eyes }), 'eyes');
+    note(await again(['mouths'], { mouths: flat }), 'mouth');
+    note(await again(['mouths'], { mouths: mouths(true) }), 'mouth');
+    note(await again(['mouths'], { mouths: grid(3, 2, (q, x, y, i) => { if (i < 5) paint(q, oval(x, y, 24, 8), RED); }) }), 'mouth');
+    const hairy = make(); paint(hairy, rect(60, 40, 76, 69), HAIR); await tool.picture(url(hairy)); tool.marks = marks(); await tick(150); look(); note(tool.made.slots, 'brows');
+    check('maker words: each reason a part is turned down is the app\'s', reasons, ['whyFlat', 'whyFaceFirst', 'whyOther', 'whyColours', 'whyFlat', 'whyOtherBody', 'whyNoBody', 'whyFlat', 'whyEyesEmpty', 'whyEyesFull', 'whyEyesOver', 'whyNotPair', 'whyFlat', 'whyFew', 'whyOurs', 'whyHair']);
+
+    /* The service: working, failing, taking too long, sending nothing, done. */
+    await tool.picture(url(p)); reply = () => new Promise(() => {}); tool.draw(['base']); const working = status(); press('stop'); look();
+    check('maker words: what is being drawn is named', working, '«drawing:«sheetBase:»|1|1»');
+    const failed = [];
+    for (const bad of [() => { throw new Error('«app»'); }, () => Promise.reject(new w.DOMException('«app»', 'TimeoutError')), () => 42]) { reply = bad; await tool.draw(['base']); failed.push(status()); }
+    check('maker words: a service error, a timeout and an empty answer', failed, ['«failed:«app»»', '«failed:«app»»', '«failed:«noPicture:»»']);
+    reply = (s) => url(sheets[s]); tool.marks = marks(); await tick(150); await tool.draw(); look();
+    tool.marks = Object.assign(marks(), { eyes: 'covered' }); await tick(150); look();
+    const Click = w.HTMLAnchorElement.prototype.click; let saved = ''; w.HTMLAnchorElement.prototype.click = function () { saved = this.download; }; press('use'); press('save'); look();
+    check('maker words: the file keeps the name the app chose', saved, '-name-.json');
+    tool.destroy();
+    for (const [how, k] of [[{ price: .043, plan: true }, 'costPlan'], [{}, 'costNone']]) { const other = UI.maker(host, Object.assign({}, give, how)); await other.picture(url(p)); press('better'); texts[k] = host.querySelector('.ui-maker__bill p').textContent.startsWith('«bill:«' + k + ':'); look(); other.destroy(); }
+    const unnamed = UI.maker(host, { words: marked }); await unnamed.picture(url(p)); press('save'); w.HTMLAnchorElement.prototype.click = Click; look(); unnamed.destroy();
+    check('maker words: all three cost lines', texts, { cost: true, costPlan: true, costNone: true });
+    check('maker words: a file without a name gets the app\'s word', saved, '-fileName-.json');
+    check('maker words: nothing seen or heard is left without the app\'s word', [...left], []);
+    check('maker words: the walk saw the boxes, the choices and the list', ['«head:»', '«faceFront:»', '«faceWide:»', '«faceBeak:»', '«marked:»', '«drawn:»', '«noneSlot:»', '«slotWhy:'].filter((t) => ![...said].some((x) => x.startsWith(t))), []);
+
+    /* Values go where the app's words put them. */
+    reply = (s) => url(s === 'mouths' ? mouths(true) : sheets[s]);
+    const set = UI.maker(host, Object.assign({}, give, { price: .5, words: { cost: 'C {n} {usd}', goes: 'G {provider}', bill: '{goes} | {cost}', provider: 'P', drawing: '{i}/{n} {name}', sheetMouths: 'M', slotWhy: '{why} ({from})', own: 'O', whyFew: 'F {n}', failed: 'X {why}' } }));
+    await set.picture(url(p)); set.marks = marks(); await tick(150); [...host.querySelectorAll('button')].find((b) => b.textContent === 'Draw better parts').click();
+    const bill = host.querySelector('.ui-maker__bill p').textContent; reply = () => new Promise(() => {}); set.draw(['mouths']); const line = host.querySelector('[role="status"]').textContent; [...host.querySelectorAll('button')].find((b) => b.textContent === 'Stop').click();
+    reply = () => url(mouths(true)); await set.draw(['mouths']); const row = [...host.querySelectorAll('.ui-maker__slots span')].pop().textContent;
+    reply = () => { throw new Error('busy'); }; await set.draw(['mouths']);
+    check('maker words: placeholders are filled', [bill, line, row, host.querySelector('[role="status"]').textContent], ['G P | C 4 2.00', '1/1 M', 'F 2 (O)', 'X busy']);
+    set.destroy();
+  }
   if (w && env.done) env.done(w);
 };

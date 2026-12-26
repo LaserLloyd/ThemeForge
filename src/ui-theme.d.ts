@@ -395,8 +395,24 @@ declare global {
   type UIMakerSeen = 'present' | 'covered' | 'none';
   type UIMakerSheet = 'base' | 'body' | 'mouths' | 'eyes';
   type UIMakerSlots = Record<'base' | 'body' | 'eyes' | 'brows' | 'mouth', { from: 'drawn' | 'own' | 'none'; why?: string }>;
+  /** The maker's texts (docs/parts/maker.words.md). `{name}` places take the values. */
+  interface UIMakerWords {
+    choose?: string; mark?: string; find?: string; finding?: string; marked?: string; unsure?: string; head?: string;
+    eyeL?: string; eyeR?: string; browL?: string; browR?: string; mouth?: string; kind?: string; eyes?: string; brows?: string;
+    present?: string; covered?: string; none?: string; open?: string; tryIt?: string; talk?: string; listen?: string;
+    think?: string; happy?: string; sad?: string; better?: string; cost?: string; costPlan?: string; costNone?: string;
+    goes?: string; go?: string; cancel?: string; stop?: string; drawing?: string; drawn?: string; own?: string; noneSlot?: string;
+    again?: string; drawIt?: string; sendIt?: string; use?: string; save?: string; base?: string; body?: string; failed?: string;
+    bill?: string; slotWhy?: string; provider?: string; fileName?: string; faceFront?: string; faceWide?: string;
+    faceBeak?: string; sheetBase?: string; sheetBody?: string; sheetMouths?: string; sheetEyes?: string; notPicture?: string;
+    emptyPicture?: string; longPicture?: string; cantOpen?: string; cantRead?: string; elsewhere?: string; notRead?: string;
+    noPicture?: string; whyFlat?: string; whyOther?: string; whyColours?: string; whyFaceFirst?: string; whyOtherBody?: string;
+    whyNoBody?: string; whyHair?: string; whyEyesEmpty?: string; whyEyesFull?: string; whyEyesOver?: string; whyNotPair?: string;
+    whyFew?: string; whyOurs?: string;
+    [more: string]: string | undefined;
+  }
   interface UIMakerOptions {
-    picture?: string | Blob; name?: string; price?: number; plan?: boolean; provider?: string; template?: string; templates?: Record<string, unknown>; size?: number; words?: Record<string, string>;
+    picture?: string | Blob; name?: string; price?: number; plan?: boolean; provider?: string; template?: string; templates?: Record<string, unknown>; size?: number; words?: UIMakerWords;
     look?: ((request: { picture: string; prompt: string; signal: AbortSignal }) => Promise<string | object>) | null;
     edit?: ((request: { slot: UIMakerSheet; pictures: string[]; prompt: string; aspect: string; area: string; signal: AbortSignal }) => Promise<string | Blob | { b64_json: string }>) | null;
     onAccept?: (made: { rig: UIRig; slots: UIMakerSlots; marks: UIMakerMarks }) => void; onChange?: (made: { rig: UIRig; slots: UIMakerSlots }) => void;
