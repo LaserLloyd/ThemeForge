@@ -126,7 +126,7 @@ window.partsStage = async function (env) {
     check('stage: each state looks different and is drawn', [new Set(shots.map((x) => x[0])).size, shots.every((x) => x[1] > .3)], [6, true]);
     s.state('talking'); const began = performance.now(); for (let i = 0; i < 300; i++) { s.level(speech(i / 60)); s.step(16); } const each = (performance.now() - began) / 300;
     check('stage: a drawing takes under 8 ms here' + ` (${each.toFixed(1)})`, each < 8, true); s.destroy();
-    s = make({ clock: 'page' }); await s.ready; const before = s.now.time; for (let i = 0; i < 40 && s.now.time <= before + .1; i++) await tick(100); check('stage: the page clock runs', s.now.time > before + .1, true);
+    s = make({ clock: 'page' }); await s.ready; const frame = real && w.frameElement; if (frame) frame.style.left = 0; /* out of sight it rests */ const before = s.now.time; for (let i = 0; i < 40 && s.now.time <= before + .1; i++) await tick(100); check('stage: the page clock runs', s.now.time > before + .1, true); if (frame) frame.style.left = '';
     s.destroy(); await tick(50);
     d.documentElement.dataset.motion = 'reduce'; s = make(); await s.ready; s.state('listening'); const p1 = print(s.canvas)[0]; s.step(3000); const p2 = print(s.canvas)[0]; s.state('error'); const p3 = print(s.canvas)[0];
     check('stage: with less motion one picture for each state', [p1 === p2, p1 === p3, s.supports().motion], [true, false, false]); s.destroy(); delete d.documentElement.dataset.motion;
@@ -150,7 +150,7 @@ window.partsStage = async function (env) {
     s = mk(); s.mood('happy', .4); s.say({ words: [{ text: 'hello', start: 0, end: 400 }, { text: 'again', start: 3500, end: 4200 }] }); s.step(1000); const mid = s.now.state; s.step(2800); check('stage: a long pause between words does not end the speech', [mid, s.now.state], ['talking', 'talking']); s.step(5000); check('stage: at the end it does', s.now.state, 'idle');
     s.say({ words: [{ text: 'hello', start: 0, end: 400 }] }, () => { throw new Error('no player'); }); let threw = ''; try { s.step(100); } catch (e) { threw = e.message; } check('stage: a player that fails does not reach the page', threw, '');
     s.destroy(); s = mk({ name: 5, avatar: rigOf({ name: { a: 1 } }) }); await s.ready; check('stage: a name that is no text is no trouble', /5/.test(s.el.getAttribute('aria-label')), true); s.destroy();
-    s = mk(); check('stage: without a name it is a picture, not "Speaking"', s.el.getAttribute('aria-label'), 'Picture'); s.mic(() => { throw new Error('off'); }); s.audio(() => .5); s.step(100); check('stage: a broken microphone does not take the voice away', s.now.state, 'talking'); s.destroy();
+    s = mk(); check('stage: asked again without options, it is the same one', UI.stage(host) === s, true); check('stage: without a name it is a picture, not "Speaking"', s.el.getAttribute('aria-label'), 'Picture'); s.mic(() => { throw new Error('off'); }); s.audio(() => .5); s.step(100); check('stage: a broken microphone does not take the voice away', s.now.state, 'talking'); s.destroy();
     const lost = new w.Event('contextlost', { cancelable: true }); s = mk(); s.canvas.dispatchEvent(lost); check('stage: a lost canvas may come back', lost.defaultPrevented, false); s.destroy();
   }
   if (w && env.done) env.done(w);

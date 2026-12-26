@@ -3,7 +3,7 @@
 
     python tests/run_pages_in_browser.py [--browser PATH]
 
-1. specimen/kit.html at three widths: nothing sticks out, no two controls lie on each other, no text is cut.
+1. specimen/kit.html and face.html at three widths: nothing sticks out, no two controls lie on each other, no text is cut.
    Then the frame editor by mouse: pull a side, move, copy with Ctrl, a point by double-click, an option off.
 2. A new app from `python -m forgeui new`: the PIN pad, the list, the menu, a reload, the server gone, locked again.
 
@@ -154,6 +154,15 @@ def specimen(browser: PipeBrowser, address: str) -> None:
         page.size(width, 900)
         time.sleep(0.5)
         check(f"kit.html, {width} px wide", page.js(LAYOUT), [])
+    face = Page(browser, address + "/specimen/face.html?theme=glacier")
+    for width in (1200, 760, 360):
+        face.size(width, 800)
+        time.sleep(0.4)
+        check(f"face.html, {width} px wide", face.js(LAYOUT), [])
+    face.js("document.getElementById('talk').click(); true")
+    time.sleep(0.8)
+    check("face.html: Talk makes it talk", face.js("[UIComponents.stage(document.getElementById('stage')).now.state, document.getElementById('talk').textContent]"), ["talking", "Stop"])
+    page.js("true")
     page.size(1200, 900)
     page.js("document.getElementById('frames').scrollIntoView({ block: 'center' })")
     time.sleep(0.4)

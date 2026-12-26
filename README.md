@@ -37,7 +37,7 @@ A CSS theme system for web apps: thirteen themes, a theme picker, design tokens,
 - TypeScript declarations for `window.UITheme` and `window.UIComponents`
 - Guides for Flask, FastAPI, Django, Vite, React, Vue, Svelte, NiceGUI, Tailwind and Electron: [integrations](docs/INTEGRATIONS.md)
 - A ready-made settings page with search, named "Advanced" drop-downs and one save bar, made for desktop and phone: [settings page](docs/COMPONENTS.md#settings-page), [picture](docs/images/settings-page.png)
-- A specimen page showing every component in every theme: [`specimen/index.html`](specimen/index.html)
+- A specimen page showing every component in every theme: [`specimen/index.html`](specimen/index.html); a call with a talking character, the size of a phone: [`specimen/face.html`](specimen/face.html)
 - A read-only Docker preview of the specimen: [Docker](docs/deploy/docker.md)
 
 ## Quick start

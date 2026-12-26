@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Talking character: ThemeForge specimen</title>
+<!-- A call with a character, the size of a phone. Nothing leaves this page: the voice is made here,
+     and a picture you open stays in the browser. ?theme=<slug> picks a theme. -->
+<script>
+  try {
+    var shot = new URLSearchParams(location.search).get('theme');
+    if (shot) localStorage.setItem('ui-theme-specimen', shot);
+  } catch (e) { /* storage blocked: the default paints */ }
+</script>
+<script src="../ui-theme/ui-theme.js"
+        data-themes="purple,midnight-gold,glacier,forest,paper,daylight,slate,high-contrast,high-contrast-light,electric-yellow,laserlloyd,laserlloyd-light,night-red"
+        data-default="auto"
+        data-default-dark="midnight-gold"
+        data-default-light="daylight"
+        data-storage-key="ui-theme-specimen"></script>
+<link rel="stylesheet" href="../ui-theme/ui-theme-base.css">
+<link rel="stylesheet" href="../ui-theme/ui-components.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-stage.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-maker.css">
+<link rel="stylesheet" href="face.css">
+<link rel="stylesheet" href="../ui-theme/ui-theme.css">
+<script src="../ui-theme/ui-components.js" defer></script>
+<script src="../ui-theme/parts/ui-stage.js" defer></script>
+<script src="../ui-theme/parts/ui-rigs.js" defer></script>
+<script src="../ui-theme/parts/ui-maker.js" defer></script>
+<script src="face.js" defer></script>
+</head>
+<body>
+<main class="face">
+  <h1 class="face-title">Talking character</h1>
+  <div class="face-who" id="who" role="group" aria-label="Character"></div>
+  <div class="face-stage" id="stage"></div>
+  <p class="face-says" id="says" aria-live="polite">Press Talk. Tap the face to interrupt it.</p>
+  <div class="face-row"><button class="ui-btn ui-btn--primary ui-btn--lg" type="button" id="talk">Talk</button></div>
+  <section class="face-part" aria-labelledby="f-doing"><h2 class="ui-label" id="f-doing">What it is doing</h2><div class="face-row" id="states"></div></section>
+  <section class="face-part" aria-labelledby="f-mood"><h2 class="ui-label" id="f-mood">Mood</h2><div class="face-row" id="moods"></div></section>
+  <section class="face-part" aria-labelledby="f-wait"><h2 class="ui-label" id="f-wait">Left alone</h2><div class="face-row" id="waits"></div>
+    <p>With no button pressed it does these by itself: it looks around, gets bored after a while, and falls asleep in the end.</p></section>
+  <details class="face-part ui-details"><summary>Make one from your own picture</summary>
+    <div class="face-make"><p>Open a picture of a face, put the boxes on the eyes and mouth, and use it. The picture stays in your browser. This is the free way, from one flat picture; with an AI service the maker also draws clean parts, and then more of it moves.</p><div id="maker"></div></div></details>
+</main>
+</body>
+</html>

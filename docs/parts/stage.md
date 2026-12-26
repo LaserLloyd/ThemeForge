@@ -23,7 +23,7 @@ That is the whole of level 0, and it will not change (`UIComponents.stage.contra
 | options | `name`, `still` (picture to fall back on), `ring: false`, `seed`, `personality: { energy, curiosity, sleepiness, sleep: false }`, `clock: 'manual'` with `step(ms)` for tests and export |
 | `on(type, fn)` | `state` `clip` `mark` `tap` `ready` `error`; returns a function that stops it |
 | `supports()` | what this character and browser can do: `lips`, `channels`, `clips`, `moods` |
-| also | `avatar(next)` and its promise `ready`, `audio(next)`, `mic(stream)`, `idle('asleep')`, `now`, `destroy()` |
+| also | `stage(host)` without options gives back the one that is there; `avatar(next)` and its promise `ready`, `audio(next)`, `mic(stream)`, `idle('asleep')`, `now`, `destroy()` |
 | `stage.check(rig)` | `{ rig, notes }`: a clean copy, or an error that says why not. `stage.open(file)` for one a person chose |
 | CSS | `--ui-stage-size` (160px). `--ui-stage-level` is the voice |
 

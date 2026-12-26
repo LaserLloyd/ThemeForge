@@ -1,0 +1,12 @@
+/* face.css: the layout of face.html, for a phone first. */
+.face { display: grid; gap: var(--space-4); justify-items: center; box-sizing: border-box; max-inline-size: 640px; margin: 0 auto; padding: var(--space-4) var(--space-4) max(var(--space-6), env(safe-area-inset-bottom)); }
+.face-title { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text-secondary); }
+.face-stage { --ui-stage-size: min(300px, 74vw, 46vh); padding: var(--space-3); }
+.face-says { min-block-size: 3.2em; margin: 0; max-inline-size: 34ch; text-align: center; font-size: var(--fs-lg); line-height: 1.5; text-wrap: balance; }
+.face-row, .face-who { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+.face-part { display: grid; gap: var(--space-2); justify-items: center; inline-size: 100%; }
+.face-part h2 { margin: 0; }
+.face-part p { margin: 0; max-inline-size: 52ch; text-align: center; font-size: var(--fs-sm); color: var(--text-secondary); }
+details.face-part { display: block; }
+.face-make { display: grid; gap: var(--space-3); padding: var(--space-3); }
+.face-make p { text-align: start; }
