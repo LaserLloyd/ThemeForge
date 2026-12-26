@@ -35,6 +35,6 @@ An item may also be just an address. Addresses other than http, https, blob and 
 
 **Do not** build a second full-screen picture, ask "are you sure" inside it (do that in `onAction`, after it closed), or put private text in `alt`.
 
-`actions` can also be a function, `(data, item) => [...]`: then each picture has its own buttons. `loop: false` on an item plays a video once.
+`actions` can also be a function, `(data, item) => [...]`: then each picture has its own buttons. `loop: false` on an item plays a video once; `update(place or src, { loop })` changes it for the video that is playing, without starting it again.
 
-`viewer()` gives back the dialog. Its `update(place or src, { details, text, name })` changes an item while it is open, for a status that comes late.
+`viewer()` gives back the dialog. Its `update(place or src, { details, text, name, loop })` changes an item while it is open, for a status that comes late.

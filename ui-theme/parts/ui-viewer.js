@@ -1,7 +1,7 @@
 /* GENERATED part ui-viewer.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 27bdaf83842c1a34 */
+   body sha256: bfad462cebc058b9 */
 /* ui-viewer.js: the picture viewer (optional part of ThemeForge; needs ui-components.js,
    ui-layers.js and ui-viewer.css). Directions: docs/parts/viewer.md
 
@@ -352,6 +352,7 @@
     return {
       src, thumb: safeUrl(it.thumb), href: safeUrl(it.href) || src, name: text(it.name), alt: text(it.alt),
       video: it.video === undefined ? /\.(mp4|webm|ogv|mov|m4v)([?#]|$)/i.test(src) : !!it.video,
+      loop: it.loop !== false,   // only false turns it off
       text: text(it.text).trim(), textLabel: text(it.textLabel), copyLabel: text(it.copyLabel),
       details: (Array.isArray(it.details) ? it.details : []).map((d) => [text(d.label), text(d.value)]), data: it.data
     };
@@ -949,6 +950,8 @@
       // Through the same cleaning as at the start. The address and the kind of an item stay what they were.
       const was = Object.assign({}, it, { details: it.details.map(([label, value]) => ({ label, value })) });
       Object.assign(it, cleanItem(Object.assign(was, more, { src: it.src, video: it.video })));
+      // The video on screen takes a new loop as it plays: the element is not made again.
+      if (nav.current() === it && current && current.tagName === 'VIDEO') current.loop = it.loop;
       if (nav.current() === it) { dl.setAttribute('href', it.href); dl.setAttribute('download', it.name); renderSheet(); }
       return true;
     };

@@ -497,6 +497,13 @@ window.partsKit = async function (env) {
     const v = UI.viewer({ items: [{ src: 'x.png', name: 'x' }] });
     check('viewer: news for an open item', [v.update(0, { details: [{ label: 'State', value: 'ready' }] }), v.update('no.png', {})], [true, false]);
     v.update(0, { href: 'javascript:alert(1)', name: 'new.png' }); check('viewer: news is cleaned, and reaches the download', [/^javascript/.test(v.querySelector('.ui-viewer-download').getAttribute('href')), v.querySelector('.ui-viewer-download').getAttribute('download')], [false, 'new.png']); v.close();
+    const once = UI.viewer({ items: [{ src: 'x.mp4', loop: false }, 'y.mp4'] });
+    const film = () => once.querySelector('video'), first = film();
+    const loops = [first.loop];
+    for (const more of [{ details: [{ label: 'State', value: 'ready' }] }, { loop: true }, { name: 'z.mp4' }, { loop: false }]) { once.update(0, more); loops.push(film().loop); }
+    check('viewer: loop false plays once, and an update changes the video on screen, not replaces it', [loops, film() === first], [[false, false, true, true, false], true]);
+    once.update(1, { loop: false }); check('viewer: news for another video leaves the one on screen', film().loop, false); once.close();
+    const both = UI.viewer({ items: ['y.mp4'] }); check('viewer: a video repeats unless told not to', both.querySelector('video').loop, true); both.close();
   }
   if (env.done) env.done(w);
 };

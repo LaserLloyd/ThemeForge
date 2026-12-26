@@ -485,7 +485,7 @@ declare global {
 
   interface UIViewerAction { id: string; label: string; icon?: string; danger?: boolean }
   interface UIViewerItem {
-    src: string; thumb?: string; href?: string; name?: string; alt?: string; video?: boolean; loop?: boolean;
+    src: string; thumb?: string; href?: string; name?: string; alt?: string; video?: boolean; loop?: boolean;   // a video repeats unless false
     text?: string; textLabel?: string; copyLabel?: string; details?: { label: string; value: string }[]; data?: unknown;
   }
 
