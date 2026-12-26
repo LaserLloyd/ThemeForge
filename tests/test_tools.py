@@ -1221,6 +1221,16 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(script.headers.get("cache-control"), "no-cache")
 
 
+class PartStylesheetTests(unittest.TestCase):
+    def test_each_part_says_truly_whether_it_has_a_stylesheet(self):
+        # A part that says it has one, and has none, warns about a missing file on every page that loads it.
+        parts = sorted((ROOT / "src" / "parts").glob("ui-*.js"))
+        self.assertGreater(len(parts), 15)
+        for part in parts:
+            said = re.findall(r"UI\.part\('[\w-]+', /\*@version\*/'', (true|false)\)", part.read_text(encoding="utf-8"))
+            self.assertEqual(said, ["true" if part.with_suffix(".css").exists() else "false"], part.name)
+
+
 class VendorFolderTests(unittest.TestCase):
     def test_other_peoples_files_are_unchanged_and_carry_their_license(self) -> None:
         for source in (ROOT / "vendor").glob("*/SOURCE.json"):

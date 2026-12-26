@@ -1,7 +1,7 @@
 {
   "name": "ThemeForge",
   "version": "2.4.1",
-  "hash": "2f65c548a288",
+  "hash": "29147fca4518",
   "repo": "LaserLloyd/ThemeForge",
   "parts": {
     "core": {
@@ -131,7 +131,7 @@
   },
   "files": {
     "README.md": "51634678a097f92d68d75c4e6b7fc16caaae0ea38eed2ce106ef90c2e7babb50",
-    "VERSION": "57596bc7e4768053dc4ab3aa2f8ef19c5ca90794c07d580f6b6a7dce396e8d84",
+    "VERSION": "d19c477460f96f595eb45a4ec149820624ccc4b86d9b441f032bf728f73d624d",
     "adapters/quasar.css": "b6b7cd2e7f864943d4d3c50b2d1d053a046225571acc001ff9a5e6ac9487d432",
     "adapters/quasar.js": "889705cb8ec01e3409ed7327b6704360cd4ca49fde28767767cd7277c2074a38",
     "adapters/tailwind-v3.preset.js": "e59a482f6cd85d6c9747a715adb1ef5996ee08f9f1604766537087a6b10c3840",
@@ -156,7 +156,7 @@
     "parts/frames.md": "4e9997b9fd7151503c03bf2fdc1efef1f807d612b1dfb0310bf2c80028aeaab2",
     "parts/index.md": "bdc1d63ee5915f184bd90102636bc92462b25264272a081dbf09c955bec75495",
     "parts/layers.md": "ea8d04eb54c13029985c06cf09b9ae5b902cbd28a4a342a58b591041da8429bb",
-    "parts/lips.md": "a5dd28bb6726bb0b2ad758357021504764977b64097bf631307919546db8115d",
+    "parts/lips.md": "89f45ead7a4d29ed7ffdd0fa388de1b9fa3bb0895dba03b2bff2844633856194",
     "parts/lists.md": "fedf82997d78e7107b1278ed987be1872f6216c86aafce60142ab02b22ff927b",
     "parts/live.md": "5276f87038ab36110e7c02a78d1e3ed520e158a810a03f81633345adb5afb4f4",
     "parts/lock.md": "f040e969101f8b0b20e087e4ad281496e955c1ab3e13f6e7a51033b5f2cd1999",
@@ -180,7 +180,7 @@
     "parts/ui-frames.css": "8bb2cc2a6c3f408232a944d99da4e4dea363fa9e1f56a0c73155d1d336cd8d03",
     "parts/ui-frames.js": "d3929b0dc5940799d3d0e49ef0936036e51902a648a83e862f4b0504cf5f6e4b",
     "parts/ui-layers.js": "00e10ae52301ecb0109a76fd2222b0d0efe0626c14274c72a36e000c52cdc0c0",
-    "parts/ui-lips.js": "be37f547b503d829cc31df6e993799bbc5d07dd21420f0e1d3a178af842d9524",
+    "parts/ui-lips.js": "b44da6c333c2457629bd2ca719cbad3557d1adf4464040534c50e4538d8f49d4",
     "parts/ui-lists.css": "33beca933f14afd460eaa23120488b92968e14cdb9671dd73350cde3132f7ce2",
     "parts/ui-lists.js": "554267f9b80c29292d50cbfc3a4ba731cddd28f9ca28bb51ed400fa269162940",
     "parts/ui-live.css": "75ea2b4663cc9f587e4a1011c312bbd8ac5c3239c06cc2aefc44cb6ab4d7c577",

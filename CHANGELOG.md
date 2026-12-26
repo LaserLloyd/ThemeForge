@@ -12,6 +12,7 @@ Fixes from the first apps on 2.4, and small additions. Nothing is renamed or rem
   handles on `kit.html`.
 - **A chat** keeps following a new reply in WebKit (Safari's engine), which could put the thread back where it was over
   the jump to the end; the chat took that for the reader scrolling up.
+- **The part lips** no longer warns on every page that its stylesheet is missing: it has none.
 - **Firefox and WebKit:** the browser tests' page and the specimen pages run clean there; the page no longer fails on its
   own account (frames kept in view, checks that expected Chrome's way of saying and timing things).
 - **Sortable lists** move all selected rows together (`selected`) and drop onto a folder, a tab or a bin (`onto`, `onDrop`).

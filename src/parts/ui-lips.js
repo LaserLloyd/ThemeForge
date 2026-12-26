@@ -79,5 +79,5 @@
   }
 
   UI.lips = Object.assign(lips, { create: lips, files: Object.values(FILES), feel: FEEL, load: (url) => import(url) });
-  UI.part('lips', /*@version*/'', true);
+  UI.part('lips', /*@version*/'', false);
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -208,6 +208,12 @@ window.partsStage = async function (env) {
     check('lips: the real library loads, listens and answers' + ` (${got}, ${lip.why})`, [up, S.visemes.includes(got)], [true, true]); lip.close();
   }
 
+  {
+    const said = [];
+    await load('<div></div>', { parts: ['layers', 'stage', 'lips', 'rigs', 'animals', 'scenes'], css: ['stage'], before: (win) => { const warn = win.console.warn; win.console.warn = (...a) => { said.push(a.join(' ')); warn.apply(win.console, a); }; } });
+    check('parts without a stylesheet: loading them warns of none missing', said.filter((x) => /ThemeForge/.test(x)), []);
+  }
+
   /* ---- The frog stays on its grid ---- */
   s = make({ avatar: S.rigs.frog, size: 192 }); await s.ready; s.state('talking');
   if (real) {
