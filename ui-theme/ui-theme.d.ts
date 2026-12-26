@@ -397,6 +397,8 @@ declare global {
     state?: UIWaitState; label?: string; detail?: string; value?: number | null; position?: number; since?: number | string | Date; usual?: number; after?: number; long?: number; stall?: number;
     size?: 'row' | 'inline' | 'block'; ratio?: string | number; cancel?: boolean; onCancel?: () => void; onRetry?: () => void;
   }
+  /** A waiting line of its own in a chat message; state 'done' ends it. */
+  type UIChatLine = Omit<UIWaitOptions, 'state'> & { id: string | number; state?: UIWaitState | 'done' };
   interface UIWait {
     /** Told of each change of state or phase; returns what stops it. */
     on(type: 'state', fn: (e: { state: UIWaitState; phase: UIWait['phase'] }) => void): () => void;
@@ -411,10 +413,10 @@ declare global {
   interface UIChatMeta { time?: string; model?: string; note?: string; tokens?: number; seconds?: number; context?: [used: number, total: number] }
   interface UIChatVersion { text: string; thought?: string; thoughtFor?: number; steps?: UIChatStep[]; sources?: { title?: string; url: string }[]; meta?: UIChatMeta }
   interface UIChatMessage {
-    /** The waiting line that shows now, or null. */
+    /** The waiting line without an id, else the newest with one, or null. */
     readonly waiting: UIWait | null;
     readonly id: string; readonly role: 'user' | 'assistant'; readonly el: HTMLElement; text: string; readonly versions: string[]; readonly open: boolean;
-    wait(state?: UIWaitState | UIWaitOptions): UIChatMessage; append(piece: string): UIChatMessage; think(piece: string): UIChatMessage; step(step: UIChatStep): UIChatMessage;
+    wait(state?: UIWaitState | UIWaitOptions | UIChatLine): UIChatMessage; append(piece: string): UIChatMessage; think(piece: string): UIChatMessage; step(step: UIChatStep): UIChatMessage;
     sources(list: { title?: string; url: string }[]): UIChatMessage; done(meta?: UIChatMeta): UIChatMessage; fail(message?: string, retry?: (message: UIChatMessage) => void): UIChatMessage;
     again(): UIChatMessage; version(): number; version(n: number): UIChatMessage; edit(): void; remove(): void;
   }

@@ -59,7 +59,6 @@ that name that tag work only from then on. The owner says when.
 
 ## Later: not built
 
-10. **Several waiting lines at once.** `src/parts/ui-waits.js`. Done when: two waits in one chat run and end on their own.
 11. **"Click to unmute" hint** when the browser blocks sound. `src/parts/ui-stage.js`. Done when: a blocked start shows the hint and one tap starts the sound.
 12. **Movement maker records one slider at a time, and marks play no sound.** `src/parts/ui-motion.js` (`take`). Done when: two sliders record in one take, and a mark can name a sound that plays in the preview.
 13. **Several characters in one scene, and export to video.** `src/parts/ui-stage.js`. `stage.pose(clip, ms)` draws one moment, so an

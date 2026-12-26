@@ -286,32 +286,47 @@
         const kept = v().steps = v().steps || [], n = kept.findIndex((q) => String(q.id) === key); if (n < 0) kept.push(it.s); else kept[n] = it.s;
       }
       function sources(list) { const old = el.querySelector('.ui-chat__sources'); if (old) old.remove(); if (!list || !list.length) return; bubble.after(node('ol', { class: 'ui-chat__sources', 'aria-label': t('chatSources', el) }, ...list.map((s) => node('li', null, link(s.url, [s.title || s.url]))))); }
+      /* Besides the one line without a name (waiting), a line for each id, for calls that run at once. */
+      const named = new Map(), lines = () => [...named.values()].concat(waiting || []);
       const stopWait = () => { if (waiting) { waiting.destroy(); waiting = null; } };
+      const stopLines = () => { stopWait(); named.forEach((w) => w.destroy()); };
+      /* One line goes and the others go on: its room closes slowly, so that what is below does not jump. */
+      function fold(w) {
+        const room = node('div', { 'aria-hidden': 'true' }), high = w.el.getBoundingClientRect().height; w.el.before(room); w.destroy();
+        if (!room.animate || doc.documentElement.dataset.motion === 'reduce' || (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches)) room.remove();
+        else room.animate([{ height: high + 'px' }, { height: '0px' }], { duration: 180, easing: 'ease-out' }).onfinish = () => room.remove();
+      }
+      function line({ id, ...q }) {
+        const key = String(id), w = named.get(key);
+        if (q.state === 'done') { if (w) fold(w); return; }
+        begin(); if (w) { w.set(q); return; }
+        const made = UI.wait(slot, q); named.set(key, made); made.on('end', () => named.delete(key));
+      }
 
       const me = {
         id, role, el,
         get text() { return v().text; }, set text(value) { v().text = String(value); if (open) soon(); else { now(); foots(); } },
         get versions() { return versions.map((x) => x.text); }, get open() { return open; },
-        /* The waiting line that shows now, or null: for something that follows it, such as a character. */
-        get waiting() { return waiting && waiting.el.parentNode ? waiting : null; },
-        /* wait(state or options): what it is doing before the first word . */
-        wait(w) { const q = typeof w === 'string' ? { state: w } : w || { state: 'thinking' }; begin(); if (me.waiting) waiting.set(q); else waiting = UI.wait(slot, q); return me; },
+        /* The waiting line without a name, else the newest named one, or null: for something that follows it, such as a character. */
+        get waiting() { return waiting && waiting.el.parentNode ? waiting : [...named.values()].pop() || null; },
+        /* wait(state or options): what it is doing before the first word. With an id, a line of its own until state 'done'. */
+        wait(w) { const q = typeof w === 'string' ? { state: w } : w || { state: 'thinking' }; if (q.id !== undefined && q.id !== null) { line(q); return me; } begin(); if (waiting && waiting.el.parentNode) waiting.set(q); else waiting = UI.wait(slot, q); return me; },
         append(piece) { begin(); stopWait(); if (thought && thought.el.hasAttribute('data-ui-live')) think('', true); v().text += piece; soon(); return me; },
         think(piece) { begin(); stopWait(); think(piece, false); return me; },
-        step(s) { if (waiting) waiting.beat(); step(s); return me; },
+        step(s) { lines().forEach((w) => w.beat()); step(s); return me; },
         sources(list) { v().sources = list; sources(list); return me; },
         done(m) { if (m) v().meta = Object.assign({}, v().meta, m); finish(); return me; },
-        fail(message, retry) { if (waiting) waiting.fail(message); finish(); clearError(); el.dataset.uiState = 'failed'; el.append(node('div', { class: 'ui-callout ui-callout--danger ui-chat__error', role: 'alert' }, node('span', { text: message || t('waitFailed', el) }), retry && node('button', { class: 'ui-btn ui-btn--sm', type: 'button', text: t('viewerRetry', el), on: { click: () => { clearError(); retry(me); } } }))); return me; },
+        fail(message, retry) { lines().forEach((w) => w.fail(message)); finish(); clearError(); el.dataset.uiState = 'failed'; el.append(node('div', { class: 'ui-callout ui-callout--danger ui-chat__error', role: 'alert' }, node('span', { text: message || t('waitFailed', el) }), retry && node('button', { class: 'ui-btn ui-btn--sm', type: 'button', text: t('viewerRetry', el), on: { click: () => { clearError(); retry(me); } } }))); return me; },
         /* again(): a new, empty version of this reply to write into; the older ones stay to look at. */
         again() { clearError(); versions.push({ text: '', steps: [] }); at = versions.length - 1; paint(); begin(); return me; },
         version(n) { if (n === undefined) return at; if (open || !versions[n]) return me; at = n; paint(); if (o.onVersion) o.onVersion(me, n); const b = foot.querySelector('.ui-chat__versions button:not(:disabled)'); if (b) b.focus(); return me; },
-        edit, remove() { stopWait(); global.cancelAnimationFrame(frame); relabel.delete(reword); el.remove(); forget(me); if (open) { open = false; if (o.onBusy) o.onBusy(false, me); } }
+        edit, remove() { stopLines(); global.cancelAnimationFrame(frame); relabel.delete(reword); el.remove(); forget(me); if (open) { open = false; if (o.onBusy) o.onBusy(false, me); } }
       };
       const reword = () => { if (!open && !editing) paint(); };
       const clearError = () => { delete el.dataset.uiState; const e = el.querySelector('.ui-chat__error'); if (e) e.remove(); };
       // While a reply grows it is busy, so a screen reader hears it once, whole.
       function begin() { if (open) return; clearError(); open = true; el.setAttribute('aria-busy', 'true'); foots(); if (o.onBusy) o.onBusy(true, me); }
-      function finish() { stopWait(); const was = open; open = false; if (thought) think('', true); global.cancelAnimationFrame(frame); now(); el.removeAttribute('aria-busy'); foots(); if (was && o.onBusy) o.onBusy(false, me); }
+      function finish() { stopLines(); const was = open; open = false; if (thought) think('', true); global.cancelAnimationFrame(frame); now(); el.removeAttribute('aria-busy'); foots(); if (was && o.onBusy) o.onBusy(false, me); }
       relabel.add(reword);
       all.push(me); paint(); thread.append(el); end.grew(1); if (mine) end.toEnd();
       return me;

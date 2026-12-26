@@ -309,6 +309,27 @@ window.partsStage = async function (env) {
     const said = []; s.on('state', (e) => said.push(e.state)); s.destroy(); a = wt('thinking'); s.follow(a); s.read().add('hello there '); check('follow, read: nothing after destroy', said, []); a.destroy(); chat.destroy();
   }
 
+  /* ---- Several waiting lines at once ---- */
+  {
+    await open('<div id="w"></div><div id="c"></div>', null, ['waits', 'chat']);
+    const chat = UI.chat(d.getElementById('c')), reply = chat.add(), other = chat.add().wait('tool');
+    const lines = () => [...reply.el.querySelectorAll('.ui-wait__mark')].map((m) => m.dataset.uiMark).join(' ');
+    reply.wait({ id: 'a', state: 'searching' }).wait('thinking').wait({ id: 2, state: 'tool' }).wait({ id: 'a', state: 'reading' });
+    check('lines: one for each id and one without, in their order, changed in place', [lines(), reply.waiting.state], ['reading thinking tool', 'thinking']);
+    reply.append('Here '); check('lines: the first words end only the one without a name; the newest is waiting', [lines(), reply.waiting.state, reply.open], ['reading tool', 'tool', true]);
+    reply.wait({ id: 'a', state: 'done' }); check('lines: done ends that one', [lines(), other.waiting.state], ['tool', 'tool']);
+    await tick(500); check('lines: the room it had is gone', reply.waiting.el.parentNode.children.length, 1);
+    reply.wait({ id: 'b', state: 'loading', cancel: true, onCancel() {} }); reply.waiting.el.querySelector('.ui-btn--ghost').click();
+    check('lines: a cancelled one is gone from waiting', [lines(), reply.waiting.state], ['tool', 'tool']);
+    reply.done(); reply.wait({ id: 2, state: 'done' }).wait({ id: 'never', state: 'done' });
+    check('lines: done() ends all, and ending what is not there starts nothing', [lines(), reply.waiting, reply.open], ['', null, false]);
+    reply.wait({ id: 'a' }).wait({ id: 'b' }); const failed = []; reply.waiting.on('state', (e) => failed.push(e.phase)); reply.fail('No');
+    check('lines: fail() tells and ends all', [lines(), failed, reply.open], ['', ['failed'], false]);
+    reply.wait({ id: 'a' }); reply.remove(); check('lines: remove() ends all', [reply.waiting, other.waiting.state], [null, 'tool']); chat.destroy();
+    const host = d.getElementById('w'), x = UI.wait(host, { state: 'searching' }), y = UI.wait(host, { state: 'tool' }); x.done();
+    check('lines: two waits in one host end on their own, busy until the last', [host.children.length, host.getAttribute('aria-busy'), (y.done(), host.getAttribute('aria-busy'))], [1, 'true', null]);
+  }
+
   if (real) {
     /* Out of sight the text goes by all the same. */
     await open('<div style="height:3000px"></div><div id="host" style="width:200px"></div>');
