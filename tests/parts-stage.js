@@ -120,11 +120,14 @@ window.partsStage = async function (env) {
   answer = 'aa'; s.step(100); lane.loud = 0; s.step(400); check('stage: silence closes the mouth, whatever the reader says last', s.now.mouth, 'closed');
   lane.loud = .3; answer = 'U'; s.state('thinking'); s.step(300); check('stage: a reader does not move the mouth while it thinks', s.now.state === 'thinking' && s.now.mouth !== 'round', true);
   s.state('auto'); answer = 'E'; s.say({ visemes: [[0, 'O']] }, () => 40); s.step(200); check('stage: timings come before the reader', s.now.mouth, 'round'); s.stop();
-  answer = 'throw'; s.step(300); const reads = log.length; answer = 'U'; s.step(600); check('stage: a reader that throws is let go and it talks on', [log.length === reads, s.now.state], [true, 'talking']);
+  answer = 'aa'; for (let i = 0; i < 10; i++) { s.viseme('O'); s.step(30); } check('stage: a shape the app gives comes before the reader', s.now.mouth, 'round');
+  answer = 0; s.step(600); check('stage: a silence given as a number closes the mouth', s.now.mouth, 'closed'); answer = 'aa'; s.step(300);
+  answer = 'throw'; s.step(300); const reads = log.length; answer = 'U'; s.step(600); check('stage: a reader that throws is let go and it talks on', [log.length === reads, log[log.length - 1], s.now.state], [true, 'close', 'talking']);
   log.length = 0; answer = 'aa'; s.lips(reader); s.step(50); s.audio(null); s.step(50); check('stage: the reader is told when the sound is gone', [log[0], log[log.length - 1]], ['open', 'close']);
   s.audio(lane(.3)); s.step(50); s.destroy(); check('stage: and when the character is', log[log.length - 1], 'close');
+  log.length = 0; const quiet = lane(0); s = make({ audio: quiet, lips: reader }); await s.ready; s.step(400); check('stage: nothing is opened before the first word', log, []); s.destroy();
   log.length = 0; s = make({ avatar: pic, audio: lane(.3), lips: reader }); await s.ready; s.step(200); check('stage: a picture without lips asks no reader', log, []); s.destroy();
-  const held = lane(.3); s = make({ audio: held }); await s.ready; s.step(300); held.context.state = 'suspended'; s.step(400); check('stage: a sound that is held keeps no mouth open', s.now.mouth, 'closed'); s.destroy();
+  const held = lane(.3); s = make({ audio: held }); await s.ready; s.step(300); held.context.state = 'suspended'; s.step(400); check('stage: a sound that is held keeps no mouth open', s.now.mouth, 'closed'); held.context.state = 'running'; s.step(300); held.context.state = 'closed'; s.step(400); check('stage: nor one that has ended', s.now.mouth, 'closed'); s.destroy();
 
   /* The part lips, with a library made up for it. */
   const L = UI.lips; check('lips: it does not start without the address', /from/.test(throws(() => L())), true);
@@ -142,6 +145,9 @@ window.partsStage = async function (env) {
   lip = L({ from: '/lib/headaudio' }); const plainNode = wire(); lip.open(plainNode); check('lips: without https it says so and stays off', [await lip.ready, /https/.test(lip.why), lip.read(.016)], [false, true, null]);
   fails = 'load'; loads = 0; lip = L({ from: '/other/' }); lip.open(one); await lip.ready; const bad1 = loads; lip.open(one); await lip.ready; lip.open(one); await lip.ready; check('lips: a file that is missing is tried twice, no more', [bad1, loads, lip.on], [1, 2, false]);
   fails = 'load'; loads = 0; lip = L({ from: '/third/' }); lip.open(one); await lip.ready; fails = ''; lip.open(one); check('lips: a file that comes the second time is used', await lip.ready, true); lip.close();
+  const far = voice(); models = 0; heads.length = 0; fails = 'model'; lip = L({ from: '/third/' }); lip.open(far); await lip.ready; fails = ''; lip.read(1); const early = lip.on; lip.read(2.1); check('lips: the second try comes by itself, with the same listener', [early, await lip.ready, lip.on, models, heads.length], [false, true, true, 2, 1]);
+  heads[0].say = 'aa'; far.context.state = 'suspended'; const hush = lip.read(.016); far.context.state = 'running'; check('lips: while the sound is held it does not know', [hush, lip.read(.016)], [null, 'aa']);
+  lip.close(); heads[0].onprocessorerror(); lip.open(far); await lip.ready; check('lips: a listener that died while it waited is not used again', [heads.length, lip.on], [2, true]); lip.close();
   const clockWas = w.performance.now; let nowMs = 1000; w.performance.now = () => nowMs; const pace = (rate, sec) => { for (let i = 0; i < sec * 20; i++) { nowMs += 50; one.context.currentTime += .05 * rate; lip.read(.05); } };
   lip = L({ from: '/third/' }); lip.open(one); await lip.ready; pace(1, 6); const fine = lip.on; pace(.7, 6); check('lips: audio that falls behind turns it off, audio in time does not', [fine, lip.on, /slow/.test(lip.why)], [true, false, true]);
   w.performance.now = clockWas; L.load = loadWas; if (nodeWas) w.AudioWorkletNode = nodeWas; else delete w.AudioWorkletNode;

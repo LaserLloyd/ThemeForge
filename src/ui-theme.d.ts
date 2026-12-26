@@ -308,7 +308,7 @@ declare global {
     /** Part stage: a character in a circle that listens, thinks and talks. */
     stage?: UIStageMaker;
     /** Part lips: mouth shapes read from the voice itself. */
-    lips?: { (options: { from: string }): UILips; readonly files: string[]; readonly feel: Record<string, unknown>; load(url: string): Promise<unknown> };
+    lips?: { (options: { from: string }): UILips; create(options: { from: string }): UILips; readonly files: string[]; readonly feel: Record<string, unknown>; load(url: string): Promise<unknown> };
     maker?: UIMakerPart;
     /** Part frames: mark the panels of a page or the parts of a picture. */
     frames?(host: HTMLElement, options: UIFramesOptions): UIFrames;

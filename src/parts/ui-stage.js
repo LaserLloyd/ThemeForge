@@ -558,7 +558,7 @@
   function listen(src) {
     if (!src) return null;
     if (typeof src === 'function') return { read: () => clamp(num(+src())), end() {} };
-    if (typeof src.connect === 'function' && src.context) { const m = meter(src.context); src.connect(m.in); return { read: () => (src.context.state === 'suspended' ? 0 : m.read()), node: () => m.in, end() { try { src.disconnect(m.in); } catch (e) { /* gone already */ } } }; }
+    if (typeof src.connect === 'function' && src.context) { const m = meter(src.context); src.connect(m.in); return { read: () => (src.context.state === 'running' ? m.read() : 0), node: () => m.in, end() { try { src.disconnect(m.in); } catch (e) { /* gone already */ } } }; }
     const stream = typeof src.getAudioTracks === 'function';
     if (!stream && typeof src.play !== 'function') return null;
     let m = null, from = null, own = null, track = null, dead = false, tries = 0, begun = 0, known = false;
@@ -635,7 +635,7 @@
     if (!o.ring) el.dataset.uiRing = 'off';
     host.append(el);
 
-    let doll = null, brain = null, rig = null, over = false, failed = false, faults = 0, led = false, lastSound = -9, clock = 0, seen = true, W = 0, due = 0, load = null, ear = null, micEar = null, talk = false, shownLevel = -1, name = o.name, keep = {}, mouths = null, tapped = null;
+    let doll = null, brain = null, rig = null, over = false, failed = false, faults = 0, led = false, lastSound = -9, clock = 0, seen = true, W = 0, due = 0, load = null, ear = null, micEar = null, talk = false, shownLevel = -1, name = o.name, keep = {}, mouths = null, tapped = null, told = -9;
     let tier = 0, spent = 0, frames = 0, tierAt = 0, risen = false, still = lessMotion();
     let ctx = null; try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
 
@@ -709,14 +709,16 @@
       brain.level(v);
     }
     /* Mouth shapes read from the sound itself, by a reader such as the part lips: { open(node), read(seconds) → a viseme or
-       nothing, close() }. It is only asked when a mouth can show it. Without an answer, or after a fault, loudness goes on. */
+       nothing, close() }. It is opened at the first word and only asked while a mouth can show it; a shape the app gives wins. Without an answer, or after a fault, loudness goes on. */
     function readLips(dt, v) {
       try {
         const n = ear && ear.node && doll && doll.lips && !still && el.dataset.uiFar === undefined ? ear.node() : null;
-        if (n !== tapped) { if (tapped) { tapped = null; mouths.close(); } if (n) { tapped = n; mouths.open(n); } }
-        if (!tapped || brain.now.state !== 'talking') return;
-        const got = mouths.read(dt); if (v <= .03) brain.viseme('sil'); else if (got) brain.viseme(got);
-      } catch (e) { mouths = tapped = null; global.console.warn('stage: mouth shapes from the sound stopped, loudness goes on: ' + ((e && e.message) || e)); }
+        if (tapped && n !== tapped) { tapped = null; mouths.close(); }
+        if (!n || brain.now.state !== 'talking') return;
+        if (!tapped) { tapped = n; mouths.open(n); }
+        const got = mouths.read(dt); if (got === null || got === undefined || clock - told < FEEL.voiceLost) return;
+        brain.viseme(v <= .03 ? 'sil' : got);
+      } catch (e) { tapped = tapped || ear; lips(null); global.console.warn('stage: mouth shapes from the sound stopped, loudness goes on: ' + ((e && e.message) || e)); }
     }
     function lips(reader) { const old = tapped && mouths; tapped = null; mouths = reader && typeof reader.read === 'function' ? reader : null; if (old) { try { old.close(); } catch (e) { /* it is gone either way */ } } }
     /* The page's clock. It draws less often while nothing much moves, and rests when nobody can see it. */
@@ -754,7 +756,7 @@
       el,
       state(s) { if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; },
       mood(m, amount) { keep.mood = m; const got = brain.mood(m, amount); el.dataset.uiMood = got; if (still) settle(); return got; },
-      level(v) { heard(clamp(num(+v))); return me; }, hear(v) { brain.hear(v); return me; }, viseme(v) { lastSound = clock; if (!led && !talk && shapeOf(v) !== 'closed') { talk = true; brain.state('talking'); } brain.viseme(v); return me; },
+      level(v) { heard(clamp(num(+v))); return me; }, hear(v) { brain.hear(v); return me; }, viseme(v) { lastSound = told = clock; if (!led && !talk && shapeOf(v) !== 'closed') { talk = true; brain.state('talking'); } brain.viseme(v); return me; },
       say(given, time) { lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } return brain.say(given, time || (ear && ear.time && ear.time()) || undefined); },
       stop() { brain.stop(); if (talk) { talk = false; brain.state('idle'); } return me; },
       look(x, y) { keep.look = x === null || x === undefined ? null : [x, y]; brain.look(x, y); return me; }, play: (c, more) => brain.play(c, more), poke() { brain.poke(); return me; }, idle(n) { brain.idle(n); return me; },

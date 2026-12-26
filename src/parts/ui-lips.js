@@ -14,8 +14,8 @@
 
   const FILES = { node: 'headaudio.min.mjs', worklet: 'headworklet.min.mjs', model: 'model-en-mixed.bin' };
   /* hold: ms a sound keeps the mouth at least. pause: s of silence that still counts as an answer. late: how far the audio
-     may fall behind the clock, as a part of it, before this device is called too slow. */
-  const FEEL = { hold: 80, pause: .15, late: .1, watch: 2 };
+     may fall behind the clock, as a part of it, before this device is called too slow. again: s of speech until the second try. */
+  const FEEL = { hold: 80, pause: .15, late: .1, watch: 2, again: 3 };
 
   /* Loaded once for a page, and once more for each audio context. What fails is forgotten, so a later sound may try again. */
   const once = (map, key, make) => { if (!map.has(key)) map.set(key, make().catch((e) => { map.delete(key); throw e; })); return map.get(key); };
@@ -28,37 +28,41 @@
   }
   /* A listener never ends by itself once it is made, so one that is let go waits for the next sound. */
   async function hire(ctx, base) {
-    const { lib, free } = await prepare(ctx, base); if (free.length) return free.pop();
-    const head = new lib.HeadAudio(ctx, { visemeMinMs: FEEL.hold, visemeRampMs: 1 });
-    await head.loadModel(base + FILES.model); return head;
+    const { lib, free } = await prepare(ctx, base); let head = null; while (free.length && (!head || head.dead)) head = free.pop();
+    if (!head || head.dead) { const h = head = new lib.HeadAudio(ctx, { visemeMinMs: FEEL.hold, visemeRampMs: 1 }); h.onprocessorerror = () => { h.dead = true; if (h.lost) h.lost(); }; }
+    if (!head.taught) { try { await head.loadModel(base + FILES.model); head.taught = true; } catch (e) { free.push(head); throw e; } }
+    return head;
   }
 
   /* lips({ from }): a reader for the stage. `on` says whether it is reading now, `why` what stopped it. */
   function lips(options = {}) {
     if (!options.from) throw new Error('lips needs from: the address of the folder vendor/headaudio on your server');
     const base = new URL(String(options.from).replace(/\/*$/, '/'), global.document.baseURI).href;
-    let node = null, head = null, turn = 0, tries = 0, best = null, most = 0, silent = 9, watch = null, slow = 0;
+    let node = null, head = null, turn = 0, tries = 0, best = null, most = 0, silent = 9, watch = null, slow = 0, last = null, wait = 0;
     const me = { on: false, why: '', open, read, close };
 
     function off(e) {
-      const was = tries; close(); tries = was + 1; me.why = String((e && e.message) || e);
-      if (tries === 1 || tries === 2) global.console.warn('lips: ' + me.why + '. The mouth follows loudness.');
+      const n = node; close(); tries++; if (tries === 1) { last = n; wait = FEEL.again; } me.why = String((e && e.message) || e);
+      global.console.warn('lips: ' + me.why + '. The mouth follows loudness.');
     }
     function open(next) {
       close(); if (tries > 1) return; node = next; const mine = ++turn, ctx = next.context;
       me.ready = hire(ctx, base).then((h) => {
         if (mine !== turn) { contexts.get(ctx).free.push(h); return false; }
-        head = h; h.onvalue = (name, much) => { if (much > most) { most = much; best = name.slice(7); } }; h.onprocessorerror = () => { if (head === h) { h.dead = true; off('the listener stopped'); } };
+        head = h; h.onvalue = (name, much) => { if (much > most) { most = much; best = name.slice(7); } }; h.lost = () => off('the listener stopped');
+        if (h.dead) throw new Error('the listener stopped');
         node.connect(h); me.on = true; me.why = ''; watch = null; slow = 0; silent = 9; return true;
       }).catch((e) => { if (mine === turn) off(e); return false; });
     }
     function close() {
-      turn++; const h = head, n = node; head = node = null; me.on = false;
-      if (h) { try { n.disconnect(h); } catch (e) { /* gone already */ } h.onvalue = h.onprocessorerror = null; h.visemeActive = -1; if (!h.dead) contexts.get(h.context).free.push(h); }
+      turn++; const h = head, n = node; head = node = last = null; me.on = false;
+      if (h) { try { n.disconnect(h); } catch (e) { /* gone already */ } h.onvalue = h.lost = null; h.visemeActive = -1; if (!h.dead) contexts.get(h.context).free.push(h); }
     }
     /* The mouth of this moment: a viseme, 'sil' for a short pause, or null when it does not know. */
     function read(seconds) {
-      if (!head) return null; best = null; most = 0;
+      if (last && (wait -= seconds) <= 0) open(last);
+      if (!head || /suspended|interrupted/.test(head.context.state)) return null;
+      best = null; most = 0;
       head.update(Math.max(1, seconds * 1000)); if (best === 'sil') best = null;
       silent = best ? 0 : silent + seconds; const got = best || (silent < FEEL.pause ? 'sil' : null);
       keepingUp(seconds); return got;

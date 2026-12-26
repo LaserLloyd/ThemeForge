@@ -25,10 +25,10 @@ server must send `.mjs` as `text/javascript`. Nothing is loaded from another sit
 function that gives a loudness there is nothing to read: give the stage the node that feeds your speakers. In Safari and
 Firefox an element's sound is closed to a page, so play through Web Audio there and pass the node.
 
-**Which wins:** `say` with timings, then this, then loudness. A mouth shape it does not know falls back to loudness by itself.
+**Which wins:** `say` with timings, then a shape the app gives with `viseme`, then this, then loudness. A mouth shape it does not know falls back to loudness by itself.
 
-**When it does not work** the mouth follows loudness as before, one line goes to the console, and nothing else changes: no
-https, no audio worklets, a file that does not load (it tries once more at the next sound), a fault in the listener, or
+**When it does not work** the mouth follows loudness as before, a line goes to the console, and nothing else changes: no
+https, no audio worklets, a file that does not load (it tries once more, after three more seconds of speech), a fault in the listener, or
 a device whose audio falls behind for four seconds.
 
 **What to expect.** It was trained on four English voices and its author calls it far from perfect; other languages get
@@ -41,5 +41,5 @@ voice.connect(late).connect(ctx.destination);   // and audio: voice for the stag
 ```
 
 **Your own reader.** `bot.lips` takes any object with `open(node)`, `read(seconds)` and `close()`. `open` gets the Web Audio
-node of the voice; `read` is asked for each drawing while there is sound and answers a viseme name or nothing. A reader that
-throws is let go, and loudness goes on.
+node of the voice; `read` is asked for each drawing while the character talks and answers a viseme name or nothing. A reader that
+throws is closed and let go, and loudness goes on.
