@@ -25,8 +25,9 @@
   const link = (url, kids) => { const u = address(url); return u ? node('a', { href: u, target: '_blank', rel: 'noopener noreferrer nofollow' }, ...kids) : kids; };
 
   /* The words of one line or paragraph. `open` closes what has no end yet, so half a reply never shows its marks. */
-  function words(text, o) {
-    const out = []; let plain = '', i = 0;
+  function words(text, o, depth = 0) {
+    if (depth > 16) return [text];
+    const out = [], inner = (s, more) => words(s, more ? Object.assign({}, o, more) : o, depth + 1); let plain = '', i = 0;
     const flush = () => { if (plain) { out.push(plain); plain = ''; } };
     const push = (...n) => { flush(); out.push(...n.flat()); };
     while (i < text.length) {
@@ -42,25 +43,28 @@
         while (e < text.length && depth) { if (text[e] === '\\') e++; else if (text[e] === '[') depth++; else if (text[e] === ']') depth--; e++; }
         const label = text.slice(s, depth ? undefined : e - 1), after = depth ? '' : text.slice(e);
         m = after.match(/^\(\s*<?((?:[^\s()<>]|\([^\s()]*\))*)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/);
-        if (m) { const kids = words(label, o); push(pic && o.images && address(m[1]) ? node('img', { src: address(m[1]), alt: label, loading: 'lazy', referrerpolicy: 'no-referrer' }) : link(m[1], pic && !label ? [m[1]] : kids)); i = e + m[0].length; continue; }
-        if (o.open && (depth || (/^\([^)]*$/.test(after)))) { push(words(label, o)); i = text.length; continue; }
+        if (m) { const kids = pic && !label ? [m[1]] : inner(label, { label: true }); push(pic && o.images && address(m[1]) ? node('img', { src: address(m[1]), alt: label, loading: 'lazy', referrerpolicy: 'no-referrer' }) : o.label ? kids : link(m[1], kids)); i = e + m[0].length; continue; }
+        if (o.open && (depth || (/^\([^)]*$/.test(after)))) { push(inner(label)); i = text.length; continue; }
       }
       m = rest.match(/^(\*\*\*|\*\*|\*|___|__|_|~~)(?=\S)/);
       if (m && !(ch === '_' && /[\p{L}\p{N}]/u.test(text[i - 1] || ''))) {
-        const mark = m[1]; let end = i + mark.length;
-        for (;;) {
-          end = text.indexOf(mark, end); if (end < 0) break;
-          if (/\s/.test(text[end - 1]) || text[end - 1] === '\\' || (mark.length < 2 && (text[end + 1] === mark || text[end - 1] === mark)) || (ch === '_' && /[\p{L}\p{N}]/u.test(text[end + mark.length] || '')) || inCode(text, i, end)) { end += mark.length; continue; }
-          break;
+        // It ends at the last marks of a run that is long enough, so **a *b*** closes both.
+        const mark = m[1], size = mark.length; let end = -1;
+        for (let at = i + size; ;) {
+          at = text.indexOf(ch, at); if (at < 0) break;
+          let to = at; while (text[to] === ch) to++;
+          const run = to - at, fits = size === 1 ? run === 1 || run === 3 : run >= size;
+          if (fits && at > i + size && !/\s/.test(text[at - 1]) && text[at - 1] !== '\\' && !(ch === '_' && /[\p{L}\p{N}]/u.test(text[to] || '')) && !inCode(text, i, at)) { end = to - size; break; }
+          at = to;
         }
         if (end > 0 || (o.open && mark.length > 1)) {
-          const kids = words(text.slice(i + mark.length, end > 0 ? end : undefined), o);
+          const kids = inner(text.slice(i + mark.length, end > 0 ? end : undefined));
           push(mark === '~~' ? node('del', null, ...kids) : mark.length === 3 ? node('strong', null, node('em', null, ...kids)) : node(mark.length === 2 ? 'strong' : 'em', null, ...kids));
           i = end > 0 ? end + mark.length : text.length; continue;
         }
       }
       if (ch === '*' && o.open && /^\*{1,3}$/.test(rest)) break;                                  // a mark that has only begun
-      if ((ch === 'h' || ch === '<') && !/[\p{L}\p{N}]/u.test(text[i - 1] || '') && (m = rest.match(/^<?(https?:\/\/[^\s<>]+)>?/i))) {
+      if (!o.label && (ch === 'h' || ch === '<') && !/[\p{L}\p{N}]/u.test(text[i - 1] || '') && (m = rest.match(/^<?(https?:\/\/[^\s<>]+)>?/i))) {
         let u = m[1], n = m[0].length; const tail = u.match(/[.,;:!?'")\]]+$/);
         if (tail && !(tail[0].startsWith(')') && u.includes('('))) { u = u.slice(0, -tail[0].length); n -= tail[0].length; }
         push(link(u, [u])); i += n; continue;
@@ -73,9 +77,13 @@
   }
   const inCode = (text, from, at) => ((text.slice(from, at).match(/`/g) || []).length % 2) === 1;
 
-  const FENCE = /^( {0,3})(`{3,}|~{3,})\s*([^\s`]*)[^`]*$/, ITEM = /^(\s*)([-*+]|\d{1,9}[.)])(\s+|$)(.*)$/, RULE = /^ {0,3}([-*_])(\s*\1){2,}\s*$/, HEAD = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
+  const FENCE = /^( {0,3})(`{3,}|~{3,})\s*([^\s`]*)[^`]*$/, ITEM = /^(\s*)([-*+]|\d{1,9}[.)])(\s+|$)(.*)$/, RULE = /^ {0,3}([-*_])(\s*\1){2,}\s*$/, HEAD = /^ {0,3}(#{1,6})\s+(.*)$/;
+  const title = (s) => { s = s.trimEnd(); let i = s.length; while (s[i - 1] === '#') i--; return i && !/\s/.test(s[i - 1]) ? s : s.slice(0, i).trimEnd(); };
   const cells = (line) => { const s = line.trim().replace(/^\|/, '').replace(/\|$/, ''), out = ['']; for (let i = 0; i < s.length; i++) { if (s[i] === '\\' && s[i + 1] === '|') { out[out.length - 1] += '|'; i++; } else if (s[i] === '|') out.push(''); else out[out.length - 1] += s[i]; } return out.map((c) => c.trim()); };
   const isTable = (a, b) => a !== undefined && b !== undefined && a.includes('|') && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(b) && b.includes('-') && cells(a).length === cells(b).length;
+
+  /* Only a list that starts at 1 may break into a paragraph: "The year was\n1984. It ..." is no list. */
+  const starts = (line) => { const k = line.match(ITEM); return !!k && !!k[4] && !/^(?!1[.)])\d/.test(k[2]); };
 
   /* blocks(text): the text in pieces that are drawn on their own, so a growing reply redraws only its last one. */
   function blocks(text) {
@@ -89,7 +97,7 @@
         while (i < lines.length) { if (end.test(lines[i])) { closed = true; i++; break; } i++; }
         const pad = new RegExp('^ {0,' + m[1].length + '}'); add('code', from, { lang: m[3], closed, body: lines.slice(from + 1, closed ? i - 1 : i).map((l) => l.replace(pad, '')).join('\n') }); continue;
       }
-      if ((m = line.match(HEAD))) { i++; add('head', from, { level: m[1].length, body: m[2] }); continue; }
+      if ((m = line.match(HEAD))) { i++; add('head', from, { level: m[1].length, body: title(m[2]) }); continue; }
       if (RULE.test(line)) { i++; add('rule', from); continue; }
       if (/^ {0,3}>/.test(line)) { while (i < lines.length && lines[i].trim() && (/^ {0,3}>/.test(lines[i]) || !(FENCE.test(lines[i]) || HEAD.test(lines[i]) || ITEM.test(lines[i])))) i++; add('quote', from, { body: lines.slice(from, i).map((l) => l.replace(/^ {0,3}> ?/, '')).join('\n') }); continue; }
       if ((m = line.match(ITEM)) && m[1].length < 4) {
@@ -107,7 +115,7 @@
       }
       if (isTable(line, lines[i + 1])) { i += 2; while (i < lines.length && lines[i].trim() && lines[i].includes('|')) i++; add('table', from, { rows: lines.slice(from, i) }); continue; }
       i++;
-      while (i < lines.length && lines[i].trim() && !FENCE.test(lines[i]) && !HEAD.test(lines[i]) && !RULE.test(lines[i]) && !/^ {0,3}>/.test(lines[i]) && !(ITEM.test(lines[i]) && lines[i].match(ITEM)[4]) && !isTable(lines[i], lines[i + 1])) i++;
+      while (i < lines.length && lines[i].trim() && !FENCE.test(lines[i]) && !HEAD.test(lines[i]) && !RULE.test(lines[i]) && !/^ {0,3}>/.test(lines[i]) && !starts(lines[i]) && !isTable(lines[i], lines[i + 1])) i++;
       add('text', from, { body: lines.slice(from, i).map((l) => l.replace(/^ {1,3}/, '')).join('\n') });
     }
     return out;
@@ -133,7 +141,7 @@
       }));
     }
     if (b.kind === 'table') {
-      const side = cells(b.rows[1]).map((c) => (/^:-+:$/.test(c) ? 'center' : /-:$/.test(c) ? 'end' : null)), row = (line, tag) => node('tr', null, ...side.map((s, i) => { const c = node(tag, null, ...words(cells(line)[i] || '', o)); if (s) c.style.textAlign = s; return c; }));
+      const side = cells(b.rows[1]).slice(0, 200).map((c) => (/^:-+:$/.test(c) ? 'center' : /-:$/.test(c) ? 'end' : null)), row = (line, tag) => { const had = cells(line); return node('tr', null, ...side.map((s, i) => { const c = node(tag, null, ...words(had[i] || '', o)); if (s) c.style.textAlign = s; return c; })); };
       return node('div', { class: 'ui-table-wrap' }, node('table', { class: 'ui-table' }, node('thead', null, row(b.rows[0], 'th')), node('tbody', null, ...b.rows.slice(2).map((r) => row(r, 'td')))));
     }
     return node('p', null, ...words(b.body, o));
@@ -149,9 +157,10 @@
       set(text, open = false) {
         const now = blocks(text), o = Object.assign({}, options, { open: false });
         let same = 0; while (same < had.length && same < now.length && had[same].raw === now[same].raw && had[same].kind === now[same].kind && !had[same].wasOpen) same++;
-        had.slice(same).forEach((b) => b.el.remove());
         now.slice(0, same).forEach((b, i) => { b.el = had[i].el; });
-        now.slice(same).forEach((b, i) => { const last = open && same + i === now.length - 1; b.wasOpen = last; b.el = drawBlock(b, last ? Object.assign({}, options, { open: true }) : o); el.append(b.el); UI.init(b.el); });
+        now.slice(same).forEach((b, i) => { const last = open && same + i === now.length - 1; b.wasOpen = last; try { b.el = drawBlock(b, last ? Object.assign({}, options, { open: true }) : o); } catch (e) { global.console.error('chat: markdown', e); b.el = node('p', { text: b.raw }); } });
+        had.slice(same).forEach((b) => b.el.remove());
+        now.slice(same).forEach((b) => { el.append(b.el); UI.init(b.el); });
         had = now; return el;
       }
     };
@@ -171,8 +180,10 @@
     const stick = () => { if (on) { mine = true; scroller.scrollTop = scroller.scrollHeight; last = scroller.scrollTop; } show(); };
     const moved = () => { const top = scroller.scrollTop; if (mine && Math.abs(top - last) < 2) { mine = false; return; } mine = false; const left = scroller.scrollHeight - top - scroller.clientHeight; if (top < last - 1 && left > 2) on = false; else if (left <= 2 || (top > last && near())) { on = true; fresh = 0; } last = top; show(); if (options.onFollow) options.onFollow(on); };
     // A wheel or a finger that goes up lets go at once, even while words pour in.
-    const up = (e) => { if (e.deltaY < 0 && scroller.scrollHeight > scroller.clientHeight) { on = false; show(); } };
-    let y = 0; const down = (e) => { y = e.touches[0].clientY; }, drag = (e) => { if (e.touches[0].clientY > y + 6 && scroller.scrollHeight > scroller.clientHeight) { on = false; show(); } };
+    // Not when it is a box inside the thread that scrolls.
+    const within = (e) => { for (let n = e.target; n && n !== scroller; n = n.parentElement) if (n.scrollTop > 0) return true; return false; };
+    const up = (e) => { if (e.deltaY < 0 && !within(e) && scroller.scrollHeight > scroller.clientHeight) { on = false; show(); } };
+    let y = 0; const down = (e) => { y = e.touches[0].clientY; }, drag = (e) => { if (e.touches[0].clientY > y + 6 && !within(e) && scroller.scrollHeight > scroller.clientHeight) { on = false; show(); } };
     const grown = global.ResizeObserver ? new global.ResizeObserver(stick) : null;
     const watch = () => { if (grown) { grown.disconnect(); grown.observe(scroller); [...scroller.children].slice(-3).forEach((c) => grown.observe(c)); } };
     const kids = new global.MutationObserver(() => { watch(); stick(); }); kids.observe(scroller, { childList: true }); watch();
@@ -210,26 +221,28 @@
     const thread = node('div', { class: 'ui-thread ui-chat__thread', role: 'log', tabindex: '0' });
     host.classList.add('ui-chat'); host.append(thread);
     const end = followEnd(thread, { onFollow: o.onFollow });
-    const draw = (el, live) => (typeof o.markdown === 'function' ? { set: (text, open) => o.markdown(el, text, open) } : live || o.markdown ? markdown(el, { highlight: o.highlight, images: o.images, breaks: o.breaks }) : { set: (text) => { el.textContent = text; } });
+    const draw = (el, mine) => { if (typeof o.markdown === 'function') return { set: (text, open) => o.markdown(el, text, open) }; if (o.markdown) return markdown(el, { highlight: o.highlight, images: o.images, breaks: mine || o.breaks }); el.classList.add('ui-chat__plain'); return { set: (text) => { el.textContent = text; } }; };
+    const forget = (m) => { const i = all.indexOf(m); if (i >= 0) all.splice(i, 1); }, fresh = () => { do count++; while (all.some((m) => m.id === 'm' + count)); return 'm' + count; };
 
     function add(from = {}) {
-      const id = from.id === undefined ? 'm' + (++count) : String(from.id), role = from.role === 'user' || from.role === 'note' ? from.role : 'assistant', mine = role === 'user';
-      if (role === 'note') { const el = node('p', { class: 'ui-notice', text: from.text || '' }); thread.append(el); const n = { id, role, el, get text() { return el.textContent; }, set text(v) { el.textContent = v; }, remove() { el.remove(); all.splice(all.indexOf(n), 1); } }; all.push(n); end.grew(1); return n; }
+      const id = from.id === undefined ? fresh() : String(from.id), role = from.role === 'user' || from.role === 'note' ? from.role : 'assistant', mine = role === 'user';
+      if (role === 'note') { const el = node('p', { class: 'ui-notice', text: from.text || '' }); thread.append(el); const n = { id, role, el, get text() { return el.textContent; }, set text(v) { el.textContent = v; }, remove() { el.remove(); forget(n); } }; all.push(n); end.grew(1); return n; }
       const versions = from.versions && from.versions.length ? from.versions.map((v) => Object.assign({ text: '', steps: [] }, typeof v === 'string' ? { text: v } : v)) : [{ text: from.text || '', thought: from.thought || '', meta: from.meta, steps: [] }];
+      if (from.meta && !versions[versions.length - 1].meta) versions[versions.length - 1].meta = from.meta;
       let at = versions.length - 1, open = false, waiting = null, frame = 0, thinkBegan = 0;
       const bubble = node('div', { class: 'ui-bubble ui-bubble--' + (mine ? 'user' : 'prose') }), body = node('div', { class: 'ui-chat__body', dir: 'auto' }), extras = node('div', { class: 'ui-chat__extras' }), meta = node('div', { class: 'ui-chat__meta' }), foot = node('div', { class: 'ui-chat__foot' }), slot = node('div');
       const el = node('article', { class: 'ui-chat__message', 'data-ui-role': role, 'data-id': id }, extras, bubble, slot, foot);
       bubble.append(body);
-      const writer = draw(body), v = () => versions[at];
-      const now = () => { frame = 0; writer.set(v().text, open); bubble.hidden = !v().text && !editing; };
+      const writer = draw(body, mine), v = () => versions[at];
+      const now = () => { frame = 0; if (thought) thought.writer.set(v().thought || '', thought.el.hasAttribute('data-ui-live')); writer.set(v().text, open); bubble.hidden = !v().text && !editing; };
       const soon = () => { if (!frame) frame = global.requestAnimationFrame(now); };
-      let thought = null, editing = null, steps = new Map();
+      let thought = null, editing = null, editButton = null, steps = new Map();
 
       function think(piece, over) {
-        if (!thought) { thinkBegan = piece ? Date.now() : 0; const sum = node('summary'), text = node('div', { class: 'ui-chat__thought ui-markdown', dir: 'auto' }); thought = { el: node('details', { class: 'ui-details ui-chat__think' }, sum, text), sum, writer: draw(text), text }; extras.prepend(thought.el); }
+        if (!thought) { thinkBegan = piece ? Date.now() : 0; const sum = node('summary'), text = node('div', { class: 'ui-chat__thought', dir: 'auto' }); thought = { el: node('details', { class: 'ui-details ui-chat__think' }, sum, text), sum, writer: draw(text), text }; extras.prepend(thought.el); }
         if (piece) v().thought = (v().thought || '') + piece;
         if (over && thinkBegan && !v().thoughtFor) v().thoughtFor = (Date.now() - thinkBegan) / 1000;
-        thought.writer.set(v().thought || '', !over); thought.el.toggleAttribute('data-ui-live', !over);
+        thought.el.toggleAttribute('data-ui-live', !over); soon();
         const took = v().thoughtFor; thought.sum.textContent = !over ? t('waitThinking', el) : took ? t('chatThought', el, { time: seconds(took) }) : t('chatThoughts', el);
       }
       function paint() {
@@ -244,16 +257,16 @@
         meta.replaceChildren(node('span', { text: bits.join(' \u00b7 ') }));
         if (m.context && m.context[1] > 0) { const part = m.context[0] / m.context[1]; meta.append(node('span', { class: 'ui-chat__room', 'data-ui-full': part > .85 }, node('progress', { class: 'ui-progress', max: '1', value: String(Math.min(1, part)), 'aria-hidden': 'true' }), node('span', { text: t('chatRoom', el, { used: UI.formatNumber(m.context[0]), total: UI.formatNumber(m.context[1]) }) }))); }
         if (versions.length > 1) { const back = iconButton('chevron-left', () => me.version(at - 1)), on = iconButton('chevron-right', () => me.version(at + 1)); name(back, 'chatPrevious', el); name(on, 'chatNext', el); back.disabled = !at; on.disabled = at === versions.length - 1; foot.append(node('span', { class: 'ui-chat__versions' }, back, node('span', { text: t('chatVersion', el, { n: UI.formatNumber(at + 1), total: UI.formatNumber(versions.length) }) }), on)); }
-        if (v().text) { const c = iconButton('copy', () => UI.copy(v().text)); name(c, 'copy', el); foot.append(c); }
+        if (v().text) { const c = iconButton('copy', () => UI.copy(v().text).then((ok) => { UI.announce(t(ok ? 'copied' : 'copyFailed', el)); c.replaceChildren(UI.icon(ok ? 'check' : 'x')); global.setTimeout(() => c.replaceChildren(UI.icon('copy')), 1500); })); name(c, 'copy', el); foot.append(c); }
         if (!mine && o.onRegenerate) { const r = iconButton('refresh-cw', () => o.onRegenerate(me)); name(r, 'chatAgain', el); foot.append(r); }
-        if (mine && o.onEdit) { const e = iconButton('pencil', edit); name(e, 'chatEdit', el); foot.append(e); }
+        if (mine && o.onEdit) { editButton = iconButton('pencil', edit); name(editButton, 'chatEdit', el); foot.append(editButton); }
         if (bits.length || m.context) foot.append(meta);
       }
       function edit() {
         if (editing) return;
         const box = node('textarea', { class: 'ui-textarea ui-textarea--auto', rows: '1' }); box.value = v().text; name(box, 'chatEdit', el); box.removeAttribute('title');
-        const shut = () => { editing.remove(); editing = null; body.hidden = false; foot.hidden = false; };
-        const go = () => { const text = box.value.trim(); if (!text) return; const was = v().text; shut(); if (text !== was && o.onEdit(me, text) !== false) me.text = text; };
+        const shut = () => { editing.remove(); editing = null; body.hidden = false; foot.hidden = false; editButton.focus(); };
+        const go = () => { const text = box.value.trim(); if (!text) return; const was = v().text; shut(); if (text !== was && o.onEdit(me, text) !== false) { me.text = text; editButton.focus(); } };
         editing = node('div', { class: 'ui-chat__edit', on: { keydown: (e) => { if (e.isComposing) return; if (e.key === 'Escape') { e.stopPropagation(); shut(); } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) go(); } } }, box, node('span', { class: 'ui-chat__acts' }, node('button', { class: 'ui-btn ui-btn--ghost ui-btn--sm', type: 'button', text: t('cancel', el), on: { click: shut } }), node('button', { class: 'ui-btn ui-btn--primary ui-btn--sm', type: 'button', text: t('chatSend', el), on: { click: go } })));
         body.hidden = true; foot.hidden = true; bubble.append(editing); UI.autosize(box); box.focus(); box.setSelectionRange(box.value.length, box.value.length);
       }
@@ -265,7 +278,7 @@
         const wasOpen = it.el.querySelector('details[open]');
         it.el.dataset.uiState = st;
         it.el.replaceChildren(...(it.s.detail ? [node('details', { open: !!wasOpen || st === 'ask' }, node('summary', null, ...head), node('pre', { class: 'ui-chat__detail', text: typeof it.s.detail === 'string' ? it.s.detail : JSON.stringify(it.s.detail, null, 2) }))] : [node('div', { class: 'ui-chat__line' }, ...head)]));
-        if (st === 'ask') { const say = (yes) => { step({ id: key, state: yes ? 'running' : 'denied' }); if (o.onAllow) o.onAllow(me, key, yes); }; it.el.append(node('span', { class: 'ui-chat__acts' }, node('button', { class: 'ui-btn ui-btn--sm', type: 'button', text: t('chatDeny', el), on: { click: () => say(false) } }), node('button', { class: 'ui-btn ui-btn--primary ui-btn--sm', type: 'button', text: t('chatAllow', el), on: { click: () => say(true) } }))); }
+        if (st === 'ask') { const say = (yes) => { step({ id: key, state: yes ? 'running' : 'denied' }); if (o.onAllow) o.onAllow(me, key, yes); (it.el.querySelector('summary') || thread).focus({ preventScroll: true }); }; it.el.append(node('span', { class: 'ui-chat__acts' }, node('button', { class: 'ui-btn ui-btn--sm', type: 'button', text: t('chatDeny', el), on: { click: () => say(false) } }), node('button', { class: 'ui-btn ui-btn--primary ui-btn--sm', type: 'button', text: t('chatAllow', el), on: { click: () => say(true) } }))); }
         if (!old) { steps.set(key, it); extras.append(it.el); }
         const kept = v().steps = v().steps || [], n = kept.findIndex((q) => String(q.id) === key); if (n < 0) kept.push(it.s); else kept[n] = it.s;
       }
@@ -283,11 +296,11 @@
         step(s) { if (waiting) waiting.beat(); step(s); return me; },
         sources(list) { v().sources = list; sources(list); return me; },
         done(m) { if (m) v().meta = Object.assign({}, v().meta, m); finish(); return me; },
-        fail(message, retry) { finish(); el.dataset.uiState = 'failed'; el.append(node('div', { class: 'ui-callout ui-callout--danger ui-chat__error', role: 'alert' }, node('span', { text: message || t('waitFailed', el) }), retry && node('button', { class: 'ui-btn ui-btn--sm', type: 'button', text: t('viewerRetry', el), on: { click: () => { clearError(); retry(me); } } }))); return me; },
+        fail(message, retry) { finish(); clearError(); el.dataset.uiState = 'failed'; el.append(node('div', { class: 'ui-callout ui-callout--danger ui-chat__error', role: 'alert' }, node('span', { text: message || t('waitFailed', el) }), retry && node('button', { class: 'ui-btn ui-btn--sm', type: 'button', text: t('viewerRetry', el), on: { click: () => { clearError(); retry(me); } } }))); return me; },
         /* again(): a new, empty version of this reply to write into; the older ones stay to look at. */
         again() { clearError(); versions.push({ text: '', steps: [] }); at = versions.length - 1; paint(); begin(); return me; },
         version(n) { if (n === undefined) return at; if (open || !versions[n]) return me; at = n; paint(); if (o.onVersion) o.onVersion(me, n); const b = foot.querySelector('.ui-chat__versions button:not(:disabled)'); if (b) b.focus(); return me; },
-        edit, remove() { stopWait(); global.cancelAnimationFrame(frame); relabel.delete(reword); el.remove(); all.splice(all.indexOf(me), 1); }
+        edit, remove() { stopWait(); global.cancelAnimationFrame(frame); relabel.delete(reword); el.remove(); forget(me); if (open) { open = false; if (o.onBusy) o.onBusy(false, me); } }
       };
       const reword = () => { if (!open && !editing) paint(); };
       const clearError = () => { delete el.dataset.uiState; const e = el.querySelector('.ui-chat__error'); if (e) e.remove(); };

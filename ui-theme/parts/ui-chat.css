@@ -1,7 +1,7 @@
 /* GENERATED part ui-chat.css: ThemeForge 2.3.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 429d82bcf05f9434 */
+   body sha256: e0bcdeb847daa2e0 */
 /* ui-chat.css: how ui-chat.js looks (optional part of ThemeForge). Directions: docs/parts/chat.md
    Bubbles, code, tables and the composer are the core's; this only sets out what stands around them. */
 
@@ -17,6 +17,9 @@
 .ui-chat__extras { display: flex; flex-direction: column; gap: var(--space-2); max-width: 72ch; }
 .ui-chat__extras:empty { display: none; }
 .ui-chat__body { min-width: 0; overflow-wrap: anywhere; }
+.ui-chat__plain { white-space: pre-wrap; }
+.ui-chat .ui-table-wrap { margin: 0 0 .8em; }
+.ui-chat .ui-table-wrap > table { margin: 0; }
 .ui-chat__task { list-style: none; margin-inline-start: -1.4em; }
 .ui-chat__task > input { margin-inline-end: .5em; vertical-align: -1px; }
 
@@ -34,7 +37,7 @@
 }
 
 .ui-chat__think > summary { color: var(--text-secondary); font-size: var(--fs-sm); }
-.ui-chat__thought { max-height: 320px; overflow: auto; color: var(--text-secondary); font-size: var(--fs-sm); }
+.ui-chat__thought { max-height: 320px; padding: 0 var(--space-4) var(--space-3); overflow: auto; color: var(--text-secondary); font-size: var(--fs-sm); }
 .ui-chat__step { border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-1); font-size: var(--fs-sm); }
 .ui-chat__step summary, .ui-chat__line { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-h-sm); padding: var(--space-1) var(--space-3); }
 .ui-chat__step summary { cursor: pointer; }
@@ -47,7 +50,7 @@
 .ui-chat__detail { max-height: 240px; margin: 0; padding: var(--space-2) var(--space-3); overflow: auto; border-block-start: 1px solid var(--border); font: var(--fs-xs)/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .ui-chat__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 .ui-chat__step > .ui-chat__acts { padding: var(--space-2) var(--space-3); }
-.ui-chat__edit { display: flex; flex-direction: column; gap: var(--space-2); width: min(60ch, 70vw); }
+.ui-chat__edit { display: flex; flex-direction: column; gap: var(--space-2); width: 60ch; max-width: 100%; }
 .ui-chat__sources { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); max-width: 72ch; margin: 0; padding-inline-start: 1.4em; color: var(--text-secondary); font-size: var(--fs-sm); }
 .ui-chat__error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); max-width: 72ch; }
 

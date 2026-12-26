@@ -1,7 +1,7 @@
 /* GENERATED part ui-waits.js: ThemeForge 2.3.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: f5822d364925c375 */
+   body sha256: d4e3f40486cb539e */
 /* ui-waits.js: what to show while something takes time: one call that is told the state and draws it,
    says how long it has been, and offers a way out when it stalls (optional part of ThemeForge; needs
    ui-components.js).
@@ -84,10 +84,10 @@
       el: box,
       get state() { return o.state; }, get waited() { return Date.now() - began; }, get phase() { return shown; },
       /* set({ state, label, detail, value, position }): what changed; it also counts as a sign of life. */
-      set(next) { if (over) return me; const s = next.state; Object.assign(o, next); if (s && !STATES[s]) o.state = 'working'; if (s && next.value === undefined) o.value = null; o.failed = ''; beat = Date.now(); box.style.removeProperty('--ui-wait-level'); bar.setAttribute('aria-label', word()); tick(); return me; },
+      set(next) { if (over) return me; const s = next.state, was = o.state; if (s && s !== was) o.label = o.detail = undefined; Object.assign(o, next); if (s && !STATES[s]) o.state = 'working'; if (s && next.value === undefined) o.value = null; o.failed = ''; beat = Date.now(); if (o.state !== was) { delete box.dataset.uiHeard; box.style.removeProperty('--ui-wait-level'); } bar.setAttribute('aria-label', word()); tick(); return me; },
       beat() { beat = Date.now(); if (shown === 'stalled') tick(); return me; },
       /* level(0 to 1): the sound while listening or speaking. */
-      level(v) { box.style.setProperty('--ui-wait-level', String(Math.min(1, Math.max(0, +v || 0)))); return me; },
+      level(v) { box.dataset.uiHeard = ''; box.style.setProperty('--ui-wait-level', String(Math.min(1, Math.max(0, +v || 0)))); return me; },
       fail(message) { if (over) return me; o.failed = message || t('waitFailed', box); tick(); return me; },
       /* done(content): what came takes the place of the waiting, and the page around it slides instead of jumping. */
       done(content) {
@@ -110,14 +110,17 @@
   /* waiting(host, promise or function, options): the whole of it for one request. The wait shows when it
      takes long, goes when it is over, and says so when it failed. Resolves with what came. */
   async function waiting(host, work, options = {}) {
-    const stopper = new global.AbortController(), run = typeof work === 'function';
+    const run = typeof work === 'function', stopped = () => { const e = new Error('stopped'); e.name = 'AbortError'; return e; };
     for (;;) {
-      let again = null; const retry = new Promise((r) => { again = r; });
-      const w = wait(host, Object.assign({ onCancel: run ? () => { stopper.abort(); again(false); } : undefined }, options, run ? { onRetry: () => again(true) } : {}));
-      try { const got = await (run ? work({ wait: w, signal: stopper.signal }) : work); w.destroy(); return got; } catch (e) {
-        if (stopper.signal.aborted || !run) { w.destroy(); throw e; }
-        w.fail(options.failed); const more = await retry; w.destroy(); if (!more) throw e;
-      }
+      const stopper = new global.AbortController(); let choose = null; const choice = new Promise((r) => { choose = r; });   // 'again' or 'stop'
+      const w = wait(host, Object.assign({}, options, run ? { onRetry: () => choose('again'), onCancel: () => { choose('stop'); if (options.onCancel) options.onCancel(); } } : {}));
+      const tried = (async () => (run ? work({ wait: w, signal: stopper.signal }) : work))().then((value) => ({ value }), (error) => ({ error }));
+      let end = await Promise.race([tried, choice]);
+      if (end.error && run) { w.fail(options.failed); const more = await choice; if (more === 'stop') { w.destroy(); throw end.error; } end = more; }
+      w.destroy();
+      if (typeof end === 'string') { stopper.abort(); if (end === 'stop') throw stopped(); continue; }
+      if (end.error) throw end.error;
+      return end.value;
     }
   }
 

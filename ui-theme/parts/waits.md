@@ -24,8 +24,8 @@ States: `working` `thinking` `drafting` `searching` `reading` `loading` `model` 
 | | |
 |---|---|
 | `wait(host, options)` | also `label`, `detail` (own words), `value` (0 to 1, only when it is known), `position` in a queue, `size` `row` `inline` `block`, `ratio` such as `'1 / 1'` to keep the room of a picture that is coming, `cancel: true` to show Cancel from the start |
-| what it returns | `set(changes)`, `beat()`, `level(0 to 1)` the sound for `listening`, `fail(message)`, `done(content)`, `destroy()`, `state`, `waited`, `phase` |
-| `waiting(host, fn or promise, options)` | the whole of it: resolves with the result; a failed function shows Retry, and `signal` is aborted by Cancel |
+| what it returns | `set(changes)`, `beat()`, `level(0 to 1)` the sound for `listening` and `speaking`, `fail(message)`, `done(content)`, `destroy()`, `state`, `waited`, `phase` |
+| `waiting(host, fn or promise, options)` | the whole of it: resolves with the result. A function that failed or stalled can be run again with Retry; Cancel aborts `signal` and rejects with an `AbortError` |
 
 **Built in, do not write again:** colours of the theme, a still picture when the person asked for less motion, words spoken once and not every second, one timer that sleeps between changes.
 

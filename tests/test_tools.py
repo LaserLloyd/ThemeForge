@@ -250,6 +250,13 @@ class IconTests(unittest.TestCase):
             for mark in ("lucide", "tabler", "feather", "@license", "<!--"):
                 self.assertNotIn(mark, text, f"{path.name} looks copied from another icon set")
 
+    def test_nothing_in_the_kit_carries_another_license(self):
+        marks = re.compile(r"copyright|\(c\) ?\d{4}|@license|@preserve|spdx-|mit license|apache license|\bgpl|creative commons|all rights reserved", re.I)
+        for name, text in self.bundle.items():
+            if name != "icons-LICENSE.txt":
+                found = marks.search(text)
+                self.assertIsNone(found, f"{name}: {found and found.group(0)!r}. Only MIT-0 work goes into the kit")
+
     def _broken(self, change):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

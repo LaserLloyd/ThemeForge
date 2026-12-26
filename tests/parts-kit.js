@@ -271,10 +271,14 @@ window.partsKit = async function (env) {
   await tick(20); check('waits: failed says so', wh.querySelector('.ui-wait__text').textContent, 'That did not work.');
   wh.querySelector('.ui-wait button').click();
   check('waits: a request tried again resolves', [await got, goes, !!wh.querySelector('.ui-wait')], ['fine', 2, false]);
-  let gone = false; const cut = UI.waiting(wh, ({ signal }) => new Promise((ok, no) => signal.addEventListener('abort', () => { gone = true; no(new Error('stopped')); })), { after: 0, cancel: true }).catch((e) => e.message);
+  let gone = false; const cut = UI.waiting(wh, ({ signal }) => new Promise((ok, no) => signal.addEventListener('abort', () => { gone = true; no(new Error('stopped')); })), { after: 0, cancel: true, onCancel: () => { left++; } }).catch((e) => e.message);
   await tick(5); [...wh.querySelectorAll('.ui-wait button')].pop().click();
-  check('waits: cancel stops the request', [await cut, gone, !!wh.querySelector('.ui-wait')], ['stopped', true, false]);
+  check('waits: cancel stops the request', [await cut, gone && left === 12, !!wh.querySelector('.ui-wait')], ['stopped', true, false]);
 
+  let runs = 0; const hung = UI.waiting(wh, () => (++runs < 2 ? new Promise(() => {}) : 'second'), { after: 0, stall: 20 }); await tick(1100); wh.querySelector('.ui-wait button').click();
+  check('waits: one that hangs can be tried again', [await hung, runs], ['second', 2]);
+  w1 = UI.wait(wh, { after: 0, state: 'tool', label: 'Reading notes.txt' }); w1.set({ state: 'thinking' });
+  check('waits: a new state brings its own words', wh.querySelector('.ui-wait__text').textContent, 'Thinking'); w1.destroy();
   }
   /* ---- Chat ---- */
   {
@@ -292,7 +296,9 @@ window.partsKit = async function (env) {
   check('chat: a table', [[...mh.querySelectorAll('td')].map((c) => c.textContent), mh.querySelectorAll('td')[1].style.textAlign], [['1', 'x | y', '2', ''], 'end']);
   md('```js\nlet a = "<b>";\n\n# no heading', true);
   check('chat: a code block with no end yet', [mh.querySelector('code').textContent, mh.querySelectorAll('h1').length], ['let a = "<b>";\n\n# no heading', 0]);
-  const deep = '>'.repeat(400) + ' x', slow = Date.now(); md(deep); md('*'.repeat(3000) + 'a'); md('['.repeat(3000)); md('**a '.repeat(2000)); md('`a'.repeat(3000));
+  check('chat: marks inside marks', [md('**a *b***'), md('*a **b***'), md('[https://good.example](https://other.example)'), md('The year was\n1984. It was')], ['<p><strong>a <em>b</em></strong></p>', '<p><em>a <strong>b</strong></em></p>', '<p><a href="https://other.example">https://good.example</a></p>', '<p>The year was\n1984. It was</p>']);
+  check('chat: a heading without its closing marks', [md('## Two ##'), md('# C#'), md('# ')], ['<h2>Two</h2>', '<h1>C#</h1>', '<h1></h1>']);
+  const deep = '>'.repeat(400) + ' x', slow = Date.now(); md(deep); md('*'.repeat(3000) + 'a'); md('['.repeat(3000)); md('**a '.repeat(2000)); md('`a'.repeat(3000)); md('# a' + ' '.repeat(9000) + 'b'); md('['.repeat(9000) + 'a' + '](http://a)'.repeat(9000)); md('x|'.repeat(600) + '\n' + '-|'.repeat(600) + '\n' + ('x|'.repeat(600) + '\n').repeat(100));
   check('chat: odd text does not hang the page', Date.now() - slow < 4000, true);
   const grow = UI.markdown(mh); mh.replaceChildren(); grow.set('First.\n\nSec', true); const first = mh.firstChild; grow.set('First.\n\nSecond.\n\nThird', true); grow.set('First.\n\nSecond.\n\nThird.');
   check('chat: only what changed is drawn again', [mh.firstChild === first, [...mh.children].map((c) => c.textContent)], [true, ['First.', 'Second.', 'Third.']]);
@@ -315,6 +321,8 @@ window.partsKit = async function (env) {
   check('chat: back to the first, with its thoughts and tools', [r.text, !!r.el.querySelector('.ui-chat__think'), r.el.querySelectorAll('.ui-chat__step').length], ['Hello **you**', true, 1]);
   q.edit(); q.el.querySelector('textarea').value = 'Hi there'; [...q.el.querySelectorAll('.ui-chat__edit button')].pop().click();
   check('chat: a changed question', [did.at(-1), q.text, chat.messages.length, ch.querySelectorAll('article').length], ['Hi there', 'Hi there', 1, 1]);
+  const g1 = chat.add({ versions: ['a', 'b'], meta: { model: 'Zed' } }), g2 = chat.add({ role: 'user', text: 'one\ntwo' }), g3 = chat.add(), was = did.length; g3.append('x'); g1.remove(); g1.remove(); g3.remove();
+  check('chat: taken away once, and a stopped reply says so', [chat.messages.length, g1.el.textContent.includes('Zed'), g2.el.querySelectorAll('.ui-chat__body br').length, did.slice(was)], [2, true, 1, [true, false]]); g2.remove();
   const f1 = chat.add(); let tries = 0; f1.wait().fail('No answer', () => { tries++; }); f1.el.querySelector('.ui-chat__error button').click();
   check('chat: failed, tried again', [tries, f1.open, !!f1.el.querySelector('.ui-chat__error')], [1, false, false]);
   const ta = d.getElementById('t'); let dr = UI.draft(ta, 'x'); ta.value = 'half a tho'; dr.save(); dr.destroy(); ta.value = '';
