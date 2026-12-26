@@ -88,6 +88,7 @@
   "splitBar": "Séparateur. Les flèches le déplacent, Entrée replie un côté.",
   "resizeGrip": "Redimensionner. Les flèches changent la taille.",
   "lockTitle": "Verrouillé",
+  "lockUser": "Nom d’utilisateur",
   "lockPin": "Code PIN",
   "lockPassword": "Mot de passe",
   "lockOpen": "Déverrouiller",

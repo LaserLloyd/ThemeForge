@@ -88,6 +88,7 @@
   "splitBar": "Divider. Arrows move it, Enter folds a side.",
   "resizeGrip": "Resize. Arrows change the size.",
   "lockTitle": "Locked",
+  "lockUser": "User name",
   "lockPin": "PIN",
   "lockPassword": "Password",
   "lockOpen": "Unlock",

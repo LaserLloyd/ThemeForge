@@ -88,6 +88,7 @@
   "splitBar": "Trenner. Pfeiltasten verschieben ihn, Enter klappt eine Seite ein.",
   "resizeGrip": "Größe ändern. Pfeiltasten ändern die Größe.",
   "lockTitle": "Gesperrt",
+  "lockUser": "Benutzername",
   "lockPin": "PIN",
   "lockPassword": "Passwort",
   "lockOpen": "Entsperren",

@@ -88,6 +88,7 @@
   "splitBar": "区切り。矢印キーで動かし、Enterで片側をたたみます。",
   "resizeGrip": "サイズ変更。矢印キーで変えられます。",
   "lockTitle": "ロック中",
+  "lockUser": "ユーザー名",
   "lockPin": "暗証番号",
   "lockPassword": "パスワード",
   "lockOpen": "ロック解除",

@@ -85,7 +85,7 @@ declare global {
   /** The words of the optional parts. */
   type UIPartStringKey =
     | 'undo' | 'redo' | 'menu' | 'recent' | 'pickSearch' | 'pickNone' | 'commands' | 'commandsHint'
-    | 'shortcuts' | 'keysPress' | 'keysNone' | 'splitBar' | 'resizeGrip' | 'lockTitle' | 'lockPin'
+    | 'shortcuts' | 'keysPress' | 'keysNone' | 'splitBar' | 'resizeGrip' | 'lockTitle' | 'lockPin' | 'lockUser'
     | 'lockPassword' | 'lockOpen' | 'lockKeys' | 'lockDelete' | 'lockRemember' | 'lockWait' | 'lockOffline'
     | 'lockWrongPin' | 'lockWrong' | 'sortMoved' | 'sortOnto' | 'sortOntoAt' | 'sortDropped' | 'sortKept' | 'sortNoTarget' | 'sortedUp' | 'sortedDown' | 'tableFound' | 'pickerLabel'
     | 'pickerSearch' | 'pickerAdd' | 'filesDrop' | 'filesBig' | 'filesMany' | 'filesType' | 'filesFolder'
@@ -263,8 +263,8 @@ declare global {
     resizable?(element: HTMLElement, options?: { name?: string; minWidth?: number; minHeight?: number; centred?: boolean; edges?: string[] }): { readonly size: { width: number; height: number } | null; set(width: number, height: number): void; reset(): void; full(on?: boolean): void; destroy(): void };
     /** Part lock: the PIN or password page. It only asks: the server has to keep the data back (docs/parts/lock.md). */
     lock?: {
-      (options: { verify: (secret: string, extra: { remember: boolean }) => UIUnlock | boolean | Promise<UIUnlock | boolean>; kind?: 'pin' | 'password'; length?: number; title?: string; hint?: string; icon?: UIIconName; user?: string; remember?: boolean | string; mount?: Element; onUnlock?: (result: UIUnlock) => void }): { node: HTMLElement; closed: Promise<UIUnlock>; readonly locked: boolean; unlock(): void };
-      server(url: string, options?: { headers?: Record<string, string>; field?: string }): (secret: string, extra: { remember: boolean }) => Promise<UIUnlock>;
+      (options: { verify: (secret: string, extra: { remember: boolean; user?: string }) => UIUnlock | boolean | Promise<UIUnlock | boolean>; kind?: 'pin' | 'password'; length?: number; title?: string; hint?: string; icon?: UIIconName; user?: string; userField?: boolean | string; save?: boolean; openLabel?: string; remember?: boolean | string; mount?: Element; onUnlock?: (result: UIUnlock) => void }): { node: HTMLElement; closed: Promise<UIUnlock>; readonly locked: boolean; unlock(): void };
+      server(url: string, options?: { headers?: Record<string, string>; field?: string; userField?: string }): (secret: string, extra: { remember: boolean; user?: string }) => Promise<UIUnlock>;
     };
     /** Part lock: runs onLock when nobody did anything in any tab for that long. */
     autoLock?(options: { minutes: number; onLock: () => void; busy?: () => boolean; name?: string }): { start(): void; stop(): void; touch(): void; now(): void };

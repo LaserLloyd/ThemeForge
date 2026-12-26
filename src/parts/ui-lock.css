@@ -10,6 +10,7 @@ html[data-ui-locked] body > :not(.ui-lock) { visibility: hidden; }
 .ui-lock__icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radius-pill); background: var(--accent-subtle); color: var(--text-primary); --ui-icon-size: 24px; }
 .ui-lock__title { margin: 0; font-size: var(--fs-lg); }
 .ui-lock__label { color: var(--text-secondary); font-size: var(--fs-control); }
+.ui-lock__user { width: 100%; min-height: var(--control-h-lg); text-align: center; }
 .ui-lock__entry { position: relative; width: 100%; }
 .ui-lock__field { width: 100%; min-height: var(--control-h-lg); font-size: 1.25rem; text-align: center; letter-spacing: .25em; }
 /* With a known length the dots stand for the digits; the field stays there, for the keyboard,

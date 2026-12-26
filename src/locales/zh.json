@@ -88,6 +88,7 @@
   "splitBar": "分隔条。方向键移动，回车折叠一侧。",
   "resizeGrip": "调整大小。方向键可更改大小。",
   "lockTitle": "已锁定",
+  "lockUser": "用户名",
   "lockPin": "PIN 码",
   "lockPassword": "密码",
   "lockOpen": "解锁",

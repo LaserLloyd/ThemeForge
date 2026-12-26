@@ -10,6 +10,8 @@ Fixes and additions from the first apps and from running the open list in Firefo
 
 - **Jobs** have the states `paused` (the bar stays, `clear()` leaves it) and `unknown`; a state they do not know showed
   as "Done" and now shows as unknown. `actions` and `onAction` put the app's own buttons on a row.
+- **The lock** can ask for a user name (`userField`), say its own word on the button (`openLabel`), and ask password
+  managers not to save a PIN (`save: false`).
 - **A character talks without sound:** `bot.read()` gives a voice that is fed a reply piece by piece as it arrives and
   moves the mouth at a reading pace. A number given to `say` as a word now opens the mouth too.
 - **A character follows a waiting line:** `bot.follow(wait)` thinks, works, talks and shows a failure as the wait says.

@@ -88,6 +88,7 @@
   "splitBar": "الفاصل. الأسهم تحرّكه، وEnter يطوي جانبًا.",
   "resizeGrip": "تغيير الحجم. الأسهم تغيّر الحجم.",
   "lockTitle": "مقفل",
+  "lockUser": "اسم المستخدم",
   "lockPin": "رمز PIN",
   "lockPassword": "كلمة المرور",
   "lockOpen": "فتح القفل",

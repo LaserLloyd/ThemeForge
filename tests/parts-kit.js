@@ -56,6 +56,26 @@ window.partsKit = async function (env) {
   answer(429, {}, '30'); check('lock: 429 says how long', (await verify('1', {})).retryAfter, 30);
   answer(200, { ok: false }); check('lock: nor 200 with ok: false', (await verify('1', {})).ok, false);
   answer(500, {}); check('lock: another answer is a fault, not a wrong PIN', await verify('1', {}).then(() => 'answer', () => 'fault'), 'fault');
+  /* lock: a user name, its own word on the button, and a PIN not to be saved */
+  asked = [];
+  const two = UI.lock({ length: 4, userField: 'Who', openLabel: 'Enter the app', save: false, verify: async (secret, more) => { asked.push([secret, more.user]); return false; } });
+  const who = L().querySelector('.ui-lock__user');
+  check('lock: an empty user name takes the focus, and the button says what the app says', [d.activeElement === who, L().querySelector('label[for="' + who.id + '"]').textContent, who.autocomplete, L().querySelector('.ui-lock__go').textContent], [true, 'Who', 'username', 'Enter the app']);
+  type(F(), '1234'); await tick(20);
+  check('lock: a full PIN waits for the name', [asked.length, F().value], [0, '1234']);
+  who.focus(); key(who, '7'); L().querySelector('.ui-lock__go').click(); await tick(20);
+  check('lock: ... nothing is sent without one, and a digit typed there is not the PIN\'s', [asked.length, F().value, who.getAttribute('aria-invalid'), note()], [0, '1234', 'true', 'Who']);
+  type(who, ' ann '); who.dispatchEvent(new w.Event('change', { bubbles: true })); await tick(20);
+  check('lock: ... and it goes when the name is there', asked, [['1234', 'ann']]);
+  const masks = w.CSS.supports('-webkit-text-security', 'disc');
+  check('lock: save: false leaves a password manager nothing to take, and the field is masked', [F().autocomplete, L().querySelectorAll('input[autocomplete="current-password"], input[aria-hidden]').length, F().hasAttribute('data-1p-ignore'), F().type, F().style.getPropertyValue('-webkit-text-security')], ['off', 0, true, masks ? 'text' : 'password', masks ? 'disc' : '']);
+  two.unlock();
+  UI.lock({ userField: true, user: 'ann', verify: () => true });
+  check('lock: a name that is there leaves the focus to the secret', [d.activeElement === F(), L().querySelector('.ui-lock__user').value, L().querySelector('.ui-lock__label').textContent, F().type], [true, 'ann', 'User name', 'password']);
+  type(F(), 'x1'); L().querySelector('.ui-lock__go').click(); await tick(20);
+  answer(200, { ok: true });
+  await UI.lock.server('/api/unlock', { userField: 'login' })('1', { remember: false, user: 'ann' });
+  check('lock: the server is sent the name', asked[2], { pin: '1', login: 'ann', remember: false });
   let locked = 0;
   const auto = UI.autoLock({ minutes: 60, onLock: () => { locked++; } });
   auto.now(); auto.now();

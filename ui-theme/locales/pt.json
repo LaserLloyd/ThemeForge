@@ -88,6 +88,7 @@
   "splitBar": "Divisor. As setas o movem, Enter recolhe um lado.",
   "resizeGrip": "Redimensionar. As setas mudam o tamanho.",
   "lockTitle": "Bloqueado",
+  "lockUser": "Nome de usuário",
   "lockPin": "PIN",
   "lockPassword": "Senha",
   "lockOpen": "Desbloquear",

@@ -88,6 +88,7 @@
   "splitBar": "Divisor. Las flechas lo mueven, Intro pliega un lado.",
   "resizeGrip": "Cambiar tamaño. Las flechas cambian el tamaño.",
   "lockTitle": "Bloqueado",
+  "lockUser": "Nombre de usuario",
   "lockPin": "PIN",
   "lockPassword": "Contraseña",
   "lockOpen": "Desbloquear",
