@@ -88,6 +88,19 @@ class Avatar(unittest.TestCase):
             avatar.look(URL, "x", "sk-one\ntwo", base=self.base)
         self.assertNotIn("sk-one", str(got.exception))
 
+    def test_no_answer_in_time_says_so(self):
+        for late in (TimeoutError("timed out"), urllib.error.URLError(TimeoutError("timed out"))):
+            with unittest.mock.patch.object(avatar.urllib.request.OpenerDirector, "open", side_effect=late):
+                with self.assertRaises(avatar.ServiceError) as got:
+                    avatar.post("/images/edits", {}, "k", self.base, 900)
+            self.assertEqual(got.exception.kind, "service")
+            self.assertIn("did not answer within 900 seconds", str(got.exception))
+            self.assertIn("may have been paid", str(got.exception))
+        with unittest.mock.patch.object(avatar.urllib.request.OpenerDirector, "open", side_effect=ConnectionRefusedError(111, "refused")):
+            with self.assertRaises(avatar.ServiceError) as got:
+                avatar.post("/images/edits", {}, "k", self.base)
+        self.assertIn("could not be reached", str(got.exception))
+
     def test_a_broken_answer(self):
         broken = http.client.IncompleteRead(b"half")
         with unittest.mock.patch.object(avatar.urllib.request.OpenerDirector, "open", side_effect=broken):

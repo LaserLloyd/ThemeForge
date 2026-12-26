@@ -36,9 +36,6 @@ that name that tag work only from then on. The owner says when.
 
 ## Later: never tried for real
 
-5. **A live image service for the avatar maker.** `forgeui avatar` and `src/parts/ui-maker.js` are tested with
-   made-up answers only. Unknown: whether the service takes a picture as a data address, and how long and dear one avatar is.
-   Done when: one real picture has become a working character, and wrong answers and time-outs gave a clear message. A call can cost money: ask the owner first.
 6. **Lips from real voices.** `vendor/headaudio`, `src/parts/ui-stage.js`. Tried with test sounds only. Done when: two or three
    voices from a speech engine look right, and the manual offset is noted in `docs/parts/stage.md` if one is needed.
 

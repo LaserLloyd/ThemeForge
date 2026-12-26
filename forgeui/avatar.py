@@ -109,6 +109,9 @@ def post(path: str, data: Dict[str, Any], key: str, base: str = BASE, timeout: f
         raise ServiceError("key", "the request could not be made: look at the key and the address") from None
     except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
         reason = getattr(exc, "reason", exc)
+        if isinstance(reason, TimeoutError):  # it was reached and is still at work, or lost: which, nobody can tell
+            raise ServiceError("service", f"the service did not answer within {round(timeout)} seconds. "
+                               "What was asked for may have been paid for all the same, and is not asked for again by itself") from None
         raise ServiceError("service", f"the service could not be reached: {reason}") from None
     try:
         body = json.loads(raw)

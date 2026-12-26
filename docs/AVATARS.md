@@ -73,5 +73,16 @@ Drawn sheets come on a flat colour the character does not have; code makes that 
 sheet lies on the picture, evens out the colours at the edges and measures each cell of a grid. Head and body move
 apart only if both were drawn whole; otherwise the picture moves a little, in one piece.
 
-Not tried yet when this was written: the live service. The requests follow its documentation, and tests run them
-against a stand-in.
+**Tried with the live service** (MiniMax on a subscription, December 2026; the tests themselves still run against a
+stand-in). A picture goes as a `data:` address. Finding the face took about 8 seconds, a drawn picture 15 to 20, and the
+subscription covered `MiniMax-H3-Image`. Two characters were made with one press each:
+
+| picture | drawn | made from the picture, and why |
+|---|---|---|
+| a drawn face from the front, 1004 dots, on a soft gradient | eyes, mouths | face: "its background is not one flat colour"; body: "the face has to be drawn first", so it was not asked for (3 pictures, not 4) |
+| a pixel frog, 320 dots, on black | face, body, mouths | eyes: "it does not show a pair of eyes" (the boxes that were found held only the pupils) |
+
+So give it a picture on one flat colour, and look at the eye boxes of a character with large eyes before you draw.
+A wrong key says "the key was not accepted", an address that is not there "the service could not be reached", a file
+that is no picture "the service did not understand the request", and a service that stays silent "the service did not
+answer within … seconds", with the warning that the drawing may have been paid for. Not seen yet: a plan whose limit is used up.

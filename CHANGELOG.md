@@ -16,6 +16,7 @@ Fixes from the first apps on 2.4, and small additions. Nothing is renamed or rem
 - **Lists** can be taken down inside `onChange`; `dragging` says whether a drag is running, `image` gives the picture that goes along.
 - **Drop zones** wait while a dialog is open over them, can be switched off (`disabled`), and `strict: false` lets every dropped file through.
 - **A refresh** calls the app what `name` in `forgeui.json` says. Icon `star`.
+- **The avatar maker** was tried with the live service ([docs/AVATARS.md](docs/AVATARS.md) has the times and what was turned down), and a service that does not answer in time says so, with the warning that the drawing may have been paid for.
 
 ## 2.4.0
 
