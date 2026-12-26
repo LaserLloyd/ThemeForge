@@ -51,7 +51,8 @@ Fixes and additions from the first apps and from running the open list in Firefo
 - **The viewer:** `loop: false` on an item plays a video once again (ignored since 2.4.0), and `update()` with `loop`
   changes the video on screen as it plays; one that has ended begins again when `loop` turns on.
 - **The picker and the palette** no longer match a group's name while anything matches without it: with a group
-  "Actions", typing "ion" matched every action and Enter ran the first.
+  "Actions", typing "ion" matched every action and Enter ran the first. "Recent" is no search key at all, and
+  `recent: false` (or a number) leaves it out.
 - **A refresh** that finds its branch checked out in another worktree says what to do: `--branch`.
 - **A menu** follows its button wherever that goes while it is open (a phone's keyboard, a rotation, a reply growing above it, a
   scroll), and closes only when the button is gone or out of sight. Before, it stayed where it had opened.

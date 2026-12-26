@@ -254,9 +254,9 @@ declare global {
       keys(id: string, keys: string | string[] | null): boolean;
       /** Keys as people read them: 'mod+k' is Ctrl+K, or Command+K on a Mac. */
       show(keys: string): string;
-      open(options?: { source?: (query: string) => UIPickItem[] | Promise<UIPickItem[]>; label?: string; placeholder?: string }): Promise<string | null>;
+      open(options?: { source?: (query: string) => UIPickItem[] | Promise<UIPickItem[]>; label?: string; placeholder?: string; recent?: boolean | number }): Promise<string | null>;
       help(): HTMLDialogElement;
-      standard(options?: { palette?: string; help?: string; source?: (query: string) => UIPickItem[] | Promise<UIPickItem[]> }): () => void;
+      standard(options?: { palette?: string; help?: string; recent?: boolean | number; source?: (query: string) => UIPickItem[] | Promise<UIPickItem[]> }): () => void;
       field(field: HTMLElement, options?: { value?: string; onChange?: (keys: string) => void }): { value: string; set(keys: string): void };
     };
     /** Part panes: two panes and a divider people drag. */

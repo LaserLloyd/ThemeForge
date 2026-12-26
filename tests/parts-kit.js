@@ -171,6 +171,11 @@ window.partsKit = async function (env) {
   ran = []; const palette = C.open({ source: async () => [{ id: 'p2', label: 'Ionise', run: () => ran.push('ionise') }] }); await tick(50);
   field = d.querySelector('dialog.ui-pick input'); type(field, 'ion'); await tick(30); key(field, 'Enter');
   check('menus: the palette runs what was named and found by the source, not the first of a group', [await Promise.race([palette, tick(100).then(() => 'open')]), ran], ['p2', ['ionise']]);
+  {
+    C.run('p1'); const heads = () => [...d.querySelectorAll('dialog.ui-pick .ui-menu__label')].map((x) => x.textContent), look2 = async (more, text) => { const p = C.open(more); await tick(30); const f = d.querySelector('dialog.ui-pick input'); if (text) type(f, text); const got = [heads().includes('Recent'), found().includes('Sync now')]; key(f, 'Escape'); d.querySelector('dialog.ui-pick') && d.querySelector('dialog.ui-pick').close(); await p; return got; };
+    check('menus: the used ones stand under Recent, which is a heading and no search key', [await look2({}), await look2({}, 'recent'), await look2({}, 'actions')], [[true, true], [false, false], [true, true]]);
+    check('menus: ... and is left out when asked', [await look2({ recent: false }), await look2({ recent: 0 }), await look2({ recent: 1 })], [[false, true], [false, true], [true, true]]);
+  }
   let arrive, fail;
   UI.pick({ items: grouped, source: () => new Promise((yes, no) => { arrive = yes; fail = no; }) }).then((i) => { chosen = i; });
   field = d.querySelector('dialog.ui-pick input');

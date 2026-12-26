@@ -30,7 +30,7 @@ UIComponents.commands.add({ id: 'new', label: 'New note', group: 'Notes', icon: 
 
 **`pick({ label, placeholder, items, source, value })`** gives a promise of the chosen item or null. Items: `id`, `label`, `hint`, `icon` or `picture()` (a node), `group`, `keys`, `words` (more to find it by), `disabled`. `source(query)` adds items from a server.
 
-**What typing finds:** the `label`, `hint` and `words` of an item. A `group` is a heading, not a search key: its name counts only when nothing matches otherwise, so "notes" still shows the group Notes when no item says it. With a `source`, that waits until the source has answered and given nothing; until then an empty list says "Searching". The palette works the same way.
+**What typing finds:** the `label`, `hint` and `words` of an item. A `group` is a heading, not a search key: its name counts only when nothing matches otherwise, so "notes" still shows the group Notes when no item says it. With a `source`, that waits until the source has answered and given nothing; until then an empty list says "Searching". The palette works the same way; its own heading "Recent" is never searched. `commands.open({ recent: false })` or `standard({ recent: false })` leaves that heading out, a number says how many stand under it (5).
 
 | In a command | Meaning |
 |---|---|

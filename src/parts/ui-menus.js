@@ -341,7 +341,7 @@
         shown = all.map((x) => x[2]).concat(more);
         // Groups stay together, in the order their first item has.
         const groups = new Map();
-        shown.forEach((item) => { const g = item.group || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(item); });
+        shown.forEach((item) => { const g = item.under || item.group || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(item); });
         shown = [...groups.values()].flat();
         at = Math.max(0, words.length ? shown.findIndex((x) => !x.disabled) : shown.findIndex((x) => options.value !== undefined && x.id === options.value));
         let i = 0;
@@ -427,10 +427,11 @@
     keys(id, keys) { const c = commands.get(id); if (!c) return false; c.keys = keys ? [].concat(keys).map(normal) : null; return true; },
     show,
     // The palette: every command, the last used first, and what `source` finds.
+    // recent: false leaves the last used ones in their own groups, a number says how many stand first.
     async open(options = {}) {
-      const last = recent.get() || [];
+      const most = options.recent === undefined || options.recent === true ? RECENT : Number(options.recent) || 0, last = (recent.get() || []);
       const list = visible().map((c) => ({ id: c.id, label: c.label, hint: c.hint, icon: c.icon, group: c.group, keys: c.keys && c.keys[0], words: c.words, command: c }));
-      const first = last.map((id) => list.find((x) => x.id === id)).filter(Boolean).map((x) => Object.assign({}, x, { group: t('recent') }));
+      const first = last.map((id) => list.find((x) => x.id === id)).filter(Boolean).slice(0, most).map((x) => Object.assign({}, x, { under: t('recent') }));        // a heading only: it is still found by its own group
       const chosen = await pick(Object.assign({ label: t('commands'), placeholder: t('commandsHint') }, options,
         { items: first.concat(list.filter((x) => !first.some((f) => f.id === x.id))) }));
       if (!chosen) return null;
