@@ -12,6 +12,7 @@ Fixes from the first apps on 2.4, and small additions. Nothing is renamed or rem
 - **The frame editor** changes the app's own fields as a step that Undo knows (`data`).
 - **The viewer** takes news for an item while it is open (`update`).
 - **Menus** stay when the window changes its size, and a line takes `title`, `data`, `download` and an icon of your own.
+  A `data` key that makes no attribute name is left out, and the menu still opens.
 - **Lists** can be taken down inside `onChange`; `dragging` says whether a drag is running, `image` gives the picture that goes along.
 - **Drop zones** wait while a dialog is open over them, can be switched off (`disabled`), and `strict: false` lets every dropped file through.
 - **A refresh** calls the app what `name` in `forgeui.json` says. Icon `star`.

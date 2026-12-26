@@ -418,6 +418,11 @@ window.partsKit = async function (env) {
     w.dispatchEvent(new w.Event('resize')); const line = d.querySelector('a.ui-menu__item');
     check('menu: stays when the window changes its size, and a line takes more', [!!line, line && line.download, line && line.title, line && line.dataset.fileId, !!(line && line.querySelector('b'))], [true, 'b.txt', 'tip', '7', true]);
     d.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0 }));
+    let thrown = null; try { UI.menu([{ label: 'Odd', data: { 'a b': 1, 'c=d': 2, 'e>f': 3, 'g/h': 4, '': 5, ok: 6 } }, { label: 'Next' }], { at: at2 }); } catch (e) { thrown = e.name; }
+    const odd = [...d.querySelectorAll('.ui-menu__item')];
+    check('menu: a data key that is no attribute name is left out, not the menu', [thrown, odd.length, odd[0] && odd[0].dataset.ok, odd[0] && odd[0].hasAttribute('data-')], [null, 2, '6', false]);
+    d.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0 }));
+    d.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0 }));
     const fr = UI.frames(d.body.appendChild(d.createElement('div')), { size: [800, 600], frames: [{ polygon: [[0, 0], [90, 0], [90, 90], [0, 90]], note: 'x' }] });
     check('frames: own fields are a step', [fr.data(0, { note: 'y', polygon: [] }), fr.value()[0].note, fr.data(0, { note: 'y' }), fr.undo(), fr.value()[0].note], [true, 'y', false, true, 'x']); fr.destroy();
     const v = UI.viewer({ items: [{ src: 'x.png', name: 'x' }] });

@@ -1,7 +1,7 @@
 /* GENERATED part ui-menus.js: ThemeForge 2.4.1, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 394b43d385750a8b */
+   body sha256: aba89829c85f7c82 */
 /* ui-menus.js: menus made from a list, right-click menus, a searchable command palette and
    keyboard shortcuts (optional part of ThemeForge; needs ui-components.js).
    Directions: docs/parts/menus.md
@@ -52,7 +52,10 @@
     item.badge !== undefined && item.badge !== null && item.badge !== '' && node('span', { class: 'ui-badge ui-menu__badge', text: String(item.badge) }),
     item.keys && node('kbd', { class: 'ui-kbd ui-menu__keys', text: show(item.keys) }),
     item.items && UI.icon('chevron-right', { className: 'ui-menu__more' }));
-    if (item.data) Object.keys(item.data).forEach((k) => { el.setAttribute('data-' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), String(item.data[k])); });
+    // A key that makes no attribute name (empty, a space, '=', '>') is left out: it must not cost the whole menu.
+    if (item.data) Object.keys(item.data).filter(Boolean).forEach((k) => {
+      try { el.setAttribute('data-' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), String(item.data[k])); } catch (e) { if (e.name !== 'InvalidCharacterError') throw e; }
+    });
     el.addEventListener('click', (e) => {
       if (off) { e.preventDefault(); return; }
       if (item.items) { drill(item); return; }
