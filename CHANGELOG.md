@@ -12,6 +12,10 @@ Fixes from the first apps on 2.4, and small additions. Nothing is renamed or rem
   handles on `kit.html`.
 - **A chat** keeps following a new reply in WebKit (Safari's engine), which could put the thread back where it was over
   the jump to the end; the chat took that for the reader scrolling up.
+- **The picker** can stand as a column or wrap as a grid (`orientation`), show group headings (`groups`), take a face and a
+  state mark drawn by the app (`face`, `dot`), a class and data on an item, items that stay in place under `order`
+  (`fixed`), an add tile with a visible label (`addTile`) and a Tab stop for every item (`tab`). What the app put into
+  its row now stays where it is when the items change.
 - **A character that is talked over** (`stop()`) no longer starts talking again from the last moments the player
   still sounds.
 - **The part lips** no longer warns on every page that its stylesheet is missing: it has none.

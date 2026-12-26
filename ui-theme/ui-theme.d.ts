@@ -273,7 +273,7 @@ declare global {
     /** Part lists: a table that sorts, filters and hides columns. */
     table?(table: HTMLTableElement, options?: { filter?: string | HTMLInputElement; name?: string }): { sort(column: string | number, way?: 'asc' | 'desc'): void; update(): number; show(column: string, on: boolean): void; columns(): UIMenuItem[]; destroy(): void };
     /** Part picker: the bar to choose a character, a voice, a model or an account with. */
-    picker?(host: HTMLElement, options: { items: UIPickerItem[]; value?: string | number; label?: string; name?: string; size?: 'sm' | 'md' | 'lg'; order?: boolean | 'keep'; search?: boolean | 'auto'; recent?: number; addLabel?: string; add?: () => void; menu?: (item: UIPickerItem) => UIMenuList; onPick?: (item: UIPickerItem, before: string | number | undefined) => void; onOrder?: (ids: (string | number)[]) => void }): { value: string | number; items: UIPickerItem[]; update(id: string | number, change: Partial<UIPickerItem>): void; next(by?: number): void; search(): Promise<void>; destroy(): void };
+    picker?(host: HTMLElement, options: { items: UIPickerItem[]; value?: string | number; label?: string; name?: string; size?: 'sm' | 'md' | 'lg'; orientation?: 'horizontal' | 'vertical' | 'grid'; groups?: boolean; face?: (item: UIPickerItem) => Node | null | undefined; dot?: (item: UIPickerItem) => Node | null | undefined; order?: boolean | 'keep'; tab?: 'one' | 'each'; search?: boolean | 'auto'; recent?: number; addLabel?: string; addTile?: 'start' | 'end'; add?: () => void; menu?: (item: UIPickerItem) => UIMenuList; onPick?: (item: UIPickerItem, before: string | number | undefined) => void; onOrder?: (ids: (string | number)[]) => void }): { value: string | number; items: UIPickerItem[]; update(id: string | number, change: Partial<UIPickerItem>): void; next(by?: number): void; orientation: 'horizontal' | 'vertical' | 'grid'; search(): Promise<void>; destroy(): void };
     /** Part files: files dropped, pasted or chosen. */
     dropZone?(zone: HTMLElement, options?: { accept?: string; strict?: boolean; multiple?: boolean; maxSize?: number; maxFiles?: number; page?: boolean; paste?: boolean | Element; button?: Element; onFiles?: (files: File[]) => void; onRefused?: (list: { file: File; why: 'type' | 'size' | 'many' }[]) => void }): { choose(): void; take(files: Iterable<File>): void; disabled: boolean; destroy(): void };
     /** Part files: what waits to be sent. */
@@ -429,7 +429,7 @@ declare global {
   interface UIUnlock { ok: boolean; message?: string; retryAfter?: number; [more: string]: any }
   interface UIPickerItem {
     id: string | number; name: string; image?: string; emoji?: string; badge?: string | number; group?: string; note?: string; disabled?: boolean;
-    status?: 'live' | 'idle' | 'success' | 'warning' | 'danger' | 'info'; statusText?: string; [more: string]: any;
+    status?: 'live' | 'idle' | 'success' | 'warning' | 'danger' | 'info'; statusText?: string; className?: string; data?: any; fixed?: boolean; [more: string]: any;
   }
   interface UIAttachment { id: number; there?: boolean; file: File; state: 'waiting' | 'sending' | 'done' | 'failed'; result?: any }
   interface UIJob { label?: string; value?: number | null; detail?: string; state?: 'running' | 'done' | 'failed' | 'cancelled' }

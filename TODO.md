@@ -66,8 +66,6 @@ that name that tag work only from then on. The owner says when.
 7. **Lists: no keyboard way to drop onto a target.** `src/parts/ui-lists.js` (`onto`, `onDrop`). The docs tell apps to offer
    a menu item. Done when: a selected row can be sent to a target by keyboard, and it is announced.
 8. **Lists and pickers in a grid: up and down go one place, not one row.** `src/parts/ui-lists.js`, `src/parts/ui-picker.js`. Done when: Alt+Down moves to the row below.
-9. **Picker:** vertical, or a wrapping grid with group headings; faces drawn by the app; items that stay in place; state dots of
-   the app's own. `src/parts/ui-picker.js`. Done when: each is an option with a line in `docs/parts/picker.md` and a test in `tests/parts-kit.js`.
 10. **Several waiting lines at once.** `src/parts/ui-waits.js`. Done when: two waits in one chat run and end on their own.
 11. **"Click to unmute" hint** when the browser blocks sound. `src/parts/ui-stage.js`. Done when: a blocked start shows the hint and one tap starts the sound.
 12. **Movement maker records one slider at a time, and marks play no sound.** `src/parts/ui-motion.js` (`take`). Done when: two sliders record in one take, and a mark can name a sound that plays in the preview.

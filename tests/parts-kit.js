@@ -206,6 +206,59 @@ window.partsKit = async function (env) {
   check('picker: one item changes', d.getElementById('p').textContent.includes('9'), true);
   pk.value = 'b'; check('picker: set from outside is not a choice of the person', [pk.value, picked.length], ['b', 1]);
 
+  await open('<div style="height:240px"><div id="v"></div></div><div id="g" style="width:230px"></div><div id="o"></div>', ['layers', 'menus', 'lists', 'picker']);
+  {
+    const $ = (id) => d.getElementById(id), many = 'abcdefgh'.split('').map((id) => ({ id, name: 'Item ' + id }));
+    const inRow = (host, sel) => [...$(host).querySelectorAll('.ui-picker__row > ' + (sel || '*'))];
+    const ids = (host) => inRow(host, '.ui-picker__item').map((n) => n.dataset.id).join('');
+    const inView = (host) => { const row = $(host).querySelector('.ui-picker__row').getBoundingClientRect(), r = $(host).querySelector('[aria-pressed="true"]').getBoundingClientRect(); return r.top >= row.top - 1 && r.bottom <= row.bottom + 1; };
+    const v = UI.picker($('v'), { items: many, value: 'h', orientation: 'vertical' }); await tick(80);
+    const vrow = $('v').querySelector('.ui-picker__row'), tops = inRow('v').map((n) => Math.round(n.getBoundingClientRect().top));
+    if (real) check('picker: a column, with the chosen one in view', [new Set(tops).size, vrow.scrollTop > 0, inView('v'), $('v').getBoundingClientRect().height <= 241], [8, true, true, true]);
+    v.value = 'a'; await tick(600); if (real) check('picker: ... and it follows the choice', inView('v'), true);
+    v.orientation = 'grid'; await tick(40);
+    check('picker: the same bar as a grid', [v.orientation, $('v').getAttribute('data-ui-orientation'), w.getComputedStyle(vrow).flexWrap], ['grid', 'grid', 'wrap']);
+    v.orientation = 'horizontal'; check('picker: ... and as a row again', [$('v').hasAttribute('data-ui-orientation'), w.getComputedStyle(vrow).flexDirection], [false, 'row']);
+
+    const cast = [{ id: 'a', name: 'Ada', group: 'Home' }, { id: 'b', name: 'Bo', group: 'Work' }, { id: 'c', name: 'Cy', group: 'Home', className: 'mine', data: { kind: 'bot', id: 'no', 'two words': 1, deep: {} } }, { id: 'd', name: 'Di', group: 'Work' }];
+    let drawn = 0, order = null;
+    const g = UI.picker($('g'), { items: cast, value: 'a', orientation: 'grid', groups: true, order: true, search: true, onOrder: (x) => { order = x.join(''); },
+      face: (item) => { if (item.id !== 'a') return null; drawn++; const n = d.createElement('b'); n.textContent = item.mark || 'x'; return n; },
+      dot: (item) => { if (item.id !== 'b') return null; const n = d.createElement('em'); n.textContent = '!'; return n; } });
+    await tick(40);
+    check('picker: group headings in the bar, each group together', inRow('g').map((n) => n.matches('.ui-picker__group') ? n.textContent : n.dataset.id), ['Home', 'a', 'c', 'Work', 'b', 'd']);
+    const head = $('g').querySelector('.ui-picker__group'), by = (id) => $('g').querySelector('[data-id="' + id + '"]');
+    check('picker: an item says which group it is in', [by('a').getAttribute('aria-describedby') === head.id, head.id !== ''], [true, true]);
+    if (real) check('picker: a heading takes a line of its own, and the items wrap under it', [by('a').getBoundingClientRect().top >= head.getBoundingClientRect().bottom - 1, by('b').getBoundingClientRect().top > by('a').getBoundingClientRect().bottom - 1], [true, true]);
+    check('picker: a face of the app, and its own for the others', [by('a').querySelector('.ui-picker__face b').textContent, by('b').querySelector('.ui-picker__face').textContent], ['x', 'B']);
+    check('picker: a state dot of the app', [by('b').querySelector('.ui-picker__dot em').textContent, $('g').querySelectorAll('.ui-picker__dot').length], ['!', 1]);
+    check('picker: a class and data on an item, its id kept', [by('c').classList.contains('mine'), by('c').dataset.kind, by('c').dataset.id, by('c').hasAttribute('data-deep')], [true, 'bot', 'c', false]);
+    const was = drawn; g.update('b', { badge: 1 }); const same = drawn - was; g.update('a', { mark: 'y' });
+    check('picker: the app’s face is drawn again for the item that changed', [same, by('a').querySelector('.ui-picker__face b').textContent], [0, 'y']);
+    key(by('c'), 'ArrowLeft', { altKey: true }); check('picker: moved within its group', [ids('g'), order], ['cabd', 'cabd']);
+    key(by('a'), 'ArrowRight', { altKey: true }); check('picker: ... and stays in it', [ids('g'), inRow('g', '.ui-picker__group').map((n) => n.textContent).join()], ['cabd', 'Home,Work']);
+    g.next(1); check('picker: the next one is the next one shown', g.value, 'b'); g.destroy();
+
+    let added = 0; const list = ['a', 'b', 'c', 'd'].map((id) => ({ id, name: id, fixed: id === 'c' }));
+    const o = UI.picker($('o'), { items: list, value: 'a', order: true, add: () => { added++; }, addTile: 'end', addLabel: 'New one', onOrder: (x) => { order = x.join(''); } });
+    const item = (id) => $('o').querySelector('[data-id="' + id + '"]'), tile = () => $('o').querySelector('.ui-picker__tile');
+    key(item('b'), 'ArrowRight', { altKey: true }); check('picker: an item that stays keeps its place when another passes', [ids('o'), order], ['adcb', 'adcb']);
+    order = null; key(item('c'), 'ArrowLeft', { altKey: true }); check('picker: ... and is not moved itself', [ids('o'), order], ['adcb', null]);
+    tile().click(); check('picker: the add tile is in the row, at the end, with its words', [inRow('o').pop() === tile(), tile().textContent, added, $('o').querySelector('.ui-picker__add')], [true, 'New one', 1, null]);
+    check('picker: one stop for Tab, as before', inRow('o').map((n) => n.tabIndex), [0, -1, -1, -1, -1]);
+
+    const row = $('o').querySelector('.ui-picker__row'), own = (text) => Object.assign(d.createElement('span'), { textContent: text });
+    const first = own('<'), mid = own('|'), last = own('>'); row.prepend(first); item('d').after(mid); row.append(last);
+    const look = () => [...row.children].map((n) => n.dataset.id || (n === tile() ? '+' : n.textContent)).join('');
+    o.update('a', { badge: 2 }); o.update('d', { name: 'dd' }); check('picker: what the app put in the row stays where it was put', look(), '<ad|cb+>');
+    o.items = list.concat({ id: 'e', name: 'e' }); check('picker: ... also when items come and the order changes', look().replace(/[^<>+a-e]/g, ''), '<abcde+>');
+    o.items = list.slice(0, 2); check('picker: ... and go', look().replace(/[^<>+a-e]/g, ''), '<ab+>'); o.destroy();
+
+    const s2 = UI.picker($('o'), { items: list, tab: 'each', add: () => {}, addTile: 'start' });
+    check('picker: every item its own Tab stop, and the tile first', [$('o').querySelector('.ui-picker__row').hasAttribute('data-ui-roving'), inRow('o').map((n) => n.tabIndex), inRow('o')[0].matches('.ui-picker__tile')], [false, [0, 0, 0, 0, 0], true]);
+    s2.destroy(); v.destroy();
+  }
+
   /* ---- Files ---- */
   await open('<div id="z"><div id="t"></div><button data-ui-choose>add</button></div>', ['files']);
   const X = UI.dropZone.sums, file = (name, mime, size = 3) => new w.File(['x'.repeat(size)], name, { type: mime });
