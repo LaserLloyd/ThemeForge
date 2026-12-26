@@ -1,0 +1,9 @@
+{"format":"forge-scene","version":1,"name":"Thinking","author":"ThemeForge","license":"MIT-0",
+ "layer":"front","size":[400,400],"states":["thinking","working"],
+ "palette":{"paper":"#ffffff","dot":"#4a5568"},
+ "loops":{"a":{"kind":"pulse","seconds":1.4},"b":{"kind":"pulse","seconds":1.4,"from":0.8},"c":{"kind":"pulse","seconds":1.4,"from":0.6}},
+ "parts":[
+  {"id":"bubble","z":0,"art":{"draw":[{"path":"M236 92A26 26 0 1 0 288 92A26 26 0 1 0 236 92ZM260 80A32 32 0 1 0 324 80A32 32 0 1 0 260 80ZM302 92A24 24 0 1 0 350 92A24 24 0 1 0 302 92ZM258 92H330V117H258Z","fill":"paper"},{"path":"M253 140A9 9 0 1 0 271 140A9 9 0 1 0 253 140Z","fill":"paper"},{"path":"M241 160A5 5 0 1 0 251 160A5 5 0 1 0 241 160Z","fill":"paper"}]}},
+  {"id":"dota","z":1,"opacity":0.3,"moves":{"a":{"opacity":0.7,"y":-5}},"art":{"draw":[{"path":"M266 94A6 6 0 1 0 278 94A6 6 0 1 0 266 94Z","fill":"dot"}]}},
+  {"id":"dotb","z":1,"opacity":0.3,"moves":{"b":{"opacity":0.7,"y":-5}},"art":{"draw":[{"path":"M288 94A6 6 0 1 0 300 94A6 6 0 1 0 288 94Z","fill":"dot"}]}},
+  {"id":"dotc","z":1,"opacity":0.3,"moves":{"c":{"opacity":0.7,"y":-5}},"art":{"draw":[{"path":"M310 94A6 6 0 1 0 322 94A6 6 0 1 0 310 94Z","fill":"dot"}]}}]}

@@ -1,0 +1,9 @@
+{"format":"forge-scene","version":1,"name":"Room","author":"ThemeForge","license":"MIT-0",
+ "layer":"back","size":[400,400],
+ "palette":{"wall":"#d9cbb8","frame":"#f6f0e6","glass":"#a9cfe0","wood":"#9a6f4b","book1":"#b2564e","book2":"#4e7f86","book3":"#d3a24a","leaf":"#5c8a5a","pot":"#c47a55","light":"#fff3cf"},
+ "loops":{"glow":{"kind":"pulse","seconds":7},"leaf":{"kind":"sway","seconds":6}},
+ "parts":[
+  {"id":"wall","z":0,"art":{"draw":[{"path":"M0 0H400V400H0Z","fill":"wall"},{"path":"M24 50H134V190H24Z","fill":"frame"},{"path":"M34 60H124V180H34Z","fill":"glass"},{"path":"M76 60H82V180H76Z","fill":"frame"},{"path":"M34 117H124V123H34Z","fill":"frame"}]}},
+  {"id":"light","z":1,"opacity":0.12,"moves":{"glow":{"opacity":0.2}},"art":{"draw":[{"path":"M34 180H124L210 400H20Z","fill":"light"}]}},
+  {"id":"shelf","z":2,"art":{"draw":[{"path":"M280 150H400V159H280Z","fill":"wood"},{"path":"M292 104H306V150H292Z","fill":"book1"},{"path":"M308 96H320V150H308Z","fill":"book2"},{"path":"M322 108H338V150H322Z","fill":"book3"},{"path":"M340 100H352V150H340Z","fill":"book1"},{"path":"M280 260H400V269H280Z","fill":"wood"},{"path":"M336 226H384L378 260H342Z","fill":"pot"}]}},
+  {"id":"leaf","z":3,"pivot":[360,228],"moves":{"leaf":{"rotate":3}},"art":{"draw":[{"path":"M360 228Q328 214 326 180Q356 188 360 228Z","fill":"leaf"},{"path":"M360 228Q392 214 394 176Q364 186 360 228Z","fill":"leaf"},{"path":"M360 228Q346 196 360 166Q374 196 360 228Z","fill":"leaf"}]}}]}

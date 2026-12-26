@@ -43,7 +43,12 @@
   const waits = [['Look around', 'curious'], ['Bored', 'bored'], ['Sleepy', 'drowsy'], ['Asleep', 'asleep'], ['Excited', 'eager']];
   waits.forEach(([label, idle]) => $('waits').append(UI.node('button', { class: 'ui-btn ui-btn--sm', type: 'button', on: { click() { stop(); press(states, 'By itself'); bot.state('auto'); bot.idle(idle); } } }, label)));
   const moods = buttons($('moods'), Object.keys(lines).map((m) => [m[0].toUpperCase() + m.slice(1), () => { mood = m; bot.poke(); bot.mood(m); }]), 'Neutral');
-  const swap = (label) => { stop(); bot.avatar(cast[label]); bot.mood(mood); press(moods, mood[0].toUpperCase() + mood.slice(1)); };
+  const swap = (label) => { stop(); shown = cast[label]; bot.avatar(shown); make(); bot.mood(mood); press(moods, mood[0].toUpperCase() + mood.slice(1)); };
+  buttons($('backs'), ['', 'meadow', 'night', 'underwater', 'room', 'code'].map((k) => [k ? UI.stage.scenes[k].name : 'Nothing', () => bot.scene('back', k)]), 'Nothing');
+  buttons($('fronts'), ['', 'rain', 'snow', 'confetti', 'thinking', 'asleep'].map((k) => [k ? UI.stage.scenes[k].name : 'Nothing', () => bot.scene('front', k)]), 'Nothing');
+  let making = null, shown = cast.Person;
+  const make = () => { if (making) { making.destroy(); making = null; } if ($('moving').open) making = UI.motion($('motion'), { rig: shown, clip: shown === UI.stage.rigs.tortoise ? 'tuckIn' : 'nod', onSave: ({ rig, file }) => { shown = rig; bot.avatar(rig).then(() => bot.play(file.name)); } }); };
+  $('moving').addEventListener('toggle', make);
   let who = buttons($('who'), Object.keys(cast).map((label) => [label, () => swap(label)]), 'Person');
 
   UI.maker($('maker'), { onAccept({ rig }) {

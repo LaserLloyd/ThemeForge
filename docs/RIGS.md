@@ -80,6 +80,23 @@ Times are in ms. `tracks` add to what the character is doing; an ease can follow
 stage's `mark` event, for a sound or a line of your own. With a `trigger` it plays by itself in those states;
 any clip plays with `play('tuckIn')`. Speech cuts it off unless `interrupt` is `false`.
 
+## A movement as a file of its own
+
+```json
+{ "format": "forge-clip", "version": 1, "name": "tuckIn",
+  "needs": { "channels": ["tuck", "lids"], "tags": ["head"] }, "clip": { "length": 1600 } }
+```
+
+The part [motion](parts/motion.md) writes and reads these. `needs` is worked out from the clip. On a character that lacks a
+channel or a tag, that row is left out and said; when nothing fits, the file is refused.
+
+## A scene
+
+`{ "format": "forge-scene", "version": 1, "size": [400, 400], "palette": {}, "loops": {}, "parts": [] }`: the parts are those of a
+character. Each channel has a loop instead of a mind: `"clouds": { "kind": "drift", "seconds": 60, "from": 0 }`. `drift` goes from 0 to
+1 and starts again, `sway` goes between -1 and 1, `pulse` between 0 and 1. `states` names when it shows. More in
+[scenes](parts/scenes.md).
+
 ## How it moves
 
 The numbers are `UIComponents.stage.feel`. Poses hold for 2 to 8 seconds and change in 0.2 to 0.3, with a small

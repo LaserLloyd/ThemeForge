@@ -11,7 +11,7 @@ window.partsStage = async function (env) {
     win.HTMLCanvasElement.prototype.getContext = function () { return this.g = this.g || new Proxy({ log: [] }, { get: (o, k) => (k in o ? o[k] : (...a) => { if (win.breakDrawing && k === 'fill') throw new Error('broken'); o.log.push([k, a]); }), set: (o, k, v) => { o[k] = v; return true; } }); };
     win.Image = class { set src(v) { win.setTimeout(() => (/bad/.test(v) ? this.onerror() : this.onload())); this.naturalWidth = this.naturalHeight = 100; } };
   };
-  const open = async (body, before) => { if (w && env.done) env.done(w); w = await load(body, { parts: ['stage', 'rigs', 'animals', 'lips'], css: ['stage'], before: (win) => { canvas(win); win.console.warn = () => {}; if (before) before(win); } }); d = w.document; UI = w.UIComponents; S = UI.stage; };
+  const open = async (body, before) => { if (w && env.done) env.done(w); w = await load(body, { parts: ['stage', 'rigs', 'animals', 'scenes', 'layers', 'motion', 'lips'], css: ['stage', 'motion'], before: (win) => { canvas(win); win.console.warn = () => {}; if (before) before(win); } }); d = w.document; UI = w.UIComponents; S = UI.stage; };
   const make = (o = {}) => S(d.getElementById('host'), Object.assign({ clock: 'manual', seed: 7, avatar: S.rigs.person }, o));
   const tiny = (more = {}) => Object.assign({ format: 'forge-rig', version: 1, size: [100, 100], palette: { k: 'black' }, parts: [{ id: 'head', art: { draw: [{ path: 'M10 10L90 10L50 90Z', fill: 'k' }] } }] }, more);
   const throws = (fn) => { try { fn(); return ''; } catch (e) { return e.message; } };
@@ -68,6 +68,41 @@ window.partsStage = async function (env) {
   const first = { format: 'forge-rig', version: 1, size: [10, 10], palette: { a: 'red' }, parts: [{ id: 'head', tags: ['head'], moves: { 'head.nod': { y: 1 } }, art: { rows: ['aa', 'aa'], at: [4, 4] } }, { id: 'mouth', parent: 'head', swap: { by: 'mouth' }, arts: { closed: { rows: ['a'] }, open: { rows: ['a', 'a'] } } }] };
   s = make({ avatar: first }); check('stage: a package of version 1 opens', [await s.ready, s.supports().lips], [true, true]); s.destroy();
   check('stage: the two ready ones have nothing to put right', Object.keys(S.rigs).map((k) => [k, S.check(S.rigs[k]).notes]).filter(([, n]) => n.length), []);
+  {
+    const b = make({ back: 'meadow', front: 'thinking' }), errs = []; b.on('error', (e) => errs.push(e.where)); await b.ready; await tick(20);
+    const front = b.el.querySelector('[data-ui-layer="front"]'), back = b.el.querySelector('[data-ui-layer="back"]'); b.step(100);
+    check('scenes: every ready one is sound', Object.keys(S.scenes).filter((k) => { try { return !S.checkScene(S.scenes[k]).parts.length; } catch (e) { return true; } }), []);
+    check('scenes: one behind and one in front, the front only while it thinks', [!!back.querySelector('canvas'), front.hasAttribute('data-ui-off')], [true, true]);
+    b.state('thinking'); check('scenes: the bubble shows while it thinks', front.hasAttribute('data-ui-off'), false);
+    const own = d.createElement('video'); check('scenes: a video of the app', [await b.scene('front', own), front.firstChild === own], [true, true]);
+    check('scenes: nothing', [await b.scene('front', null), front.hidden, front.children.length], [false, true, 0]);
+    check('scenes: a bad one is left out and said, the character goes on', [await b.scene('back', { format: 'x' }), errs, back.hidden, b.now.still], [false, ['scene'], true, false]);
+    const late = b.scene('back', 'night'); b.scene('back', null); check('scenes: a later wish wins', [await late, back.hidden], [false, true]);
+    check('stage: one moment of a clip', [b.pose('nod', 100), b.pose({ length: 0 }, 1)], [!!S.sums.cleanClip && b.pose('nod', 100), false]);
+    b.destroy();
+  }
+  {
+    const M = UI.motion, e = M.edit(S.rigs.tortoise, 'wink'); let told = 0; e.on(() => told++);
+    e.about({ length: 600 }); e.set('tracks', 'lids', 200, 1); check('motion: says what would jump', e.check().map((x) => x.key), ['lids', 'lids']);
+    e.set('tracks', 'lids', 0, 0); e.set('tracks', 'lids', 600, 0); check('motion: and when it is right', [e.check().length, told], [0, 4]);
+    e.hold(true); e.move('tracks', 'lids', 1, 210); e.move('tracks', 'lids', 1, 300); e.hold(false); check('motion: a drag is one step back', [e.clip.tracks.lids[1][0], e.undo(), e.clip.tracks.lids[1][0], e.redo(), e.clip.tracks.lids[1][0]], [300, true, 200, true, 300]);
+    e.set('order', 'head', 100, 5); check('motion: something not let go', e.check().map((x) => x.kind), ['order']); e.set('order', 'head', 500, null); check('motion: let go', e.check().length, 0);
+    e.about({ length: 400 }); check('motion: shorter moves the late points to the end', [e.clip.tracks.lids.map((k) => k[0]), e.clip.order.head.map((k) => k[0])], [[0, 300, 400], [100, 400]]);
+    const f = e.file(); check('motion: the file says what it needs', [f.format, f.needs], ['forge-clip', { channels: ['lids'], tags: ['head'] }]);
+    const got = M.apply(S.rigs.frog, Object.assign({}, f, { clip: Object.assign({}, f.clip, { hide: { shell: [[0, true], [100, false]] } }) })); check('motion: another character takes what it can', [!!got.rig.clips.wink, got.notes.length, Object.keys(got.rig.clips.wink.hide)], [true, 1, []]);
+    check('motion: refuses what does not fit', [throws(() => M.apply(S.rigs.frog, { format: 'forge-clip', version: 1, name: 'a', clip: { length: 9, tracks: { nowhere: [[0, 1]] } } })) !== '', throws(() => M.apply(S.rigs.frog, { format: 'forge-clip', version: 2 })) !== '', throws(() => M.edit(S.rigs.frog, '__proto__')) !== ''], [true, true, true]);
+    check('motion: fewer points that say the same', M.thin([[0, 0], [10, .1], [20, .2], [30, .3], [40, .1]]).map((p) => p[0]), [0, 30, 40]);
+    check('motion: the tortoise is a clean example', M.edit(S.rigs.tortoise, 'tuckIn').check(), []);
+    check('motion: every ready movement is clean', Object.keys(S.rigs).flatMap((k) => Object.keys(S.rigs[k].clips).filter((c) => M.edit(S.rigs[k], c).check().length).map((c) => k + ' ' + c)).concat(Object.keys(M.starters).filter((c) => M.edit(S.rigs.person, c).check().length)), []);
+    let saved = null; const host = d.getElementById('host'), m = M(host, { rig: S.rigs.tortoise, clip: 'tuckIn', onSave: (x) => { saved = x; } }); await m.stage.ready;
+    const dots = () => [...m.el.querySelectorAll('.ui-motion__dot')], n = dots().length; check('motion: a dot for each point', n, m.edit.rows().reduce((a, r) => a + r.keys.length, 0));
+    dots()[1].click(); check('motion: a point can be chosen', [m.el.querySelectorAll('.ui-motion__dot[aria-pressed="true"]').length, !m.el.querySelector('.ui-motion__key').hidden], [1, true]);
+    const press = (k) => d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })), at = m.edit.rows()[0].keys[1][0]; dots()[1].focus(); press('ArrowRight'); check('motion: arrow keys move it and keep the focus', [m.edit.rows()[0].keys[1][0], d.activeElement.className], [at + 10, 'ui-motion__dot']);
+    press('Delete'); check('motion: Delete takes it away, undo brings it back', [dots().length, m.edit.undo(), dots().length], [n - 1, true, n]);
+    m.save(); check('motion: Save gives the character and the file', [!!saved.rig.clips.tuckIn, saved.file.name, saved.problems.length], [true, 'tuckIn', 0]);
+    check('motion: a file that is none is said', [await m.open(new w.Blob(['{}'])), m.el.querySelector('.ui-motion__said').textContent !== ''], [false, true]);
+    m.destroy(); check('motion: gone without a trace', host.children.length, 0);
+  }
   check('stage: thirteen characters in all', Object.keys(S.rigs).length, 13);
   for (const k of Object.keys(S.rigs)) {
     const one = make({ avatar: S.rigs[k] }), seen = new Set(), errs = []; one.on('error', (e) => errs.push(e)); await one.ready; one.step(500);
@@ -160,9 +195,9 @@ window.partsStage = async function (env) {
   w.performance.now = clockWas; L.load = loadWas; if (nodeWas) w.AudioWorkletNode = nodeWas; else delete w.AudioWorkletNode;
   if (real) {
     /* The library itself, in this browser: a made-up "ah" goes in, a name the stage knows comes out. */
-    const rate = 48000, ctx = new w.OfflineAudioContext(1, rate * 1.5, rate), buf = ctx.createBuffer(1, rate * 1.5, rate), data = buf.getChannelData(0); for (let i = 0; i < data.length; i += 369) data[i] = 1;
+    const rate = 48000, ctx = new w.OfflineAudioContext(1, rate * 6, rate), buf = ctx.createBuffer(1, rate * 6, rate), data = buf.getChannelData(0); for (let i = 0; i < data.length; i += 369) data[i] = 1;
     const src = ctx.createBufferSource(); src.buffer = buf; let end = src; [[750, 9], [1200, 13], [2500, 20]].forEach(([f, q]) => { const b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = f; b.Q.value = q; b.gain.value = 24; end.connect(b); end = b; }); const g = ctx.createGain(); g.gain.value = .5; end.connect(g);
-    lip = L({ from: new URL('../vendor/headaudio/', location.href).href }); lip.open(g); const up = await lip.ready; src.start(); await ctx.startRendering(); let got = null; for (let i = 0; i < 40 && !got; i++) { await tick(50); const x = lip.read(.016); if (x && x !== 'sil') got = x; }
+    lip = L({ from: new URL('../vendor/headaudio/', location.href).href }); lip.open(g); const up = await lip.ready; src.start(); await ctx.startRendering(); let got = null; for (let i = 0; i < 120 && !got; i++) { await tick(50); const x = lip.read(.016); if (x && x !== 'sil') got = x; }
     check('lips: the real library loads, listens and answers' + ` (${got}, ${lip.why})`, [up, S.visemes.includes(got)], [true, true]); lip.close();
   }
 

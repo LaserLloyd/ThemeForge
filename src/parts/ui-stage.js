@@ -129,8 +129,14 @@
     const name = (v) => v === null || typeof v === 'string';
     return Object.assign({}, c, {
       length: min(num(c.length), 60000), layer: String(c.layer || 'gesture'), priority: num(c.priority), tracks: map(c.tracks, (v) => num(v, NaN) === v),
-      swap: map(c.swap, name), hide: map(c.hide, (v) => typeof v === 'boolean'), order: map(c.order, (v) => num(v, NaN) === v), mask: map(c.mask, name), marks: keys(c.marks, (v) => typeof v === 'string')
+      swap: map(c.swap, name), hide: map(c.hide, (v) => typeof v === 'boolean'), order: map(c.order, (v) => v === null || num(v, NaN) === v), mask: map(c.mask, name), marks: keys(c.marks, (v) => typeof v === 'string')
     });
+  }
+
+  /* A clip at a moment, added to what is there already: its values, and which drawings, order and masks it asks for. */
+  function at(c, ms, m, weight = 1, side = 1, words = true) {
+    Object.keys(c.tracks).forEach((x) => { const v = num(keyed(c.tracks[x], ms)) * weight * (/\.(turn|tilt|lean|x)$/.test(x) ? side : 1); m.ch[x] = (m.ch[x] || 0) + v; });
+    if (words) [[c.swap, m.art], [c.hide, m.hide], [c.order, m.order], [c.mask, m.mask]].forEach(([from, to]) => Object.keys(from).forEach((x) => { const v = latest(from[x], ms); if (v !== undefined && v !== null) to[x] = v; }));
   }
 
   /* ---- What it knows how to do, as data. A rig can bring more of each. ---- */
@@ -407,9 +413,7 @@
         if (p.t >= c.length) { playing.delete(k); tell('clip', { name: p.name, on: false }); }
         while (p.mark < c.marks.length && c.marks[p.mark][0] <= p.t) tell('mark', { clip: p.name, name: c.marks[p.mark++][1] });
         if (p.t >= c.length) return;
-        Object.keys(c.tracks).forEach((x) => { const v = num(keyed(c.tracks[x], p.t)) * p.w * (/\.(turn|tilt|lean|x)$/.test(x) ? p.side : 1); ch[x] = (ch[x] || 0) + v; });
-        if (p.end) return;
-        [[c.swap, art], [c.hide, hide], [c.order, order], [c.mask, mask]].forEach(([from, to]) => Object.keys(from).forEach((x) => { const v = latest(from[x], p.t); if (v !== undefined && v !== null) to[x] = v; }));
+        at(c, p.t, out, p.w, p.side, !p.end);
       });
       if (speaks) delete art.mouth;                                                             // a yawn never hides a word
       Object.keys(ch).forEach((k) => { ch[k] = clamp(num(ch[k]), k === 'lids' || k === 'breath' || k === 'voice' ? 0 : -1.25, k === 'lids' || k === 'breath' || k === 'voice' ? 1 : 1.25); });
@@ -510,7 +514,7 @@
     /* draw(ctx, W, moment, dt): true when the picture changed. */
     function draw(ctx, W, m, dt, force) {
       place(m, dt);
-      const list = parts.map((p) => { const tag = [p.id].concat(p.tags), hid = tag.some((k) => m.hide[k]); return { p, hid, name: drawing(p, m), z: tag.map((k) => m.order[k]).find((v) => v !== undefined), mask: tag.map((k) => m.mask[k]).find((v) => v !== undefined) }; }).filter((x) => !x.hid && world.get(x.p.id).op > .004 && x.name !== undefined);
+      const list = parts.map((p) => { const tag = [p.id].concat(p.tags), hid = tag.some((k) => m.hide[k] || (m.bare && (k === 'background' || k === 'ground'))); return { p, hid, name: drawing(p, m), z: tag.map((k) => m.order[k]).find((v) => v !== undefined), mask: tag.map((k) => m.mask[k]).find((v) => v !== undefined) }; }).filter((x) => !x.hid && world.get(x.p.id).op > .004 && x.name !== undefined);
       list.sort((a, b) => (a.z !== undefined ? a.z : a.p.z) - (b.z !== undefined ? b.z : b.p.z));
       const sign = W + '|' + list.map((x) => { const w = world.get(x.p.id); return x.name + w.op.toFixed(2) + w.m.map((n) => n.toFixed(rig.pixel ? 0 : 3)).join(); }).join('|');
       if (sign === last && !force) return false; last = sign;
@@ -520,7 +524,7 @@
         if (!cells || cells.width !== n) cells = canvasOf(n, n);
         g = cells.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n); base = [1, 0, 0, 1, -round(face.x - n / 2), -round(face.y - n / 2)];
       } else { const s = W / face.w; base = [s, 0, 0, s, W / 2 - face.x * s, W / 2 - face.y * s]; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, W); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
-      if (rig.backdrop && (g.fillStyle = colour(rig.backdrop))) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillRect(0, 0, W, W); }
+      if (rig.backdrop && !m.bare && (g.fillStyle = colour(rig.backdrop))) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillRect(0, 0, W, W); }
       list.forEach((x) => {
         const w = world.get(x.p.id), over = by.get(x.mask !== undefined ? (by.has(x.mask) ? x.mask : (parts.find((q) => q.tags.indexOf(x.mask) >= 0) || {}).id) : x.p.mask);
         g.save(); g.globalAlpha = w.op;
@@ -620,6 +624,15 @@
   const loadPicture = (src) => new Promise((ok, no) => { const i = new global.Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = () => no(new Error('a picture could not be loaded')); i.src = src; });
   async function loadPictures(images) { const names = Object.keys(images), got = await Promise.all(names.map((k) => loadPicture(images[k]))); if (got.reduce((n, i) => n + num(i.naturalWidth) * num(i.naturalHeight), 0) > MAX.dots) throw new Error('the pictures of the package are too large'); return names.reduce((o, k, i) => Object.assign(o, { [k]: got[i] }), {}); }
 
+  /* A scene is drawn by the same code as a character: parts that move with channels, and a loop for each channel. */
+  const LOOPS = { drift: (v) => v, sway: (v) => sin(PI * 2 * v), pulse: (v) => .5 - cos(PI * 2 * v) / 2 };
+  function checkScene(raw, base = '') {
+    if (!plain(raw) || raw.format !== 'forge-scene') throw new Error('not a scene package');
+    const scene = check(Object.assign({}, raw, { format: FORMAT }), base).rig, loops = {};
+    if (plain(raw.loops)) Object.keys(raw.loops).slice(0, 40).forEach((k) => { const l = raw.loops[k]; if (plain(l) && own(LOOPS, l.kind || 'drift')) loops[k] = { wave: LOOPS[l.kind || 'drift'], seconds: clamp(num(l.seconds, 10), .2, 3600), from: num(l.from) }; });
+    return Object.assign(scene, { loops, states: Array.isArray(raw.states) ? raw.states.map(String) : null });
+  }
+
   /* A flat picture is a rig of one part that moves very little, because there is nothing behind it. */
   const flat = (w, h) => ({ format: FORMAT, version: 1, name: '', size: [w, h], focus: { x: w / 2, y: h / 2, w: min(w, h) }, images: {}, parts: [{ id: 'picture', tags: ['head', 'body'], pivot: [w / 2, h * .9], z: 0, moves: {
     'head.turn': { x: w * .012 }, 'head.tilt': { rotate: 1.6 }, 'head.nod': { y: h * .014 }, 'body.lean': { x: w * .006 }, 'body.rise': { scaleY: .006 }, breath: { scaleY: .006 } }, arts: { rest: { draw: [] } } }] });
@@ -631,7 +644,8 @@
     const o = Object.assign({ avatar: null, audio: null, name: '', ring: true, seed: floor(Math.random() * 1e9) + 1, clock: 'page' }, options); o.name = o.name === null || o.name === undefined ? '' : String(o.name);
     const listeners = new Map(), emit = (type, detail = {}) => (listeners.get(type) || []).slice().forEach((fn) => { try { fn(detail); } catch (e) { global.console.error(e); } });
     const canvas = node('canvas', { class: 'ui-stage__canvas', 'aria-hidden': 'true' }), pic = node('img', { class: 'ui-stage__still', alt: '', decoding: 'async' }), letter = node('span', { class: 'ui-stage__letter', 'aria-hidden': 'true' });
-    const el = node('div', { class: 'ui-stage', role: 'img', dataset: { uiState: 'idle' } }, node('span', { class: 'ui-stage__ring', 'aria-hidden': 'true' }), node('span', { class: 'ui-stage__disc' }, letter, pic, canvas));
+    const seat = (k) => ({ el: node('span', { class: 'ui-stage__scene', hidden: true, 'aria-hidden': 'true', 'data-ui-layer': k }), scene: null, load: null, due: 0 }), seats = { back: seat('back'), front: seat('front') };
+    const el = node('div', { class: 'ui-stage', role: 'img', 'data-ui-state': 'idle' }, node('span', { class: 'ui-stage__ring', 'aria-hidden': 'true' }), node('span', { class: 'ui-stage__disc' }, seats.back.el, letter, pic, canvas, seats.front.el));
     if (!o.ring) el.dataset.uiRing = 'off';
     host.append(el);
 
@@ -641,7 +655,7 @@
 
     const label = () => { const s = el.dataset.uiState, w = WORDS[s]; el.setAttribute('aria-label', (name || '') + (w ? (name ? ', ' : '') + t(w, el) : '') || t('viewerPicture', el)); };
     const make = (r, d) => mind({ seed: o.seed, has: d ? d.has : () => false, lips: () => !!d && d.lips && el.dataset.uiFar === undefined, clips: r && r.clips, extras: r ? r.extras : [], moods: r && r.moods, still, personality: Object.assign({}, r && r.personality, o.personality), tell });
-    function tell(type, detail) { if (type === 'state') { el.dataset.uiState = detail.state; el.dataset.uiIdle = detail.idle || ''; label(); } emit(type, detail); }
+    function tell(type, detail) { if (type === 'state') { el.dataset.uiState = detail.state; el.dataset.uiIdle = detail.idle || ''; label(); showScenes(); } emit(type, detail); }
     function rebuild() { const now = brain ? brain.now : null, was = brain ? brain.talk : null; brain = make(rig, doll); if (now) { brain.state(now.state); brain.mood(keep.mood || now.mood); brain.take(was); } if (keep.look) brain.look(...keep.look); if (doll) doll.reset(); }
 
     /* Every failure ends here: the still picture with the ring, and one word to the app. */
@@ -681,9 +695,44 @@
     /* A mouth of a few dots flickers more than it talks: then the head and the ring do it. */
     function far() { const px = doll && rig ? (doll.mouthWidth / rig.focus.w) * (el.clientWidth || num(o.size, 160)) : 0; if (doll && doll.lips && doll.mouthWidth && px < FEEL.minMouth) el.dataset.uiFar = ''; else delete el.dataset.uiFar; }
 
+    /* Behind the character and in front of it: a scene, a picture, or an element of the app such as a video. A scene that will not
+       load or draw is left out; the character does not notice. */
+    const showScenes = () => Object.keys(seats).forEach((k) => { const s = seats[k].scene, n = brain && brain.now; if (s && s.states) seats[k].el.toggleAttribute('data-ui-off', !n || !(s.states.includes(n.state) || s.states.includes(n.idle))); });
+    async function scene(where, what) {
+      if (!own(seats, where)) throw new Error('a scene goes to back or front');
+      const s = seats[where]; if (s.load) s.load.abort(); const mine = s.load = new AbortController();
+      const put = (child, got) => { s.scene = got || null; s.due = 0; s.el.removeAttribute('data-ui-off'); s.el.replaceChildren(...(child ? [child] : [])); s.el.hidden = !child; showScenes(); if (doll) doll.reset(); paint(0, true); return true; };
+      if (!what) { put(null); return false; }
+      try {
+        if (what.nodeType === 1) return put(what);
+        if (typeof what === 'string' && own(UI.stage.scenes, what)) what = UI.stage.scenes[what];
+        let raw = what, base = '';
+        if (typeof what === 'string') {
+          if (!/\.json([?#]|$)/i.test(what)) { if (!UI.safeUrl(what)) throw new Error('not a picture address'); const i = await loadPicture(what); if (mine.signal.aborted || over) return false; i.alt = ''; return put(i); }
+          base = new URL(what, doc.baseURI).href; const res = await global.fetch(base, { signal: mine.signal }); if (!res.ok) throw new Error('the scene could not be loaded (' + res.status + ')'); const text = await res.text(); if (text.length > MAX.text) throw new Error('the package is too large'); raw = JSON.parse(text);
+        }
+        const got = checkScene(raw, base), drawn = puppet(got, await loadPictures(got.images)); if (mine.signal.aborted || over) return false;
+        const c = node('canvas', { class: 'ui-stage__layer' }), g = c.getContext('2d'); if (!g) throw new Error('nothing to draw on');
+        return put(c, { puppet: drawn, canvas: c, ctx: g, loops: got.loops, states: got.states, time: 0, moment: { ch: {}, art: {}, hide: {}, order: {}, mask: {}, mouth: 'closed' } });
+      } catch (e) { if (mine.signal.aborted || over) return false; put(null); emit('error', { error: e, where: 'scene' }); global.console.warn('stage: scene: ' + ((e && e.message) || e)); return false; }
+    }
+    /* Thirty times a second is plenty for a cloud. With less motion it stands still. */
+    function paintScenes(dt, force) {
+      Object.keys(seats).forEach((k) => {
+        const seat = seats[k], s = seat.scene; if (!s) return; if (!still) s.time += dt; seat.due -= dt;
+        if (!force && (seat.due > 0 || seat.el.hasAttribute('data-ui-off'))) return; seat.due = .03;
+        try {
+          const fresh = s.canvas.width !== W; if (fresh) { s.canvas.width = s.canvas.height = W; s.puppet.reset(); }
+          Object.keys(s.loops).forEach((c) => { const l = s.loops[c], v = s.time / l.seconds + l.from; s.moment.ch[c] = l.wave(v - floor(v)); }); s.moment.ch.voice = brain.out.ch.voice || 0;
+          s.puppet.draw(s.ctx, W, s.moment, dt, force || fresh);
+        } catch (e) { scene(k, null); emit('error', { error: e, where: 'scene' }); global.console.warn('stage: scene: ' + e.message); }
+      });
+    }
+
     function paint(dt, force) {
+      if (W) paintScenes(dt, force);
       if (!doll || !ctx) return;
-      try { const m = brain.out; if (el.dataset.uiFar === '') m.mouth = 'closed'; doll.draw(ctx, W, m, dt, force); faults = 0; }
+      try { const m = brain.out; m.bare = !!seats.back.el.firstChild; if (el.dataset.uiFar === '') m.mouth = 'closed'; doll.draw(ctx, W, m, dt, force); faults = 0; }
       catch (e) { if (++faults >= 3) fail(e, 'drawing'); }
     }
 
@@ -764,17 +813,25 @@
       audio(src) { if (ear) ear.end(); try { ear = listen(src); } catch (e) { ear = null; emit('error', { error: e, where: 'audio' }); } return !!ear; },
       mic(src) { if (micEar) micEar.end(); try { micEar = listen(src); } catch (e) { micEar = null; } return !!micEar; },
       lips(reader) { lips(reader); return me; },
+      scene,
+      /* One moment of a clip and nothing else, for an editor or an export: the character at rest, with the clip added. */
+      pose(clip, ms, seconds = 0) {
+        const c = cleanClip(typeof clip === 'string' && rig ? rig.clips[clip] || CLIPS[clip] : clip); if (!c || !doll || !ctx) return false;
+        const m = { ch: {}, art: {}, hide: {}, order: {}, mask: {}, bare: !!seats.back.el.firstChild }; at(c, clamp(num(ms), 0, c.length), m); m.mouth = m.art.mouth || 'closed'; if (!seconds) doll.reset();
+        try { doll.draw(ctx, W, m, num(seconds), true); } catch (e) { return false; } return true;
+      },
       on(type, fn) { listeners.set(type, (listeners.get(type) || []).concat(fn)); return () => listeners.set(type, (listeners.get(type) || []).filter((f) => f !== fn)); },
       supports() { return { rig: !!doll, lips: !!doll && doll.lips && el.dataset.uiFar !== '', channels: doll ? doll.channels() : [], clips: Object.keys(CLIPS).concat(rig ? Object.keys(rig.clips) : []), moods: rig && rig.moods ? ['neutral'].concat(rig.moods.filter((m) => m !== 'neutral')) : Object.keys(MOODS), states: STATES.slice(), canvas: !!ctx, motion: !still }; },
       step(ms) { let left = num(ms) / 1000; while (left > 1e-6) { const d = min(left, 1 / 60); step(d); left -= d; } const d = hold; hold = 0; paint(d); return brain.out; },
       get now() { return Object.assign({ still: !doll }, brain.now); }, get canvas() { return canvas; }, ready: null,
-      destroy() { if (over) return; over = true; if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); cast.delete(onFrame); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
+      destroy() { if (over) return; over = true; if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
     };
     homes.set(host, me);
     if (o.audio) me.audio(o.audio);
     if (o.lips) lips(o.lips);
     if (o.clock !== 'manual') { cast.add(onFrame); wake(); }
     me.avatar(o.avatar);
+    ['back', 'front'].forEach((k) => { if (o[k]) scene(k, o[k]); });
     return me;
   }
 
@@ -786,7 +843,7 @@
     return check(raw).rig;
   }
 
-  UI.stage = Object.assign(stage, { create: stage, contract: 1, check, open, rigs: {}, states: STATES, moods: Object.keys(MOODS), visemes: Object.keys(VISEMES), feel: FEEL });
-  UI.stage.sums = { mind, puppet, plan, snap, keyed, shapeOf, MIGRATE, SHAPES, listen };
+  UI.stage = Object.assign(stage, { create: stage, contract: 1, check, open, rigs: {}, scenes: {}, checkScene, states: STATES, moods: Object.keys(MOODS), visemes: Object.keys(VISEMES), feel: FEEL });
+  UI.stage.sums = { cleanClip, mind, puppet, plan, snap, keyed, shapeOf, MIGRATE, SHAPES, listen };
   UI.part('stage', /*@version*/'', true);
 })(typeof window !== 'undefined' ? window : globalThis);

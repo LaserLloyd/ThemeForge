@@ -42,6 +42,8 @@ the app holds a copy of the files it uses.
 | a chat with a model: streaming, scrolling, regenerate, tool chips | `chat` | the stream, the stored messages; your own Markdown can stay (`markdown`) |
 | a pulsing circle or picture for a voice bot | `stage`, `rigs`, `animals` | the player and the states you have; the button around it stays |
 | a talking character whose voice has no word timings | `lips` | your player; copy `vendor/headaudio/` once and pass the stage the voice's Web Audio node |
+| a picture, a video or weather behind or over a character | `scenes`, `stage` | your own pictures and videos: `scene('back', video)` |
+| a character that should do something special when asked | `motion`, `stage` | where the finished character is stored (`onSave`) |
 | a still bot picture that should talk | `maker`, `stage` | your upload, your keys and your image service; the maker calls them through two functions |
 | a set-up wizard, API key fields | `forms` | the checks on the server |
 | a page layout people arrange | `board` | the stored items |

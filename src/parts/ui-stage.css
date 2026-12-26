@@ -7,6 +7,11 @@
 .ui-stage__canvas, .ui-stage__still { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .ui-stage__canvas { visibility: hidden; }
 .ui-stage[data-ui-live] .ui-stage__canvas { visibility: visible; }
+/* Behind and in front of the character: a scene, a picture or the app's own video, cut to the circle. */
+.ui-stage__scene { inline-size: 100%; block-size: 100%; min-block-size: 0; pointer-events: none; transition: opacity .3s var(--ease-standard); }
+.ui-stage__scene[hidden] { display: none; }
+.ui-stage__scene[data-ui-off] { opacity: 0; }
+.ui-stage__scene > * { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .ui-stage[data-ui-live] :is(.ui-stage__still, .ui-stage__letter), .ui-stage__still[hidden] { display: none; }
 .ui-stage[data-ui-pixel="on"] .ui-stage__canvas { image-rendering: pixelated; }
 .ui-stage__letter { font-size: calc(var(--ui-stage-size, 160px) * .42); font-weight: var(--fw-semibold); line-height: 1; }

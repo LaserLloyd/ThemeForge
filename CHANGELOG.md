@@ -15,6 +15,10 @@ A minor change: nothing is renamed or removed.
   data; [docs/RIGS.md](docs/RIGS.md) is the format.
 - **Eleven more characters**: the part *animals*: owl, penguin, tortoise, bee, fruit bat, octopus and lobster in pixels, and a
   duck, a cat, a dog and a robot in shapes, each with a movement of its own.
+- **Backgrounds and overlays** for characters: the part *scenes* has ten (a meadow, a night, under water, a room, code, rain, snow,
+  confetti, a thinking bubble, a sleeping Z), and `scene('back', …)` also takes a picture or your own video.
+- **A movement maker**: the part *motion* makes a special movement for any character with sliders, a time line and recording by
+  hand, and saves it as a small file that fits other characters too. The tortoise going into its shell is its worked example.
 - **Characters from your own pictures**: the part *maker* and the command `python -m forgeui avatar picture.png`.
   Mark the eyes and the mouth and it talks, without any service. Lend it a vision model and an image model and it
   finds the face and has better parts drawn; it names the cost first, checks every drawing, and keeps the picture

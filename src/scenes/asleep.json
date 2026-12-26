@@ -1,0 +1,7 @@
+{"format":"forge-scene","version":1,"name":"Asleep","author":"ThemeForge","license":"MIT-0",
+ "layer":"front","size":[400,400],"states":["asleep"],
+ "palette":{"z":"#ffffff"},
+ "loops":{"a":{"seconds":4},"b":{"seconds":4,"from":0.5}},
+ "parts":[
+  {"id":"a","z":1,"opacity":0.95,"moves":{"a":{"y":-90,"x":34,"opacity":-0.95}},"art":{"draw":[{"path":"M268 150h26l-26 28h26","stroke":"z","width":6}]}},
+  {"id":"b","z":1,"opacity":0.95,"moves":{"b":{"y":-90,"x":34,"opacity":-0.95}},"art":{"draw":[{"path":"M268 150h26l-26 28h26","stroke":"z","width":6}]}}]}

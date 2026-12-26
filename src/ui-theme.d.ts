@@ -305,6 +305,8 @@ declare global {
     steps?(form: HTMLFormElement, options?: { check?: (step: string, form: HTMLFormElement) => boolean | Promise<boolean>; skip?: (step: string) => boolean; onStep?: (n: number) => void; finish?: string; onFinish?: (data: FormData, form: HTMLFormElement) => void | Promise<void> }): { go(n: number): void; next(): void; back(): void; readonly step: number; readonly total: number; update(): void; destroy(): void };
     /** Part board: things to arrange by hand. */
     board?(host: HTMLElement, options: UIBoardOptions): UIBoard;
+    /** Part motion: a movement for any character, made with sliders and a time line. */
+    motion: UIMotionPart;
     /** Part stage: a character in a circle that listens, thinks and talks. */
     stage?: UIStageMaker;
     /** Part lips: mouth shapes read from the voice itself. */
@@ -318,7 +320,10 @@ declare global {
   /** A character package; see docs/RIGS.md. */
   interface UIRig { format: 'forge-rig'; version: number; size: [number, number]; parts: Array<Record<string, unknown>>; name?: string; images?: Record<string, string>; clips?: Record<string, unknown>; [more: string]: unknown }
   type UIStageSound = HTMLMediaElement | AudioNode | MediaStream | (() => number);
-  interface UIStageOptions { avatar?: UIRig | string | null; audio?: UIStageSound | null; lips?: UILipsReader | null; name?: string; still?: string; ring?: boolean; size?: number; seed?: number; clock?: 'page' | 'manual'; personality?: { energy?: number; curiosity?: number; sleepiness?: number; sleep?: boolean } }
+  type UISceneLoop = { kind?: 'drift' | 'sway' | 'pulse'; seconds?: number; from?: number };
+  interface UIScene { format: 'forge-scene'; version: 1; size: [number, number]; parts: unknown[]; name?: string; layer?: 'back' | 'front'; states?: string[]; palette?: Record<string, string>; loops?: Record<string, UISceneLoop>; images?: Record<string, string>; [more: string]: any }
+  type UISceneSource = UIScene | HTMLElement | string | null;
+  interface UIStageOptions { back?: UISceneSource; front?: UISceneSource; avatar?: UIRig | string | null; audio?: UIStageSound | null; lips?: UILipsReader | null; name?: string; still?: string; ring?: boolean; size?: number; seed?: number; clock?: 'page' | 'manual'; personality?: { energy?: number; curiosity?: number; sleepiness?: number; sleep?: boolean } }
   interface UILipsReader { open(node: AudioNode): void; read(seconds: number): string | number | Record<string, number> | null; close(): void }
   interface UILips extends UILipsReader { readonly on: boolean; readonly why: string; ready?: Promise<boolean> }
   interface UISpeech { words?: Array<{ text: string; start: number; end: number }>; visemes?: Array<[number, string | number]>; from?: number }
@@ -328,6 +333,10 @@ declare global {
     level(v: number): UIStage; hear(v: number): UIStage; viseme(v: string | number | Record<string, number>): UIStage; say(speech: UISpeech, time?: () => number): boolean; stop(): UIStage;
     look(x: number | null, y?: number): UIStage; play(clip: string | object, options?: { mirror?: boolean }): boolean; poke(): UIStage; idle(name: string): UIStage;
     avatar(next: UIRig | string | null): Promise<boolean>; audio(source: UIStageSound | null): boolean; mic(source: UIStageSound | null): boolean; lips(reader: UILipsReader | null): UIStage;
+    /** A ready scene by its name, a scene package, a picture address, or an element of your own such as a video. Null takes it away. */
+    scene(where: 'back' | 'front', what: UISceneSource): Promise<boolean>;
+    /** Draws one moment of a clip on a character at rest: for an editor or an export. */
+    pose(clip: string | object, ms: number, seconds?: number): boolean;
     on(type: 'state' | 'clip' | 'mark' | 'tap' | 'ready' | 'error', fn: (detail: any) => void): () => void;
     supports(): { rig: boolean; lips: boolean; channels: string[]; clips: string[]; moods: string[]; states: string[]; canvas: boolean; motion: boolean };
     step(ms: number): unknown; readonly now: { state: string; idle: string | null; mood: string; mouth: string; time: number; still: boolean }; destroy(): void;
@@ -339,7 +348,25 @@ declare global {
     check(rig: unknown): { rig: UIRig; notes: string[] };
     open(file: Blob): Promise<UIRig>;
     rigs: Record<string, UIRig>;
+    scenes: Record<string, UIScene>;
+    checkScene(scene: unknown, base?: string): object;
     readonly states: string[]; readonly moods: string[]; readonly visemes: string[]; readonly feel: Record<string, unknown>;
+  }
+
+  type UIMotionKind = 'tracks' | 'swap' | 'hide' | 'order' | 'mask' | 'marks';
+  type UIMotionKey = [ms: number, value: number | string | boolean | null, ease?: 'linear' | 'snap' | 'hold'];
+  interface UIMotionFile { format: 'forge-clip'; version: 1; name: string; needs: { channels: string[]; tags: string[] }; clip: Record<string, any> }
+  interface UIMotionEdit {
+    name: string; readonly clip: Record<string, any>; readonly rig: UIRig; readonly offer: { channels: string[]; tags: string[]; drawings(tag: string): string[] }; readonly can: { undo: boolean; redo: boolean };
+    rows(): { kind: UIMotionKind; key: string; keys: UIMotionKey[] }[]; value(kind: UIMotionKind, key: string, ms: number): any;
+    set(kind: UIMotionKind, key: string, ms: number, value: any, ease?: '' | 'linear' | 'snap' | 'hold'): number; move(kind: UIMotionKind, key: string, index: number, ms: number, value?: any): number; remove(kind: UIMotionKind, key: string, index?: number): UIMotionEdit;
+    record(channel: string, points: [number, number][]): UIMotionEdit; about(more: { length?: number; layer?: string; priority?: number; interrupt?: boolean; trigger?: { state: string[] } }): UIMotionEdit; from(what: string | object): boolean;
+    hold(on: boolean): UIMotionEdit; undo(): boolean; redo(): boolean; check(): { kind: UIMotionKind; key: string; text: string }[]; file(): UIMotionFile; save(): UIRig; on(fn: (edit: UIMotionEdit) => void): () => void;
+  }
+  interface UIMotion { el: HTMLElement; stage: UIStage; readonly edit: UIMotionEdit; open(file: Blob): Promise<boolean>; save(): UIRig | null; play(): void; pause(): void; show(ms: number): void; destroy(): void }
+  interface UIMotionPart {
+    (host: HTMLElement, options: { rig: UIRig; clip?: string; loop?: boolean; words?: Record<string, any>; onSave?: (made: { rig: UIRig; file: UIMotionFile; problems: { kind: string; key: string; text: string }[] }) => void }): UIMotion;
+    edit(rig: UIRig, name?: string): UIMotionEdit; apply(rig: UIRig, file: UIMotionFile): { rig: UIRig; notes: string[] }; thin(points: [number, number][], most?: number): [number, number][]; starters: Record<string, object>; words: Record<string, any>;
   }
 
   type UIMakerBox = [number, number, number, number];

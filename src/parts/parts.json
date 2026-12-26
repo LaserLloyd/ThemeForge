@@ -18,6 +18,8 @@
   "stage": { "needs": [], "use": "a character in a circle that listens, thinks and talks, from a picture or a rig" },
   "rigs": { "needs": ["stage"], "use": "two ready characters for the stage: a person and a pixel frog" },
   "animals": { "needs": ["stage"], "use": "eleven more characters for the stage: owl, penguin, tortoise, bee, bat, octopus, lobster, duck, cat, dog, robot" },
+  "scenes": { "needs": ["stage"], "use": "backgrounds and overlays for the stage: meadow, night, under water, room, code; rain, snow, confetti, thinking, asleep" },
+  "motion": { "needs": ["layers", "stage"], "use": "a movement for any character made with sliders and a time line, no code" },
   "lips": { "needs": ["stage"], "use": "mouth shapes read from the voice itself, for speech without word timings" },
   "maker": { "needs": ["stage"], "use": "make such a character from one picture, with or without an image service" }
 }

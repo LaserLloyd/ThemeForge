@@ -665,7 +665,7 @@ def part_files(version: str) -> dict[str, str]:
             if len(VERSION_RE.findall(body)) != 1:
                 raise SyncError(f"src/parts/{path.name} needs exactly one /*@version*/'...'")
             body = VERSION_RE.sub(lambda _m: f"/*@version*/'{version}'", body)
-            for folder in ("rigs", "animals"):
+            for folder in ("rigs", "animals", "scenes"):
                 body = body.replace(f"    /*@{folder}*/\n", rigs(folder) if f"/*@{folder}*/" in body else "")
         else:
             body += file_mark(name, version)
