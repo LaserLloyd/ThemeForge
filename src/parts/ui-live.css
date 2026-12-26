@@ -20,4 +20,9 @@
 /* With the app's own buttons the row may break, so that the name keeps room on a phone. */
 .ui-jobs .ui-progress-row:has(.ui-progress-row__actions:not([hidden])) { flex-wrap: wrap; }
 .ui-jobs .ui-progress-row:has(.ui-progress-row__actions:not([hidden])) .ui-progress-row__body { flex-basis: 14rem; }
+/* On a phone all buttons of a row stand together under it. */
+@media (max-width: 40rem) {
+  .ui-jobs .ui-progress-row:has(.ui-progress-row__actions:not([hidden])) { justify-content: flex-end; }
+  .ui-jobs .ui-progress-row:has(.ui-progress-row__actions:not([hidden])) .ui-progress-row__body { flex-basis: 100%; }
+}
 .ui-link { position: sticky; inset-block-start: 0; z-index: var(--z-toast); }

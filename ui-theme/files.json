@@ -1,7 +1,7 @@
 {
   "name": "ThemeForge",
   "version": "2.4.2",
-  "hash": "6de92f2d47fd",
+  "hash": "367ad014c0db",
   "repo": "LaserLloyd/ThemeForge",
   "parts": {
     "core": {
@@ -131,7 +131,7 @@
   },
   "files": {
     "README.md": "15097907c18744bb3f59a0f4252ce7ff6390d84206381ec5bd7b43857de88c01",
-    "VERSION": "826d916b4b2d4d356b6e154c68fd78c85fbc79bad799bc2179e42ca25acecd92",
+    "VERSION": "1125bae7131a912b8a03895f98ba6262efa8d16e93b68bac49400598289fd1ab",
     "adapters/quasar.css": "c52dd5bc85cda1e2a5c3cb69608e3e0988614508c439cca85ac383fe1bd44609",
     "adapters/quasar.js": "7746ec935fefc5210f69104dc9258871fc0cdede8ccdd489c725572a98073bca",
     "adapters/tailwind-v3.preset.js": "3d09a53842c51f096915248cbf5fb1502cd4572922f3241912865e5687256efc",
@@ -186,7 +186,7 @@
     "parts/ui-lips.js": "d37b7a0a807da41a801fd7c0b196123d6d1d09576d7a8f9dd8378b684b06c910",
     "parts/ui-lists.css": "6847a06fc140f2fdf8c69ccc74a1e59d5c1e96a0040170f28535ea077817af59",
     "parts/ui-lists.js": "3ebcc25526725726fae9f1b3a9e2fbb5413f628bcd3caac7d99b7cbab2f8637b",
-    "parts/ui-live.css": "348ae615ddcbfb698a2750fd4253813d7a89e62c435a9601433875224968f2d2",
+    "parts/ui-live.css": "e22a76ef8508d209ac219a71be39fd2ad863880694d0ab3f18466ab98d488dce",
     "parts/ui-live.js": "44a2fb4d5bf06e57c72b48cdb21546893eaf4633dab93dda60b5b93fcca22365",
     "parts/ui-lock.css": "cb676c35f7c2d633a9cc9bea3bac8c35774dc6e6158f0638be60577e9a281125",
     "parts/ui-lock.js": "ccec6323377f0a9d2a2d17945a7aca8f2b19c644537545bfa8fb554bd67815ae",
@@ -202,7 +202,7 @@
     "parts/ui-picker.js": "a89e76dfdf22283ed16e9229060fba2bc7ebab0c65fea8cc7438bfb7c1d77c3c",
     "parts/ui-rigs.js": "f6188c3ea19c9e9049a7cf9566acec70936f30d9118e5e169f8c1b1978b1424c",
     "parts/ui-scenes.js": "8b57cf90abb98aeb1752039132855f085d47cc2cae7db551a9f08f15890d2699",
-    "parts/ui-stage.css": "8c3da4c21291ae39d0adee24a7a904328d40f10b18629770756dfedf3f5f88b9",
+    "parts/ui-stage.css": "607ded06cd6b4efdb9517426c773a06980c83ab7d3388965b9790bd99ec94081",
     "parts/ui-stage.js": "9456234b6e1ac9b862e85e1771f81c9115f8db9a4aaecd79a4856a8a7f12523b",
     "parts/ui-viewer.css": "5fb0344bf5016394e6a501c94761ec7bb30f216d999f060e9622b1622813bbb8",
     "parts/ui-viewer.js": "bcd2ba62d97626b21fb2837dd02ec14791bdb0472fa2310928aa0f8edc50fb28",

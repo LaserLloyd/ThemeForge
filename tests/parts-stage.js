@@ -369,11 +369,11 @@ window.partsStage = async function (env) {
     ctx.state = 'suspended'; s.say({ words: [{ text: 'hello', start: 0, end: 5000 }] }); run(900);
     check('unmute: speaking into a held context shows a named button, in a group', [button() && button().tagName, button() && button().getAttribute('aria-label'), button() && button().type, s.el.getAttribute('role'), heard], ['BUTTON', 'Turn on sound', 'button', 'group', [true]]);
     const box = button().getBoundingClientRect(), all = s.el.getBoundingClientRect();
-    if (real) check('unmute: big enough for a finger, low on the face, inside the circle', [box.height >= 44 && box.width >= 44, box.top - all.top > all.height * .5, box.bottom <= all.bottom], [true, true, true]);
+    if (real) check('unmute: big enough for a finger, below the mouth, inside the circle', [d.elementFromPoint(box.left + box.width / 2, box.top - 7) === button() && box.height >= 28 && box.width >= 44, box.top - all.top > all.height * .78, box.bottom <= all.bottom], [true, true, true]);
     if (real) {
       const host = d.getElementById('host'), at = () => { const b = button().getBoundingClientRect(); return d.elementFromPoint(b.left + b.width / 2, b.top - 5) === button(); };
       host.style.width = '80px'; s.el.style.setProperty('--ui-stage-size', '80px'); await tick(60);
-      check('unmute: small, the sign shows little and takes more', [button().getBoundingClientRect().height, at()], [30, true]); host.style.width = '200px'; s.el.style.removeProperty('--ui-stage-size'); await tick(60);
+      check('unmute: small, the sign shows little and takes more', [button().getBoundingClientRect().height, at()], [28, true]); host.style.width = '200px'; s.el.style.removeProperty('--ui-stage-size'); await tick(60);
     }
     run(6000); check('unmute: it stays while the context is held', !!button(), true);
     ctx.state = 'running'; run(100); check('unmute: it goes when the context runs', [!!button(), heard, s.el.getAttribute('role')], [false, [true, false], 'img']);

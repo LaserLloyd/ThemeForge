@@ -171,6 +171,7 @@ def specimen(browser: PipeBrowser, address: str) -> None:
     face.js("document.getElementById('talk').click(); true")
     time.sleep(0.5)
     check("face.html: ... and Talk lets the microphone go", face.js(mic), ["talking", "false", ["ended"]])
+    check("face.html: the movement maker has the width of its box", face.js("(() => { const box = document.getElementById('moving'); box.open = true; const wide = document.getElementById('motion').clientWidth > box.clientWidth * .8; box.open = false; return wide; })()"), True)
     now = "UIComponents.stage(document.getElementById('stage')).now.state"
     face.js("document.getElementById('stream')?.click(); true")
     time.sleep(0.4)
