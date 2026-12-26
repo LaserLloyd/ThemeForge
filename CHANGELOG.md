@@ -4,6 +4,16 @@ Versions follow [Semantic Versioning](https://semver.org/). A release is a git t
 `ui-theme/VERSION` and `UITheme.version` carry the same number. Token names are the public
 API: removing or renaming one is a major version.
 
+## 2.4.0
+
+A minor change: nothing is renamed or removed.
+
+- **A character that talks**: the new part *stage*. Give it a picture or a rig and your audio player; it waits,
+  listens, thinks and talks, gets bored, falls asleep and wakes up. Tell it more (a state, a mood, word
+  timings) and it does more. Everything that can go wrong ends at the still picture with a ring.
+- **Two ready characters**: the part *rigs*, a person drawn in shapes and a pixel frog. A character is a file of
+  data; [docs/RIGS.md](docs/RIGS.md) is the format.
+
 ## 2.3.0
 
 A minor change: nothing is renamed or removed, and nothing looks different until an app loads a new part.

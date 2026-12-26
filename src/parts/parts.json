@@ -14,5 +14,7 @@
   "chat": { "needs": ["waits"], "use": "a conversation with a model: growing replies, tools, versions, following the end" },
   "forms": { "needs": [], "use": "a field for a secret, a form in steps" },
   "board": { "needs": ["layers", "menus"], "use": "a surface to arrange things on: drag, resize, line up, undo" },
-  "frames": { "needs": ["menus"], "use": "a frame editor on a picture: panels, crops, regions" }
+  "frames": { "needs": ["menus"], "use": "a frame editor on a picture: panels, crops, regions" },
+  "stage": { "needs": [], "use": "a character in a circle that listens, thinks and talks, from a picture or a rig" },
+  "rigs": { "needs": ["stage"], "use": "two ready characters for the stage: a person and a pixel frog" }
 }

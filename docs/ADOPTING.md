@@ -40,6 +40,7 @@ the app holds a copy of the files it uses.
 | a log view, download rows, reconnect code | `live` | the socket or the polling |
 | typing dots, spinners with words, "loading model" lines | `waits` | what the server reports: each phase becomes one `set` |
 | a chat with a model: streaming, scrolling, regenerate, tool chips | `chat` | the stream, the stored messages; your own Markdown can stay (`markdown`) |
+| a pulsing circle or picture for a voice bot | `stage`, `rigs` | the player and the states you have; the button around it stays |
 | a set-up wizard, API key fields | `forms` | the checks on the server |
 | a page layout people arrange | `board` | the stored items |
 | panels or regions marked on a picture | `frames` | the stored records; steps [below](#a-frame-editor-of-your-own) |

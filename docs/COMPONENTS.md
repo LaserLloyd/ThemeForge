@@ -740,7 +740,8 @@ The simple form, a stack of bubbles, still works. A full conversation:
   It does not follow new or streaming messages: `UIComponents.followEnd(thread)` from the part
   [chat](parts/chat.md) does, until the reader scrolls up.
 - The part [chat](parts/chat.md) runs a whole conversation on this markup: streaming Markdown, thinking,
-  tools, versions of a reply. [waits](parts/waits.md) says what a model is doing before its first word.
+  tools, versions of a reply. [waits](parts/waits.md) says what a model is doing before its first word, and
+  [stage](parts/stage.md) gives the assistant a face that talks.
 - A reply that streams into a `role="log"` thread is read out piece by piece unless its bubble
   carries `aria-busy="true"` until it is complete.
 

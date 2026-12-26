@@ -1,7 +1,7 @@
-/* GENERATED part ui-picker.css: ThemeForge 2.3.0, drop-in bundle (ui-theme/).
+/* GENERATED part ui-picker.css: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: a54313dd37f8f730 */
+   body sha256: 9a46a936916a33a8 */
 /* ui-picker.css: how ui-picker.js looks (optional part of ThemeForge). Directions: docs/parts/picker.md */
 
 .ui-picker { --ui-face: 48px; display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
@@ -30,4 +30,4 @@
 .ui-picker[data-ui-size="sm"] .ui-picker__item { flex-direction: row; width: auto; max-width: 180px; padding-inline: 6px 10px; }
 @media (forced-colors: active) { .ui-picker__item[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; } }
 
-:root { --ui-file-picker: "2.3.0"; }
+:root { --ui-file-picker: "2.4.0"; }

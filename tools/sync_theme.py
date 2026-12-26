@@ -665,6 +665,7 @@ def part_files(version: str) -> dict[str, str]:
             if len(VERSION_RE.findall(body)) != 1:
                 raise SyncError(f"src/parts/{path.name} needs exactly one /*@version*/'...'")
             body = VERSION_RE.sub(lambda _m: f"/*@version*/'{version}'", body)
+            body = body.replace("    /*@rigs*/\n", rigs())
         else:
             body += file_mark(name, version)
         files[f"parts/{path.name}"] = header(f"part {path.name}", body, version) + body
@@ -680,6 +681,14 @@ def part_files(version: str) -> dict[str, str]:
         "| Part | Use it for | Needs |", "|---|---|---|",
         *(f"| {n} | {p['use']} | {', '.join(p['needs']) or 'core' if n != 'core' else ''} |" for n, p in parts.items()), ""])
     return files
+
+
+def rigs() -> str:
+    """src/rigs/*.json as lines of an object literal: characters are data, so a page needs no fetch for them."""
+    found = sorted((SRC / "rigs").glob("*.json"))
+    lines = [f"    {json.dumps(p.stem)}: {json.dumps(json.loads(read(p)), ensure_ascii=False, separators=(',', ':'))}{comma}  /* theme-lint: allow */"
+             for i, p in enumerate(found) for comma in [',' if i < len(found) - 1 else '']]
+    return "\n".join(lines).replace("</", "<\\/") + "\n"
 
 
 def part_table() -> dict:

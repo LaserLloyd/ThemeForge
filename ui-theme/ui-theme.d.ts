@@ -305,8 +305,36 @@ declare global {
     steps?(form: HTMLFormElement, options?: { check?: (step: string, form: HTMLFormElement) => boolean | Promise<boolean>; skip?: (step: string) => boolean; onStep?: (n: number) => void; finish?: string; onFinish?: (data: FormData, form: HTMLFormElement) => void | Promise<void> }): { go(n: number): void; next(): void; back(): void; readonly step: number; readonly total: number; update(): void; destroy(): void };
     /** Part board: things to arrange by hand. */
     board?(host: HTMLElement, options: UIBoardOptions): UIBoard;
+    /** Part stage: a character in a circle that listens, thinks and talks. */
+    stage?: UIStageMaker;
     /** Part frames: mark the panels of a page or the parts of a picture. */
     frames?(host: HTMLElement, options: UIFramesOptions): UIFrames;
+  }
+
+  type UIStageState = 'idle' | 'listening' | 'thinking' | 'talking' | 'working' | 'error';
+  /** A character package; see docs/RIGS.md. */
+  interface UIRig { format: 'forge-rig'; version: number; size: [number, number]; parts: Array<Record<string, unknown>>; name?: string; images?: Record<string, string>; clips?: Record<string, unknown>; [more: string]: unknown }
+  type UIStageSound = HTMLMediaElement | AudioNode | MediaStream | (() => number);
+  interface UIStageOptions { avatar?: UIRig | string | null; audio?: UIStageSound | null; name?: string; still?: string; ring?: boolean; size?: number; seed?: number; clock?: 'page' | 'manual'; personality?: { energy?: number; curiosity?: number; sleepiness?: number; sleep?: boolean } }
+  interface UISpeech { words?: Array<{ text: string; start: number; end: number }>; visemes?: Array<[number, string | number]>; from?: number }
+  interface UIStage {
+    readonly el: HTMLElement; readonly canvas: HTMLCanvasElement; readonly ready: Promise<boolean>;
+    state(state: UIStageState | 'auto' | (string & {})): string; mood(mood: string, amount?: number): string;
+    level(v: number): UIStage; hear(v: number): UIStage; viseme(v: string | number | Record<string, number>): UIStage; say(speech: UISpeech, time?: () => number): boolean; stop(): UIStage;
+    look(x: number | null, y?: number): UIStage; play(clip: string | object, options?: { mirror?: boolean }): boolean; poke(): UIStage; idle(name: string): UIStage;
+    avatar(next: UIRig | string | null): Promise<boolean>; audio(source: UIStageSound | null): boolean; mic(source: UIStageSound | null): boolean;
+    on(type: 'state' | 'clip' | 'mark' | 'tap' | 'ready' | 'error', fn: (detail: any) => void): () => void;
+    supports(): { rig: boolean; lips: boolean; channels: string[]; clips: string[]; moods: string[]; states: string[]; canvas: boolean; motion: boolean };
+    step(ms: number): unknown; readonly now: { state: string; idle: string | null; mood: string; mouth: string; time: number; still: boolean }; destroy(): void;
+  }
+  interface UIStageMaker {
+    (host: HTMLElement, options?: UIStageOptions): UIStage;
+    create(host: HTMLElement, options?: UIStageOptions): UIStage;
+    readonly contract: 1;
+    check(rig: unknown): { rig: UIRig; notes: string[] };
+    open(file: Blob): Promise<UIRig>;
+    rigs: Record<string, UIRig>;
+    readonly states: string[]; readonly moods: string[]; readonly visemes: string[]; readonly feel: Record<string, unknown>;
   }
 
   type UIWaitState = 'working' | 'thinking' | 'drafting' | 'searching' | 'reading' | 'loading' | 'model' | 'queued' | 'picture' | 'tool' | 'connecting' | 'saving' | 'listening' | 'speaking';

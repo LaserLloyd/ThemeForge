@@ -1,0 +1,136 @@
+/* Checks of the parts stage and rigs. tests/runtime.html runs them after tests/parts-frames.js, with the same env.
+   The numbers are the limits written down for the character: they are measured, not judged by eye. */
+window.partsStage = async function (env) {
+  'use strict';
+  const { check, tick, load, real } = env;
+  let w, d, UI, S;
+  /* Where there is no canvas (jsdom) one is made up that takes every call and counts pictures. */
+  const canvas = (win) => {
+    if (real) return;
+    win.Path2D = class {};
+    win.HTMLCanvasElement.prototype.getContext = function () { return this.g = this.g || new Proxy({ log: [] }, { get: (o, k) => (k in o ? o[k] : (...a) => { if (win.breakDrawing && k === 'fill') throw new Error('broken'); o.log.push([k, a]); }), set: (o, k, v) => { o[k] = v; return true; } }); };
+    win.Image = class { set src(v) { win.setTimeout(() => (/bad/.test(v) ? this.onerror() : this.onload())); this.naturalWidth = this.naturalHeight = 100; } };
+  };
+  const open = async (body, before) => { if (w && env.done) env.done(w); w = await load(body, { parts: ['stage', 'rigs'], css: ['stage'], before: (win) => { canvas(win); win.console.warn = () => {}; if (before) before(win); } }); d = w.document; UI = w.UIComponents; S = UI.stage; };
+  const make = (o = {}) => S(d.getElementById('host'), Object.assign({ clock: 'manual', seed: 7, avatar: S.rigs.person }, o));
+  const tiny = (more = {}) => Object.assign({ format: 'forge-rig', version: 1, size: [100, 100], palette: { k: 'black' }, parts: [{ id: 'head', art: { draw: [{ path: 'M10 10L90 10L50 90Z', fill: 'k' }] } }] }, more);
+  const throws = (fn) => { try { fn(); return ''; } catch (e) { return e.message; } };
+
+  /* ---- Level 0: the small contract. These lines may be added to, never changed. ---- */
+  await open('<div id="host" style="width:200px"></div>');
+  let loud = 0;
+  const pic = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  let s = S.create(d.getElementById('host'), { avatar: pic, audio: () => loud, clock: 'manual' });
+  check('stage 0: a picture is enough', [await s.ready, S.contract, d.querySelectorAll('#host > .ui-stage').length], [true, 1, 1]);
+  s.step(100); check('stage 0: silence is waiting', s.el.dataset.uiState, 'idle');
+  loud = .5; s.step(200); check('stage 0: sound is talking', s.el.dataset.uiState, 'talking');
+  loud = 0; s.step(1500); check('stage 0: a pause for breath is still talking', s.el.dataset.uiState, 'talking');
+  s.step(900); check('stage 0: two seconds of silence are waiting again', s.el.dataset.uiState, 'idle');
+  check('stage 0: a picture has no lips and says so', [s.supports().lips, s.supports().rig], [false, true]);
+  s.destroy(); check('stage 0: gone without a trace', d.getElementById('host').children.length, 0);
+
+  /* ---- Level 1 and 2 ---- */
+  s = make({ name: 'Juno' }); await s.ready;
+  const heard = []; s.on('state', (e) => heard.push(e.state));
+  check('stage: other words for a state, and a strange one waits', ['speaking', 'transcribing', 'tool', 'paused', 'nonsense'].map((x) => s.state(x)), ['talking', 'thinking', 'working', 'idle', 'idle']);
+  check('stage: the app is told of each change once', heard, ['talking', 'thinking', 'working', 'idle']);
+  s.state('thinking'); s.level(.8); s.step(100); check('stage: the word of the app beats the guess', s.now.state, 'thinking');
+  s.state('auto'); s.level(.8); s.step(16); check('stage: auto gives the guess back', s.now.state, 'talking');
+  check('stage: a screen reader hears who and what', /^Juno, ./.test(s.el.getAttribute('aria-label')), true);
+  check('stage: moods and their other names', ['joy', 'angry', 'nope'].map((m) => s.mood(m)), ['happy', 'angry', 'neutral']);
+  s.state('auto');
+  s.say({ words: [{ text: 'hello', start: 0, end: 5000 }] }); s.step(4000); check('stage: a long word without any loudness is still talking', s.now.state, 'talking');
+  s.step(3500); check('stage: and it stops by itself', s.now.state, 'idle');
+  s.say({ visemes: [[0, 'aa']] }, () => 40); s.step(200); const wide = s.now.mouth; s.step(500); check('stage: when the player is stuck the mouth closes', [wide, s.now.mouth], ['open', 'closed']);
+  s.stop(); check('stage: talked over, it stops at once', s.now.state, 'idle');
+  s.play('nod'); check('stage: a clip that is not there is left out', [s.play('nod'), s.play('juggle')], [true, false]);
+  let taps = 0, through = 0; s.on('tap', () => { taps++; }); d.body.addEventListener('click', () => { through++; }); s.el.click();
+  check('stage: a tap is told and goes on to the button around it', [taps, through], [1, 1]);
+  s.on('tap', () => { throw new Error('mine'); }); const err = w.console.error; w.console.error = () => {}; s.el.click(); w.console.error = err; check('stage: a fault in a listener stops nothing', taps, 2);
+  s.level(NaN); s.look(NaN, Infinity); s.mood('happy', NaN); s.hear('x'); s.viseme({ aa: 'x' }); s.step(NaN); s.step(500);
+  check('stage: numbers that are none do no harm', Object.values(s.step(16).ch).every(Number.isFinite), true);
+  s.destroy(); s.destroy();
+
+  /* ---- Packages: what is wrong ends at the still picture and is told once ---- */
+  const wrong = async (avatar) => { const errors = [], x = make({ avatar: null, name: 'Moss' }); x.on('error', (e) => errors.push(e.where)); const ok = await x.avatar(avatar); x.step(200); x.state('talking'); x.step(100); const got = [ok, errors, x.now.still, x.el.dataset.uiState, x.el.querySelector('.ui-stage__letter').textContent]; x.destroy(); return got; };
+  const calm = [false, ['avatar'], true, 'talking', 'M'];
+  check('stage: a package that is none', await wrong({ hello: 1 }), calm);
+  check('stage: a package from the future', await wrong(tiny({ version: 99 })), calm);
+  check('stage: a package that cannot be loaded', await wrong('nowhere/at-all.json'), calm);
+  check('stage: a package whose picture is broken', await wrong(tiny({ images: { a: 'bad.png' }, parts: [{ id: 'x', art: { image: 'a' } }] })), calm);
+  check('stage: a package with a picture on another site', await wrong(tiny({ images: { a: 'https://example.com/a.png' } })), calm);
+  check('stage: a script is no picture', /address|site/.test(throws(() => S.check(tiny({ images: { a: 'javascript:alert(1)' } })))), true);
+  check('stage: no SVG inside a package', /site|address/.test(throws(() => S.check(tiny({ images: { a: 'data:image/svg+xml;base64,AAAA' } })))), true);
+  const odd = S.check(tiny({ later: { a: 1 }, clips: { bad: 7, ok: { length: 100, tracks: { 'myapp.glow': [[0, 1]] }, unknown: 5 } }, parts: tiny().parts.concat([{ id: 'head' }, { id: 'a', parent: 'b', art: { draw: [] } }, { id: 'b', parent: 'a', art: { draw: [] } }, { id: 'c', parent: 'gone', moves: { breath: { x: 'far', rotate: 9999 } } }]) }));
+  check('stage: a bad clip, a double part, a ring of parents and a lost one are put right', [Object.keys(odd.rig.clips), odd.rig.parts.map((p) => p.id), odd.rig.parts.filter((p) => p.parent).length, odd.rig.parts[3].moves.breath], [['ok'], ['head', 'a', 'b', 'c'], 1, { x: 0, rotate: 60 }]);
+  check('stage: what it does not know is kept', [odd.rig.later, odd.rig.clips.ok.unknown, odd.notes.length >= 3], [{ a: 1 }, 5, true]);
+  /* The first package ever written. It has to open in every later version: add a migration, do not change this. */
+  const first = { format: 'forge-rig', version: 1, size: [10, 10], palette: { a: 'red' }, parts: [{ id: 'head', tags: ['head'], moves: { 'head.nod': { y: 1 } }, art: { rows: ['aa', 'aa'], at: [4, 4] } }, { id: 'mouth', parent: 'head', swap: { by: 'mouth' }, arts: { closed: { rows: ['a'] }, open: { rows: ['a', 'a'] } } }] };
+  s = make({ avatar: first }); check('stage: a package of version 1 opens', [await s.ready, s.supports().lips], [true, true]); s.destroy();
+  check('stage: the two ready ones have nothing to put right', Object.keys(S.rigs).map((k) => [k, S.check(S.rigs[k]).notes]), [['frog', []], ['person', []]]);
+  s = make(); await s.ready; const quick = [s.avatar(tiny({ name: 'one' })), s.avatar(tiny({ name: 'two' }))]; await Promise.all(quick); s.step(16);
+  check('stage: of two in a hurry the last one stays', [await quick[0], await quick[1], s.el.getAttribute('aria-label')], [false, true, 'two']); s.destroy();
+  if (!real) {
+    s = make(); await s.ready; const faults = []; s.on('error', (e) => faults.push(e.where)); w.breakDrawing = true; s.step(400); s.step(400); s.step(400); s.step(400); w.breakDrawing = false;
+    check('stage: three drawing faults in a row end at the still picture, told once', [faults, s.now.still], [['drawing'], true]); s.destroy();
+  }
+
+  /* ---- How it moves, measured over long times ---- */
+  const M = S.sums.mind, dt = 1 / 60;
+  const runs = [1, 2, 3].map((seed) => {
+    const m = M({ seed, personality: { sleep: false } }), holds = [], moves = []; let last = '', still = 0, count = 0, since = 0, from = 0;
+    for (let i = 0; i < 60 * 180; i++) { const c = m.step(dt).ch, now = [c['head.turn'], c['body.lean']].map((v) => v.toFixed(4)).join(); if (now === last) { still++; since++; if (from) { moves.push(from * dt); from = 0; } } else { if (since > 5) holds.push(since * dt); since = 0; from++; } last = now; count++; }
+    return { share: still / count, holds, moves };
+  });
+  check('stage: it holds still at least half of the time', runs.map((r) => r.share >= .5), [true, true, true]);
+  check('stage: a change of pose is quick', runs.map((r) => { const l = r.moves.slice().sort((a, b) => a - b); return l[floorOf(l.length * .5)] <= .62; }), [true, true, true]);
+  function floorOf(n) { return Math.floor(n); }
+  const sn = S.sums.snap; let low = 0, high = 0; for (let k = 0; k <= 1; k += .01) { low = Math.min(low, sn(k)); high = Math.max(high, sn(k)); }
+  check('stage: a small dip before, a small overshoot after', [low <= -.04 && low >= -.06, high >= 1.04 && high <= 1.09, sn(0), sn(1), S.feel.snap[1] <= .3, S.feel.hold[0] >= 2], [true, true, 0, 1, true, true]);
+  const same = (seed) => { const m = M({ seed }); let t = ''; for (let i = 0; i < 1200; i++) { const c = m.step(dt).ch; if (i % 100 === 0) t += c['head.turn'].toFixed(3); } return t; };
+  check('stage: the same seed is the same film, another is another', [same(4) === same(4), same(4) === same(5)], [true, false]);
+
+  const talk = (level, sec, more = {}) => { const m = M(Object.assign({ seed: 3 }, more)); m.state('talking'); const list = []; let at = 0, was = 'closed', len = 0; for (; at < sec; at += dt) { m.level(level(at)); m.step(dt); if (m.now.mouth !== was) { list.push([was, len, at]); was = m.now.mouth; len = 0; } len += dt; } return { list, m }; };
+  const speech = (x) => Math.max(0, .35 + .35 * Math.sin(x * 23) + .2 * Math.sin(x * 61)) * (Math.sin(x * 1.3) > -.8 ? 1 : 0);
+  const said = talk(speech, 30);
+  check('stage: the mouth is busy but never flickers', [said.list.length > 60, said.list.slice(1).every((x) => x[1] >= .083 - 1e-3)], [true, true]);
+  const off = talk((x) => (x < 1 ? speech(x) : 0), 2), lastMove = off.list[off.list.length - 1];
+  check('stage: it closes within 150 ms of silence', [off.m.now.mouth, lastMove[2] - 1 <= .15 + dt], ['closed', true]);
+  const quietVoice = talk((x) => speech(x) * .12, 10); check('stage: a quiet voice opens it too', quietVoice.list.length > 15, true);
+  const hiss = talk(() => .004, 5); check('stage: the hiss of a line does not', hiss.list.length, 0);
+  let clock = 0; const timed = M({ seed: 1 }); timed.state('talking'); timed.say({ visemes: [[0, 'sil'], [500, 'aa'], [700, 'O'], [900, 'sil']] }, () => clock); let seen = {};
+  for (; clock < 1100; clock += 1000 / 60) { timed.step(dt); if (!(timed.now.mouth in seen) || timed.now.mouth === 'closed') seen[timed.now.mouth] = clock; }
+  check('stage: given timings are kept to 45 ms', [Math.abs(seen.open - 500) <= 45, Math.abs(seen.round - 700) <= 45], [true, true]);
+
+  const idle = (o, sec) => { const m = M(Object.assign({ seed: 9 }, o)), saw = []; if (o.state) m.state(o.state); for (let i = 0; i < sec * 20; i++) { m.step(.05); const n = m.now.idle || m.now.state; if (saw[saw.length - 1] !== n) saw.push(n); } return { m, saw }; };
+  const long = idle({}, 900); check('stage: left alone it gets bored, drowsy and falls asleep in that order', ['bored', 'drowsy', 'asleep'].map((x) => long.saw.indexOf(x)).every((x, i, l) => x > 0 && (!i || x > l[i - 1])), true);
+  long.m.poke(); long.m.step(.1); const woke = long.m.now.idle; long.m.step(.5); long.m.step(.5); long.m.step(.5); check('stage: a touch wakes it, by way of waking', [woke, long.m.now.idle], ['waking', 'attentive']);
+  check('stage: at work it is never bored', idle({ state: 'working' }, 900).saw, ['working']);
+  check('stage: one that may not sleep does not', idle({ personality: { sleep: false } }, 900).saw.some((x) => x === 'asleep' || x === 'drowsy'), false);
+  check('stage: a mood the package does not allow is neutral', [M({ moods: ['happy'] }).mood('angry'), M({ moods: ['happy'] }).mood('happy')], ['neutral', 'happy']);
+  const quietOne = M({ still: true, seed: 2 }), a0 = JSON.stringify(quietOne.step(.1).ch); for (let i = 0; i < 400; i++) quietOne.step(.1); check('stage: with less motion it keeps one pose', JSON.stringify(quietOne.step(.1).ch) === a0, true);
+  let blinks = 0, shut = false; const bl = M({ seed: 5, personality: { sleep: false } }); for (let i = 0; i < 60 * 60; i++) { const v = bl.step(dt).ch.lids; if (v > .95 && !shut) { blinks++; shut = true; } else if (v < .5) shut = false; } check('stage: it blinks 10 to 35 times a minute', [blinks, blinks >= 10 && blinks <= 35][1], true);
+
+  /* ---- The frog stays on its grid ---- */
+  s = make({ avatar: S.rigs.frog, size: 192 }); await s.ready; s.state('talking');
+  if (real) {
+    const g = s.canvas.getContext('2d'), W = s.canvas.width, k = Math.floor(W / S.check(S.rigs.frog).rig.focus.w); let off2 = 0;
+    for (let i = 0; i < 40; i++) { s.level(i % 3 ? .6 : 0); s.step(90); const px = new Uint32Array(g.getImageData(0, 0, W, W).data.buffer); for (let y = 0; y + k <= W; y += k) for (let x = 0; x + k <= W; x += k) { const c = px[y * W + x]; if (px[y * W + x + k - 1] !== c || px[(y + k - 1) * W + x] !== c) off2++; } }
+    check('stage: every dot of the frog is a whole square, at a whole size', [k >= 1, off2], [true, 0]);
+  }
+  s.destroy();
+  if (real) {
+    /* Pictures differ between states, nothing is empty, and it is cheap. */
+    const print = (c) => { const p = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0, full = 0; for (let i = 0; i < p.length; i += 4) { h = (h * 31 + p[i] + p[i + 1] * 3 + p[i + 2] * 7) | 0; if (p[i + 3] > 0) full++; } return [h, full / (p.length / 4)]; };
+    s = make(); await s.ready; const shots = ['idle', 'listening', 'thinking', 'talking', 'working', 'error'].map((x) => { s.state(x); if (x === 'talking') s.viseme('aa'); s.step(700); if (x === 'talking') { s.viseme('aa'); s.step(120); } return print(s.canvas); });
+    check('stage: each state looks different and is drawn', [new Set(shots.map((x) => x[0])).size, shots.every((x) => x[1] > .3)], [6, true]);
+    s.state('talking'); const began = performance.now(); for (let i = 0; i < 300; i++) { s.level(speech(i / 60)); s.step(16); } const each = (performance.now() - began) / 300;
+    check('stage: a drawing takes under 8 ms here' + ` (${each.toFixed(1)})`, each < 8, true); s.destroy();
+    s = make({ clock: 'page' }); await s.ready; const before = s.now.time; await tick(400); check('stage: the page clock runs', s.now.time > before + .1, true);
+    s.destroy(); await tick(50);
+    d.documentElement.dataset.motion = 'reduce'; s = make(); await s.ready; s.state('listening'); const p1 = print(s.canvas)[0]; s.step(3000); const p2 = print(s.canvas)[0]; s.state('error'); const p3 = print(s.canvas)[0];
+    check('stage: with less motion one picture for each state', [p1 === p2, p1 === p3, s.supports().motion], [true, false, false]); s.destroy(); delete d.documentElement.dataset.motion;
+    d.getElementById('host').style.width = '40px'; d.getElementById('host').style.setProperty('--ui-stage-size', '40px'); s = make(); await s.ready; check('stage: far away the lips rest and it says so', [s.el.dataset.uiFar, s.supports().lips], ['', false]); s.destroy();
+  }
+  if (w && env.done) env.done(w);
+};

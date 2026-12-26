@@ -59,6 +59,13 @@
   $('lose').addEventListener('click', link.lost);
 
   UI.wait.states.forEach((state, i) => UI.wait($('waits'), { state, after: 0, value: state === 'loading' ? .62 : null, position: 3 }).level(.3 + (i % 3) * .3));
+  const cast = [UI.stage.rigs.person, UI.stage.rigs.frog].map((avatar, i) => UI.stage($('cast'), { avatar, seed: i + 5 }));
+  /* A made-up voice, so the page needs no sound: syllables, and a breath now and then. */
+  let talking = 0; const voice = () => { const s = performance.now() / 1000; return performance.now() < talking && Math.sin(s * 2.1) > -.75 ? .25 + .3 * Math.abs(Math.sin(s * 14)) + .2 * Math.sin(s * 5.3) : 0; };
+  cast.forEach((c) => c.audio(voice));
+  [['Talk', () => { talking = performance.now() + 7000; cast.forEach((c) => c.state('auto')); }], ...['listening', 'thinking', 'working', 'error', 'idle'].map((s) => [s[0].toUpperCase() + s.slice(1), () => cast.forEach((c) => c.state(s))]),
+    ...['happy', 'sad', 'surprised', 'neutral'].map((m) => [m[0].toUpperCase() + m.slice(1), () => cast.forEach((c) => c.mood(m))]), ['Fall asleep', () => cast.forEach((c) => { c.state('auto'); c.idle('asleep'); })]]
+    .forEach(([label, run]) => $('cues').append(UI.node('button', { class: 'ui-btn ui-btn--sm', type: 'button', on: { click: run } }, label)));
   const chat = UI.chat($('chat'), {
     onRegenerate: (r) => answer(r.again()), onEdit: (q) => { chat.cut(q); answer(chat.add()); }, onAllow: (r, id, yes) => r.step({ id, state: yes ? 'done' : 'denied' })
   });
