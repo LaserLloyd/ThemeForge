@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import http.client
 import http.server
 import json
 import mimetypes
@@ -106,7 +107,7 @@ def post(path: str, data: Dict[str, Any], key: str, base: str = BASE, timeout: f
         status, raw = exc.code, exc.read(1024 * 1024)
     except ValueError:  # its text would hold the key
         raise ServiceError("key", "the request could not be made: look at the key and the address") from None
-    except (urllib.error.URLError, OSError) as exc:
+    except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
         reason = getattr(exc, "reason", exc)
         raise ServiceError("service", f"the service could not be reached: {reason}") from None
     try:
@@ -164,9 +165,7 @@ PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A character that talks</title>
 @@HEAD@@
-<link rel="stylesheet" href="/theme/parts/ui-stage.css"><link rel="stylesheet" href="/theme/parts/ui-maker.css">
 <link rel="stylesheet" href="/page.css">
-<script src="/theme/parts/ui-stage.js" defer></script><script src="/theme/parts/ui-maker.js" defer></script>
 <script src="/page.js" defer></script></head>
 <body><main class="page"><h1 class="ui-heading">A character that talks</h1><div id="maker"></div></main></body></html>
 """
@@ -254,7 +253,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not self.ours():
             return
         path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
-        fixed = {"/": (PAGE.replace("@@HEAD@@", head_html(prefix="/theme")), "text/html; charset=utf-8"),
+        fixed = {"/": (PAGE.replace("@@HEAD@@", head_html(prefix="/theme", parts=["maker"])), "text/html; charset=utf-8"),
                  "/page.js": (SCRIPT, "text/javascript; charset=utf-8"), "/page.css": (CSS, "text/css; charset=utf-8")}.get(path)
         if fixed:
             return self.send(200, fixed[0].encode("utf-8"), fixed[1])

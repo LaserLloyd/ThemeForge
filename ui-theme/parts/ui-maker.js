@@ -1,7 +1,7 @@
 /* GENERATED part ui-maker.js: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 755d925348266eab */
+   body sha256: 0104ba3482c712d2 */
 /* ui-maker.js: from one picture to a character that talks (optional part of ThemeForge; needs
    ui-stage.js). Your app lends it two functions: look at a picture, and draw from a picture.
    Without them it still works: a person marks the eyes and the mouth. Directions: docs/parts/maker.md
@@ -247,7 +247,7 @@
     }
 
     // Head and body apart, when both can be seen whole.
-    let split = false; slots.body = { from: 'own' };
+    let split = false; slots.body = { from: 'own' }; if (!alpha && Object.keys(sheets).length) slots.body.why = 'the face has to be drawn first';
     if (sheets.body && alpha) {
       const k = keyed(sheets.body, key), f = k && fit(p, k, (x, y) => y < marks.neck + .04);
       if (!k) slots.body.why = 'its background is not one flat colour'; else if (f.off > .2) slots.body.why = 'it is not the same body';
@@ -386,8 +386,8 @@
       ready();
     }
     const SLOT = { base: 'base', body: 'body', eyes: 'eyes', mouth: 'mouths' };
-    function rows() { list.replaceChildren(...Object.keys(SLOT).map((k) => { const s = made.slots[k]; return node('li', { 'data-ui-from': s.from }, node('b', {}, say(k)), node('span', {}, say(s.from === 'none' ? 'noneSlot' : s.from) + (s.why ? ': ' + s.why : '')), o.edit && s.from !== 'none' && Object.keys(sheets).length > 0 && btn(sheets[SLOT[k]] ? 'again' : 'drawIt', () => ask([SLOT[k]]), { disabled: !!run })); })); }
-    function ready() { const busy = !!run; [find, better, use, save].forEach((b) => { b.disabled = busy || !made; }); stop.hidden = !busy; work.setAttribute('aria-busy', String(busy)); if (made) rows(); }
+    function rows() { list.replaceChildren(...Object.keys(SLOT).map((k) => { const s = made.slots[k]; return node('li', { 'data-ui-from': s.from }, node('b', {}, say(k)), node('span', {}, say(s.from === 'none' ? 'noneSlot' : s.from) + (s.why ? ': ' + s.why : '')), o.edit && s.from !== 'none' && Object.keys(sheets).length > 0 && btn(sheets[SLOT[k]] ? 'again' : 'drawIt', () => ask([SLOT[k]]), { disabled: !!run || (k === 'body' && made.slots.base.from !== 'drawn') })); })); }
+    function ready() { const busy = !!run, had = el.getRootNode().activeElement === stop; [find, better, use, save].forEach((b) => { b.disabled = busy || !made; }); stop.hidden = !busy; work.setAttribute('aria-busy', String(busy)); if (made) rows(); if (had && !busy) (o.edit ? better : find).focus(); }
     /* A made-up voice, so that trying it needs no sound. */
     let until = 0; const voice = () => { const t = global.performance.now(), s = t / 1000; return t < until && sinOf(s * 2.1) > -.75 ? .25 + .3 * abs(sinOf(s * 14)) + .2 * sinOf(s * 5.3) : 0; }, sinOf = Math.sin;
     function cue(s) { if (!show) return; if (s === 'talking') { show.audio(voice); show.state('auto'); until = global.performance.now() + 5000; } else show.state(show.now.state === s ? 'auto' : s); }
@@ -407,7 +407,7 @@
       if (!p || !o.look || run) return false; const mine = turn; run = new AbortController(); const { signal } = run; ready(); tell(say('finding'));
       try {
         const req = { picture: urlOf(onto(p, [255, 255, 255]), 'image/jpeg'), prompt: lookPrompt(templates), signal }; let got;
-        try { got = read(await o.look(req), templates); } catch (e) { if (signal.aborted || !/could not be read/.test(e.message)) throw e; got = read(await o.look(req), templates); }   // a muddled answer gets one more try; looking costs next to nothing
+        got = read(await o.look(req), templates);
         if (signal.aborted || mine !== turn || over) return false; marks = got.marks; tighten(); tell(got.notes.length ? say('unsure') : ''); run = null; changed(); return true;
       } catch (e) { if (!signal.aborted) tell(e.message, true); return false; } finally { if (!run || run.signal === signal) { run = null; ready(); } }
     }
@@ -420,7 +420,7 @@
       offer(say(!o.price ? 'costNone' : o.plan ? 'costPlan' : 'cost', { n, usd }) + '. ' + say('goes', { provider: o.provider }), 'go', () => { agreed = true; draw(which); }, better);
     }
     function offer(text, word, yes, back) {
-      bill.replaceChildren(node('p', {}, text), node('div', { class: 'ui-maker__row' }, btn(word, () => { bill.hidden = true; yes(); }, { class: 'ui-btn ui-btn--sm ui-btn--primary' }), btn('cancel', () => { bill.hidden = true; back.focus(); }))); bill.hidden = false; bill.querySelector('button').focus();
+      bill.replaceChildren(node('p', {}, text), node('div', { class: 'ui-maker__row' }, btn(word, () => { bill.hidden = true; yes(); if (run) stop.focus(); }, { class: 'ui-btn ui-btn--sm ui-btn--primary' }), btn('cancel', () => { bill.hidden = true; back.focus(); }))); bill.hidden = false; bill.querySelector('button').focus();
     }
     /* One after another, each once: a call that fails is never sent again by itself, because it may have been paid. */
     async function draw(which = wanted()) {
@@ -428,6 +428,7 @@
       const gone = goneNow(), about = { key: colourName(key), gone, words: (templates[marks.template] || {}).words || '' };
       try {
         for (const slot of which) {
+          if (slot === 'body' && made.slots.base.from !== 'drawn') continue;                         // of no use without the face, so not paid for
           tell(say('drawing', { name: SHEETS[slot].name, i: ++i, n: which.length }));
           const got = await o.edit({ slot, pictures: [urlOf(onto(p, key))], prompt: SHEETS[slot].prompt(about), aspect: SHEETS[slot].aspect || near(p), area: '1K', signal });
           if (signal.aborted || mine !== turn || over) return false;

@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
-from forgeui import new  # noqa: E402
+from forgeui import avatar, new  # noqa: E402
 from run_browser_tests import PipeBrowser, QuietHandler, find_browser  # noqa: E402
 
 WATCH = """window.__bad = [];
@@ -277,6 +277,22 @@ def starter(browser: PipeBrowser, folder: Path) -> None:
         server.wait(10)
 
 
+def avatar_page(browser: PipeBrowser, work: Path) -> None:
+    """The page of `python -m forgeui avatar`, without a key: it opens, marks a face and builds a character."""
+    server = avatar.Server(ROOT / "docs" / "images" / "specimen-slate.png", work / "face.json")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        page = Page(browser, server.url)
+        check("avatar: the page builds a character from the picture", page.until("document.querySelector('.ui-maker__slots li') && document.querySelector('.ui-maker__stage canvas') && true"), True)
+        for width in (1200, 360):
+            page.size(width, 800)
+            time.sleep(0.4)
+            check(f"avatar: the page, {width} px wide", page.js(LAYOUT), [])
+        check("avatar: nothing went wrong on the page", page.js("window.__bad"), [])
+    finally:
+        server.shutdown()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--browser")
@@ -289,7 +305,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="tf-pages-", ignore_cleanup_errors=True) as work:
         browser = PipeBrowser(find_browser(args.browser), work + "/profile")
         try:
-            for run in (lambda: specimen(browser, f"http://127.0.0.1:{files.server_address[1]}"), lambda: starter(browser, Path(work))):
+            for run in (lambda: specimen(browser, f"http://127.0.0.1:{files.server_address[1]}"), lambda: avatar_page(browser, Path(work)), lambda: starter(browser, Path(work))):
                 try:
                     run()
                 except (RuntimeError, TimeoutError, KeyError, TypeError) as exc:

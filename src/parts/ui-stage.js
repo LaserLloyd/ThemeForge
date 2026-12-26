@@ -574,7 +574,8 @@
         const ctx = audioContext(); from = ctx.createMediaStreamSource(s); const n = meter(ctx); from.connect(n.in); m = n; own = mine; track = one; users++; asked = -9e9; rouse();
       } catch (e) { tries++; m = null; }
     };
-    const again = () => { if (!dead) drop(); }; if (!stream && src.addEventListener) src.addEventListener('emptied', again);        // another sound in the same element
+    const again = () => { if (!dead) drop(); }, idle = () => setTimeout(() => { if (!sounds()) again(); }, 1000);
+    if (!stream && src.addEventListener) { src.addEventListener('emptied', again); src.addEventListener('pause', idle); }        // another sound in the same element; and silence lets go of the audio hardware, also in a hidden tab
     const sounds = () => !src.paused && !src.ended && !src.muted && src.readyState > 2;
     /* No way in (Safari, Firefox, or a sound from another site): while it plays, a made-up murmur moves the mouth. */
     const murmur = () => { const s = num(src.currentTime); return clamp(.5 + .42 * sin(s * 17.3) + .3 * sin(s * 7.1 + 1) - (sin(s * 1.9) > .82 ? 1 : 0)); };
@@ -588,8 +589,9 @@
         const v = m.read(); if (v > .002) known = true; if (known) return v;
         if (!begun) begun = num(src.currentTime) + .001; return num(src.currentTime) - begun > 1.5 ? murmur() : v;                       // never a sound in it: the browser keeps it to itself
       },
-      time: stream ? null : () => num(src.currentTime) * 1000,
-      end() { if (dead) return; dead = true; if (!stream && src.removeEventListener) src.removeEventListener('emptied', again); drop(); }
+      /* The element's own time is the clock of a plan. A stream, or an element still at the end of the last sound, counts from now. */
+      time: stream ? null : () => { let from0 = src.ended || src.srcObject || src.duration === Infinity ? num(src.currentTime) : 0; return () => { const at = num(src.currentTime); if (at < from0) from0 = 0; return (at - from0) * 1000; }; },
+      end() { if (dead) return; dead = true; if (!stream && src.removeEventListener) { src.removeEventListener('emptied', again); src.removeEventListener('pause', idle); } drop(); }
     };
   }
 
@@ -637,7 +639,7 @@
     let ctx = null; try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
 
     const label = () => { const s = el.dataset.uiState, w = WORDS[s]; el.setAttribute('aria-label', (name || '') + (w ? (name ? ', ' : '') + t(w, el) : '') || t('viewerPicture', el)); };
-    const make = (r, d) => mind({ seed: o.seed, has: d ? d.has : () => false, lips: () => !!d && d.lips && !el.dataset.uiFar, clips: r && r.clips, extras: r ? r.extras : [], moods: r && r.moods, still, personality: Object.assign({}, r && r.personality, o.personality), tell });
+    const make = (r, d) => mind({ seed: o.seed, has: d ? d.has : () => false, lips: () => !!d && d.lips && el.dataset.uiFar === undefined, clips: r && r.clips, extras: r ? r.extras : [], moods: r && r.moods, still, personality: Object.assign({}, r && r.personality, o.personality), tell });
     function tell(type, detail) { if (type === 'state') { el.dataset.uiState = detail.state; el.dataset.uiIdle = detail.idle || ''; label(); } emit(type, detail); }
     function rebuild() { const now = brain ? brain.now : null, was = brain ? brain.talk : null; brain = make(rig, doll); if (now) { brain.state(now.state); brain.mood(keep.mood || now.mood); brain.take(was); } if (keep.look) brain.look(...keep.look); if (doll) doll.reset(); }
 
@@ -651,8 +653,8 @@
       if (load) load.abort(); const mine = load = new AbortController(); failed = false; faults = 0;
       const isRig = plain(what) || (typeof what === 'string' && /\.json([?#]|$)/i.test(what));
       const showStill = (src) => { const url = src && UI.safeUrl(src) ? src : ''; pic.hidden = !url; if (url && pic.getAttribute('src') !== url) pic.src = url; };
-      letter.textContent = [...(o.name || (plain(what) && typeof what.name === 'string' && what.name) || '')][0] || '';
-      if (o.still || !isRig) showStill(o.still || what); else if (!doll) pic.hidden = true;
+      name = o.name || (plain(what) && typeof what.name === 'string' && what.name.slice(0, 80)) || ''; letter.textContent = [...name][0] || '';
+      if (o.still || !isRig) showStill(o.still || what); else { pic.hidden = true; pic.removeAttribute('src'); }
       if (!what) { doll = null; rig = null; el.dataset.uiStill = ''; rebuild(); label(); return false; }
       try {
         let got, pictures;
@@ -740,7 +742,7 @@
       state(s) { if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; },
       mood(m, amount) { keep.mood = m; const got = brain.mood(m, amount); el.dataset.uiMood = got; if (still) settle(); return got; },
       level(v) { heard(clamp(num(+v))); return me; }, hear(v) { brain.hear(v); return me; }, viseme(v) { lastSound = clock; if (!led && !talk && shapeOf(v) !== 'closed') { talk = true; brain.state('talking'); } brain.viseme(v); return me; },
-      say(given, time) { lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } return brain.say(given, time || (ear && ear.time) || undefined); },
+      say(given, time) { lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } return brain.say(given, time || (ear && ear.time && ear.time()) || undefined); },
       stop() { brain.stop(); if (talk) { talk = false; brain.state('idle'); } return me; },
       look(x, y) { keep.look = x === null || x === undefined ? null : [x, y]; brain.look(x, y); return me; }, play: (c, more) => brain.play(c, more), poke() { brain.poke(); return me; }, idle(n) { brain.idle(n); return me; },
       avatar(what) { me.ready = avatar(what); return me.ready; },

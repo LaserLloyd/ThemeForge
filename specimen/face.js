@@ -3,7 +3,7 @@
   'use strict';
   const UI = window.UIComponents, $ = (id) => document.getElementById(id);
   const cast = { Person: UI.stage.rigs.person, Frog: UI.stage.rigs.frog };
-  const bot = UI.stage($('stage'), { avatar: cast.Person, name: 'Person' });
+  const bot = UI.stage($('stage'), { avatar: cast.Person });
   const lines = {
     neutral: ['Hello. I wait here until you talk to me, and I look around while I do.', 'I can think, work and listen too. Try the buttons below.'],
     happy: ['That is good news! Tell me the rest of it.', 'It worked the first time. I did not expect that!'],

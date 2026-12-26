@@ -2,12 +2,14 @@
 A stub stands in for the service, so no test spends anything."""
 
 import base64
+import http.client
 import http.server
 import json
 import sys
 import tempfile
 import threading
 import unittest
+import unittest.mock
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -86,6 +88,12 @@ class Avatar(unittest.TestCase):
             avatar.look(URL, "x", "sk-one\ntwo", base=self.base)
         self.assertNotIn("sk-one", str(got.exception))
 
+    def test_a_broken_answer(self):
+        broken = http.client.IncompleteRead(b"half")
+        with unittest.mock.patch.object(avatar.urllib.request.OpenerDirector, "open", side_effect=broken):
+            with self.assertRaises(avatar.ServiceError):
+                avatar.look(URL, "x", "k", base=self.base)
+
     def test_another_file_is_not_replaced(self):
         with tempfile.TemporaryDirectory() as folder:
             other = Path(folder) / "package.json"
@@ -113,6 +121,9 @@ class Avatar(unittest.TestCase):
             server = self.start(avatar.Server(picture, Path(folder) / "robin.json", "k", self.base))
             for path in ("/", "/page.js", "/page.css", "/theme/ui-components.js", "/theme/parts/ui-maker.js", "/theme/parts/ui-maker.css"):
                 self.assertEqual(self.ask(server, path)[0], 200, path)
+            page = self.ask(server, "/")[1].decode()
+            for part in ("ui-components.js", "ui-components.css", "parts/ui-stage.js", "parts/ui-maker.js", "parts/ui-maker.css"):
+                self.assertIn("/theme/" + part, page)
             for path in ("/theme/../forgeui/avatar.py", "/theme/%2e%2e/README.md", "/robin.png", "/theme/"):
                 self.assertEqual(self.ask(server, path)[0], 404, path)
             self.assertEqual(self.ask(server, "/", host="evil.example")[0], 403)

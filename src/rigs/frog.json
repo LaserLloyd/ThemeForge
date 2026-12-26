@@ -1,4 +1,4 @@
-{ "format": "forge-rig", "version": 1, "name": "Frog", "author": "ThemeForge", "license": "MIT-0", "origin": "Redrawn cell by cell from the frog of DisPatch Chat's Animal Friends pack (MIT-0), whose picture was made with MiniMax image-01.",
+{ "format": "forge-rig", "version": 1, "name": "Frog", "author": "ThemeForge", "license": "MIT-0", "origin": "redrawn cell by cell from an MIT-0 picture of the same author",
  "template": "wide-mouth",
  "size": [ 64, 64 ], "focus": { "x": 32, "y": 31.5, "w": 27, "face": 20 }, "style": "stepped", "rate": 12, "pixel": true, "backdrop": "sky",
  "palette": { "sky": "#17323d", "a": "#68aa47", "b": "#f9f7b5", "c": "#344337", "d": "#98cd59", "e": "#3a6a2f", "f": "#e1c983", "g": "#f1e7a1", "k": "#141a16", "w": "#ffffff", "m": "#5c1f2d", "p": "#e27d88", "l": "#2c6a55", "h": "#3f8a68" },
