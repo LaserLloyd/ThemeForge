@@ -287,6 +287,18 @@ declare global {
     retry?<T>(run: () => Promise<T>, options?: { tries?: number; signal?: AbortSignal; when?: (error: unknown) => boolean; pause?: (n: number) => number }): Promise<T>;
     /** Part live: what to do and say when the connection drops. connect resolves true when it stands. */
     connection?(options: { connect: () => boolean | Promise<boolean>; after?: number; banner?: boolean; host?: Element; onState?: (state: string) => void }): { up(): void; lost(): void; now(): void; readonly state: string; destroy(): void };
+    /** Part waits: what to show while something takes time. */
+    wait?(host: HTMLElement, options?: UIWaitOptions): UIWait;
+    waiting?<T>(host: HTMLElement, work: Promise<T> | ((on: { wait: UIWait; signal: AbortSignal }) => T | Promise<T>), options?: UIWaitOptions & { failed?: string }): Promise<T>;
+    waitMark?(state?: UIWaitState): HTMLElement & { uiState(state: UIWaitState): void };
+    /** Part chat: a conversation with a model. */
+    chat?(host: HTMLElement, options?: UIChatOptions): UIChat;
+    /** Part chat: keeps the end in view until the person scrolls up. */
+    followEnd?(scroller: HTMLElement, options?: { jump?: boolean; near?: number; onFollow?: (following: boolean) => void }): UIFollow;
+    /** Part chat: Markdown as elements, never as HTML; open while more is coming. */
+    markdown?(element: HTMLElement, options?: { highlight?: (code: HTMLElement, language: string) => void; images?: boolean; breaks?: boolean }): { el: HTMLElement; set(text: string, open?: boolean): HTMLElement };
+    /** Part chat: keeps what was typed and not sent. */
+    draft?(field: HTMLTextAreaElement | HTMLInputElement, key: string): { save(): void; clear(): void; readonly kept: boolean; destroy(): void };
     /** Part forms: a field for a key or password: hidden, shown for a moment, copied. */
     secret?(input: HTMLInputElement, options?: { copy?: boolean; hideAfter?: number }): { show(): void; hide(): void; destroy(): void };
     /** Part forms: a form in steps, one fieldset[data-step] at a time. */
@@ -297,6 +309,36 @@ declare global {
     frames?(host: HTMLElement, options: UIFramesOptions): UIFrames;
   }
 
+  type UIWaitState = 'working' | 'thinking' | 'drafting' | 'searching' | 'reading' | 'loading' | 'model' | 'queued' | 'picture' | 'tool' | 'connecting' | 'saving' | 'listening' | 'speaking';
+  interface UIWaitOptions {
+    state?: UIWaitState; label?: string; detail?: string; value?: number | null; position?: number; usual?: number; after?: number; long?: number; stall?: number;
+    size?: 'row' | 'inline' | 'block'; ratio?: string | number; cancel?: boolean; onCancel?: () => void; onRetry?: () => void;
+  }
+  interface UIWait {
+    el: HTMLElement; readonly state: UIWaitState; readonly waited: number; readonly phase: 'quiet' | 'short' | 'long' | 'stalled' | 'failed';
+    set(changes: Pick<UIWaitOptions, 'state' | 'label' | 'detail' | 'value' | 'position' | 'usual'>): UIWait; beat(): UIWait; level(level: number): UIWait; fail(message?: string): UIWait;
+    done(content?: Node | string | (Node | string)[]): unknown; destroy(): void;
+  }
+  interface UIFollow { readonly following: boolean; toEnd(smooth?: boolean): void; grew(count?: number): void; destroy(): void }
+  interface UIChatStep { id: string | number; label?: string; detail?: unknown; state?: 'running' | 'done' | 'failed' | 'denied' | 'ask' }
+  interface UIChatMeta { time?: string; model?: string; note?: string; tokens?: number; seconds?: number; context?: [used: number, total: number] }
+  interface UIChatVersion { text: string; thought?: string; thoughtFor?: number; steps?: UIChatStep[]; sources?: { title?: string; url: string }[]; meta?: UIChatMeta }
+  interface UIChatMessage {
+    readonly id: string; readonly role: 'user' | 'assistant' | 'note'; readonly el: HTMLElement; text: string; readonly versions: string[]; readonly open: boolean;
+    wait(state?: UIWaitState | UIWaitOptions): UIChatMessage; append(piece: string): UIChatMessage; think(piece: string): UIChatMessage; step(step: UIChatStep): UIChatMessage;
+    sources(list: { title?: string; url: string }[]): UIChatMessage; done(meta?: UIChatMeta): UIChatMessage; fail(message?: string, retry?: (message: UIChatMessage) => void): UIChatMessage;
+    again(): UIChatMessage; version(): number; version(n: number): UIChatMessage; edit(): void; remove(): void;
+  }
+  interface UIChatOptions {
+    label?: string; markdown?: boolean | ((element: HTMLElement, text: string, open: boolean) => void); highlight?: (code: HTMLElement, language: string) => void; images?: boolean; breaks?: boolean;
+    onRegenerate?: (reply: UIChatMessage) => void; onEdit?: (question: UIChatMessage, text: string) => boolean | void; onAllow?: (reply: UIChatMessage, step: string, yes: boolean) => void;
+    onVersion?: (reply: UIChatMessage, n: number) => void; onBusy?: (busy: boolean, reply: UIChatMessage) => void; onFollow?: (following: boolean) => void;
+  }
+  interface UIChat {
+    el: HTMLElement; end: UIFollow; readonly messages: UIChatMessage[]; get(id: string | number): UIChatMessage | null;
+    add(message?: { id?: string | number; role?: 'user' | 'assistant' | 'note'; text?: string; thought?: string; versions?: (string | UIChatVersion)[]; meta?: UIChatMeta }): UIChatMessage;
+    cut(message: UIChatMessage): void; clear(): void; destroy(): void;
+  }
   interface UIMenuItem {
     label: string; icon?: UIIconName; hint?: string; keys?: string; href?: string; danger?: boolean; disabled?: boolean;
     /** With stay the menu stays open, and run gets the new state of checked. */

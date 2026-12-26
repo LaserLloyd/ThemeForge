@@ -9,3 +9,5 @@
 .kit-lock { max-inline-size: 420px; margin-inline: auto; }
 #setup fieldset { border: 0; padding: 0; margin: 0; }
 .kit-drop { padding: var(--space-4); border: 1px dashed var(--border-strong); border-radius: var(--radius-container); }
+.kit-chat { block-size: 480px; border: 1px solid var(--border); border-radius: var(--radius-container); }
+.kit-waits { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3) var(--space-5); }

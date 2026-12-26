@@ -15,6 +15,8 @@ An app names the ones it uses under `parts` in its `forgeui.json`; what a part n
 | picker | a bar of characters, voices, models or accounts to choose from | layers, menus, lists |
 | files | files dropped, pasted or chosen, with small pictures, progress and retry | core |
 | live | a log that follows, jobs with progress, a lost connection | core |
+| waits | what to show while something takes time: thinking, drafting, loading, queued | core |
+| chat | a conversation with a model: growing replies, tools, versions, following the end | waits |
 | forms | a field for a secret, a form in steps | core |
 | board | a surface to arrange things on: drag, resize, line up, undo | layers, menus |
 | frames | a frame editor on a picture: panels, crops, regions | menus |

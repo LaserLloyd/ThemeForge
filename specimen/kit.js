@@ -58,6 +58,16 @@
   const link = UI.connection({ after: 0, connect: () => new Promise((ok) => window.setTimeout(() => ok(true), 2500)) });
   $('lose').addEventListener('click', link.lost);
 
+  UI.wait.states.forEach((state, i) => UI.wait($('waits'), { state, after: 0, value: state === 'loading' ? .62 : null, position: 3 }).level(.3 + (i % 3) * .3));
+  const chat = UI.chat($('chat'), {
+    onRegenerate: (r) => answer(r.again()), onEdit: (q) => { chat.cut(q); answer(chat.add()); }, onAllow: (r, id, yes) => r.step({ id, state: yes ? 'done' : 'denied' })
+  });
+  const lines = 'The shelf needs **three** boards:\n\n| Board | Length |\n|---|---:|\n| Top | 80 cm |\n| Sides | 2 x 120 cm |\n\nTo work out the weight:\n\n```python\nweight = 0.8 * 0.3 * 0.018 * 700\nprint(round(weight, 1), "kg")\n```\n\n1. Cut the sides first.\n2. Drill, then sand.';
+  function answer(r, at = 0) { if (!at) { r.wait('thinking'); window.setTimeout(() => answer(r, 1), 1600); return; } r.append(lines.slice(at - 1, at + 5)); if (at + 5 < lines.length) window.setTimeout(() => answer(r, at + 6), 40); else r.done({ model: 'Small 9', tokens: 96, seconds: 4.2, context: [1900, 8192] }); }
+  chat.add({ role: 'user', text: 'What do I need for a shelf?' });
+  chat.add({ versions: ['Three boards and eight screws.', { text: lines, thought: 'A shelf with two sides and a top.', thoughtFor: 3.4, steps: [{ id: 'a', label: 'Read shelf.txt', detail: 'width 80\nheight 120', state: 'done' }], sources: [{ title: 'Wood weights', url: 'https://example.com/wood' }] }], meta: null }).done({ model: 'Small 9', tokens: 96, seconds: 4.2, context: [1900, 8192] });
+  $('ask').addEventListener('click', () => { chat.add({ role: 'user', text: 'And the tools?' }); const r = chat.add(); r.step({ id: 'b', label: 'Look in the workshop list', detail: { list: 'workshop' }, state: 'ask' }); answer(r); });
+
   UI.steps($('setup'), { onFinish: () => say('Finished') });
 
   const verify = async (pin) => pin === '1234';

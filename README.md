@@ -24,7 +24,7 @@ A CSS theme system for web apps: thirteen themes, a theme picker, design tokens,
 
 **Tokens and components.** Colours, surfaces and text tiers are CSS variables (`var(--surface-2)`). Buttons, fields, switches, cards, tabs, tables, dialogs, menus, toasts and an app shell are classes (`ui-btn ui-btn--primary`). Adapters cover NiceGUI and Tailwind CSS v3 and v4.
 
-**Bigger parts, each in its own file.** Windows people can move, resize, dock and minimise to pills, a full-screen picture viewer with zoom and swipe, a frame editor for panels and crops, a PIN page, menus and a command palette, a character bar, split panes, sortable lists, file drop, live logs and more. An app takes only the ones it uses, and each comes with a page of directions short enough to hand to a coding assistant: [parts](ui-theme/parts/index.md).
+**Bigger parts, each in its own file.** Windows people can move, resize, dock and minimise to pills, a full-screen picture viewer with zoom and swipe, a frame editor for panels and crops, a PIN page, menus and a command palette, a character bar, split panes, sortable lists, file drop, live logs, a chat with streaming replies, waiting animations and more. An app takes only the ones it uses, and each comes with a page of directions short enough to hand to a coding assistant: [parts](ui-theme/parts/index.md).
 
 **A new app starts complete.** `python -m forgeui new ../my-app` writes a small server with a PIN lock, a page made of parts, tests and the files that keep its copy up to date: [starting a new app](docs/NEW_APP.md). An app that already has its own menus or PIN page: [replacing it with a part](docs/ADOPTING.md).
 
@@ -118,7 +118,7 @@ Bootstrap is the better pick when you want dozens of components with their JavaS
 
 ## Recent updates
 
-- **2.3.0:** Ten more parts (frame editor, board, menus and command palette, panes, PIN page, character bar, sortable lists, file drop, live logs, forms in steps) and `python -m forgeui new` to start an app. Nothing is renamed: [upgrade notes](docs/UPDATING.md#moving-from-22-to-23).
+- **2.3.0:** Twelve more parts (frame editor, board, chat, waiting animations, menus and command palette, panes, PIN page, character bar, sortable lists, file drop, live logs, forms in steps) and `python -m forgeui new` to start an app. Nothing is renamed: [upgrade notes](docs/UPDATING.md#moving-from-22-to-23).
 - **2.2.0:** Switches that show a tick or a cross, a ready-made settings page, windows and a picture viewer as separate parts, and one command that updates several apps. Nothing is renamed: [upgrade notes](docs/UPDATING.md#moving-from-21-to-22).
 - **2026-12-23 (2.1.0):** Taller controls that suit touch screens, menus that open beside their button, toasts with Undo, and ready-made chat and list parts. Built-in words follow the page's language, code diffs are readable in every theme, and the updater says plainly when a copy is damaged or already newer than the latest release. Some values move, so read [the upgrade notes](docs/UPDATING.md#moving-from-20-to-21).
 - **2026-10-22 (2.0.1):** The licence holder's name in the licence files. No code change.

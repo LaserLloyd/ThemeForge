@@ -8,7 +8,7 @@ API: removing or renaming one is a major version.
 
 A minor change: nothing is renamed or removed, and nothing looks different until an app loads a new part.
 
-- **Ten new parts** (`ui-theme/parts/`), each a script and a stylesheet of its own with a page of directions.
+- **Twelve new parts** (`ui-theme/parts/`), each a script and a stylesheet of its own with a page of directions.
   An app names the ones it wants under `parts` in `forgeui.json`; what a part needs comes along.
   - *frames*: a frame editor on a picture, for panels, crops and regions. Drag inside a frame to move it, a
     side to resize it, a corner to pull that point; double-click or right-click adds a point; Ctrl and drag
@@ -23,13 +23,18 @@ A minor change: nothing is renamed or removed, and nothing looks different until
   - *lists*: lists put in order by hand, within and between lists, and tables that sort and filter.
   - *files*: drop, paste or choose files, and the row of what waits to be sent.
   - *live*: a log that follows, jobs with progress, retry with growing pauses, a lost-connection banner.
+  - *waits*: what to show while something takes time: fourteen states from thinking to loading a model,
+    each with its own small animation; the time so far when it is long, a way out when it stalls.
+  - *chat*: a conversation with a model: Markdown that draws well while it grows, following the end,
+    thinking to fold away, tools to allow, versions of a reply, speed and context. `draft()` keeps what was
+    typed and not sent.
   - *forms*: a form in steps, and a field for a secret that hides again.
 - **`python -m forgeui new my-app`** starts an app: a small Python server with a PIN lock that is checked on
   every request, a page built from the parts, tests, and the copy and lock file that `refresh` keeps up to
   date. See [docs/NEW_APP.md](docs/NEW_APP.md).
 - **`UIComponents.node`, `safeUrl`, `keep` and `wire`**: the small helpers the parts are made with, for apps
   that write their own.
-- Eight new icons. 119 new words in all eight languages; the translations are machine drafts.
+- Eight new icons. 159 new words in all eight languages; the translations are machine drafts.
 - `specimen/kit.html` shows the new parts.
 
 ## 2.2.0

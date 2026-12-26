@@ -244,6 +244,95 @@ window.partsKit = async function (env) {
   check('live: back, the banner goes', [link.state, !!d.querySelector('.ui-link'), states], ['up', false, ['lost', 'up']]);
   link.destroy();
 
+  /* ---- Waits ---- */
+  {
+  await open('<div id="w"></div>', ['waits']);
+  const wh = d.getElementById('w'), P = UI.wait.sums, limits = { after: 1000, long: 10000, stall: 60000 };
+  check('waits: nothing, then the picture, then the time, then stalled', [P.phase(500, 500, limits), P.phase(2000, 2000, limits), P.phase(12000, 3000, limits), P.phase(90000, 61000, limits), P.phase(90000, 9000, limits)], ['quiet', 'short', 'long', 'stalled', 'long']);
+  check('waits: the time as people write it', [P.clock(9400), P.clock(75000), P.clock(3725000)], ['0:09', '1:15', '1:02:05']);
+  let left = 0, w1 = UI.wait(wh, { state: 'thinking', after: 20, onCancel: () => { left++; } });
+  check('waits: quiet at first, and the place is busy', [w1.phase, wh.textContent.includes('Thinking'), wh.getAttribute('aria-busy')], ['quiet', false, 'true']);
+  await tick(40); w1.set({ state: 'queued', position: 3 });
+  check('waits: says what is going on', [w1.phase, wh.querySelector('.ui-wait__text').textContent, wh.querySelectorAll('.ui-wait__mark i').length, wh.querySelector('.ui-wait__acts').hidden], ['short', 'Waiting in line, place 3', 4, true]);
+  w1.set({ state: 'loading', value: 0.42 });
+  check('waits: a part that is known', [wh.querySelector('.ui-wait__time').textContent, wh.querySelector('progress').value, wh.querySelector('progress').hidden], ['42%', 0.42, false]);
+  w1.set({ state: 'model' });
+  check('waits: a new state does not keep the old part', [wh.querySelector('progress').hidden, wh.querySelector('.ui-wait__time').textContent], [true, '']);
+  const came = d.createElement('p'); w1.done(came);
+  check('waits: what came takes its place', [wh.children.length, wh.firstChild === came, wh.hasAttribute('aria-busy')], [1, true, false]);
+  w1 = UI.wait(wh, { after: 0, long: 1, stall: 30, onCancel: () => { left++; }, onRetry: () => { left += 10; } });
+  await tick(1100);
+  check('waits: stalled offers a way out', [w1.phase, [...wh.querySelectorAll('.ui-wait button')].filter((b) => !b.hidden).map((b) => b.textContent)], ['stalled', ['Retry', 'Cancel']]);
+  wh.querySelector('.ui-wait button').click();
+  check('waits: trying again starts the time over', [left, w1.waited < 500, w1.phase !== 'stalled'], [10, true, true]);
+  [...wh.querySelectorAll('.ui-wait button')].pop().click();
+  check('waits: cancel puts it away', [left, !!wh.querySelector('.ui-wait')], [11, false]);
+  let goes = 0; const got = UI.waiting(wh, () => (++goes < 2 ? Promise.reject(new Error('no')) : 'fine'), { after: 0 });
+  await tick(20); check('waits: failed says so', wh.querySelector('.ui-wait__text').textContent, 'That did not work.');
+  wh.querySelector('.ui-wait button').click();
+  check('waits: a request tried again resolves', [await got, goes, !!wh.querySelector('.ui-wait')], ['fine', 2, false]);
+  let gone = false; const cut = UI.waiting(wh, ({ signal }) => new Promise((ok, no) => signal.addEventListener('abort', () => { gone = true; no(new Error('stopped')); })), { after: 0, cancel: true }).catch((e) => e.message);
+  await tick(5); [...wh.querySelectorAll('.ui-wait button')].pop().click();
+  check('waits: cancel stops the request', [await cut, gone, !!wh.querySelector('.ui-wait')], ['stopped', true, false]);
+
+  }
+  /* ---- Chat ---- */
+  {
+  await open('<div id="c"></div><div id="m"></div><textarea id="t"></textarea>', ['waits', 'chat']);
+  const mh = d.getElementById('m'), md = (text, more, o) => { mh.replaceChildren(); UI.markdown(mh, o).set(text, more); return mh.innerHTML.replace(/ (target|rel|class)="[^"]*"/g, ''); };
+  check('chat: words', md('**bold** and *it* and `a*b` ~~no~~ snake_case_name 2 * 3 * 4'), '<p><strong>bold</strong> and <em>it</em> and <code>a*b</code> <del>no</del> snake_case_name 2 * 3 * 4</p>');
+  check('chat: half a reply shows no marks', [md('so **bo', true), md('see [the man', true), md('see [the man](https://ex', true), md('run `ls -', true), md('a **', true)], ['<p>so <strong>bo</strong></p>', '<p>see the man</p>', '<p>see the man</p>', '<p>run <code>ls -</code></p>', '<p>a </p>']);
+  check('chat: HTML from a model stays text', [md('<img src=x onerror=alert(1)> <b>x</b>'), mh.querySelector('img, b')], ['<p>&lt;img src=x onerror=alert(1)&gt; &lt;b&gt;x&lt;/b&gt;</p>', null]);
+  check('chat: only web and mail links', [md('[a](javascript:alert(1)) [b](https://e.org/x_(y)) [c](java\tscript:x) [d](data:text/html,x) [e](//evil.example)'), [...mh.querySelectorAll('a')].map((a) => a.getAttribute('href'))], ['<p>a <a href="https://e.org/x_(y)">b</a> [c](java\tscript:x) d e</p>', ['https://e.org/x_(y)']]);
+  check('chat: a picture is a link until pictures are wanted', [md('![cat](https://e.org/c.png)'), md('![cat](https://e.org/c.png)', false, { images: true }).includes('<img src="https://e.org/c.png" alt="cat"')], ['<p><a href="https://e.org/c.png">cat</a></p>', true]);
+  check('chat: an address by itself', md('see https://e.org/a. (https://e.org/b)'), '<p>see <a href="https://e.org/a">https://e.org/a</a>. (<a href="https://e.org/b">https://e.org/b</a>)</p>');
+  check('chat: lists in lists', md('- one\n  - deep\n- two\n\n3. three\n4. four'), '<ul><li>one<ul><li>deep</li></ul></li><li>two</li></ul><ol start="3"><li>three</li><li>four</li></ol>');
+  check('chat: code in a list', [md('1. do\n   ```sh\n   ls\n   ```\n2. done'), mh.querySelector('li pre code').textContent, mh.querySelectorAll('ol > li').length].slice(1), ['ls', 2]);
+  md('| a | b |\n|---|--:|\n| 1 | x \\| y |\n| 2 |', false);
+  check('chat: a table', [[...mh.querySelectorAll('td')].map((c) => c.textContent), mh.querySelectorAll('td')[1].style.textAlign], [['1', 'x | y', '2', ''], 'end']);
+  md('```js\nlet a = "<b>";\n\n# no heading', true);
+  check('chat: a code block with no end yet', [mh.querySelector('code').textContent, mh.querySelectorAll('h1').length], ['let a = "<b>";\n\n# no heading', 0]);
+  const deep = '>'.repeat(400) + ' x', slow = Date.now(); md(deep); md('*'.repeat(3000) + 'a'); md('['.repeat(3000)); md('**a '.repeat(2000)); md('`a'.repeat(3000));
+  check('chat: odd text does not hang the page', Date.now() - slow < 4000, true);
+  const grow = UI.markdown(mh); mh.replaceChildren(); grow.set('First.\n\nSec', true); const first = mh.firstChild; grow.set('First.\n\nSecond.\n\nThird', true); grow.set('First.\n\nSecond.\n\nThird.');
+  check('chat: only what changed is drawn again', [mh.firstChild === first, [...mh.children].map((c) => c.textContent)], [true, ['First.', 'Second.', 'Third.']]);
+
+  const did = [], ch = d.getElementById('c');
+  const chat = UI.chat(ch, { onRegenerate: (r) => did.push('again ' + r.id), onEdit: (q, text) => { did.push(text); chat.cut(q); }, onAllow: (r, id, yes) => did.push([id, yes]), onBusy: (b) => did.push(b) });
+  const q = chat.add({ role: 'user', text: 'Hi' }), r = chat.add().wait('thinking');
+  check('chat: waiting before the first word', [!!r.el.querySelector('.ui-wait'), r.open, r.el.getAttribute('aria-busy')], [true, true, 'true']);
+  r.think('Let me see'); check('chat: thinking shows', [r.el.querySelector('summary').textContent, !!r.el.querySelector('.ui-wait')], ['Thinking', false]);
+  r.step({ id: 't', label: 'Read', state: 'ask', detail: { a: 1 } });
+  [...r.el.querySelectorAll('.ui-chat__step button')].pop().click();
+  check('chat: a tool is allowed once', [did.at(-1), r.el.querySelectorAll('.ui-chat__step button').length, r.el.querySelector('.ui-chat__state').textContent], [['t', true], 0, 'running']);
+  r.append('Hel'); r.append('lo **you'); await tick(40);
+  check('chat: grows, still busy, no buttons yet', [r.el.querySelector('.ui-chat__body').innerHTML, r.el.getAttribute('aria-busy'), r.el.querySelector('.ui-chat__foot').hidden], ['<p>Hello <strong>you</strong></p>', 'true', true]);
+  r.append('**'); r.done({ tokens: 100, seconds: 4, context: [900, 1000] });
+  check('chat: done, with its numbers', [r.open, r.el.hasAttribute('aria-busy'), r.el.querySelector('.ui-chat__meta').textContent, r.el.querySelector('.ui-chat__room').hasAttribute('data-ui-full'), did.filter((x) => typeof x === 'boolean')], [false, false, '25 tokens/s900 of 1,000 used', true, [true, false]]);
+  r.el.querySelector('[aria-label="Answer again"]').click(); r.again().append('Other'); r.done();
+  check('chat: a second version', [did.at(-3), r.versions.length, r.text, r.el.querySelector('.ui-chat__versions span').textContent, !!r.el.querySelector('.ui-chat__think')], ['again ' + r.id, 2, 'Other', '2 of 2', false]);
+  r.el.querySelector('[aria-label="Earlier version"]').click();
+  check('chat: back to the first, with its thoughts and tools', [r.text, !!r.el.querySelector('.ui-chat__think'), r.el.querySelectorAll('.ui-chat__step').length], ['Hello **you**', true, 1]);
+  q.edit(); q.el.querySelector('textarea').value = 'Hi there'; [...q.el.querySelectorAll('.ui-chat__edit button')].pop().click();
+  check('chat: a changed question', [did.at(-1), q.text, chat.messages.length, ch.querySelectorAll('article').length], ['Hi there', 'Hi there', 1, 1]);
+  const f1 = chat.add(); let tries = 0; f1.wait().fail('No answer', () => { tries++; }); f1.el.querySelector('.ui-chat__error button').click();
+  check('chat: failed, tried again', [tries, f1.open, !!f1.el.querySelector('.ui-chat__error')], [1, false, false]);
+  const ta = d.getElementById('t'); let dr = UI.draft(ta, 'x'); ta.value = 'half a tho'; dr.save(); dr.destroy(); ta.value = '';
+  dr = UI.draft(ta, 'x'); const back = ta.value; dr.clear();
+  check('chat: what was typed is kept until it is sent', [back, dr.kept], ['half a tho', false]);
+  if (real) {
+    ch.style.height = '240px'; const v = chat.el, atEnd = () => v.scrollHeight - v.scrollTop - v.clientHeight < 3, para = 'One line of text.\n\n';
+    const long = chat.add(); for (let i = 0; i < 30; i++) long.append(para); await tick(120);
+    check('chat: stays at the end while a reply grows', [v.scrollHeight > 500, atEnd(), ch.querySelector('.ui-jump').hidden], [true, true, true]);
+    v.scrollTop -= 300; await tick(60); const where = v.scrollTop; for (let i = 0; i < 10; i++) long.append(para); await tick(120); chat.add({ role: 'note', text: 'new' }); await tick(60);
+    check('chat: lets go when someone scrolls up, and counts what is new', [Math.abs(v.scrollTop - where) < 3, ch.querySelector('.ui-jump').hidden, ch.querySelector('.ui-jump .ui-count').textContent], [true, false, '1']);
+    ch.querySelector('.ui-jump').click(); await tick(900); long.append(para); await tick(120);
+    check('chat: back at the end, following again', [atEnd(), chat.end.following, ch.querySelector('.ui-jump').hidden], [true, true, true]);
+    ch.style.height = '';
+  }
+  chat.destroy(); check('chat: leaves nothing behind', [ch.children.length, ch.className], [0, '']);
+  }
+
   /* ---- Forms ---- */
   await open('<form id="f"><fieldset data-step="One"><input id="u" name="u" required></fieldset><fieldset data-step="Two" data-key="two"><input name="v" value="2"></fieldset><fieldset data-step="Three"><input id="k" type="password" name="k" value="s3cret" data-ui-secret data-copy></fieldset></form>', ['forms']);
   let sent = null, may = false;

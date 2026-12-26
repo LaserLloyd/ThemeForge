@@ -737,14 +737,10 @@ The simple form, a stack of bubbles, still works. A full conversation:
   (`UIComponents.autosize(textarea)`; `.ui-textarea--auto` gets the same for a form field).
 - The attachment's remove button is a 44px target even though it draws small.
 - `.ui-thread` holds the reading position while older messages load above it (`overflow-anchor`).
-  It does not follow new or streaming messages: when the reader was at the end before an update,
-  scroll there after it.
-
-  ```js
-  const atEnd = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 24;
-  appendOrGrow(message);
-  if (atEnd) thread.scrollTop = thread.scrollHeight;
-  ```
+  It does not follow new or streaming messages: `UIComponents.followEnd(thread)` from the part
+  [chat](parts/chat.md) does, until the reader scrolls up.
+- The part [chat](parts/chat.md) runs a whole conversation on this markup: streaming Markdown, thinking,
+  tools, versions of a reply. [waits](parts/waits.md) says what a model is doing before its first word.
 - A reply that streams into a `role="log"` thread is read out piece by piece unless its bubble
   carries `aria-busy="true"` until it is complete.
 

@@ -28,6 +28,8 @@
 <link rel="stylesheet" href="../ui-theme/parts/ui-picker.css">
 <link rel="stylesheet" href="../ui-theme/parts/ui-files.css">
 <link rel="stylesheet" href="../ui-theme/parts/ui-live.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-waits.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-chat.css">
 <link rel="stylesheet" href="../ui-theme/parts/ui-forms.css">
 <link rel="stylesheet" href="../ui-theme/parts/ui-board.css">
 <link rel="stylesheet" href="../ui-theme/parts/ui-frames.css">
@@ -43,6 +45,8 @@
 <script src="../ui-theme/parts/ui-picker.js" defer></script>
 <script src="../ui-theme/parts/ui-files.js" defer></script>
 <script src="../ui-theme/parts/ui-live.js" defer></script>
+<script src="../ui-theme/parts/ui-waits.js" defer></script>
+<script src="../ui-theme/parts/ui-chat.js" defer></script>
 <script src="../ui-theme/parts/ui-forms.js" defer></script>
 <script src="../ui-theme/parts/ui-board.js" defer></script>
 <script src="../ui-theme/parts/ui-frames.js" defer></script>
@@ -114,6 +118,17 @@
     <div id="jobs"></div>
     <div id="log" class="kit-log"></div>
     <div><button class="ui-btn" type="button" id="lose">Lose the connection</button></div>
+  </section>
+  <section class="ui-card ui-stack" aria-labelledby="k-chat">
+    <h2 class="ui-heading" id="k-chat">A chat</h2>
+    <p>Replies grow in place, thinking folds away, a tool asks first, and an answer can have versions.</p>
+    <div id="chat" class="kit-chat"></div>
+    <div><button class="ui-btn" type="button" id="ask">Ask something</button></div>
+  </section>
+  <section class="ui-card ui-stack" aria-labelledby="k-waits">
+    <h2 class="ui-heading" id="k-waits">Waiting</h2>
+    <p>One picture for each thing that takes time.</p>
+    <div id="waits" class="kit-waits"></div>
   </section>
   <section class="ui-card ui-stack" aria-labelledby="k-forms">
     <h2 class="ui-heading" id="k-forms">A form in steps, a secret to look at</h2>
