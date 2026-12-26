@@ -22,7 +22,7 @@
   const FEEL = {
     snap: [.2, .3], dip: .05, over: 1.35, hold: [2, 8], head: [3.1, 7.7], body: [5, 7.9], extra: [7, 17], scene: [18, 42],
     blink: { shut: .07, stay: .04, open: .11, every: [2, 6], twice: .15 }, breath: [3.2, 4.8],
-    mouthHold: .083, voiceLost: .24, leaveTalking: 2, afterStop: .12, minMouth: 12, minView: 1 / .45
+    mouthHold: .083, voiceLost: .24, leaveTalking: 2, afterStop: .12, failed: 4, minMouth: 12, minView: 1 / .45
   };
 
   /* ---- The package: checked whole before anything of it is used ---- */
@@ -168,6 +168,8 @@
   /* Words other apps use for the same thing. A word it does not know is waiting. */
   const ALIAS = { speaking: 'talking', hearing: 'listening', transcribing: 'thinking', connecting: 'working', loading: 'working', tool: 'working', drafting: 'thinking', failed: 'error', offline: 'error', paused: 'idle', waiting: 'idle', stopped: 'idle', locked: 'idle' };
   const STATES = ['idle', 'listening', 'thinking', 'talking', 'working', 'error'];
+  /* What a character does while a waiting line (the part waits) says each of its states; a state not here is working. */
+  const FOLLOWS = { queued: 'idle', thinking: 'thinking', model: 'thinking', connecting: 'thinking', working: 'working', tool: 'working', searching: 'working', reading: 'working', loading: 'working', picture: 'working', saving: 'working', drafting: 'talking', speaking: 'talking', listening: 'listening', failed: 'error' };
   const WORDS = { listening: 'waitListening', thinking: 'waitThinking', talking: 'waitSpeaking', working: 'waitWorking' };
   const MOODS = {
     neutral: {}, happy: { lift: .35, mouth: 'smile', size: 1.15 }, relaxed: { lift: .05, lids: .18, mouth: 'smile', size: .8 }, sad: { lift: .25, tilt: -.9, lids: .2, nod: .3, mouth: 'frown', size: .7 },
@@ -470,7 +472,7 @@
         if (!script || !script.read) { script = { keys: [], at: now, from: 0, seen: -1, stuck: 0, read: true }; scriptClock = null; }
         const from = (now - script.at) * 1000 + script.from; keys.forEach((k) => script.keys.push([k[0] + from, k[1]]));
       },
-      get reading() { return !!script && !!script.read; },
+      get reading() { return !!script && !!script.read; }, get saying() { return !!script; },
       look(x, y) { look = x === null || x === undefined ? null : [clamp(num(x), -1, 1), clamp(num(y), -1, 1)]; if (look) active = now; },
       idle(name) { if (IDLE.indexOf(name) >= 0) { active = now - (name === 'asleep' ? 1e6 : name === 'drowsy' ? 220 * (1.6 - clamp(who.sleepiness)) : name === 'bored' ? 90 * (1.6 - clamp(who.sleepiness)) : 0); setIdle(name); } },
       /* There is more to say: also in a pause, and while a player is still loading. */
@@ -692,6 +694,7 @@
     host.append(el);
 
     let doll = null, brain = null, rig = null, over = false, failed = false, faults = 0, led = false, lastSound = -9, clock = 0, seen = true, W = 0, due = 0, load = null, ear = null, micEar = null, talk = false, quiet = 9, cut = false, shownLevel = -1, name = o.name, keep = {}, mouths = null, tapped = null, told = -9, reading = null;
+    let following = null, held = false, soft = false, flash = 0;                 // a wait followed: it set the state; words may override it; when an error pose ends
     let tier = 0, spent = 0, frames = 0, tierAt = 0, risen = false, still = lessMotion();
     let ctx = null; try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
 
@@ -794,6 +797,7 @@
       // Cut off while it sounded: what the player still lets out is not a new reply, until it has been quiet for a moment.
       if (v !== null) { quiet = v > .03 ? 0 : quiet + dt; if (quiet >= FEEL.afterStop) cut = false; if (cut) v = 0; heard(v); }
       if (mouths) readLips(dt, v);
+      if (flash && clock >= flash) handBack();
       if (talk && !led && clock - lastSound > FEEL.leaveTalking) { talk = false; brain.state('idle'); }
       brain.step(dt);
       if (talk && brain.speaks) lastSound = clock;
@@ -848,13 +852,14 @@
     const words = () => label(); doc.addEventListener('ui-strings', words);
 
     /* The text being read aloud, silently, is over: cut off by a say, a stop or the next one. */
-    function unread() { reading = null; if (brain.reading) brain.stop(); }
+    function unread() { reading = null; if (brain.reading) { brain.stop(); if (quiet >= FEEL.afterStop) lastSound = -9; } }
     function read(options) {
       unread();
       const text = pacer(options), mine = reading = {}; let open = true;
       const speak = (words, ms) => {
         if (!words.length) return;
-        cut = false; lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); }
+        cut = false; lastSound = clock; if (soft) led = held = soft = false;          // words are a surer sign than a wait that still says thinking
+        if (!led && !talk) { talk = true; brain.state('talking'); }
         brain.feed(words.map((w) => ({ text: w.text, start: w.start - ms, end: w.end - ms })));
       };
       const voice = {
@@ -865,20 +870,47 @@
       return voice;
     }
 
+    /* The state a followed wait asks for holds like one the app sets. */
+    function lead(s) { posed = null; cut = false; led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; }
+    /* Back to its own guess, without cutting off what is still being said or heard. */
+    function handBack() {
+      led = held = soft = false; flash = 0; posed = null;
+      talk = brain.saying || clock - lastSound < FEEL.voiceLost; if (talk) lastSound = clock;
+      brain.state(talk ? 'talking' : 'idle'); if (still) settle();
+    }
+    let unfollow = () => {};
+    function follow(wait, map) {
+      const had = following; unfollow(); if (!wait) { if (had && held) handBack(); return () => {}; }
+      const mine = following = {}; let last = null;
+      const off = () => { if (following !== mine) return; unfollow(); if (held) handBack(); };
+      const change = (e) => {
+        const failed = e.phase === 'failed', key = failed ? 'failed' : e.state; if (following !== mine || key === last) return; last = key;       // that it takes long changes nothing
+        let to = map && own(map, key) ? map[key] : own(FOLLOWS, key) ? FOLLOWS[key] : 'working'; if (typeof to === 'function') to = to(e);
+        flash = 0; soft = false; if (to === null || to === undefined) return;
+        if (to === 'auto') { handBack(); return; }
+        lead(to); held = true; soft = to === 'thinking' || to === 'working' || key === 'queued';
+        if (failed) flash = clock + FEEL.failed;
+      };
+      const offs = [wait.on('state', change), wait.on('end', () => { if (following !== mine) return; unfollow(); if (!flash) handBack(); })];       // a failure keeps its short time
+      unfollow = () => { offs.forEach((f) => f()); following = null; unfollow = () => {}; };
+      change({ state: wait.state, phase: wait.phase });
+      return off;
+    }
+
     brain = make(null, null); tell('state', { state: 'idle', idle: 'attentive' });
     const me = {
       el,
-      state(s) { posed = null; cut = false; if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; },
+      state(s) { posed = null; cut = false; held = soft = false; flash = 0; if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; },
       mood(m, amount) { keep.mood = m; const got = brain.mood(m, amount); el.dataset.uiMood = got; if (still) settle(); return got; },
       level(v) { cut = false; heard(clamp(num(+v))); return me; }, hear(v) { brain.hear(v); return me; }, viseme(v) { if (shapeOf(v) !== 'closed') cut = false; lastSound = told = clock; if (!led && !talk && shapeOf(v) !== 'closed') { talk = true; brain.state('talking'); } brain.viseme(v); return me; },
       say(given, time) { unread(); cut = false; lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } return brain.say(given, time || (ear && ear.time && ear.time()) || undefined); },
-      stop() { if (ear && (talk || quiet < FEEL.afterStop)) { cut = true; quiet = 0; } reading = null; brain.stop(); if (talk) { talk = false; brain.state('idle'); } return me; },
+      stop() { if (ear && (talk || quiet < FEEL.afterStop)) { cut = true; quiet = 0; } reading = null; lastSound = -9; brain.stop(); if (talk) { talk = false; brain.state('idle'); } return me; },
       look(x, y) { keep.look = x === null || x === undefined ? null : [x, y]; brain.look(x, y); return me; }, play: (c, more) => brain.play(c, more), poke() { brain.poke(); return me; }, idle(n) { brain.idle(n); return me; },
       avatar(what) { me.ready = avatar(what); return me.ready; },
       audio(src) { if (ear) ear.end(); cut = false; quiet = 9; try { ear = listen(src); } catch (e) { ear = null; emit('error', { error: e, where: 'audio' }); } return !!ear; },
       mic(src) { if (micEar) micEar.end(); try { micEar = listen(src); } catch (e) { micEar = null; } return !!micEar; },
       lips(reader) { lips(reader); return me; },
-      read,
+      read, follow,
       scene,
       /* One moment of a clip and nothing else, for an editor or an export: the character at rest, with the clip added. */
       pose(clip, ms, seconds = 0) {
@@ -890,7 +922,7 @@
       supports() { return { rig: !!doll, lips: !!doll && doll.lips && el.dataset.uiFar !== '', channels: doll ? doll.channels() : [], clips: Object.keys(CLIPS).concat(rig ? Object.keys(rig.clips) : []), moods: rig && rig.moods ? ['neutral'].concat(rig.moods.filter((m) => m !== 'neutral')) : Object.keys(MOODS), states: STATES.slice(), canvas: !!ctx, motion: !still }; },
       step(ms) { posed = null; let left = num(ms) / 1000; while (left > 1e-6) { const d = min(left, 1 / 60); step(d); left -= d; } const d = hold; hold = 0; paint(d); return brain.out; },
       get now() { return Object.assign({ still: !doll }, brain.now); }, get canvas() { return canvas; }, ready: null,
-      destroy() { if (over) return; over = true; reading = null; if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
+      destroy() { if (over) return; over = true; reading = null; unfollow(); if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
     };
     homes.set(host, me);
     if (o.audio) me.audio(o.audio);
@@ -909,7 +941,7 @@
     return check(raw).rig;
   }
 
-  UI.stage = Object.assign(stage, { create: stage, contract: 1, check, open, rigs: {}, scenes: {}, checkScene, states: STATES, moods: Object.keys(MOODS), visemes: Object.keys(VISEMES), feel: FEEL });
+  UI.stage = Object.assign(stage, { create: stage, contract: 1, check, open, rigs: {}, scenes: {}, checkScene, states: STATES, follows: FOLLOWS, moods: Object.keys(MOODS), visemes: Object.keys(VISEMES), feel: FEEL });
   UI.stage.sums = { cleanClip, mind, puppet, plan, pacer, snap, keyed, shapeOf, MIGRATE, SHAPES, listen };
   UI.part('stage', /*@version*/'', true);
 })(typeof window !== 'undefined' ? window : globalThis);

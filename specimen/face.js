@@ -27,7 +27,9 @@
       o.connect(g); g.connect(out.into); o.start(a); o.stop(a + .16); notes.push(o);
     } });
   };
-  const hush = () => { notes.forEach((o) => { try { o.stop(); } catch (e) { /* already over */ } }); notes = []; window.clearTimeout(timer); ends = 0; $('talk').textContent = 'Talk'; };
+  let feeding = 0, voiced = null, waiting = null;
+  const unsend = () => { window.clearInterval(feeding); window.clearTimeout(feeding); if (waiting) { waiting.destroy(); waiting = null; } if (voiced) { voiced.stop(); voiced = null; } };
+  const hush = () => { unsend(); notes.forEach((o) => { try { o.stop(); } catch (e) { /* already over */ } }); notes = []; window.clearTimeout(timer); ends = 0; $('talk').textContent = 'Talk'; };
   function talk() {
     const text = (lines[mood] || lines.neutral)[turn++ % 2], words = wordsOf(text); press(states, 'By itself'); deaf(); bot.state('auto');
     voice(words); bot.say({ words }); $('says').textContent = text; $('talk').textContent = 'Stop'; ends = words[words.length - 1].end + 300; timer = window.setTimeout(hush, ends);
@@ -45,6 +47,17 @@
   });
   const stop = () => { deaf(); hush(); bot.stop(); };
   $('talk').addEventListener('click', () => (ends ? stop() : talk()));
+  /* ---- A reply without sound, as a chat app gets it: a wait first, then the text in small pieces. ---- */
+  $('stream').addEventListener('click', () => {
+    stop(); press(states, 'By itself'); bot.state('auto');
+    let rest = $('text').value; const wait = waiting = UI.wait($('waiting'), { state: 'thinking', after: 0 }), voice = voiced = bot.read(); bot.follow(wait);
+    feeding = window.setTimeout(() => {
+      feeding = window.setInterval(() => {
+        const piece = rest.slice(0, 5); rest = rest.slice(5); wait.done(); waiting = null; voice.add(piece);
+        if (!rest) { voice.end(); window.clearInterval(feeding); }
+      }, 90);
+    }, 1200);
+  });
   bot.on('tap', () => { if (ends) stop(); });
 
   /* ---- The buttons ---- */

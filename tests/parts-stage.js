@@ -11,7 +11,7 @@ window.partsStage = async function (env) {
     win.HTMLCanvasElement.prototype.getContext = function () { return this.g = this.g || new Proxy({ log: [] }, { get: (o, k) => (k in o ? o[k] : (...a) => { if (win.breakDrawing && k === 'fill') throw new Error('broken'); o.log.push([k, a]); }), set: (o, k, v) => { o[k] = v; return true; } }); };
     win.Image = class { set src(v) { win.setTimeout(() => (/bad/.test(v) ? this.onerror() : this.onload())); this.naturalWidth = this.naturalHeight = 100; } };
   };
-  const open = async (body, before) => { if (w && env.done) env.done(w); w = await load(body, { parts: ['stage', 'rigs', 'animals', 'scenes', 'layers', 'motion', 'lips'], css: ['stage', 'motion'], before: (win) => { canvas(win); win.console.warn = () => {}; if (before) before(win); } }); d = w.document; UI = w.UIComponents; S = UI.stage; };
+  const open = async (body, before, more = []) => { if (w && env.done) env.done(w); w = await load(body, { parts: ['stage', 'rigs', 'animals', 'scenes', 'layers', 'motion', 'lips', ...more], css: ['stage', 'motion'], before: (win) => { canvas(win); win.console.warn = () => {}; if (before) before(win); } }); d = w.document; UI = w.UIComponents; S = UI.stage; };
   const make = (o = {}) => S(d.getElementById('host'), Object.assign({ clock: 'manual', seed: 7, avatar: S.rigs.person }, o));
   const tiny = (more = {}) => Object.assign({ format: 'forge-rig', version: 1, size: [100, 100], palette: { k: 'black' }, parts: [{ id: 'head', art: { draw: [{ path: 'M10 10L90 10L50 90Z', fill: 'k' }] } }] }, more);
   const throws = (fn) => { try { fn(); return ''; } catch (e) { return e.message; } };
@@ -270,6 +270,34 @@ window.partsStage = async function (env) {
     s.destroy(); voice.add(long); voice.end(); voice.stop();
     d.documentElement.dataset.motion = 'reduce'; s = make(); await s.ready; voice = s.read(); voice.add(long); const calm = run(600), pose = s.now.state; voice.end(); run(8000);
     check('read: with less motion a still talking pose, then idle', [calm, pose, s.now.state], [1, 'talking', 'idle']); s.destroy(); delete d.documentElement.dataset.motion;
+  }
+
+  /* ---- A character that follows a waiting line ---- */
+  {
+    await open('<div id="host" style="width:200px"></div><div id="w"></div><div id="c"></div>', null, ['waits', 'chat']);
+    const host = d.getElementById('w'), wt = (state) => UI.wait(host, { state }); s = make(); await s.ready;
+    const run = (ms) => { const mouths = new Set(); for (let t = 0; t < ms; t += 16) { s.step(16); mouths.add(s.now.mouth); } return mouths.size; };
+    let a = wt('thinking'), off = s.follow(a); const got = [s.now.state]; for (const st of ['queued', 'model', 'tool', 'drafting', 'listening', 'connecting', 'someday']) { a.set({ state: st }); got.push(s.now.state); }
+    check('follow: each state of a wait has its pose', got, ['thinking', 'idle', 'thinking', 'working', 'talking', 'listening', 'thinking', 'working']);
+    a.set({ state: 'thinking' }); run(5000); check('follow: it stays while the wait does', s.now.state, 'thinking');
+    a.fail(); const bad = s.now.state; run(3500); const still4 = s.now.state; run(1000); check('follow: a failure shows for about 4 s, then it rests', [bad, still4, s.now.state], ['error', 'error', 'idle']);
+    a.set({ state: 'thinking' }); a.fail(); run(500); a.set({ state: 'loading' }); run(5000); check('follow: a retry ends the error early', s.now.state, 'working');
+    a.fail(); a.done(); const kept = s.now.state; run(4500); check('follow: ended just after failing, the error keeps its time', [kept, s.now.state], ['error', 'idle']);
+    a = wt('thinking'); s.follow(a); let voice = s.read(); voice.add('Here it comes, slowly, '); const talks = s.now.state; const moved = run(500);
+    check('follow: words win over thinking', [talks, moved > 1], ['talking', true]); a.set({ state: 'tool' }); check('follow: ... until the wait changes', s.now.state, 'working');
+    voice = s.read(); voice.add('and here is the rest of it '); a.done(); const on = s.now.state; check('follow: the end does not cut off what is being said', [on, run(600) > 1], ['talking', true]); run(8000); check('follow: ... and then it rests', s.now.state, 'idle');
+    a = wt('tool'); s.follow(a); a.done(); check('follow: an end with nothing to say rests at once', s.now.state, 'idle');
+    a = wt('thinking'); s.follow(a); s.state('listening'); voice = s.read(); voice.add('hello there '); const mine = s.now.state; a.set({ state: 'tool' }); check('follow: the app’s own state holds until the wait changes', [mine, s.now.state], ['listening', 'working']); voice.stop(); a.destroy();
+    a = wt('thinking'); const b = wt('tool'); off = s.follow(a); s.follow(b); a.set({ state: 'listening' }); const one = s.now.state; off(); const late = s.now.state; s.follow(b)(); const freed = s.now.state; b.set({ state: 'drafting' });
+    check('follow: one wait at a time, and off lets go', [one, late, freed, s.now.state], ['working', 'working', 'idle', 'idle']); s.follow(b); s.follow(null); b.set({ state: 'tool' }); check('follow: null lets go too', s.now.state, 'idle'); a.destroy(); b.destroy();
+    a = wt('tool'); s.follow(a, { tool: 'thinking', queued: null, reading: (e) => (e.phase === 'quiet' ? 'listening' : 'idle') }); const m1 = s.now.state; a.set({ state: 'queued' }); const m2 = s.now.state; a.set({ state: 'reading' });
+    check('follow: a map changes entries, null leaves it, a function decides', [m1, m2, s.now.state, S.follows.tool], ['thinking', 'thinking', 'listening', 'working']); a.destroy();
+    let asked = 0; s.follow({ state: 'drafting', phase: 'short', on: () => () => asked++ }); check('follow: needs only on, state and phase', s.now.state, 'talking'); s.destroy(); check('follow: destroy lets go', asked, 2);
+    /* The whole way in a chat app. */
+    s = make(); await s.ready; const chat = UI.chat(d.getElementById('c')), reply = chat.add().wait('thinking'); s.follow(reply.waiting); voice = s.read(); const seen = [s.now.state]; run(1000);
+    for (const piece of ['Hel', 'lo, this is the ', 'answer you asked ', 'for. ']) { voice.add(piece); reply.append(piece); run(100); seen.push(s.now.state); }
+    voice.end(); reply.done(); seen.push(s.now.state); run(9000); seen.push(s.now.state);
+    check('follow: a chat reply, thinking, talking, resting', seen, ['thinking', 'idle', 'talking', 'talking', 'talking', 'talking', 'idle']); s.destroy(); chat.destroy();
   }
 
   /* ---- The frog stays on its grid ---- */

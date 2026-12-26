@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="../ui-theme/ui-theme-base.css">
 <link rel="stylesheet" href="../ui-theme/ui-components.css">
 <link rel="stylesheet" href="../ui-theme/parts/ui-stage.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-waits.css">
 <link rel="stylesheet" href="../ui-theme/parts/ui-maker.css">
 <link rel="stylesheet" href="../ui-theme/parts/ui-motion.css">
 <link rel="stylesheet" href="face.css">
@@ -28,6 +29,7 @@
 <script src="../ui-theme/ui-components.js" defer></script>
 <script src="../ui-theme/parts/ui-layers.js" defer></script>
 <script src="../ui-theme/parts/ui-stage.js" defer></script>
+<script src="../ui-theme/parts/ui-waits.js" defer></script>
 <script src="../ui-theme/parts/ui-rigs.js" defer></script>
 <script src="../ui-theme/parts/ui-animals.js" defer></script>
 <script src="../ui-theme/parts/ui-scenes.js" defer></script>
@@ -43,6 +45,9 @@
   <p class="face-says" id="says" aria-live="polite">Press Talk. Tap the face to interrupt it.</p>
   <div class="face-row"><button class="ui-btn ui-btn--primary ui-btn--lg" type="button" id="talk">Talk</button>
     <button class="ui-btn ui-btn--lg" type="button" id="mic" aria-pressed="false">Microphone</button></div>
+  <section class="face-part face-read"><label class="ui-label" for="text">Text it reads without sound</label>
+    <textarea class="ui-textarea" id="text" rows="3">Here is a reply that arrives a few letters at a time. It thinks first, then talks while the words come in, and rests when they are done.</textarea>
+    <div id="waiting"></div><button class="ui-btn" type="button" id="stream">Send it in pieces</button></section>
   <section class="face-part" aria-labelledby="f-doing"><h2 class="ui-label" id="f-doing">What it is doing</h2><div class="face-row" id="states"></div></section>
   <section class="face-part" aria-labelledby="f-mood"><h2 class="ui-label" id="f-mood">Mood</h2><div class="face-row" id="moods"></div></section>
   <section class="face-part" aria-labelledby="f-wait"><h2 class="ui-label" id="f-wait">Left alone</h2><div class="face-row" id="waits"></div>

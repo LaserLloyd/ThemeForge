@@ -6,6 +6,8 @@
 .face-row, .face-who { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 .face-part { display: grid; gap: var(--space-2); justify-items: center; inline-size: 100%; }
 .face-part h2 { margin: 0; }
+.face-read textarea { inline-size: 100%; }
+.face-read > button { justify-self: center; }
 .face-part p { margin: 0; max-inline-size: 52ch; text-align: center; font-size: var(--fs-sm); color: var(--text-secondary); }
 details.face-part { display: block; }
 .face-make { display: grid; gap: var(--space-3); padding: var(--space-3); }

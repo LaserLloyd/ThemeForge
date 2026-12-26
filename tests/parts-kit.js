@@ -403,6 +403,14 @@ window.partsKit = async function (env) {
     await tick(200); box.scrollTop = 0; await tick(60);
     check('chat: ... and going up later still lets go', [fe.following, box.scrollTop], [false, 0]); fe.destroy(); box.remove();
   }
+  {
+    const h = d.getElementById('m'), heard = [], wt = UI.wait(h, { state: 'thinking', after: 30 }); let ends = 0; const quiet = w.console.error; w.console.error = () => {};
+    wt.on('state', () => { throw new Error('a bad listener'); }); const off = wt.on('state', (e) => heard.push(e.state + ' ' + e.phase)); wt.on('end', () => ends++);
+    await tick(80); wt.set({ state: 'tool' }); wt.set({ detail: 'x' }); wt.fail(); wt.set({ state: 'drafting' }); off(); wt.set({ state: 'saving' }); wt.done(); wt.destroy();
+    check('waits: told of each change of state or phase, and once of the end', [heard, ends], [['thinking short', 'tool short', 'tool failed', 'drafting short'], 1]);
+    let gone = false; const own = UI.wait(h, { state: 'loading', cancel: true, onCancel: () => {} }); own.on('end', () => { gone = true; }); own.el.querySelector('.ui-btn--ghost').click(); check('waits: its own Cancel ends it', gone, true); w.console.error = quiet;
+    const msg = chat.add(), none = msg.waiting; msg.wait('tool'); const is = msg.waiting && msg.waiting.state; msg.append('a'); check('chat: a message tells its waiting line', [none, is, msg.waiting], [null, 'tool', null]); msg.remove();
+  }
   chat.destroy(); check('chat: leaves nothing behind', [ch.children.length, ch.className], [0, '']);
   }
 

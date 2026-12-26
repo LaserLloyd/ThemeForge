@@ -171,6 +171,12 @@ def specimen(browser: PipeBrowser, address: str) -> None:
     face.js("document.getElementById('talk').click(); true")
     time.sleep(0.5)
     check("face.html: ... and Talk lets the microphone go", face.js(mic), ["talking", "false", ["ended"]])
+    now = "UIComponents.stage(document.getElementById('stage')).now.state"
+    face.js("document.getElementById('stream')?.click(); true")
+    time.sleep(0.4)
+    check("face.html: a sent text is thought about first", face.js(now), "thinking")
+    time.sleep(2.2)
+    check("face.html: ... and then talked while it comes in", face.js(now), "talking")
     # The list without handles: a finger that rests on a row first can drag it.
     page.js("document.getElementById('touch-order')?.scrollIntoView({ block: 'center' }); true")
     time.sleep(0.4)

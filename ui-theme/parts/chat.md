@@ -26,7 +26,7 @@ send.onclick = () => { ask(textarea.value); textarea.value = ''; kept.clear(); }
 | `chat(host, options)` | also `label`, `markdown`: false for plain text, or your own `(element, text, open) => {}`; `highlight(code, language)`; `images: true` to load pictures; `breaks: true` keeps single line breaks |
 | the chat | `add(message)`, `messages`, `get(id)`, `cut(message)` removes what follows, `clear()`, `end.toEnd()`, `destroy()` |
 | `add({ id, role, text, versions, meta })` | `role` `user` `assistant` `note`. Versions: a list of texts, the last one shows |
-| a message | `append` `think` `step` `sources` `wait(state)` `done(meta)` `fail(message, retry)` `again()` `version(n)` `edit()` `remove()`, `text`, `versions`, `open` |
+| a message | `append` `think` `step` `sources` `wait(state)` `done(meta)` `fail(message, retry)` `again()` `version(n)` `edit()` `remove()`, `text`, `versions`, `open`, `waiting`: the [wait](waits.md) that shows now, or null, for a [character](stage.md) to `follow` |
 | `followEnd(scroller)` | the following alone, for a thread you draw yourself: `toEnd()`, `grew(count)`, `following`, `destroy()`. A box the browser puts back right after a jump to the end (WebKit can) is not taken for the reader going up |
 | `markdown(element, options)` | the text alone: `set(text, open)`; `open` while more is coming |
 

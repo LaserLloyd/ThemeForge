@@ -45,7 +45,8 @@
     const o = Object.assign({ state: 'working', after: 1000, long: 10000, stall: 60000, size: 'row' }, options);
     // since: when the server began, so that a reload goes on counting instead of starting again.
     const from = Math.min(Date.now(), Number(new Date(o.since === undefined || o.since === null ? Date.now() : o.since)) || Date.now());
-    let began = from, beat = Date.now(), timer = 0, told = '', shown = '', over = false;
+    let began = from, beat = Date.now(), timer = 0, told = '', shown = '', over = false, was = '';
+    const hears = { state: [], end: [] }, emit = (type, detail) => hears[type].slice().forEach((fn) => { try { fn(detail); } catch (e) { global.console.error(e); } });
     const mark = waitMark(o.state);
     const text = node('span', { class: 'ui-wait__text', role: 'status' }), detail = node('span', { class: 'ui-wait__detail' }), time = node('span', { class: 'ui-wait__time', 'aria-hidden': 'true' });
     const bar = node('progress', { class: 'ui-progress ui-wait__bar', max: '1' });
@@ -72,11 +73,12 @@
       if (known()) bar.value = Math.min(1, Math.max(0, o.value));
       const stuck = p === 'stalled' || p === 'failed';
       again.hidden = !(stuck && o.onRetry); stop.hidden = !(o.onCancel && (stuck || p === 'long' || o.cancel)); acts.hidden = again.hidden && stop.hidden;
+      const is = o.state + ' ' + p; if (is !== was) { was = is; emit('state', { state: o.state, phase: p }); }         // last: a listener may change the wait
     }
     const words = () => { again.textContent = t('viewerRetry', box); stop.textContent = t('cancel', box); bar.setAttribute('aria-label', word()); told = null; paint(); };
     /* The next look is when something changes: the end of the quiet second, then every second. */
-    function tick() { global.clearTimeout(timer); if (over) return; paint(); if (o.failed) return; const waited = Date.now() - began; timer = global.setTimeout(tick, waited < o.after ? o.after - waited + 5 : 1000 - (waited % 1000) + 5); }
-    function end() { if (over) return; over = true; global.clearTimeout(timer); doc.removeEventListener('ui-strings', words); box.remove(); if (![...host.children].some((c) => c.classList.contains('ui-wait'))) host.removeAttribute('aria-busy'); }
+    function tick() { global.clearTimeout(timer); if (over) return; paint(); if (over || o.failed) return; global.clearTimeout(timer); const waited = Date.now() - began; timer = global.setTimeout(tick, waited < o.after ? o.after - waited + 5 : 1000 - (waited % 1000) + 5); }
+    function end() { if (over) return; over = true; global.clearTimeout(timer); doc.removeEventListener('ui-strings', words); box.remove(); if (![...host.children].some((c) => c.classList.contains('ui-wait'))) host.removeAttribute('aria-busy'); emit('end', {}); }
 
     const me = {
       el: box,
@@ -98,6 +100,8 @@
         if (el.animate && !still() && shown !== 'quiet' && Math.abs(to - from) > 4) el.animate([{ height: from + 'px', overflow: 'clip', opacity: .4 }, { height: to + 'px', overflow: 'clip', opacity: 1 }], { duration: 180, easing: 'ease-out' });
         return content;
       },
+      /* on('state' | 'end', fn): told of each change of state or phase, and once that it is over. Returns what stops it. */
+      on(type, fn) { if (over || !hears[type]) return () => {}; hears[type].push(fn); return () => { const i = hears[type].indexOf(fn); if (i >= 0) hears[type].splice(i, 1); }; },
       destroy: end
     };
     if (!STATES[o.state]) o.state = 'working';

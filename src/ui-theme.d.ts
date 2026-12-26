@@ -327,6 +327,8 @@ declare global {
   interface UILipsReader { open(node: AudioNode): void; read(seconds: number): string | number | Record<string, number> | null; close(): void }
   interface UILips extends UILipsReader { readonly on: boolean; readonly why: string; ready?: Promise<boolean> }
   interface UISpeech { words?: Array<{ text: string; start: number; end: number }>; visemes?: Array<[number, string | number]>; from?: number }
+  /** What a followed wait's state (or 'failed') makes the character do; null leaves it as it is. */
+  type UIStageFollow = Partial<Record<UIWaitState | 'failed', UIStageState | 'auto' | null | ((e: { state: UIWaitState; phase: UIWait['phase'] }) => UIStageState | 'auto' | null)>>;
   interface UIStageVoice { add(chunk: string): UIStageVoice; end(): UIStageVoice; stop(): void }
   interface UIStage {
     readonly el: HTMLElement; readonly canvas: HTMLCanvasElement; readonly ready: Promise<boolean>;
@@ -334,6 +336,8 @@ declare global {
     level(v: number): UIStage; hear(v: number): UIStage; viseme(v: string | number | Record<string, number>): UIStage; say(speech: UISpeech, time?: () => number): boolean; stop(): UIStage;
     /** Talks a text without sound while it arrives in pieces. `pace` is words a second (2.5), `behind` how many ms may wait to be spoken (3000; Infinity speaks all). */
     read(options?: { pace?: number; behind?: number }): UIStageVoice;
+    /** The character follows a waiting line until it ends; returns what lets it go. One at a time; null lets go. */
+    follow(wait: Pick<UIWait, 'on' | 'state' | 'phase'> | null, map?: UIStageFollow): () => void;
     look(x: number | null, y?: number): UIStage; play(clip: string | object, options?: { mirror?: boolean }): boolean; poke(): UIStage; idle(name: string): UIStage;
     avatar(next: UIRig | string | null): Promise<boolean>; audio(source: UIStageSound | null): boolean; mic(source: UIStageSound | null): boolean; lips(reader: UILipsReader | null): UIStage;
     /** A ready scene by its name, a scene package, a picture address, or an element of your own such as a video. Null takes it away. */
@@ -353,7 +357,7 @@ declare global {
     rigs: Record<string, UIRig>;
     scenes: Record<string, UIScene>;
     checkScene(scene: unknown, base?: string): object;
-    readonly states: string[]; readonly moods: string[]; readonly visemes: string[]; readonly feel: Record<string, unknown>;
+    readonly states: string[]; readonly follows: Record<string, string>; readonly moods: string[]; readonly visemes: string[]; readonly feel: Record<string, unknown>;
   }
 
   type UIMotionKind = 'tracks' | 'swap' | 'hide' | 'order' | 'mask' | 'marks';
@@ -392,6 +396,10 @@ declare global {
     size?: 'row' | 'inline' | 'block'; ratio?: string | number; cancel?: boolean; onCancel?: () => void; onRetry?: () => void;
   }
   interface UIWait {
+    /** Told of each change of state or phase; returns what stops it. */
+    on(type: 'state', fn: (e: { state: UIWaitState; phase: UIWait['phase'] }) => void): () => void;
+    /** Told once, when the wait is over. */
+    on(type: 'end', fn: () => void): () => void;
     el: HTMLElement; readonly state: UIWaitState; readonly waited: number; readonly phase: 'quiet' | 'short' | 'long' | 'stalled' | 'failed';
     set(changes: Pick<UIWaitOptions, 'state' | 'label' | 'detail' | 'value' | 'position' | 'usual'>): UIWait; beat(): UIWait; level(level: number): UIWait; fail(message?: string): UIWait;
     done(content?: Node | string | (Node | string)[]): unknown; destroy(): void;
@@ -401,6 +409,8 @@ declare global {
   interface UIChatMeta { time?: string; model?: string; note?: string; tokens?: number; seconds?: number; context?: [used: number, total: number] }
   interface UIChatVersion { text: string; thought?: string; thoughtFor?: number; steps?: UIChatStep[]; sources?: { title?: string; url: string }[]; meta?: UIChatMeta }
   interface UIChatMessage {
+    /** The waiting line that shows now, or null. */
+    readonly waiting: UIWait | null;
     readonly id: string; readonly role: 'user' | 'assistant'; readonly el: HTMLElement; text: string; readonly versions: string[]; readonly open: boolean;
     wait(state?: UIWaitState | UIWaitOptions): UIChatMessage; append(piece: string): UIChatMessage; think(piece: string): UIChatMessage; step(step: UIChatStep): UIChatMessage;
     sources(list: { title?: string; url: string }[]): UIChatMessage; done(meta?: UIChatMeta): UIChatMessage; fail(message?: string, retry?: (message: UIChatMessage) => void): UIChatMessage;

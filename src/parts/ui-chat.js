@@ -292,6 +292,8 @@
         id, role, el,
         get text() { return v().text; }, set text(value) { v().text = String(value); if (open) soon(); else { now(); foots(); } },
         get versions() { return versions.map((x) => x.text); }, get open() { return open; },
+        /* The waiting line that shows now, or null: for something that follows it, such as a character. */
+        get waiting() { return waiting && waiting.el.parentNode ? waiting : null; },
         /* wait(state or options): what it is doing before the first word . */
         wait(w) { const q = typeof w === 'string' ? { state: w } : w || { state: 'thinking' }; begin(); if (waiting) waiting.set(q); else waiting = UI.wait(slot, q); return me; },
         append(piece) { begin(); stopWait(); if (thought && thought.el.hasAttribute('data-ui-live')) think('', true); v().text += piece; soon(); return me; },
