@@ -1,7 +1,7 @@
 {
   "name": "ThemeForge",
   "version": "2.4.2",
-  "hash": "ad58e05b5cc2",
+  "hash": "913b3cd4cfbe",
   "repo": "LaserLloyd/ThemeForge",
   "parts": {
     "core": {
@@ -131,7 +131,7 @@
   },
   "files": {
     "README.md": "15097907c18744bb3f59a0f4252ce7ff6390d84206381ec5bd7b43857de88c01",
-    "VERSION": "033eeae5e4a5ab666f35d9f14d05d9ba0869a073c957c5ad67881d983106ca40",
+    "VERSION": "a7d55647c4f84c4a0f763a03e16b5d909db500563916dfde66a3dd1176fb8e40",
     "adapters/quasar.css": "c52dd5bc85cda1e2a5c3cb69608e3e0988614508c439cca85ac383fe1bd44609",
     "adapters/quasar.js": "7746ec935fefc5210f69104dc9258871fc0cdede8ccdd489c725572a98073bca",
     "adapters/tailwind-v3.preset.js": "3d09a53842c51f096915248cbf5fb1502cd4572922f3241912865e5687256efc",
@@ -161,7 +161,7 @@
     "parts/live.md": "5276f87038ab36110e7c02a78d1e3ed520e158a810a03f81633345adb5afb4f4",
     "parts/lock.md": "f040e969101f8b0b20e087e4ad281496e955c1ab3e13f6e7a51033b5f2cd1999",
     "parts/maker.md": "75da6311d5e13dfb43276d8adfdec74e2857f1773908666a7b0191a51c7af183",
-    "parts/menus.md": "b90dc151e0e6c5553336b0ba99aaf685e6c1426c8ac697015cdd65c6b8d557e1",
+    "parts/menus.md": "38d546ff047411de1fd32f0bfefca9513c019f56682d215a3097c68c0a649012",
     "parts/motion.md": "0b5e034aea78b8386733425a0e3c20b9a78c2b310130b8ff609c59692d8cffe1",
     "parts/panes.md": "e77ce10af004c4ec30dbda7043df68c004129933ef830c02f0da7ac8e2595854",
     "parts/picker.md": "03a753fe011ef24e20ebf817fc1ec5fe2cbaf22a7dba6109dba6bc120d1d8a00",
@@ -191,7 +191,7 @@
     "parts/ui-maker.css": "bf829d90945e4214821985525a3f787d4d0dcf87329d59e0c4bd6185a1e77f2c",
     "parts/ui-maker.js": "1a0cc6a3ff974a098a198903ef7b832571ad2123432a0a73f65c89fb2daef67a",
     "parts/ui-menus.css": "ac97efef19366b111fa5d6826ead6c3a068ffd51cd3cdf5e8d0eed584a77e49d",
-    "parts/ui-menus.js": "76b08ccf79d8a3cc76b1bb7d273bef5686d6767af40ab92356777c5e06db402c",
+    "parts/ui-menus.js": "66faaf9a6afc3817da177e69376271b78e28466461140d3fbac65acb53c40fe6",
     "parts/ui-motion.css": "f8731dcf0dac7e5b0ddaf8037fd395c26972c82fa21be6e49d2fcbdcf851fabd",
     "parts/ui-motion.js": "4fa767e74e30b25db992ba650dabd53c4325089346206202c908b80434079b17",
     "parts/ui-panes.css": "dea8a3fcff8b1a09ea3a90bbfaa37e86661550419c159089eb124ddf030e6f76",

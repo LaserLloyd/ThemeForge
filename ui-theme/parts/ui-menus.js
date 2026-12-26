@@ -1,7 +1,7 @@
 /* GENERATED part ui-menus.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 8b95a04173df38e4 */
+   body sha256: 51f6564f0cf15a2b */
 /* ui-menus.js: menus made from a list, right-click menus, a searchable command palette and
    keyboard shortcuts (optional part of ThemeForge; needs ui-components.js).
    Directions: docs/parts/menus.md
@@ -283,11 +283,12 @@
   /* ---- A box to search and pick from ------------------------------------------
      pick({ label, placeholder, items, source, value }): a promise with the chosen item, or
      null. item: { id, label, hint, icon, group, keys, words, disabled }. source(query) may
-     return more items, or a promise of them (a search on the server). */
+     return more items, or a promise of them (a search on the server). A group is a heading, not a
+     search key: its name counts only when nothing matches without it. */
 
   const fold = (s) => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  function score(item, words) {
-    const label = fold(item.label), all = label + ' ' + fold(item.group) + ' ' + fold(item.hint) + ' ' + fold(item.words);
+  function score(item, words, group) {
+    const label = fold(item.label), all = label + ' ' + fold(item.hint) + ' ' + fold(item.words) + (group ? ' ' + fold(item.group) : '');
     let sum = 0;
     for (const w of words) {
       if (label.startsWith(w)) sum += 4;
@@ -310,12 +311,15 @@
       const close = node('button', { class: 'ui-btn ui-btn--ghost ui-btn--icon', type: 'button', 'aria-label': t('close') }, UI.icon('x'));
       const box = node('dialog', { class: 'ui-dialog ui-dialog--center ui-pick', 'aria-label': options.label || t('pickSearch') },
         node('div', { class: 'ui-pick__top' }, UI.icon('search'), input, close), list);
-      let shown = [], at = 0, asked = 0, more = [], answer = null;
+      let shown = [], at = 0, asked = 0, more = [], waiting = false, answer = null;
       const finish = (item) => { answer = item; box.close(); };
 
       const draw = () => {
         const words = fold(input.value).split(/\s+/).filter(Boolean);
-        const all = (options.items || []).map((item, i) => [score(item, words), i, item]).filter((x) => x[0] >= 0);
+        const match = (group) => (options.items || []).map((item, i) => [score(item, words, group), i, item]).filter((x) => x[0] >= 0);
+        let all = match(false);
+        // Not while the source has still to answer: its real matches must not come after a heading's.
+        if (!all.length && !more.length && !waiting) all = match(true);
         if (words.length) all.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
         shown = all.map((x) => x[2]).concat(more);
         // Groups stay together, in the order their first item has.
@@ -335,7 +339,7 @@
             node('span', { class: 'ui-menu__text' }, item.label, item.hint && node('span', { class: 'ui-menu__hint', text: item.hint })),
             item.keys && node('kbd', { class: 'ui-kbd ui-menu__keys', text: show(item.keys) }));
           })]).filter(Boolean));
-        if (!shown.length) list.append(node('p', { class: 'ui-pick__none', text: t('pickNone', null, { query: input.value }) }));
+        if (!shown.length) list.append(node('p', { class: 'ui-pick__none', text: waiting ? t('waitSearching') : t('pickNone', null, { query: input.value }) }));
         mark(at, true);
       };
       const mark = (n, scroll) => {
@@ -346,16 +350,19 @@
       };
       const ask = () => {
         more = [];
+        waiting = !!options.source;
         draw();
         if (!options.source) return;
         const mine = ++asked;
-        Promise.resolve(options.source(input.value.trim())).then((found) => {
+        const answered = (found) => {
           if (mine !== asked || !box.open) return;
           more = found || [];
-          const keepAt = at;
+          waiting = false;
+          const keepAt = shown.length ? at : -1;
           draw();
-          if (keepAt < shown.length) mark(keepAt, true);
-        }, (e) => global.console.error('UIComponents.pick: source failed', e));
+          if (keepAt >= 0 && keepAt < shown.length) mark(keepAt, true);
+        };
+        new Promise((done) => done(options.source(input.value.trim()))).then(answered, (e) => { global.console.error('UIComponents.pick: source failed', e); answered([]); });
       };
       input.addEventListener('input', ask);
       box.addEventListener('keydown', (e) => {

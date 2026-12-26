@@ -28,6 +28,8 @@ Fixes and additions from the first apps and from running the open list in Firefo
   own account (frames kept in view, checks that expected Chrome's way of saying and timing things).
 - **The viewer:** `loop: false` on an item plays a video once again (ignored since 2.4.0), and `update()` with `loop`
   changes the video on screen as it plays.
+- **The picker and the palette** no longer match a group's name while anything matches without it: with a group
+  "Actions", typing "ion" matched every action and Enter ran the first.
 - **Menus:** a `data` key that makes no attribute name is left out, and the menu still opens.
 - **The avatar maker** was tried with the live service ([docs/AVATARS.md](docs/AVATARS.md) has the times and what was turned down), and a service that does not answer in time says so, with the warning that the drawing may have been paid for.
 

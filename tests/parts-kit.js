@@ -126,6 +126,35 @@ window.partsKit = async function (env) {
   type(box, 'second'); await tick(50);
   key(box, 'Enter'); await tick(50);
   check('menus: search and choose with the keyboard', chosen && chosen.id, 'b');
+  const found = () => [...d.querySelectorAll('dialog.ui-pick [role=option] .ui-menu__text')].map((x) => x.textContent);
+  const none = () => { const p = d.querySelector('.ui-pick__none'); return p && p.textContent; };
+  const grouped = [{ id: 'sync', label: 'Sync', group: 'Actions' }, { id: 'quit', label: 'Quit', group: 'Actions' }, { id: 'ion', label: 'Ion drive', group: 'Tools' }];
+  UI.pick({ items: grouped }).then((i) => { chosen = i; });
+  let field = d.querySelector('dialog.ui-pick input');
+  type(field, 'ion'); const named = found();
+  type(field, 'action'); const heading = found();
+  key(field, 'ArrowDown'); key(field, 'Enter'); await tick(50);
+  check('menus: a group name matches only when nothing else does', [named, heading, chosen && chosen.id], [['Ion drive'], ['Sync', 'Quit'], 'quit']);
+  C.add({ id: 'p1', label: 'Sync now', group: 'Actions', run: () => ran.push('sync') });
+  ran = []; const palette = C.open({ source: async () => [{ id: 'p2', label: 'Ionise', run: () => ran.push('ionise') }] }); await tick(50);
+  field = d.querySelector('dialog.ui-pick input'); type(field, 'ion'); await tick(30); key(field, 'Enter');
+  check('menus: the palette runs what was named and found by the source, not the first of a group', [await Promise.race([palette, tick(100).then(() => 'open')]), ran], ['p2', ['ionise']]);
+  let arrive, fail;
+  UI.pick({ items: grouped, source: () => new Promise((yes, no) => { arrive = yes; fail = no; }) }).then((i) => { chosen = i; });
+  field = d.querySelector('dialog.ui-pick input');
+  type(field, 'action'); const before = [found(), none()];
+  chosen = undefined; key(field, 'Enter');
+  arrive([{ id: 's', label: 'Action plan' }]); await tick(30);
+  check('menus: a group does not stand in while the source is asked, nor beside what it gives', [before, chosen, found()], [[[], 'Searching'], undefined, ['Action plan']]);
+  type(field, 'actions'); arrive([]); await tick(30);
+  const after = found();
+  type(field, 'zzz'); const asking = none(); arrive([]); await tick(30);
+  check('menus: ... it does once the source gave nothing, and nothing found is said only then', [after, asking, none()], [['Sync', 'Quit'], 'Searching', 'Nothing matches “zzz”.']);
+  const said = w.console.error; w.console.error = () => {};
+  type(field, 'actions'); fail(new Error('down')); await tick(30); w.console.error = said;
+  check('menus: ... and when the source fails', found(), ['Sync', 'Quit']);
+  key(field, 'Enter'); await tick(50);
+  check('menus: ... and Enter takes it', chosen && chosen.id, 'sync');
 
   /* ---- Panes ---- */
   await open('<div id="s" data-ui-split="mail" data-size="300" data-min="200" data-fold style="height:300px"><nav>list</nav><main><h2>mail</h2></main></div><dialog id="g" class="ui-dialog" data-ui-resizable="set"><p>x</p></dialog>', ['layers', 'panes'], { width: 1000 });
