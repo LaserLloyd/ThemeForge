@@ -63,6 +63,12 @@ window.partsFrames = async function (env) {
   check('frames: ... and so does a press with the draw tool', d.activeElement === svg, true);
   fire('pointerup', [500, 500]); ed.setTool(null); btn.remove();
 
+  open([B], { reading: 'rtl' });
+  ed.select(0); drag([200, 180], [210, 180]);
+  const was = ed.reading; ed.reading = 'ltr';
+  ed.split([200, 50], [200, 400]);
+  check('frames: the reading direction changes on a live editor, which keeps its selection and undo', [was, ed.reading, ed.value()[0].bbox[0] < ed.value()[1].bbox[0], ed.selected.includes(0), ed.undo(), ed.undo()], ['rtl', 'ltr', true, true, true, true]);
+
   /* ---- Suggestions: a click takes one, and they never stand in front of a frame ---- */
   const dashed = () => host.querySelector('.ui-frames__suggest');
   const S2 = { suggestions: [rect(250, 200, 700, 500)] };

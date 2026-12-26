@@ -1,7 +1,7 @@
 /* GENERATED part ui-frames.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 94e1d4e453f3cfa7 */
+   body sha256: 2ebaa3fcad150f5b */
 /* ui-frames.js: frames on a picture. Mark the panels of a page, the parts of a picture or the
    areas of a scan, and put them right quickly (optional part of ThemeForge; needs
    ui-components.js and ui-menus.js). Directions: docs/parts/frames.md
@@ -1146,6 +1146,8 @@
       get selected() { return [...picked].map(place).sort((a, b) => a - b); },
       select(which) { picked = new Set([].concat(which === null || which === undefined ? [] : which).map((i) => list[i] && list[i].id).filter(Boolean)); active = null; draw(); chosen(); },
       setTool: (name) => { if (tool !== (name || null)) setTool(name || null); }, add, square, remove, merge, even, straighten, duplicate,
+      // Only what is cut from now on follows it: the order, the undo and the selection stay.
+      get reading() { return o.reading || 'ltr'; }, set reading(way) { o.reading = way; },
       get features() { return Object.assign({}, on); }, setFeature: feature,
       split: (a, b) => slice(a, b), halve: (way) => halve(way === 'down' || way === 1 ? 1 : 0),
       move(from, to) { return commit(() => { const f = list[from]; if (!f) return false; list = list.filter((x) => x !== f); list.splice(clamp(to, 0, list.length), 0, f); return true; }, 'order'); },

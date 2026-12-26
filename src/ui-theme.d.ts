@@ -473,6 +473,7 @@ declare global {
   }
   interface UIFrames {
     readonly node: HTMLElement; value(): UIFrame[]; load(frames: Partial<UIFrame>[]): void; readonly size: UIPoint | null; readonly busy: boolean; readonly tool: string | null; readonly zoom: number;
+    reading: 'ltr' | 'rtl';
     readonly selected: number[]; select(places: number | number[] | null): void; setTool(name: 'draw' | 'lasso' | 'cut' | 'find' | null): void;
     add(polygon: UIPoint[], data?: Record<string, unknown>): number | null; square(): number | null; remove(): boolean; merge(): boolean; even(width?: number): boolean; straighten(): boolean; duplicate(): boolean;
     readonly features: Record<UIFrameFeature, boolean>; setFeature(name: UIFrameFeature, on: boolean): void; split(from: UIPoint, to: UIPoint): boolean; halve(way?: 'across' | 'down'): boolean;

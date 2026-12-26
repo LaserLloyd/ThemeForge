@@ -1142,6 +1142,8 @@
       get selected() { return [...picked].map(place).sort((a, b) => a - b); },
       select(which) { picked = new Set([].concat(which === null || which === undefined ? [] : which).map((i) => list[i] && list[i].id).filter(Boolean)); active = null; draw(); chosen(); },
       setTool: (name) => { if (tool !== (name || null)) setTool(name || null); }, add, square, remove, merge, even, straighten, duplicate,
+      // Only what is cut from now on follows it: the order, the undo and the selection stay.
+      get reading() { return o.reading || 'ltr'; }, set reading(way) { o.reading = way; },
       get features() { return Object.assign({}, on); }, setFeature: feature,
       split: (a, b) => slice(a, b), halve: (way) => halve(way === 'down' || way === 1 ? 1 : 0),
       move(from, to) { return commit(() => { const f = list[from]; if (!f) return false; list = list.filter((x) => x !== f); list.splice(clamp(to, 0, list.length), 0, f); return true; }, 'order'); },
