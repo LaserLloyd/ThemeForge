@@ -34,6 +34,7 @@ SHORT = 12 * 3600         # how long a session lasts
 LONG = 30 * 24 * 3600     # ... on a device that is to be remembered
 MOST_SESSIONS = 100
 SCRYPT = {"n": 2 ** 15, "r": 8, "p": 1}
+EMPTY = {"version": 1, "pin": None, "sessions": {}, "wrong": 0, "wait_until": 0}
 
 
 @dataclass
@@ -57,14 +58,30 @@ class PinLock:
         self.path = Path(path)
         self.clock = clock
         self._turn = threading.RLock()
-        self._data = {"version": 1, "pin": None, "sessions": {}, "wrong": 0, "wait_until": 0}
-        if self.path.exists():
-            # A file that cannot be read is an error, never an app without a PIN.
-            self._data.update(json.loads(self.path.read_text(encoding="utf-8")))
+        self._data = dict(EMPTY)
+        self._seen: Optional[tuple] = None
+        self._fresh()
+
+    def _stamp(self) -> Optional[tuple]:
+        try:
+            now = self.path.stat()
+        except FileNotFoundError:
+            return None
+        return (now.st_mtime_ns, now.st_ino, now.st_size)
+
+    def _fresh(self) -> None:
+        """Take in what another process wrote since: a PIN chosen while the app runs holds at once.
+        A file that cannot be read is an error, never an app without a PIN; one that is gone changes nothing."""
+        stamp = self._stamp()
+        if stamp is not None and stamp != self._seen:
+            self._data = {**EMPTY, **json.loads(self.path.read_text(encoding="utf-8"))}
+            self._seen = stamp
 
     @property
     def is_set(self) -> bool:
-        return self._data["pin"] is not None
+        with self._turn:
+            self._fresh()
+            return self._data["pin"] is not None
 
     def set_pin(self, pin: str) -> None:
         """A new PIN; everybody has to come in again."""
@@ -72,6 +89,7 @@ class PinLock:
             raise ValueError("a PIN has 4 to 32 digits")
         salt = secrets.token_bytes(16)
         with self._turn:
+            self._fresh()
             self._data.update(pin={"salt": salt.hex(), "hash": _slow(pin, salt, SCRYPT).hex(), "length": len(pin), **SCRYPT},
                               sessions={}, wrong=0, wait_until=0)
             self._save()
@@ -79,10 +97,13 @@ class PinLock:
     @property
     def length(self) -> int:
         """How many digits the page shows. Not a secret: people see each other type."""
-        return (self._data["pin"] or {}).get("length", 0)
+        with self._turn:
+            self._fresh()
+            return (self._data["pin"] or {}).get("length", 0)
 
     def unlock(self, pin: str, remember: bool = False) -> Answer:
         with self._turn:       # one try at a time, so many at once cannot slip under the count
+            self._fresh()
             now, kept = self.clock(), self._data["pin"]
             left = self._data["wait_until"] - now
             if left > 0:
@@ -110,20 +131,24 @@ class PinLock:
 
     def valid(self, token: Optional[str]) -> bool:
         with self._turn:
+            self._fresh()
             return bool(token) and self._data["sessions"].get(_digest(token), 0) > self.clock()
 
     def close(self, token: Optional[str]) -> None:
         with self._turn:
+            self._fresh()
             if token and self._data["sessions"].pop(_digest(token), None) is not None:
                 self._save()
 
     def close_all(self) -> None:
         with self._turn:
+            self._fresh()
             self._data["sessions"] = {}
             self._save()
 
     def _save(self) -> None:
         save_json(self.path, self._data)
+        self._seen = self._stamp()
 
 
 def save_json(path: Path, data: object) -> None:

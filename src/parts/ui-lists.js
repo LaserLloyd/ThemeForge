@@ -161,7 +161,7 @@
     list.setAttribute('data-ui-sortable', o.handle ? 'handle' : '');
     const self = {
       list, group: o.group, options: o, items, order: () => items().map(id),
-      move: (el, index) => put(el, list, index),
+      move: (el, index) => { const it = el && el.nodeType ? el : items().find((x) => id(x) === String(el)); if (it) put(it, list, index); },
       destroy() { drop(false); stop(); lists.delete(list); all.delete(self); list.removeAttribute('data-ui-sortable'); list.removeEventListener('keydown', key); list.removeEventListener('pointerup', lift); list.removeEventListener('pointercancel', lift); list.removeEventListener('touchmove', block); doc.removeEventListener('keydown', esc, true); }
     };
     lists.set(list, self); all.add(self);

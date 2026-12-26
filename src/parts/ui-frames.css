@@ -16,7 +16,7 @@
 .ui-frames__shape { fill: transparent; stroke: var(--selected); stroke-width: 2; }
 .ui-frames__frame { outline: 0; }
 .ui-frames__frame > .ui-frames__shape { filter: drop-shadow(0 0 1px var(--surface-0)); }
-.ui-frames__frame:hover > .ui-frames__shape { fill: color-mix(in srgb, var(--selected) 8%, transparent); }
+.ui-frames__frame[data-ui-hot] > .ui-frames__shape { fill: color-mix(in srgb, var(--selected) 8%, transparent); }
 .ui-frames__frame[aria-pressed="true"] > .ui-frames__shape { fill: color-mix(in srgb, var(--selected) 16%, transparent); stroke-width: 3; }
 .ui-frames__frame[data-check] > .ui-frames__shape { stroke: var(--warning); }
 .ui-frames__frame:focus-visible > .ui-frames__shape { stroke: var(--focus-ring); stroke-width: 4; }

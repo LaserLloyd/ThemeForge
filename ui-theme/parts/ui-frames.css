@@ -1,7 +1,7 @@
 /* GENERATED part ui-frames.css: ThemeForge 2.3.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 80f9aae1a95e12a5 */
+   body sha256: 6b36060a04fcd249 */
 /* ui-frames.css: how ui-frames.js looks (optional part of ThemeForge). Directions: docs/parts/frames.md */
 
 .ui-frames { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -20,7 +20,7 @@
 .ui-frames__shape { fill: transparent; stroke: var(--selected); stroke-width: 2; }
 .ui-frames__frame { outline: 0; }
 .ui-frames__frame > .ui-frames__shape { filter: drop-shadow(0 0 1px var(--surface-0)); }
-.ui-frames__frame:hover > .ui-frames__shape { fill: color-mix(in srgb, var(--selected) 8%, transparent); }
+.ui-frames__frame[data-ui-hot] > .ui-frames__shape { fill: color-mix(in srgb, var(--selected) 8%, transparent); }
 .ui-frames__frame[aria-pressed="true"] > .ui-frames__shape { fill: color-mix(in srgb, var(--selected) 16%, transparent); stroke-width: 3; }
 .ui-frames__frame[data-check] > .ui-frames__shape { stroke: var(--warning); }
 .ui-frames__frame:focus-visible > .ui-frames__shape { stroke: var(--focus-ring); stroke-width: 4; }

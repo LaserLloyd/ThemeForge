@@ -1,7 +1,7 @@
 /* GENERATED part ui-menus.js: ThemeForge 2.3.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 28076cdd8f2b3555 */
+   body sha256: 4ff9656449252a4f */
 /* ui-menus.js: menus made from a list, right-click menus, a searchable command palette and
    keyboard shortcuts (optional part of ThemeForge; needs ui-components.js).
    Directions: docs/parts/menus.md
@@ -32,6 +32,7 @@
      item: { label, icon, keys, hint, run, href, danger, disabled, checked, items } | '-' | { heading } */
 
   let current = null;                // the one menu open now
+  let again = null;                  // the button of a menu that this very press is closing
 
   function row(item, close, drill) {
     if (item === '-') return node('hr', { class: 'ui-menu__separator' });
@@ -80,11 +81,13 @@
 
   // menu(items, { at, label, onClose }): `at` is a button or { x, y }. Returns { close }.
   function menu(items, options = {}) {
-    if (current) current.close();
     const at = options.at || { x: 8, y: 8 };
     const anchor = at.getBoundingClientRect ? at : null;
+    const shut = anchor && again === anchor;
+    if (current) current.close();
+    if (shut) { again = null; return { node: null, close() {} }; }
     const before = doc.activeElement;
-    const pop = node('div', { class: 'ui-menu ui-menu--made', popover: 'auto', role: 'menu', 'aria-label': options.label || t('menu') });
+    const pop = node('div', { class: 'ui-menu ui-menu--made', popover: anchor ? 'auto' : 'manual', role: 'menu', 'aria-label': options.label || t('menu') });
     const me = { node: pop, close };
     let done = false, inside = false;
     // The menu goes first, so that what an item opens can take the focus.
@@ -110,7 +113,19 @@
     };
     const focusOn = (i) => { const el = pop.children[i]; if (el && el.focus) el.focus(); };
     const outside = (e) => { if (!pop.contains(e.target)) close(); };
-    const stopListening = () => { global.removeEventListener('resize', close); doc.removeEventListener('scroll', outside, true); };
+    // A menu at the pointer opens while the button or the finger is still down, on some systems. The browser would
+    // take the release for a press outside and close it, so there only a new press outside closes it.
+    const press = (e) => {
+      if (anchor && anchor.contains(e.target)) {
+        // The press closes the menu, and the click that follows is not for opening it anew.
+        again = anchor;
+        const over = (ms) => () => global.setTimeout(() => { again = null; }, ms);
+        doc.addEventListener('click', over(0), { capture: true, once: true }); doc.addEventListener('pointerup', over(400), { capture: true, once: true });
+      }
+      else { again = null; if (!anchor) outside(e); }
+    };
+    const esc = (e) => { if (!anchor && e.key === 'Escape' && !pop.contains(e.target)) { e.preventDefault(); e.stopPropagation(); close(); } };
+    const stopListening = () => { global.removeEventListener('resize', close); doc.removeEventListener('scroll', outside, true); doc.removeEventListener('pointerdown', press, true); doc.removeEventListener('keydown', esc, true); };
     fill(items);
     pop.addEventListener('keydown', (e) => {
       const rtl = global.getComputedStyle(pop).direction === 'rtl';
@@ -130,6 +145,7 @@
     if (first) first.focus({ preventScroll: true });
     global.addEventListener('resize', close);
     doc.addEventListener('scroll', outside, true);
+    doc.addEventListener('pointerdown', press, true); doc.addEventListener('keydown', esc, true);
     return me;
   }
 

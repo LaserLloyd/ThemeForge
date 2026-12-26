@@ -14,7 +14,7 @@ The app runs with Python 3.9 or newer and nothing installed. `--git` makes the r
 | File | What it is | Whose |
 |---|---|---|
 | `app.py` | the server: pages, JSON, a session checked on every request | yours |
-| `pinlock.py` | PIN hashing, a throttle, sessions | yours |
+| `pinlock.py` | PIN hashing, a throttle, sessions; a PIN set while the app runs holds at once | yours |
 | `web/index.html` `app.js` `app.css` | the page, made of parts | yours |
 | `web/sw.js` `manifest.webmanifest` `icon.svg` | installs on a phone, opens offline to a clear message | yours |
 | `web/ui-theme/` | the copy of ThemeForge | generated, never edited |

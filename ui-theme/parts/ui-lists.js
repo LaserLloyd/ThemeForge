@@ -1,7 +1,7 @@
 /* GENERATED part ui-lists.js: ThemeForge 2.3.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: bdd19c8b08ce12ab */
+   body sha256: 279e20d6a751c9cb */
 /* ui-lists.js: lists people put in order by hand, and tables that sort and filter
    (optional part of ThemeForge; needs ui-components.js and ui-layers.js).
    Directions: docs/parts/lists.md
@@ -165,7 +165,7 @@
     list.setAttribute('data-ui-sortable', o.handle ? 'handle' : '');
     const self = {
       list, group: o.group, options: o, items, order: () => items().map(id),
-      move: (el, index) => put(el, list, index),
+      move: (el, index) => { const it = el && el.nodeType ? el : items().find((x) => id(x) === String(el)); if (it) put(it, list, index); },
       destroy() { drop(false); stop(); lists.delete(list); all.delete(self); list.removeAttribute('data-ui-sortable'); list.removeEventListener('keydown', key); list.removeEventListener('pointerup', lift); list.removeEventListener('pointercancel', lift); list.removeEventListener('touchmove', block); doc.removeEventListener('keydown', esc, true); }
     };
     lists.set(list, self); all.add(self);

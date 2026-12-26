@@ -9,9 +9,9 @@ const verify = UIComponents.lock.server('/api/unlock');     // POST { pin, remem
 
 if (!session.open) UIComponents.lock({ length: 6, title: 'My app', verify, remember: true, onUnlock: start });
 
-UIComponents.autoLock({ minutes: 15, busy: () => recording, onLock: async () => {
-  await fetch('/api/lock', { method: 'POST' });             // the server forgets the session first
-  UIComponents.lock({ length: 6, verify });
+const idle = UIComponents.autoLock({ minutes: 15, busy: () => recording, onLock: () => {
+  UIComponents.lock({ length: 6, verify, onUnlock: () => idle.start() });       // cover the page first, then
+  fetch('/api/lock', { method: 'POST' }).catch(() => {});                       // the server forgets the session
 } });
 ```
 
@@ -25,7 +25,7 @@ UIComponents.autoLock({ minutes: 15, busy: () => recording, onLock: async () => 
 | `mount` | an element to fill, for a sign-in page of its own | over the page |
 | `onUnlock(result)` | after the right secret | |
 
-`lock()` returns `{ node, closed, unlock(), locked }`; `closed` is a promise. `autoLock()` returns `{ stop(), touch(), now() }` and keeps several tabs of one app in step.
+`lock()` returns `{ node, closed, unlock(), locked }`; `closed` is a promise. `autoLock()` locks once and returns `{ start(), stop(), touch(), now() }`; `start()` counts again after the person is back. It keeps several tabs of one app in step.
 
 **What the server must do**
 

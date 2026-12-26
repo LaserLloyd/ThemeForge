@@ -26,7 +26,7 @@ UIComponents.table(table, { filter: searchField });
 | `filter(el, list)` | false: not into that list | |
 | `onChange({ item, id, from, to, oldIndex, index, order })` | after a drop | |
 
-`sortable()` returns `{ order, move(id, index), destroy() }`. `table()` returns `{ sort(column, way), update(), show(column, on), columns() }`; call `update()` after you add rows.
+`sortable()` returns `{ order, move(id or element, index), destroy() }`. `table()` returns `{ sort(column, way), update(), show(column, on), columns() }`; call `update()` after you add rows.
 
 Without script: `data-ui-sortable="handle"` drags by `.ui-sort__handle`, `data-group` joins lists, and `data-filter="#field"` on a table names its search field.
 

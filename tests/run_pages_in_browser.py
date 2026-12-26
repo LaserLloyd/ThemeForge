@@ -107,13 +107,13 @@ class Page:
         self.call("Input.dispatchMouseEvent", type=kind, x=x, y=y, button=button, clickCount=clicks, modifiers=self.held,
                   buttons=1 if button == "left" and kind != "mouseReleased" else 0)
 
-    def click(self, at, times: int = 1) -> None:
+    def click(self, at, times: int = 1, button: str = "left") -> None:
         if isinstance(at, str):
             at = self.js(f"(() => {{ const n = {at}; n.scrollIntoView({{ block: 'center' }}); const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
         self.mouse("mouseMoved", *at)
         for n in range(1, times + 1):
-            self.mouse("mousePressed", *at, clicks=n, button="left")
-            self.mouse("mouseReleased", *at, clicks=n, button="left")
+            self.mouse("mousePressed", *at, clicks=n, button=button)
+            self.mouse("mouseReleased", *at, clicks=n, button=button)
         time.sleep(0.15)
 
     def drag(self, a, b, keys: int = 0) -> None:
@@ -132,7 +132,7 @@ class Page:
     def press(self, key: str, code: int) -> None:
         for kind in ("keyDown", "keyUp"):
             self.call("Input.dispatchKeyEvent", type=kind, key=key, code=key, windowsVirtualKeyCode=code,
-                      **({"text": "\r"} if key == "Enter" and kind == "keyDown" else {}))
+                      **({"text": {"Enter": "\r"}.get(key, key)} if key in ("Enter", " ") and kind == "keyDown" else {}))
         time.sleep(0.1)
 
 
@@ -231,6 +231,18 @@ def starter(browser: PipeBrowser, folder: Path) -> None:
         check("app: removed", page.until("document.querySelectorAll('#items li').length === 1"))
         page.click("document.querySelector('.ui-toast__action')")
         check("app: ... and back with Undo", page.until("document.querySelectorAll('#items li').length === 2"))
+        page.click("document.querySelector('#items label')", button="right")
+        time.sleep(0.4)
+        check("app: a right click opens the row's menu, and letting go leaves it", page.js("[...document.querySelectorAll('.ui-menu [role=\"menuitem\"]')].some((n) => n.textContent.includes('Copy'))"))
+        page.press("Escape", 27)
+        # Another device adds something; this page has not heard of it when the next change is made.
+        page.js("fetch('/api/items').then((a) => a.json()).then((now) => fetch('/api/items', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rev: now.rev, items: now.items.concat([{ id: 'far', text: 'From afar', done: false }]) }) })).then((a) => a.status)")
+        page.js("document.querySelector('#items input').focus()")
+        page.press(" ", 32)
+        check("app: a change made elsewhere is kept beside this one", [page.until("document.querySelectorAll('#items li').length === 3"), page.js("document.querySelector('#items input').checked")], [True, True])
+        check("app: ... and the keyboard stays where it was", page.js("document.activeElement === document.querySelector('#items input')"))
+        page.click("document.querySelector('[data-id=\"far\"] [aria-label^=\"Remove\"]')")
+        check("app: ... and it can go again", page.until("document.querySelectorAll('#items li').length === 2"))
         page.open(url)
         check("app: a reload keeps the list and the session", page.until("document.querySelectorAll('#items li').length === 2 && !document.querySelector('.ui-lock')"))
         page.js("navigator.serviceWorker.ready.then(() => true)")
@@ -246,6 +258,11 @@ def starter(browser: PipeBrowser, folder: Path) -> None:
         page.click("document.getElementById('more')")
         page.click("[...document.querySelectorAll('.ui-menu [role=\"menuitem\"]')].pop()")
         check("app: Lock locks, and the list is gone from the page", [page.until("document.querySelector('.ui-lock')"), page.js("document.querySelectorAll('#items li').length"), page.js("fetch('/api/items').then((a) => a.status)")], [True, 0, 401])
+        subprocess.run([sys.executable, "-c", "import pinlock; pinlock.PinLock('data/lock.json').set_pin('1357')"], cwd=app, check=True)
+        page.open(url)
+        page.until("document.querySelector('.ui-lock')")
+        page.write("1357")
+        check("app: a PIN chosen while it runs holds at once", page.until("!document.getElementById('app').hidden && !document.querySelector('.ui-lock')"))
     finally:
         server.terminate()
         server.wait(10)

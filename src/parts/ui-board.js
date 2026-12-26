@@ -38,7 +38,7 @@
   function board(host, options = {}) {
     if (boards.has(host)) return boards.get(host);
     const o = Object.assign({ types: {}, items: [], grid: 8, snap: true, palette: true, narrow: 560, minWidth: 80, minHeight: 48 }, options);
-    let items = [], picked = new Set(), past = [], next = [], uid = 0, g = null, narrow = false, lastKey = { at: 0, what: '' };
+    let items = [], picked = new Set(), past = [], next = [], uid = 0, g = null, narrow = false, byHand = false, lastKey = { at: 0, what: '' };
     const kind = (i) => o.types[i.type] || {};
     const surface = node('div', { class: 'ui-board__surface', role: 'group' });
     const lines = node('div', { class: 'ui-board__lines', 'aria-hidden': 'true' });
@@ -90,7 +90,7 @@
           const el = node('div', { class: 'ui-board__item', role: 'group', tabindex: '0', 'data-id': item.id }, body, !o.readOnly && EDGES.map((e) => node('div', { class: 'ui-board__edge ui-board__edge--' + e, 'data-edge': e, 'aria-hidden': 'true' })));
           n = { el, body, item: null };
           nodes.set(item.id, n); surface.append(el);
-          el.addEventListener('focus', () => { if (!picked.has(item.id)) { picked = new Set([item.id]); draw(); chosen(); } });
+          el.addEventListener('focus', () => { if (!byHand && !picked.has(item.id)) { picked = new Set([item.id]); draw(); chosen(); } });
         }
         // Content is asked for again only when it is another content; moving keeps it (a video plays on).
         if (!n.item || n.item.data !== item.data || n.item.title !== item.title || n.item.type !== item.type) {
@@ -194,11 +194,15 @@
     doc.addEventListener('keydown', esc, true);
 
     const click = (e) => {
+      byHand = false;
       const el = e.target.closest('.ui-board__item'), id = el && el.dataset.id;
       if (!id) { picked = new Set(); } else if (e.shiftKey || e.ctrlKey || e.metaKey) { if (picked.has(id)) picked.delete(id); else picked.add(id); } else if (!(e.detail === 0)) picked = new Set([id]);
       draw(); chosen();
     };
     surface.addEventListener('click', click);
+    // A press gives the item the focus too; what it selects is for the click to say.
+    surface.addEventListener('pointerdown', () => { byHand = true; }, true);
+    host.addEventListener('keydown', () => { byHand = false; }, true);
     if (o.onOpen) surface.addEventListener('dblclick', (e) => { const el = e.target.closest('.ui-board__item'); if (el) o.onOpen(find(el.dataset.id)); });
 
     const all = () => items.filter((i) => picked.has(i.id));
@@ -263,7 +267,7 @@
         tray.append(b);
       });
     }
-    const sizes = global.ResizeObserver && new global.ResizeObserver(() => { if (!g) { const was = narrow; if ((o.narrow > 0 && host.clientWidth < o.narrow) !== was) draw(); } });
+    const sizes = global.ResizeObserver && new global.ResizeObserver(() => { if (!surface.hasAttribute('data-ui-active')) { const was = narrow; if ((o.narrow > 0 && host.clientWidth < o.narrow) !== was) draw(); } });
     if (sizes) sizes.observe(host);
     items = o.items.map(take); draw();
     const me = {

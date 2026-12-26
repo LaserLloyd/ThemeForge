@@ -56,7 +56,8 @@
     form.classList.add('ui-steps');
     form.noValidate = true;
     form.prepend(list);
-    form.append(node('div', { class: 'ui-steps__foot' }, back, next));
+    const foot = node('div', { class: 'ui-steps__foot' }, back, next);
+    form.append(foot);
     const usable = () => all.filter((s) => !options.skip || !options.skip(s.dataset.key || s.dataset.step));
     function draw(focus) {
       const now = usable();
@@ -92,9 +93,11 @@
       at = n; draw(true);
       if (options.onStep) options.onStep(at);
     }
-    form.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); go(at + 1); }, true);
-    doc.addEventListener('ui-strings', () => { if (form.isConnected) draw(false); });
-    const me = { go, next: () => go(at + 1), back: () => go(at - 1), get step() { return at; }, get total() { return usable().length; }, update: () => draw(false) };
+    const send = (e) => { e.preventDefault(); e.stopImmediatePropagation(); go(at + 1); }, speak = () => { if (form.isConnected) draw(false); };
+    form.addEventListener('submit', send, true);
+    doc.addEventListener('ui-strings', speak);
+    const me = { go, next: () => go(at + 1), back: () => go(at - 1), get step() { return at; }, get total() { return usable().length; }, update: () => draw(false),
+      destroy() { form.removeEventListener('submit', send, true); doc.removeEventListener('ui-strings', speak); list.remove(); foot.remove(); all.forEach((s) => { s.hidden = false; }); form.classList.remove('ui-steps'); forms.delete(form); } };
     forms.set(form, me);
     draw(false);
     return me;

@@ -65,6 +65,20 @@ class New(unittest.TestCase):
         for ending in (".js", ".css"):
             self.assertEqual(files(theirs, ending), files(ours, ending))
 
+    def test_a_word_of_its_own(self):
+        self.assertEqual(new.slug_of("My app", "x"), "my-app")
+        self.assertEqual(new.slug_of("家計簿", "Kakeibo"), "kakeibo")
+        self.assertNotEqual(new.slug_of("家計簿", "家"), new.slug_of("日記", "家"))
+
+    def test_git_that_knows_nobody_leaves_nothing_behind(self):
+        from unittest import mock
+        real = subprocess.run
+        nobody = lambda args, **more: subprocess.CompletedProcess(args, 128, b"", b"") if args[:2] == ["git", "var"] else real(args, **more)  # noqa: E731
+        with mock.patch.object(new.subprocess, "run", nobody), contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertEqual(new.run(str(self.work / "my-app"), "My app", git=True, out=self.said.append), 2)
+        self.assertIn("user.name", said.getvalue())
+        self.assertFalse((self.work / "my-app").exists())
+
     def test_only_into_an_empty_folder(self):
         (self.work / "my-app").mkdir()
         (self.work / "my-app" / "mine.txt").write_text("mine", encoding="utf-8")

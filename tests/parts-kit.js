@@ -57,6 +57,7 @@ window.partsKit = async function (env) {
   const auto = UI.autoLock({ minutes: 60, onLock: () => { locked++; } });
   auto.now(); auto.now();
   check('lock: locks once', locked, 1);
+  auto.start(); auto.now(); check('lock: ... and again once it is started again', locked, 2);
   if (real) {
     const page = d.createElement('div'); d.body.append(page);
     UI.lock({ mount: page, kind: 'password', verify: () => true });
@@ -86,6 +87,23 @@ window.partsKit = async function (env) {
   if (real) check('menus: Escape closes it', rows().length, 0);
   check('menus: where there is nothing to offer the browser keeps its own', ask(d.getElementById('l')), false);
   off(); check('menus: taken off again', ask(d.querySelector('li')), false);
+
+  {
+    const b = d.getElementById('b'), list = [{ label: 'One', run() {} }], toggle = () => UI.menu(list, { at: b });
+    const press = (n) => { n.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0 })); n.dispatchEvent(new w.PointerEvent('pointerup', { bubbles: true, pointerId: 1, pointerType: 'mouse' })); n.click(); };
+    b.addEventListener('click', toggle);
+    press(b); await tick(30); const first = rows().length;
+    press(b); await tick(50); check('menus: a second press on its button closes it', [first, rows().length], [1, 0]);
+    press(b); await tick(30); check('menus: ... and a third opens it', rows().length, 1);
+    key(rows()[0], 'Escape'); await tick(50); b.removeEventListener('click', toggle);
+    const close = UI.contextMenu(d.getElementById('l'), () => list);
+    ask(d.querySelector('li')); await tick(30);
+    d.querySelector('li').dispatchEvent(new w.PointerEvent('pointerup', { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 2 })); await tick(30);
+    check('menus: letting go of the right button leaves the menu', rows().length, 1);
+    d.getElementById('f').dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0 })); await tick(50);
+    check('menus: a press elsewhere closes it', rows().length, 0);
+    close();
+  }
 
   const C = UI.commands;
   C.add({ id: 'new', label: 'New note', keys: 'mod+shift+y', run: () => ran.push('new') });
@@ -171,6 +189,7 @@ window.partsKit = async function (env) {
   type(d.getElementById('q'), '');
   UI.table(d.querySelector('table')).show('Note', false);
   check('lists: a column put away', [...d.querySelectorAll('tr')].every((r) => r.cells[2].hidden), true);
+  so.move('three', 0); check('lists: moved by its name', so.order()[0], 'three');
 
   /* ---- Picker ---- */
   await open('<div id="p"></div>', ['layers', 'menus', 'lists', 'picker']);
@@ -238,6 +257,7 @@ window.partsKit = async function (env) {
   check('forms: a secret is looked at and hidden', [looked, k.type], ['text', 'password']);
   eye.click(); d.getElementById('f').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await tick(30);
   check('forms: at the end everything is handed over, the secret hidden again', [sent, k.type], [{ u: 'jo', v: '2', k: 's3cret' }, 'password']);
+  st.destroy(); check('forms: taken off, every step shows', [...d.querySelectorAll('fieldset')].some((s) => s.hidden), false);
 
   /* ---- Board ---- */
   await open('<div id="h" style="height:500px"></div>', ['layers', 'menus', 'board'], { width: 900 });
@@ -252,6 +272,11 @@ window.partsKit = async function (env) {
   const fresh = bo.add('note'); check('board: a new one covers nothing', [bo.items.length, bo.items.filter((i) => i.id !== fresh).some((i) => B.touching(i, it(fresh)))], [3, false]);
   bo.undo(); bo.undo(); check('board: undo', [bo.items.length, it('a').x, it('a').w], [2, 8, 100]);
   bo.redo(); check('board: redo', it('a').w, 108);
+  {
+    const pressOn = (id, more) => { const e = el(id); e.dispatchEvent(new w.PointerEvent('pointerdown', Object.assign({ bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0 }, more))); e.focus(); e.dispatchEvent(new w.PointerEvent('pointerup', { bubbles: true, pointerId: 1, pointerType: 'mouse' })); e.dispatchEvent(new w.MouseEvent('click', Object.assign({ bubbles: true, detail: 1 }, more))); };
+    pressOn('a'); pressOn('b', { shiftKey: true });
+    check('board: Shift and a click choose several', bo.selected.slice().sort(), ['a', 'b']);
+  }
   bo.select(['a']); bo.lock(); key(el('a'), 'ArrowRight'); check('board: a locked one stays', it('a').x, 8);
   if (real) {
     const b = el('b'), [x, y] = at(b);

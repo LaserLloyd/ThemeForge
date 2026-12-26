@@ -1,7 +1,7 @@
 /* GENERATED component helpers: ThemeForge 2.3.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 299486f63ef3e4d8 */
+   body sha256: b86b565ba3d50b25 */
 /* ============================================================================
    ui-components.js — behaviour for the component layer (optional) · ThemeForge
    ----------------------------------------------------------------------------
@@ -238,7 +238,7 @@
     framesCorner: 'Corner {n} of {total}',
     framesNew: 'New frame',
     framesDraw: 'Draw a frame',
-    framesDrawHelp: 'Drag from one corner to the opposite one.',
+    framesDrawHelp: 'Click each corner, then the first one again. Or drag from corner to corner for a box.',
     framesLasso: 'Draw around',
     framesLassoHelp: 'Draw around the shape; it becomes a frame with few corners.',
     framesCut: 'Cut',
@@ -257,6 +257,8 @@
     framesCopy: 'Duplicate',
     framesRemove: 'Remove frame',
     framesGone: 'Frame removed. Ctrl+Z brings it back.',
+    framesNoRoom: 'There is no room for a copy.',
+    framesNotFound: 'No edge was found there.',
     framesNothing: 'Select a frame first.',
     framesBad: 'That shape cannot be used: its sides would cross or it would be too thin.',
     framesCorners: 'A frame can have {count} corners at most.',

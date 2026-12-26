@@ -92,6 +92,7 @@
     const va = slide(q[(i + n - 1) % n], q[i]), vb = slide(q[(j + 1) % n], q[j]);
     let f = 1;
     [[q[i], va], [q[j], vb]].forEach(([p, v]) => [0, 1].forEach((x) => {
+      if (Math.abs(v[x]) < 1e-9) return;
       if (p[x] + v[x] < 0) f = Math.min(f, Math.max(0, -p[x] / v[x]));
       if (p[x] + v[x] > size[x]) f = Math.min(f, Math.max(0, (size[x] - p[x]) / v[x]));
     }));
@@ -101,13 +102,15 @@
   // Which sides look at each other across a gap: [{ a, i, b, j, gap, from, to }], a and b being
   // places in the list, i and j sides, from and to the stretch they share, along side i.
   function facing(shapes, most) {
-    const found = [];
+    const found = [], boxes = shapes.map((q) => bounds([q]));
+    const outs = shapes.map((q) => { const s = signed(q) < 0 ? -1 : 1; return q.map((p, i) => { const u = unitOf(p, q[(i + 1) % q.length]); return [u[1] * s, -u[0] * s]; }); });
     for (let a = 0; a < shapes.length; a++) for (let b = a + 1; b < shapes.length; b++) {
-      const p = shapes[a], q = shapes[b];
+      const p = shapes[a], q = shapes[b], x = boxes[a], y = boxes[b];
+      if (x[0] - y[2] > most || y[0] - x[2] > most || x[1] - y[3] > most || y[1] - x[3] > most) continue;
       for (let i = 0; i < p.length; i++) {
-        const s = p[i], e = p[(i + 1) % p.length], u = unitOf(s, e), out = normal(p, i), len = dist(s, e);
+        const s = p[i], e = p[(i + 1) % p.length], u = unitOf(s, e), out = outs[a][i], len = dist(s, e);
         for (let j = 0; j < q.length; j++) {
-          const o = normal(q, j);
+          const o = outs[b][j];
           if (out[0] * o[0] + out[1] * o[1] > -0.966) continue;            // within 15 degrees of opposite
           const c = q[j], d = q[(j + 1) % q.length];
           const at = (v) => (v[0] - s[0]) * u[0] + (v[1] - s[1]) * u[1];
@@ -241,6 +244,9 @@
     return done ? pieces.map((r) => tidy(r.map((m) => m.p))) : null;
   }
 
+  // The same outline to the whole pixel, corner by corner.
+  const same = (p, q) => p.length === q.length && p.every((v, i) => Math.round(v[0]) === Math.round(q[i][0]) && Math.round(v[1]) === Math.round(q[i][1]));
+
   // A line drawn by hand with only the points that matter (Douglas and Peucker).
   function simplify(points, by) {
     if (points.length < 3) return points;
@@ -282,7 +288,7 @@
     let size = o.size ? o.size.slice() : null, list = [], uid = 0, ready = false;
     let picked = new Set(), active = null;                  // ids, and { id, kind: 'side' | 'corner', k }
     let tool = null, open = [], zoom = 1, hot = null, g = null, last = null, guides = [], hintTimer = 0, holdTimer = 0, dead = false;
-    let past = [], next = [], nudge = { at: 0, what: '' }, pairsOf = null, space = false;
+    let past = [], next = [], nudge = { at: 0, what: '' }, pairsOf = null, space = null, press = null, through = null;
 
     const img = node('img', { class: 'ui-frames__image', alt: o.alt || '', draggable: 'false' });
     const svg = make('svg', { class: 'ui-frames__shapes', preserveAspectRatio: 'none', role: 'group', tabindex: '-1' });
@@ -310,19 +316,25 @@
     const polys = () => list.map((f) => f.polygon);
     const widest = () => o.gap || Math.max(W(), H()) * 0.06;
     const pairs = () => pairsOf || (pairsOf = facing(polys(), widest()));
-    const gutter = () => o.gutter || middle(pairs().map((p) => p.gap).filter((v) => v > 0.5));
+    // The usual gap, leaving out the gaps of some frames: one that is being dragged has to say nothing about it.
+    const gutter = (but) => o.gutter || middle(pairs().filter((p) => !but || !(but.has(list[p.a].id) || but.has(list[p.b].id))).map((p) => p.gap).filter((v) => v > 0.5));
     // A shape people may keep: room on both sides, no crossing, not too many corners.
     const sound = (q) => { if (q.length < 3 || q.length > o.corners) return false; const b = bounds([q]); const w = b[2] - b[0], h = b[3] - b[1]; return w >= o.min && h >= o.min && area(q) >= Math.max(o.min * o.min, (o.min / 2) * Math.hypot(w, h)) && !tangled(q); };
     const say = (words) => { note.textContent = words || ''; if (o.onStatus) o.onStatus(words || ''); };
 
     /* what comes in and goes out */
-    const OWN = ['id', 'polygon', 'over', 'bbox', 'reading_idx'];
+    const OWN = ['polygon', 'over', 'bbox', 'reading_idx'];
     const take = (f) => {
       const data = {};
       Object.keys(f).forEach((k) => { if (!OWN.includes(k)) data[k] = f[k]; });
-      const q = f.polygon && f.polygon.length > 2 ? f.polygon.map((p) => [+p[0], +p[1]]) : box(...(f.bbox || [0, 0, 1, 1]));
+      // Outlines from elsewhere often close themselves with the first point once more, or stand still.
+      let q = (f.polygon || []).map((p) => [+p[0], +p[1]]).filter((p, i, all) => !i || dist(p, all[i - 1]) >= 0.5);
+      while (q.length > 1 && dist(q[0], q[q.length - 1]) < 0.5) q.pop();
+      if (q.length < 3) q = box(...(f.bbox || [0, 0, 1, 1]));
       return { id: ++uid, polygon: q, over: (f.over || []).map((v) => v.map((p) => [+p[0], +p[1]])), had: 'over' in f, data };
     };
+    // A finder may say 1605 on a picture of 1600.
+    const fit = () => { list = list.map((f) => { const q = f.polygon.map((p) => [clamp(p[0], 0, W()), clamp(p[1], 0, H())]); return same(q, f.polygon) || !sound(q) ? f : Object.assign({}, f, { polygon: q }); }); pairsOf = null; };
     const value = () => list.map((f, i) => {
       const polygon = f.polygon.map((p) => [Math.round(p[0]), Math.round(p[1])]), over = f.over.map((v) => v.map((p) => [Math.round(p[0]), Math.round(p[1])]));
       return Object.assign({ key: null }, f.data, { polygon }, f.had || over.length ? { over } : {}, { bbox: bounds([polygon, ...over]), reading_idx: i + 1 });
@@ -334,8 +346,11 @@
     function commit(change, kind, merge) {
       const was = snapshot();
       if (change() === false) return false;
+      if (kind !== 'move') through = null;
       pairsOf = null;
-      if (list.length === was.list.length && list.every((f, i) => f === was.list[i])) { draw(); return false; }
+      const kept = (f, w) => f === w || (f.id === w.id && f.data === w.data && f.over.length === w.over.length && same(f.polygon, w.polygon) && f.over.every((v, k) => same(v, w.over[k])));
+      if (hot && hot.id && !(find(hot.id) && !(hot.k >= find(hot.id).polygon.length))) hot = null;
+      if (list.length === was.list.length && list.every((f, i) => kept(f, was.list[i]))) { list = was.list; draw(); return false; }
       const now = Date.now();
       // A held arrow key is one step, not one for each repeat.
       if (!(merge && nudge.what === merge && now - nudge.at < 800)) { past.push(was); if (past.length > STEPS) past.shift(); }
@@ -360,7 +375,7 @@
     /* ---- What lies under the pointer ---- */
 
     // { kind: 'corner' | 'side' | 'gap' | 'inside' | 'none', id, k, at }
-    function under(p, touch) {
+    function under(p, touch, sides) {
       const u = unit(), zone = (touch ? 22 : 9) * u, one = picked.size === 1 ? [...picked][0] : null;
       let best = null, least = Infinity;
       list.forEach((f) => {
@@ -384,16 +399,22 @@
           const along = (p[0] - s[0]) * v[0] + (p[1] - s[1]) * v[1], out = (p[0] - s[0]) * n[0] + (p[1] - s[1]) * n[1];
           return along >= q.from && along <= q.to && out > q.gap * 0.33 && out < q.gap * 0.67;
         });
-        if (hit) return { kind: 'gap', id: list[hit.a].id, k: hit.i, at: p };
+        if (hit && !sides) return { kind: 'gap', id: list[hit.a].id, k: hit.i, at: p };
+        if (hit) {                                  // where one side is meant, the nearer one
+          const side = (f, k) => Object.assign(onSide(f.polygon[k], f.polygon[(k + 1) % f.polygon.length], p), { kind: 'side', id: f.id, k });
+          return [side(list[hit.a], hit.i), side(list[hit.b], hit.j)].sort((x, y) => x.d - y.d)[0];
+        }
       }
       if (best) return best;
       const holding = list.filter((f) => inside(f.polygon, p)).sort((x, y) => area(x.polygon) - area(y.polygon));
-      const f = holding.find((x) => picked.has(x.id)) || holding[0];
+      // The smallest one, so an inset in a selected frame is taken hold of itself; but several selected
+      // frames move together, and one reached by clicking through the others is the one that is meant.
+      const f = holding.find((x) => picked.has(x.id) && (picked.size > 1 || x.id === through)) || holding[0];
       return f ? { kind: 'inside', id: f.id, at: p, others: holding.map((x) => x.id) } : { kind: 'none', at: p };
     }
     const arrows = ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'];
     function cursor(h) {
-      if (tool) return 'crosshair';
+      if (tool) return tool === 'merge' ? 'pointer' : 'crosshair';
       if (space) return 'grab';
       if (h && h.kind === 'none' && suggested(h.at) >= 0) return 'pointer';
       if (!h || h.kind === 'none') return on.sketch ? 'crosshair' : 'default';
@@ -407,7 +428,7 @@
     /* ---- Snapping: to the other frames, the edge of the picture, and an even gap ---- */
 
     function lines(axis, but) {
-      const out = on.snapEdges ? [{ v: 0 }, { v: size[axis] }] : [], gap = on.snapGaps && gutter();
+      const out = on.snapEdges ? [{ v: 0 }, { v: size[axis] }] : [], gap = on.snapGaps && (g ? g.gap : gutter());
       if (!gap && !on.snapFrames) return out;
       list.forEach((f) => {
         if (but.has(f.id)) return;
@@ -428,12 +449,19 @@
       return best;
     }
 
+    function snapped(p, e) {
+      if (e.altKey) return p;
+      const x = nearest(lines(0, new Set()), [p[0]]), y = nearest(lines(1, new Set()), [p[1]]);
+      return [x ? clamp(x.v, 0, W()) : p[0], y ? clamp(y.v, 0, H()) : p[1]];
+    }
+
     /* ---- Gestures ---- */
 
     function begin(e, h, p) {
       const f = h.id && find(h.id);
-      g = { pointer: e.pointerId, touch: e.pointerType === 'touch', from: p, x: e.clientX, y: e.clientY, h, far: false, undo: back(), base: f && f.polygon, list, ids: new Set(h.kind === 'inside' ? (picked.has(h.id) ? picked : [h.id]) : h.id ? [h.id] : []), shift: e.shiftKey, many: e.shiftKey || e.ctrlKey || e.metaKey,
+      g = { pointer: e.pointerId, pen: e.pointerType === 'pen', touch: e.pointerType === 'touch', from: p, x: e.clientX, y: e.clientY, h, far: false, undo: back(), base: f && f.polygon, list, ids: new Set(h.kind === 'inside' ? (picked.has(h.id) ? picked : [h.id]) : h.id ? [h.id] : []), shift: e.shiftKey, many: e.shiftKey || e.ctrlKey || e.metaKey,
         copy: h.id && h.kind !== 'gap' && !e.shiftKey && (e.ctrlKey || e.metaKey || (MAC && e.altKey)), option: MAC && e.altKey && h.kind === 'inside' };
+      g.gap = gutter(g.ids);
       try { svg.setPointerCapture(e.pointerId); } catch (err) { /* a made-up event */ }
       if (o.onBusy) o.onBusy(true);
     }
@@ -454,24 +482,27 @@
       if (q.length < 4) { say(t('framesThree', host)); return false; }
       const rest = q.filter((_p, i) => i !== k);
       if (!sound(rest)) { say(t('framesBad', host)); return false; }
-      return commit(() => { swap(id, rest); active = null; }, 'corner');
+      // The next corner is in hand then, so Delete once more takes that one and never the frame.
+      return commit(() => { swap(id, rest); picked = new Set([id]); active = { id, kind: 'corner', k: k % rest.length }; }, 'corner');
     }
 
     function down(e) {
       if (dead || !size) return;
-      if (g) { if (e.pointerId !== g.pointer) { cancel(); } return; }       // a second finger: put it back, it is a pinch
+      // A second finger: put it back, it is a pinch. A hand that rests beside the pen is not.
+      if (g) { if (e.pointerId !== g.pointer && !(g.pen && e.pointerType === 'touch')) cancel(); return; }
       if (e.button === 1 || (space && e.button === 0)) { panStart(e); return; }
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       const p = at(e), touch = e.pointerType === 'touch', now = Date.now();
       hide(tip); global.clearTimeout(hintTimer);
       if (tool) { toolDown(e, p); return; }
-      const h = under(p, touch);
+      let h = under(p, touch);
       const twice = last && now - last.t < TWICE && Math.hypot(e.clientX - last.x, e.clientY - last.y) < (touch ? 24 : 8);
       last = null;
+      if (twice && h.kind === 'gap') h = under(p, touch, true);
       if (h.kind === 'none' && !on.sketch) { click(h, e.shiftKey); return; }
       if (touch && !(h.id && picked.has(h.id))) { tapOnly(e, p); return; }
-      if (twice && h.kind === 'corner') { dropCorner(h.id, h.k); return; }
       begin(e, h, p);
+      g.twice = twice && h.kind === 'corner';                               // away with it when it is let go, unless it is dragged
       if (twice && h.kind === 'side') { hold(e, h, p); return; }            // the point is there, and follows until it is let go
       if (touch && (h.kind === 'side' || h.kind === 'corner')) {
         holdTimer = global.setTimeout(() => {
@@ -505,7 +536,8 @@
       let id = h.id || (h.others && h.others[0]) || null;
       if (!id && p && suggested(p) >= 0) { accept(suggested(p)); return; }
       // Another click on a place several frames share goes through them.
-      if (h.others && h.others.length > 1 && !many && picked.size === 1) { const i = h.others.indexOf([...picked][0]); if (i >= 0) id = h.others[(i + 1) % h.others.length]; }
+      through = null;
+      if (h.others && h.others.length > 1 && !many && picked.size === 1) { const i = h.others.indexOf([...picked][0]); if (i >= 0) through = id = h.others[(i + 1) % h.others.length]; }
       if (many && id) { if (picked.has(id)) picked.delete(id); else picked.add(id); active = null; }
       else { picked = new Set(id ? [id] : []); active = id && (h.kind === 'side' || h.kind === 'corner') ? { id, kind: h.kind, k: h.k } : null; }
       draw(); chosen();
@@ -565,6 +597,7 @@
     function startCopy() {
       const from = g.list.filter((f) => (picked.has(g.h.id) ? picked : new Set([g.h.id])).has(f.id)), made = from.map(twin);
       const id = made[from.findIndex((f) => f.id === g.h.id)].id;
+      g.gap = gutter(); g.twins = made.map((f, i) => [f.id, from[i].polygon]);
       list = g.list = g.list.concat(made);
       g.ids = new Set(made.map((f) => f.id)); g.h = { kind: 'inside', id }; g.base = find(id).polygon; g.kind = 'copy';
       picked = new Set(g.ids); active = null; hot = null; pairsOf = null;
@@ -577,7 +610,9 @@
       const b = bounds(from.map((f) => f.polygon)), w = b[2] - b[0], h = b[3] - b[1], gap = gutter() || Math.round(10 * unit());
       const spots = [[w + gap, 0], [0, h + gap], [-w - gap, 0], [0, -h - gap], [gap * 2, gap * 2]].map(([x, y]) => [clamp(x, -b[0], W() - b[2]), clamp(y, -b[1], H() - b[3])]);
       const cost = ([x, y]) => list.reduce((s, f) => { const c = bounds([f.polygon]); return s + Math.max(0, Math.min(c[2], b[2] + x) - Math.max(c[0], b[0] + x)) * Math.max(0, Math.min(c[3], b[3] + y) - Math.max(c[1], b[1] + y)); }, x || y ? 0 : Infinity);
-      const [x, y] = spots.slice().sort((p, q) => cost(p) - cost(q))[0].map(Math.round), by = (q) => q.map((p) => [p[0] + x, p[1] + y]);
+      const [x, y] = spots.slice().sort((p, q) => cost(p) - cost(q))[0].map(Math.round);
+      if (!x && !y) { say(t('framesNoRoom', host)); return false; }
+      const by = (q) => q.map((p) => [p[0] + x, p[1] + y]);
       const made = from.map(twin).map((f) => Object.assign(f, { polygon: by(f.polygon), over: f.over.map(by) }));
       const ok = commit(() => { list = list.concat(made); picked = new Set(made.map((f) => f.id)); active = null; }, 'copy');
       chosen();
@@ -595,16 +630,25 @@
         g.far = true;
         global.clearTimeout(holdTimer);
         if (g.copy) startCopy();
+        if (!tool && g.h.kind === 'none') g.from = snapped(g.from, e);
         if (g.h.kind === 'inside' && !picked.has(g.h.id)) { picked = new Set([g.h.id]); active = null; }
         if (g.h.kind === 'side' || g.h.kind === 'corner') { picked = new Set([g.h.id]); active = { id: g.h.id, kind: g.h.kind, k: g.h.k }; }
       }
       lastMove = e;
       if (!queued) queued = global.requestAnimationFrame(flush);
     }
+    // Near the edge of the pane the picture comes along.
+    function follows(e) {
+      const r = pane.getBoundingClientRect(), by = (v, lo, hi) => (v < lo + 24 ? Math.max(-16, (v - lo - 24) / 2) : v > hi - 24 ? Math.min(16, (v - hi + 24) / 2) : 0);
+      const l = pane.scrollLeft, up2 = pane.scrollTop;
+      pane.scrollLeft += by(e.clientX, r.left, r.right); pane.scrollTop += by(e.clientY, r.top, r.bottom);
+      if (pane.scrollLeft !== l || pane.scrollTop !== up2) { lastMove = e; queued = global.requestAnimationFrame(flush); }
+    }
     function flush() {
       global.cancelAnimationFrame(queued); queued = 0;
       const e = lastMove; lastMove = null;
       if (!e || !g || !g.far) return;
+      if (zoom > 1 && e.type === 'pointermove') follows(e);
       const p = at(e);
       if (tool || g.h.kind === 'none') toolMove(e, p);
       else {
@@ -618,6 +662,7 @@
     }
     function up(e) {
       if (pan) { panEnd(e); return; }
+      if (press) { pressUp(e); return; }
       if (!g || e.pointerId !== g.pointer) return;
       if (e.type === 'pointercancel') { cancel(); return; }
       lastMove = lastMove || (g.far ? e : null);
@@ -626,6 +671,7 @@
       if (tool || was.h.kind === 'none') { toolUp(e); return; }
       if (!was.far && !was.added) {
         finish();
+        if (was.twice) { dropCorner(was.h.id, was.h.k); return; }
         // On a Mac, Ctrl and a click is the right button.
         if (MAC && e.ctrlKey && was.mac) { context(was.mac); return; }
         last = was.many ? null : { t: Date.now(), x: e.clientX, y: e.clientY };
@@ -635,6 +681,8 @@
       const made = list, chose = [...picked], part = active;
       was.undo();                                                          // so that commit sees the way from before to now
       finish();
+      // A copy left where the frame is would lie on it unseen.
+      if (was.twins && was.twins.every(([id, q]) => same(made.find((f) => f.id === id).polygon, q))) { draw(); hover(e); return; }
       commit(() => { list = made.map((f) => { const old = was.list.find((x) => x.id === f.id); return old === f ? f : Object.assign({}, f, { polygon: f.polygon.map((p) => [Math.round(p[0]), Math.round(p[1])]), over: f.over.map((v) => v.map((p) => [Math.round(p[0]), Math.round(p[1])])) }); }); picked = new Set(chose); active = part; }, was.kind || (was.h.kind === 'inside' ? 'move' : was.added ? 'corner' : 'shape'));
       chosen();
       hover(e);
@@ -643,7 +691,7 @@
       if (!g) return;
       global.cancelAnimationFrame(queued); queued = 0; lastMove = null;
       g.undo();
-      open = tool === 'draw' ? open : [];
+      open = [];
       finish(); draw();
     }
     // Right click: a point on a side, away with a corner, and the menu inside a frame.
@@ -652,7 +700,9 @@
       e.preventDefault();
       if (g && MAC && e.ctrlKey) g.mac = e;
       if (g || tool || e.pointerType === 'touch') return;
-      const p = at(e), h = under(p, false);
+      const p = at(e);
+      let h = under(p, false);
+      if (h.kind === 'gap') h = under(p, false, true);
       hide(tip);
       if (h.kind === 'side') commit(() => insert(h.id, h.k, p) !== null, 'corner');
       else if (h.kind === 'corner') dropCorner(h.id, h.k);
@@ -665,7 +715,7 @@
     const menuFor = () => [
       { label: t('framesHalfAcross', host), icon: 'scissors', disabled: picked.size !== 1, run: () => halve(0) },
       { label: t('framesHalfDown', host), icon: 'scissors', disabled: picked.size !== 1, run: () => halve(1) },
-      { label: t('framesMerge', host), icon: 'combine', keys: 'm', disabled: picked.size < 2, run: merge },
+      { label: t('framesMerge', host), icon: 'combine', keys: 'm', disabled: list.length < 2, run: merge },
       { label: t('framesStraight', host), icon: 'crop', run: straighten },
       { label: t('framesCopy', host), icon: 'copy', keys: 'mod+d', run: duplicate },
       '-', { label: t('framesRemove', host), icon: 'trash', danger: true, run: remove }];
@@ -710,17 +760,33 @@
 
     let lastPoint = null;
     function toolDown(e, p) {
+      if (tool === 'merge') { e.preventDefault(); partner(list.filter((f) => !picked.has(f.id) && inside(f.polygon, p)).sort((a, b) => area(a.polygon) - area(b.polygon))[0]); return; }
       if (tool === 'draw') {
+        // The corner is set when the pointer lets go, so that two fingers can still zoom.
         e.preventDefault();
-        if (open.length > 2 && dist(open[0], p) < 12 * unit()) { closeDraw(); return; }
-        const twice = open.length > 2 && dist(open[open.length - 1], p) < 4 * unit();
-        if (twice) { closeDraw(); return; }
-        if (open.length < o.corners) open.push(p); else say(t('framesCorners', host, { count: o.corners }));
-        draw(); return;
+        if (press) { if (e.pointerId !== press.id && e.pointerType === 'touch') { press = null; draw(); } return; }
+        press = { id: e.pointerId, x: e.clientX, y: e.clientY, p: snapped(p, e) };
+        try { svg.setPointerCapture(e.pointerId); } catch (err) { /* made up */ }
+        return;
       }
       begin(e, { kind: 'none' }, p);
       open = [p];
       if (tool === 'find') { finish(); open = []; findAt(p); }
+    }
+    function pressUp(e) {
+      if (e.pointerId !== press.id) return;
+      const was = press, far = Math.hypot(e.clientX - was.x, e.clientY - was.y) > 12, p = far ? snapped(at(e), e) : was.p;
+      press = null;
+      if (e.type === 'pointercancel') { draw(); return; }
+      if (!open.length && far) { if (add(box(was.p[0], was.p[1], p[0], p[1])) !== null) setTool(null); return; }      // from corner to corner
+      if (open.length > 2 && (dist(open[0], p) < 12 * unit() || dist(open[open.length - 1], p) < 4 * unit())) { closeDraw(); return; }
+      if (open.length < o.corners) open.push(p); else say(t('framesCorners', host, { count: o.corners }));
+      draw();
+    }
+    function partner(f) {
+      if (!f) return;
+      picked = new Set([...picked, f.id]);
+      setTool(null); merge();
     }
     function toolMove(e, p) {
       if (tool === 'lasso') { if (dist(open[open.length - 1], p) > 2 * unit()) open.push(p); }
@@ -749,17 +815,18 @@
       if (used) setTool(null);
       add(q);
     }
-    function closeDraw() { const q = open; open = []; setTool(null); add(q); }
+    // An outline that cannot be used stays, to be put right with Ctrl+Z.
+    function closeDraw() { if (open.length < 3) { say(t('framesThree', host)); return; } if (add(open) !== null) setTool(null); }
     async function findAt(p) {
       say(t('framesFinding', host));
-      try { const q = await o.find([Math.round(p[0]), Math.round(p[1])]); if (dead) return; say(''); if (q && q.length > 2) { setTool(null); add(q); } else say(t('framesNothing', host)); }
-      catch (e) { global.console.error('UIComponents.frames: find failed', e); say(t('framesNothing', host)); }
+      try { const q = await o.find([Math.round(p[0]), Math.round(p[1])]); if (dead) return; say(''); if (q && q.length > 2) { setTool(null); add(q); } else say(t('framesNotFound', host)); }
+      catch (e) { global.console.error('UIComponents.frames: find failed', e); say(t('framesNotFound', host)); }
     }
     function setTool(name) {
       tool = tool === name ? null : name || null;
-      open = []; hot = null; lastPoint = null;
+      open = []; press = null; hot = null; lastPoint = null;
       svg.style.cursor = cursor(null);
-      say(tool ? t({ draw: 'framesDrawHelp', lasso: 'framesLassoHelp', cut: 'framesCutHelp', find: 'framesFindHelp' }[tool], host) : '');
+      say(tool ? t({ draw: 'framesDrawHelp', lasso: 'framesLassoHelp', cut: 'framesCutHelp', find: 'framesFindHelp', merge: 'framesMergeHelp' }[tool], host) : '');
       draw();
     }
 
@@ -776,11 +843,15 @@
     // A square where it covers the least of what is there already.
     function square() {
       const heights = polys().map((q) => { const b = bounds([q]); return Math.min(b[2] - b[0], b[3] - b[1]); });
-      const s = Math.round(clamp(heights.length ? middle(heights) : Math.min(W(), H()) * 0.3, o.min * 2, Math.min(W(), H()) * 0.5));
+      // Only where people are looking.
+      const v = pane.getBoundingClientRect(), r = svg.getBoundingClientRect(), u = unit();
+      let see = [clamp((v.left - r.left) * u, 0, W()), clamp((v.top - r.top) * u, 0, H()), clamp((v.right - r.left) * u, 0, W()), clamp((v.bottom - r.top) * u, 0, H())];
+      if (see[2] - see[0] < o.min * 2 || see[3] - see[1] < o.min * 2) see = [0, 0, W(), H()];
+      const w = see[2] - see[0], h = see[3] - see[1], s = Math.round(clamp(heights.length ? middle(heights) : Math.min(w, h) * 0.3, o.min * 2, Math.min(w, h) * 0.5));
       let best = null, least = Infinity;
-      const v = pane.getBoundingClientRect(), r = svg.getBoundingClientRect(), seen = [(v.left - r.left + v.width / 2) * unit(), (v.top - r.top + v.height / 2) * unit()];
+      const seen = [(see[0] + see[2]) / 2, (see[1] + see[3]) / 2];
       for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) {
-        const x = Math.round((W() - s) * i / 12), y = Math.round((H() - s) * j / 12);
+        const x = Math.floor(see[0] + (w - s) * i / 12), y = Math.floor(see[1] + (h - s) * j / 12);
         const covered = list.reduce((sum, f) => { const b = bounds([f.polygon]); return sum + Math.max(0, Math.min(b[2], x + s) - Math.max(b[0], x)) * Math.max(0, Math.min(b[3], y + s) - Math.max(b[1], y)); }, 0);
         const cost = covered + dist([x + s / 2, y + s / 2], seen) * 0.01;
         if (cost < least) { least = cost; best = [x, y]; }
@@ -798,7 +869,9 @@
     }
     function merge() {
       const all = list.filter((f) => picked.has(f.id));
-      if (all.length < 2) { say(t('framesMergeHelp', host)); return false; }
+      if (tool === 'merge') { setTool(null); return false; }
+      if (!all.length || list.length < 2) { say(t('framesNothing', host)); return false; }
+      if (all.length < 2) { setTool('merge'); return false; }               // the next frame pressed is the other one
       const q = join(all.map((f) => f.polygon), widest());
       if (!q) { say(t('framesApart', host)); return false; }
       if (!sound(q)) { say(t('framesBad', host)); return false; }
@@ -807,14 +880,16 @@
       chosen();
       return ok;
     }
-    // Every frame the stroke crosses; with frames selected, only those.
+    // Every frame the stroke crosses; where it crosses selected ones, only those.
     function slice(a, b) {
       let done = 0;
+      const parted = (f) => { const parts = cut(f.polygon, a, b, 10 * unit()); return parts && parts.every(sound) ? parts : null; };
+      const only = list.some((f) => picked.has(f.id) && parted(f));
       commit(() => {
         list = list.flatMap((f) => {
-          if (picked.size && !picked.has(f.id)) return [f];
-          const parts = cut(f.polygon, a, b, 10 * unit());
-          if (!parts || !parts.every(sound)) return [f];
+          if (only && !picked.has(f.id)) return [f];
+          const parts = parted(f);
+          if (!parts) return [f];
           done++;
           // What stuck out of the frame goes with the piece it touches.
           const mine = parts.map(() => []);
@@ -829,6 +904,7 @@
       const f = list.find((x) => picked.has(x.id));
       if (!f || picked.size !== 1) return false;
       const b = bounds([f.polygon]), m = (b[axis] + b[axis + 2]) / 2;
+      if (!cut(f.polygon, ...(axis ? [[b[0] - 1, m], [b[2] + 1, m]] : [[m, b[1] - 1], [m, b[3] + 1]]), 10 * unit())) return false;
       return axis ? slice([b[0] - 1, m], [b[2] + 1, m]) : slice([m, b[1] - 1], [m, b[3] + 1]);
     }
     // Back to a plain box.
@@ -852,8 +928,10 @@
 
     function key(e) {
       if (dead || !size || e.isComposing) return false;
+      if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return false;
       const k = e.key, mod = e.ctrlKey || e.metaKey, low = k.length === 1 ? k.toLowerCase() : k;
       if (g) { if (k === 'Escape') { cancel(); return true; } return false; }
+      if (tool === 'draw' && open.length && ((mod && low === 'z' && !e.shiftKey) || k === 'Backspace' || k === 'Delete')) { open.pop(); press = null; draw(); return true; }
       if (mod && low === 'z') return step(e.shiftKey ? next : past, e.shiftKey ? past : next) || true;
       if (mod && low === 'y') return step(next, past) || true;
       if (mod && low === 'a') { picked = new Set(list.map((f) => f.id)); active = null; draw(); chosen(); return true; }
@@ -862,7 +940,8 @@
       if (tool) {
         if (k === 'Escape') { setTool(null); return true; }
         if (tool === 'draw' && k === 'Enter') { closeDraw(); return true; }
-        if (tool === 'draw' && k === 'Backspace') { open.pop(); draw(); return true; }
+        if (tool === 'merge' && (k === 'Enter' || k === ' ')) { partner(list.find((x) => nodes.has(x.id) && nodes.get(x.id).g === doc.activeElement && !picked.has(x.id))); return true; }
+        if (k === 'Delete' || k === 'Backspace') return true;
       }
       const simple = { n: square, d: () => setTool('draw'), l: () => setTool('lasso'), x: () => setTool('cut'), m: merge, g: () => even(), '0': () => zoomTo(1), '+': () => zoomTo(zoom * 1.25), '=': () => zoomTo(zoom * 1.25), '-': () => zoomTo(zoom / 1.25) }[low];
       if (simple && !e.altKey) { simple(); return true; }
@@ -878,6 +957,7 @@
       }
       if (k === 'Escape') { if (active) active = null; else picked = new Set(); draw(); chosen(); return true; }
       if (k === 'Insert' || low === 'p') { if (!active || active.kind !== 'side') return false; const a = f.polygon[active.k], b = f.polygon[(active.k + 1) % n], side = active.k; return commit(() => insert(f.id, side, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]) !== null, 'corner') || true; }
+      if ((k === 'Delete' || k === 'Backspace') && e.repeat) return true;     // a key held too long takes one thing away
       if (k === 'Delete' || k === 'Backspace') { if (active && active.kind === 'corner') dropCorner(f.id, active.k); else remove(); return true; }
       if (k === ' ') { if (nodes.has(f.id)) UI.menu(menuFor(), { at: nodes.get(f.id).g }); return true; }
       const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
@@ -901,12 +981,18 @@
       return true;
     }
     const onKey = (e) => {
-      if (e.target.closest && e.target.closest('input, textarea, select')) return;
       if (bar.contains(e.target) && !['Escape', 'Delete'].includes(e.key) && !(e.ctrlKey || e.metaKey)) return;
-      if (e.key === ' ' && !g && hot && !picked.size) { space = true; svg.style.cursor = 'grab'; e.preventDefault(); return; }
+      // Held over the picture, Space moves it; pressed for a moment, it opens the menu of the frame.
+      if (e.key === ' ' && !g && !tool && (hot || space) && svg.contains(e.target)) { if (!space) { space = { at: Date.now() }; svg.style.cursor = 'grab'; } e.preventDefault(); return; }
       if (key(e)) { e.preventDefault(); e.stopPropagation(); }
     };
-    const onKeyUp = (e) => { if (e.key === ' ') { space = false; svg.style.cursor = cursor(hot); } };
+    const onKeyUp = (e) => {
+      if (e.key !== ' ' || !space) return;
+      const was = space;
+      space = null; svg.style.cursor = cursor(hot);
+      if (!was.used && Date.now() - was.at < 400) key(e);
+    };
+    const onBlur = () => { space = null; press = null; cancel(); };
 
     /* ---- Zoom and pan: the pane scrolls, so a finger, a wheel and the bars all work ---- */
 
@@ -923,14 +1009,15 @@
     }
     const wheel = (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); if (!g) zoomTo(zoom * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.004)), e); };
     let pan = null, pinch = null;
-    const panStart = (e) => { e.preventDefault(); pan = { id: e.pointerId, x: e.clientX, y: e.clientY, l: pane.scrollLeft, t: pane.scrollTop }; try { svg.setPointerCapture(e.pointerId); } catch (err) { /* made up */ } svg.style.cursor = 'grabbing'; };
+    const panStart = (e) => { e.preventDefault(); if (space) space.used = true; pan = { id: e.pointerId, x: e.clientX, y: e.clientY, l: pane.scrollLeft, t: pane.scrollTop }; try { svg.setPointerCapture(e.pointerId); } catch (err) { /* made up */ } svg.style.cursor = 'grabbing'; };
     const panMove = (e) => { if (e.pointerId !== pan.id) return; pane.scrollLeft = pan.l - (e.clientX - pan.x); pane.scrollTop = pan.t - (e.clientY - pan.y); };
     const panEnd = (e) => { if (e.pointerId !== pan.id) return; pan = null; svg.style.cursor = cursor(hot); };
     const spread = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
     // A touch on the frame in hand is ours; every other finger scrolls as usual.
     const touchStart = (e) => {
       if (!size) return;
-      if (e.touches.length === 2) { cancel(); pinch = { d: spread(e), z: zoom }; e.preventDefault(); return; }
+      if (g && g.pen) { e.preventDefault(); return; }
+      if (e.touches.length === 2) { press = null; cancel(); pinch = { d: spread(e), z: zoom }; e.preventDefault(); return; }
       if (e.touches.length === 1 && (tool || under(at(e.touches[0]), true).id && picked.has(under(at(e.touches[0]), true).id))) e.preventDefault();
     };
     const touchMove = (e) => {
@@ -989,9 +1076,11 @@
       if (active && active.kind === 'side' && find(active.id)) { const q = find(active.id).polygon, a = q[active.k], b = q[(active.k + 1) % q.length]; out.push(make('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'ui-frames__hot' })); }
       if (!tool) show.forEach((id) => { const f = find(id); if (f && picked.size < 2 || (f && hot && hot.id === id)) f.polygon.forEach((p, k) => out.push(make('circle', { cx: p[0], cy: p[1], r: (now && now.kind === 'corner' && now.id === id && now.k === k ? 8 : coarse ? 8 : 5) * u, class: 'ui-frames__corner' + ((active && active.kind === 'corner' && active.id === id && active.k === k) || (now && now.kind === 'corner' && now.id === id && now.k === k) ? ' ui-frames__corner--hot' : '') }))); });
       guides.forEach(([axis, v, gap]) => out.push(make('line', Object.assign({ class: 'ui-frames__guide' + (gap ? ' ui-frames__guide--gap' : '') }, axis ? { x1: 0, x2: W(), y1: v, y2: v } : { x1: v, x2: v, y1: 0, y2: H() }))));
-      if (open.length) out.push(make(tool || !g ? 'polyline' : 'polygon', { points: text(tool === 'draw' && lastPoint ? open.concat([lastPoint]) : open), class: tool === 'cut' ? 'ui-frames__cut' : 'ui-frames__open' }));
+      if (open.length) out.push(make(tool || !g ? 'polyline' : 'polygon', { points: text(tool === 'draw' && lastPoint && open.length ? open.concat([lastPoint]) : open), class: tool === 'cut' ? 'ui-frames__cut' : 'ui-frames__open' }));
       if (tool === 'draw') open.forEach((p) => out.push(make('circle', { cx: p[0], cy: p[1], r: 5 * u, class: 'ui-frames__corner' })));
       layer.over.replaceChildren(...out);
+      const lit = now && now.kind === 'inside' ? now.id : null;
+      nodes.forEach((n, id) => n.g.toggleAttribute('data-ui-hot', id === lit));
     }
 
     const buttons = {};
@@ -1023,8 +1112,8 @@
     const optionMenu = () => [{ heading: t('framesOptions', host) }].concat(Object.keys(FEATURES).filter((k) => !o.hide.includes(k)).map((k) => ({ label: t(WORDS[k], host), checked: on[k], stay: true, run: (v) => feature(k, v) })));
     const drawBar = () => {
       const can = (n, v) => { if (buttons[n]) buttons[n].disabled = !v; };
-      ['draw', 'lasso', 'cut', 'find'].forEach((n) => { if (buttons[n]) buttons[n].setAttribute('aria-pressed', String(tool === n)); });
-      can('merge', picked.size > 1); can('copy', picked.size); can('remove', picked.size); can('undo', past.length); can('redo', next.length); can('even', pairs().length); can('out', zoom > 1); can('fit', zoom > 1); can('in', zoom < 8);
+      ['draw', 'lasso', 'cut', 'find', 'merge'].forEach((n) => { if (buttons[n]) buttons[n].setAttribute('aria-pressed', String(tool === n)); });
+      can('merge', picked.size && list.length > 1); can('copy', picked.size); can('remove', picked.size); can('undo', past.length); can('redo', next.length); if (!g) can('even', pairs().length); can('out', zoom > 1); can('fit', zoom > 1); can('in', zoom < 8);
     };
     if (o.tools) bar.append(...o.tools.concat(o.find && !o.tools.includes('find') ? ['find'] : []).filter((n) => sets[n]).flatMap((n) => sets[n]()));
     const speak = () => { bar.setAttribute('aria-label', t('framesTools', host)); Object.values(buttons).forEach((b) => b.word()); draw(); };
@@ -1033,7 +1122,7 @@
     /* ---- Start ---- */
 
     const heard = [[svg, 'pointerdown', down], [svg, 'pointermove', move], [svg, 'pointerup', up], [svg, 'pointercancel', up], [svg, 'pointerleave', leave], [svg, 'contextmenu', context], [svg, 'touchstart', touchStart, { passive: false }], [svg, 'touchmove', touchMove, { passive: false }],
-      [svg, 'touchend', touchEnd], [svg, 'touchcancel', touchEnd], [pane, 'wheel', wheel, { passive: false }], [host, 'keydown', onKey], [host, 'keyup', onKeyUp], [global, 'blur', cancel]];
+      [svg, 'touchend', touchEnd], [svg, 'touchcancel', touchEnd], [pane, 'wheel', wheel, { passive: false }], [host, 'keydown', onKey], [host, 'keyup', onKeyUp], [global, 'blur', onBlur]];
     heard.forEach(([n, type, fn, opt]) => n.addEventListener(type, fn, opt));
     const sizes = global.ResizeObserver && new global.ResizeObserver(() => { if (!g) draw(); });
     if (sizes) sizes.observe(pane);
@@ -1041,10 +1130,10 @@
       if (dead) return;
       if (!size) size = img.naturalWidth ? [img.naturalWidth, img.naturalHeight] : (() => { const b = list.length ? bounds(polys()) : [0, 0, 1000, 1000]; return [Math.ceil(b[2]), Math.ceil(b[3])]; })();
       page.style.setProperty('--ui-frames-ratio', String(W() / H()));
-      ready = true; draw(); speak();
+      fit(); ready = true; draw(); speak();
       if (o.onReady) o.onReady(me);
     }
-    const load = (items) => { cancel(); list = (items || []).map(take); picked = new Set(); active = null; hot = null; past = []; next = []; pairsOf = null; if (ready) draw(); };
+    const load = (items) => { cancel(); list = (items || []).map(take); picked = new Set(); active = null; hot = null; past = []; next = []; pairsOf = null; if (ready) { fit(); draw(); } };
 
     const me = {
       node: host, value, load,

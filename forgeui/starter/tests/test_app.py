@@ -3,6 +3,7 @@
 import http.client
 import json
 import re
+import socket
 import sys
 import tempfile
 import threading
@@ -55,10 +56,23 @@ class Lock(unittest.TestCase):
         self.now += pinlock.LONGEST_WAIT
         self.assertTrue(self.lock.unlock("4821").ok)
 
+    def test_a_pin_chosen_elsewhere_holds_at_once(self):
+        token = self.lock.unlock("4821").token
+        pinlock.PinLock(self.path, clock=lambda: self.now).set_pin("77777")
+        self.assertFalse(self.lock.valid(token), "everybody has to come in again")
+        self.assertEqual(self.lock.length, 5)
+        self.assertFalse(self.lock.unlock("4821").ok)
+        self.assertTrue(self.lock.unlock("77777").ok)
+        self.assertFalse(pinlock.PinLock(self.path, clock=lambda: self.now).unlock("4821").ok, "the old one was not written back")
+        self.path.unlink()
+        self.assertTrue(self.lock.is_set, "a file that is gone does not open the app")
+
     def test_a_broken_file_is_not_an_open_app(self):
         self.path.write_text("{", encoding="utf-8")
         with self.assertRaises(ValueError):
             pinlock.PinLock(self.path)
+        with self.assertRaises(ValueError):
+            self.lock.valid("x")
 
 
 class Server(unittest.TestCase):
@@ -109,6 +123,33 @@ class Locked(Server):
         self.ask("POST", "/api/lock", {}, Cookie=cookie)
         self.assertEqual(self.ask("GET", "/api/items", Cookie=cookie)[0].status, 401, "the server forgot it, not only the page")
 
+    def test_the_cookies_of_other_apps(self):
+        cookie = self.enter().split(";")[0]
+        for others in ('odd[name]=1; ', 'a="b; c=d; ', "json={x,y}; ", "; ;=; "):
+            self.assertEqual(self.ask("GET", "/api/items", Cookie=others + cookie)[0].status, 200, others)
+
+    def test_one_answer_to_one_request(self):
+        """What a request says it brings, and nobody read, is not taken for the next request."""
+        inner = b"GET /api/session HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n"
+        size = str(len(inner)).encode()
+        for head in (b"GET / HTTP/1.1\r\nContent-Length: " + size, b"GET / HTTP/1.1\r\nTransfer-Encoding: chunked",
+                     b"POST /api/unlock HTTP/1.1\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked",
+                     b"POST /api/unlock HTTP/1.1\r\nContent-Type: application/json\r\nContent-Length: 2\r\nContent-Length: " + size,
+                     b"POST /api/unlock HTTP/1.1\r\nContent-Type: application/json\r\nContent-Length: +5",
+                     b"POST /api/nothing HTTP/1.1\r\nContent-Type: application/json\r\nContent-Length: " + size):
+            with socket.create_connection(self.server.server_address[:2], 10) as line:
+                line.sendall(head + b"\r\nHost: 127.0.0.1\r\n\r\n" + inner)
+                got = b""
+                try:
+                    while True:
+                        more = line.recv(65536)
+                        if not more:
+                            break
+                        got += more
+                except ConnectionResetError:
+                    pass          # closed with something unread: the answer came before
+            self.assertLessEqual(got.count(b"HTTP/1.1 "), 1, head)
+
     def test_too_many_tries(self):
         for _ in range(pinlock.FREE_TRIES):
             answer, _body = self.ask("POST", "/api/unlock", {"pin": "0000"})
@@ -127,10 +168,13 @@ class Open(Server):
 
     def test_the_data(self):
         item = {"id": "a", "text": "<b>one</b>", "done": True}
-        self.assertEqual(json.loads(self.ask("PUT", "/api/items", {"items": [item]})[1])["items"], [item])
+        self.assertEqual(json.loads(self.ask("PUT", "/api/items", {"items": [item], "rev": 0})[1]), {"items": [item], "rev": 1})
         self.assertEqual(app.Items(self.server.items.path).items, [item])
         for bad in ({"items": "x"}, {"items": [{"id": 1}]}, []):
             self.assertEqual(self.ask("PUT", "/api/items", bad)[0].status, 400)
+        for old in ({"items": [], "rev": 0}, {"items": []}):
+            self.assertEqual(self.ask("PUT", "/api/items", old)[0].status, 409, "a page that missed a change does not write over it")
+        self.assertEqual(json.loads(self.ask("GET", "/api/items")[1]), {"items": [item], "rev": 1})
 
     def test_files_stay_in_their_folder(self):
         for path in ("/web/../app.py", "/web/%2e%2e/app.py", "/web/..%2fpinlock.py", "/app.py"):
@@ -147,6 +191,19 @@ class Open(Server):
     def test_not_on_a_network_without_a_pin(self):
         with self.assertRaises(SystemExit):
             app.App(("0.0.0.0", 0), Path(self.folder.name))
+
+    def test_the_other_kind_of_address(self):
+        try:
+            server = app.App(("::1", 0), Path(self.folder.name))
+        except OSError:
+            self.skipTest("no IPv6 here")
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        line = http.client.HTTPConnection("::1", server.server_address[1], timeout=10)
+        self.addCleanup(line.close)
+        line.request("GET", "/api/session")
+        self.assertEqual(line.getresponse().status, 200)
 
 
 if __name__ == "__main__":

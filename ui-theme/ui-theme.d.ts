@@ -267,9 +267,9 @@ declare global {
       server(url: string, options?: { headers?: Record<string, string>; field?: string }): (secret: string, extra: { remember: boolean }) => Promise<UIUnlock>;
     };
     /** Part lock: runs onLock when nobody did anything in any tab for that long. */
-    autoLock?(options: { minutes: number; onLock: () => void; busy?: () => boolean; name?: string }): { stop(): void; touch(): void; now(): void };
+    autoLock?(options: { minutes: number; onLock: () => void; busy?: () => boolean; name?: string }): { start(): void; stop(): void; touch(): void; now(): void };
     /** Part lists: a list people put in order by dragging or with keys. */
-    sortable?(list: HTMLElement, options?: { items?: string; handle?: string; group?: string; id?: (element: Element) => string; name?: (element: Element) => string; filter?: (element: Element, list: Element) => boolean; onChange?: (change: { item: Element; id: string; from: Element; to: Element; oldIndex: number; index: number; order: string[] }) => void }): { order(): string[]; move(element: Element, index: number): void; destroy(): void };
+    sortable?(list: HTMLElement, options?: { items?: string; handle?: string; group?: string; id?: (element: Element) => string; name?: (element: Element) => string; filter?: (element: Element, list: Element) => boolean; onChange?: (change: { item: Element; id: string; from: Element; to: Element; oldIndex: number; index: number; order: string[] }) => void }): { order(): string[]; move(item: Element | string, index: number): void; destroy(): void };
     /** Part lists: a table that sorts, filters and hides columns. */
     table?(table: HTMLTableElement, options?: { filter?: string | HTMLInputElement; name?: string }): { sort(column: string | number, way?: 'asc' | 'desc'): void; update(): number; show(column: string, on: boolean): void; columns(): UIMenuItem[] };
     /** Part picker: the bar to choose a character, a voice, a model or an account with. */
@@ -290,7 +290,7 @@ declare global {
     /** Part forms: a field for a key or password: hidden, shown for a moment, copied. */
     secret?(input: HTMLInputElement, options?: { copy?: boolean; hideAfter?: number }): { show(): void; hide(): void; destroy(): void };
     /** Part forms: a form in steps, one fieldset[data-step] at a time. */
-    steps?(form: HTMLFormElement, options?: { check?: (step: string, form: HTMLFormElement) => boolean | Promise<boolean>; skip?: (step: string) => boolean; onStep?: (n: number) => void; finish?: string; onFinish?: (data: FormData, form: HTMLFormElement) => void | Promise<void> }): { go(n: number): void; next(): void; back(): void; readonly step: number; readonly total: number; update(): void };
+    steps?(form: HTMLFormElement, options?: { check?: (step: string, form: HTMLFormElement) => boolean | Promise<boolean>; skip?: (step: string) => boolean; onStep?: (n: number) => void; finish?: string; onFinish?: (data: FormData, form: HTMLFormElement) => void | Promise<void> }): { go(n: number): void; next(): void; back(): void; readonly step: number; readonly total: number; update(): void; destroy(): void };
     /** Part board: things to arrange by hand. */
     board?(host: HTMLElement, options: UIBoardOptions): UIBoard;
     /** Part frames: mark the panels of a page or the parts of a picture. */

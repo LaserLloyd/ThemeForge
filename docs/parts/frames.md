@@ -20,10 +20,15 @@ const editor = UIComponents.frames(document.querySelector('#page'), {
 | move one corner | drag the corner anywhere; Shift keeps the frame a box |
 | move both frames at a gap | drag in the middle of the gap, or Shift and drag a side |
 | add a point | double-click or right-click the side, keep holding to drag it |
-| take a point away | double-click or right-click it |
+| take a point away | double-click or right-click it, or Delete on a chosen corner |
 | copy a frame | Ctrl (Command on a Mac) and drag it, or Ctrl+D |
-| cut, merge, even out the gaps | X and a line across; select two, M; G |
+| cut | X and a line across; with frames selected it cuts those, or else every frame it crosses |
+| merge | M, then press the frame to join with; or select several first |
+| even out the gaps | G |
+| draw a frame corner by corner | D, a click for each corner, and the first one again |
 | place freely for a moment | hold Alt while dragging |
+
+A press takes the smallest frame under it. Another click in the same place goes to the frame below, and a drag then moves that one. Hold Space and drag to move a zoomed picture.
 
 Touch: tap a frame to choose it, then drag; hold a side to add a point, hold a corner to take it away; two fingers zoom and move the picture. Keyboard: Tab to a frame, arrows move it (Shift by 10), S and C walk its sides and corners and the arrows move that one, Insert adds a point, Delete removes, Ctrl+Z and Ctrl+Y.
 
@@ -33,7 +38,7 @@ Touch: tap a frame to choose it, then drag; hold a side to add a point, hold a c
 | `frames` | your records; every field you had is kept | `[]` |
 | `min` `corners` | smallest side in picture px; most corners | 12 60 |
 | `snap` | how near, in screen px, before it lines up | 6 |
-| `gap` `gutter` | the widest space that still counts as a gap; the gap that new cuts, copies and Even gaps use, in picture px | 6% of the picture; the page's usual gap |
+| `gap` `gutter` | the widest space that still counts as a gap; the gap that copies, snapping and Even gaps use, in picture px | 6% of the picture; the page's usual gap |
 | `tools` | which buttons, in order | all |
 | `features` | first state of each switch below | all on |
 | `hide` | switches not to offer | none |
@@ -46,18 +51,10 @@ Touch: tap a frame to choose it, then drag; hold a side to add a point, hold a c
 
 Returns `value()`, `load(frames)`, `selected`, `select(i)`, `tool`, `setTool(name)`, `features`, `setFeature(name, on)`, `square()`, `add(polygon)`, `duplicate()`, `remove()`, `merge()`, `split(a, b)`, `halve('across' or 'down')`, `even()`, `straighten()`, `move(from, to)`, `order('ltr', 'rtl' or 'vertical')`, `crop(i)`, `undo()`, `redo()`, `zoomTo(n)`, `key(event)`, `suggest(shapes)`, `busy`, `destroy()`.
 
-**What comes out:** each record as it went in, with `polygon` in whole pixels, `bbox` `[x0, y0, x1, y1]`, `reading_idx` from 1, `over` when it had holes or extra shapes, and `key: null` for a new or copied frame. A cut keeps the record on the first piece. A shape that would cross itself, be thinner than `min` or need more than `corners` is never saved; frames that do not face each other are not merged, because the space between them would be swallowed.
+**What comes out:** each record as it went in, its own `id` too, with `polygon` in whole pixels, `bbox` `[x0, y0, x1, y1]`, `reading_idx` from 1, `over` when it had holes or extra shapes, and `key: null` for a new or copied frame. A cut keeps the record on the first piece. An outline that closes itself with its first point once more loses that point, and one that reaches past the picture is brought back to its edge. A shape that would cross itself, be thinner than `min` or need more than `corners` is never saved; frames that do not face each other are not merged, because the space between them would be swallowed.
 
 **Built in, do not write again:** zoom, picture loading, hit areas in screen pixels at any zoom, one undo step for each drag, Escape to give up a drag, right-to-left, spoken frames.
 
 **Do not** scale the coordinates yourself or lay your own handles over it.
 
-## Coming from an editor of your own
-
-An older editor that calls back for every change (`select`, `shape`, `split`, `merge`, `add`, `remove`) becomes one `onChange` with the whole list. The records stay the same, so nothing stored has to change:
-
-1. Replace the editor's element with an empty `<div>` and call `frames()` with the same picture, size and records.
-2. In `onChange` write the list into your page record in one step (`record.panels = panels`) and save as before. Drop your own undo: the editor has one.
-3. `reading_idx` is set from the order of the list. Your buttons for left-to-right or right-to-left call `editor.order()`; an order list beside the picture calls `editor.move(from, to)`.
-4. Send your page's `keydown` to `editor.key(event)` if shortcuts should work without a click on the picture first; it returns true when it used the key.
-5. When another picture is shown call `destroy()` and make a new one.
+Replacing an editor of your own: `docs/ADOPTING.md` in ThemeForge has the five steps. The records stay as they are.

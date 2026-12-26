@@ -15,9 +15,9 @@ import hashlib
 import html
 import json
 import mimetypes
+import socket
 import sys
 import threading
-from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -102,18 +102,24 @@ def service_worker() -> bytes:
 
 
 class Items:
-    """The example's data: one JSON file with a version number, so a later version can read an old file."""
+    """The example's data: one JSON file with a version number, so a later version can read an old file.
+    rev counts the changes: a page that has not seen the latest one is told so, and never writes over it."""
 
     def __init__(self, path: Path):
         self.path, self.turn = path, threading.Lock()
         self.items: List[dict] = []
+        self.rev = 0
         if path.exists():
             data = json.loads(path.read_text(encoding="utf-8"))
             if data["version"] != 1:
                 raise SystemExit(f"{path} was written by a newer version of this app")
-            self.items = data["items"]
+            self.items, self.rev = data["items"], data.get("rev", 0)
 
-    def replace(self, wanted: object) -> List[dict]:
+    def now(self) -> dict:
+        with self.turn:
+            return {"items": self.items, "rev": self.rev}
+
+    def replace(self, wanted: object, rev: object) -> dict:
         if not isinstance(wanted, list) or len(wanted) > 1000:
             raise ValueError("items must be a list of at most 1000")
         clean = []
@@ -122,12 +128,18 @@ class Items:
                 raise ValueError("an item has an id and a text")
             clean.append({"id": item["id"][:64], "text": item["text"][:500], "done": item.get("done") is True})
         with self.turn:
-            self.items = clean
-            save_json(self.path, {"version": 1, "items": clean})
-            return clean
+            if rev != self.rev:
+                raise Refused(409, "something else changed the list; load it and try again")
+            save_json(self.path, {"version": 1, "rev": self.rev + 1, "items": clean})
+            self.items, self.rev = clean, self.rev + 1
+            return {"items": clean, "rev": self.rev}
 
 
 # ---------------------------------------------------------------- the server
+
+
+def in_address(host: str) -> str:
+    return f"[{host}]" if ":" in host and not host.startswith("[") else host
 
 
 class App(ThreadingHTTPServer):
@@ -138,9 +150,11 @@ class App(ThreadingHTTPServer):
         self.items = Items(data / "items.json")
         self.https = https
         # A page elsewhere can point a name of its own at this computer. Only these names are answered.
-        self.hosts = {"127.0.0.1", "localhost", "[::1]", *(h.lower() for h in allow_hosts or [])}
+        self.hosts = {"127.0.0.1", "localhost", "[::1]", *(in_address(h.lower()) for h in [address[0], *(allow_hosts or [])])}
         if address[0] not in ("127.0.0.1", "::1", "localhost") and not self.lock.is_set:
             raise SystemExit("choose a PIN first (python app.py --set-pin): without one the app stays on this computer")
+        if ":" in address[0]:
+            self.address_family = socket.AF_INET6
         super().__init__(address, Handler)
 
 
@@ -175,7 +189,8 @@ class Handler(BaseHTTPRequestHandler):
             if method != "GET":
                 self.from_here()
             if not self.is_open(method, path) and not self.allowed():
-                raise Refused(401, "locked")
+                # The length too: the PIN may be another one since this page was loaded.
+                return self.send(401, {"error": "locked", "pin": True, "length": self.server.lock.length})
             self.route(method, path)
         except Refused as no:
             self.send(no.status, {"error": str(no)}, headers=no.headers)
@@ -193,11 +208,13 @@ class Handler(BaseHTTPRequestHandler):
         return (method, path) in OPEN or (method == "GET" and path.startswith("/web/"))
 
     def token(self) -> str:
-        try:
-            jar = SimpleCookie(self.headers.get("Cookie") or "")
-        except CookieError:
-            return ""
-        return jar[COOKIE].value if COOKIE in jar else ""
+        # By hand: the standard library's reader stops at the first cookie it finds odd, and another app on
+        # this computer may have set it.
+        for piece in "; ".join(self.headers.get_all("Cookie") or []).split(";"):
+            name, _is, value = piece.strip().partition("=")
+            if name == COOKIE:
+                return value
+        return ""
 
     def allowed(self) -> bool:
         return not self.server.lock.is_set or self.server.lock.valid(self.token())
@@ -238,9 +255,10 @@ class Handler(BaseHTTPRequestHandler):
             lock.close(self.token())
             self.send(200, {"ok": True}, headers={"Set-Cookie": self.cookie("", 0)})
         elif (method, path) == ("GET", "/api/items"):
-            self.send(200, {"items": self.server.items.items})
+            self.send(200, self.server.items.now())
         elif (method, path) == ("PUT", "/api/items"):
-            self.send(200, {"items": self.server.items.replace(self.body().get("items"))})
+            body = self.body()
+            self.send(200, self.server.items.replace(body.get("items"), body.get("rev")))
         else:
             raise Refused(404, "nothing here")
 
@@ -272,8 +290,13 @@ class Handler(BaseHTTPRequestHandler):
     # ---- in and out
 
     def body(self) -> dict:
-        length = int(self.headers.get("Content-Length") or 0)
-        if not 0 <= length <= MOST_BYTES:
+        if self.headers.get("Transfer-Encoding"):
+            raise Refused(411, "say how long it is")
+        told = self.headers.get_all("Content-Length") or ["0"]
+        if len(told) > 1 or not (told[0].isascii() and told[0].isdigit()):
+            raise ValueError("one length, in digits")
+        length = int(told[0])
+        if length > MOST_BYTES:
             raise Refused(413, "too much")
         data = json.loads(self.rfile.read(length) or b"{}")
         self.read = True
@@ -283,7 +306,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def send(self, status: int, data: "dict | bytes", kind: str = "application/json", headers: Optional[Dict[str, str]] = None) -> None:
         raw = data if isinstance(data, bytes) else json.dumps(data).encode("utf-8")
-        if self.command not in ("GET", "HEAD") and not self.read:
+        announced = self.headers.get("Transfer-Encoding") or (self.headers.get_all("Content-Length") or ["0"]) != ["0"]
+        if announced and not self.read:
             self.close_connection = True           # what was not read would be taken for the next request
         self.send_response(status)
         for name, value in {**HEADERS, "Cache-Control": "no-store", **(headers or {}), "Content-Type": kind, "Content-Length": str(len(raw)),
@@ -316,10 +340,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         except ValueError as no:
             print(no, file=sys.stderr)
             return 1
-        print("The PIN is set. Restart the app if it is running.")
+        print("The PIN is set. It holds at once, also where the app is running.")
         return 0
     server = App((args.host, args.port), args.data, args.allow_host, args.https)
-    print(f"http://{args.host}:{args.port}" + ("" if server.lock.is_set else "   (no PIN yet: python app.py --set-pin)"))
+    print(f"http://{in_address(args.host)}:{args.port}" + ("" if server.lock.is_set else "   (no PIN yet: python app.py --set-pin)"))
     try:
         server.serve_forever()
     except KeyboardInterrupt:

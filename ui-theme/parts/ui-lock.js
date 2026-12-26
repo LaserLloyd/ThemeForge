@@ -1,7 +1,7 @@
 /* GENERATED part ui-lock.js: ThemeForge 2.3.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 40ce2aa2e38910b6 */
+   body sha256: 422809ad5530c53f */
 /* ui-lock.js: the PIN or password page that covers the app, and locking after a while
    (optional part of ThemeForge; needs ui-components.js). Directions: docs/parts/lock.md
 
@@ -155,7 +155,8 @@
 
   /* ---- Locking after a while --------------------------------------------------
      autoLock({ minutes, onLock, busy }): onLock runs when nobody did anything in any tab of the app
-     for that long, and also right away when a computer wakes after it. Returns { stop, now, touch }. */
+     for that long, and also right away when a computer wakes after it. It runs once; start() counts
+     again, after the person is back. Returns { start, stop, now, touch }. */
   function autoLock(options) {
     const KEY = 'ui-active' + (options.name ? ':' + options.name : '');
     const limit = Math.max(0.05, options.minutes) * 60000;
@@ -181,11 +182,16 @@
     const seen = () => { if (doc.visibilityState === 'visible') look(); };
     const acts = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'pointermove'];
     const stop = () => { global.clearTimeout(timer); acts.forEach((a) => global.removeEventListener(a, touch, true)); doc.removeEventListener('visibilitychange', seen); };
-    acts.forEach((a) => global.addEventListener(a, touch, { capture: true, passive: true }));
-    doc.addEventListener('visibilitychange', seen);
-    try { global.localStorage.setItem(KEY, String(last)); wrote = last; } catch (e) { /* this tab only */ }
-    look();
-    return { stop, touch, now: () => { if (!over) { over = true; stop(); options.onLock(); } } };
+    const start = () => {
+      stop();
+      over = false; last = wrote = Date.now();
+      acts.forEach((a) => global.addEventListener(a, touch, { capture: true, passive: true }));
+      doc.addEventListener('visibilitychange', seen);
+      try { global.localStorage.setItem(KEY, String(last)); } catch (e) { /* this tab only */ }
+      look();
+    };
+    start();
+    return { start, stop, touch, now: () => { if (!over) { over = true; stop(); options.onLock(); } } };
   }
 
   UI.lock = lock;

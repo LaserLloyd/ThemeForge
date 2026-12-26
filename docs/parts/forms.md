@@ -27,7 +27,7 @@ UIComponents.steps(document.querySelector('#setup'), {
 | `onStep(n)` `onFinish(formData, form)` | after a change of step; at the end. An error is shown and the form stays |
 | `finish` | words of the last button |
 
-Returns `{ go(n), next(), back(), step, total, update() }`. The buttons are made for you.
+Returns `{ go(n), next(), back(), step, total, update(), destroy() }`. The buttons are made for you.
 
 **Built in, do not write again:** the browser's own checks (`required`, `pattern`) step by step, Enter for the next step, focus on the first field, where the person is, spoken.
 

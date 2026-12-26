@@ -40,7 +40,7 @@ the app holds a copy of the files it uses.
 | a log view, download rows, reconnect code | `live` | the socket or the polling |
 | a set-up wizard, API key fields | `forms` | the checks on the server |
 | a page layout people arrange | `board` | the stored items |
-| panels or regions marked on a picture | `frames` | the stored records, see `frames.md` |
+| panels or regions marked on a picture | `frames` | the stored records; steps [below](#a-frame-editor-of-your-own) |
 
 ## Each part
 
@@ -58,6 +58,16 @@ the app holds a copy of the files it uses.
 
 Something missing? If two apps would want it, add it to ThemeForge and refresh. If only this app wants it, keep
 it in this app's own files. Never edit the copy.
+
+## A frame editor of your own
+
+An older editor that calls back for every change (`select`, `shape`, `split`, `merge`, `add`, `remove`) becomes one `onChange` with the whole list. The records stay the same, so nothing stored has to change:
+
+1. Replace the editor's element with an empty `<div>` and call `frames()` with the same picture, size and records.
+2. In `onChange` write the list into your page record in one step (`record.panels = panels`) and save as before. Drop your own undo: the editor has one.
+3. `reading_idx` is set from the order of the list. Your buttons for left-to-right or right-to-left call `editor.order()`; an order list beside the picture calls `editor.move(from, to)`.
+4. Send your page's `keydown` to `editor.key(event)` if shortcuts should work without a click on the picture first; it returns true when it used the key, and leaves the keys of a text field alone.
+5. When another picture is shown call `destroy()` and make a new one.
 
 ## An app without `ui-components.js`
 

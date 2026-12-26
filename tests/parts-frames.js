@@ -245,7 +245,9 @@ window.partsFrames = async function (env) {
   open([B]); ed.select(0); key('s'); key('p');
   check('frames: P adds a point to the side', near(shape(), [[100, 100], [200, 100], [300, 100], [300, 250], [100, 250]]), true);
   key('Delete');
-  check('frames: Delete takes the point away, then the frame', [shape().length, (() => { key('Delete'); return ed.value().length; })()], [4, 0]);
+  check('frames: Delete takes the point away, and once more the next one, never the frame', [shape().length, (() => { key('Delete'); key('Delete'); return [ed.value().length, shape().length]; })()], [4, [1, 3]]);
+  open([B, rect(400, 100, 600, 250)]); ed.select(0); key('Delete', { repeat: true });
+  check('frames: a held Delete does not eat frame after frame', ed.value().length, 2);
   check('frames: a key it has no use for is left to the page', ed.key(new w.KeyboardEvent('keydown', { key: 'q' })), false);
 
   /* ---- Frames over each other ---- */
@@ -300,6 +302,73 @@ window.partsFrames = async function (env) {
   check('frames: the choice is remembered', ed.features.snapEdges, false);
   open([B], { remember: 'frames-test', hide: ['snapEdges'], features: { snapEdges: true } });
   check('frames: ... but not where the app keeps the switch to itself', ed.features.snapEdges, true);
+
+  /* ---- Work that must not be lost, and nothing in the way of the hand ---- */
+  open([rect(100, 100, 300, 250), rect(330, 100, 600, 250)], { features: { snapGaps: true } });
+  {
+    const seen = [];
+    fire('pointerdown', [300, 170]);
+    for (let x = 302; x < 324; x += 2) { fire('pointermove', [x, 170]); await tick(40); seen.push(Math.round(shape()[1][0]) - x); }
+    fire('pointerup', [322, 170]);
+    check('frames: the gap in hand does not hold on to itself', seen.slice(1).filter(Boolean), []);
+  }
+  open([{ id: 'row-7', key: 'a', foo: 1, polygon: B }]); ed.select(0);
+  check('frames: a record keeps its own id', [ed.value()[0].id, ed.value()[0].foo, (ed.halve('across'), ed.value().map((f) => f.id || null))], ['row-7', 1, ['row-7', null]]);
+  open([B.concat([B[0]])]); drag([300, 170], [350, 170]);
+  check('frames: an outline that closes itself can be moved', near(shape(), rect(100, 100, 350, 250)), true);
+  open([rect(500, 100, 805, 250)]);
+  check('frames: a frame past the edge comes back to it', near(shape(), rect(500, 100, 800, 250)), true);
+  drag([800, 170], [700, 170]); check('frames: ... and its sides move', near(shape(), rect(500, 100, 700, 250)), true);
+  check('frames: a side sliding along the edge of the picture', near(S.moveSide(rect(500, 0, 700, 805), 1, -50, [800, 600]), rect(500, 0, 650, 805)), true);
+  open([[[100, 100], [300, 100], [300, 250], [200, 280], [100, 250]]]); ed.select(0);
+  fire('pointermove', [100, 170]); key('c'); key('Delete');
+  check('frames: a corner taken away with the pointer on a side is told', [log.join(), shape().length], ['corner', 4]);
+  {
+    const field = d.createElement('input'); d.body.append(field); let used = null;
+    field.addEventListener('keydown', (e) => { used = ed.key(e); });
+    field.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }));
+    check('frames: typing elsewhere is not a command', [used, ed.value().length], [false, 1]); field.remove();
+  }
+  open([B], { features: { snapFrames: true } }); drag([200, 180], [204, 180], { ctrlKey: true });
+  check('frames: a copy that never left its place is none', [ed.value().length, log.length], [1, 0]);
+  open([rect(0, 0, 800, 600)]); ed.select(0); check('frames: no room for a copy', [ed.duplicate(), ed.value().length], [false, 1]);
+  open([B]); await apart(); press([300, 250]); fire('pointerdown', [300, 250]); fire('pointermove', [330, 280]); fire('pointerup', [330, 280]);
+  check('frames: a click and then a quick drag moves the corner', near(shape(), [[100, 100], [300, 100], [330, 280], [100, 250]]), true);
+  open([B]); drag([300, 170], [300, 220]);
+  check('frames: a drag that changes nothing is no step', [log.length, ed.undo()], [0, false]);
+  open([B, rect(400, 100, 600, 250)]); ed.select(0); ed.setTool('cut'); drag([500, 80], [500, 270]);
+  check('frames: a cut across a frame that is not chosen', ed.value().length, 3);
+  open([B, rect(320, 100, 500, 250)]); ed.select(0); key('m'); const asked = ed.tool; press([400, 180]);
+  check('frames: M, then the other frame', [asked, ed.value().length, ed.tool, near([shape()[0]], [[100, 100]])], ['merge', 1, null, true]);
+  open([B, rect(320, 100, 500, 250)]); press([200, 180], { pointerType: 'touch' }); ed.merge(); press([400, 180], { pointerType: 'touch' });
+  check('frames: ... by finger', ed.value().length, 1);
+
+  open([]); ed.setTool('draw');
+  [[100, 100], [300, 120], [280, 300]].forEach((p) => press(p)); key('z', { ctrlKey: true });
+  press([280, 300]); press([90, 280]); press([100, 100]);
+  check('frames: drawn corner by corner, Ctrl+Z takes back one', [ed.value().length, shape().length, ed.tool], [1, 4, null]);
+  open([]); ed.setTool('draw'); [[100, 100], [300, 300], [300, 100], [100, 300]].forEach((p) => press(p)); key('Enter');
+  check('frames: an outline that crosses itself stays to be put right', [ed.value().length, ed.tool, (key('z', { ctrlKey: true }), key('z', { ctrlKey: true }), press([100, 300]), key('Enter'), ed.value().length)], [0, 'draw', 1]);
+  open([]); ed.setTool('draw'); drag([100, 100], [300, 250]);
+  check('frames: with the draw tool a drag makes a box', [ed.value().length && near(shape(), B), ed.tool], [true, null]);
+  open([]); ed.setTool('draw'); fire('pointerdown', [100, 100], { pointerType: 'touch' }); fire('pointerdown', [200, 200], { pointerType: 'touch', pointerId: 2 }); fire('pointerup', [100, 100], { pointerType: 'touch' }); fire('pointerup', [200, 200], { pointerType: 'touch', pointerId: 2 });
+  check('frames: two fingers draw nothing', host.querySelector('.ui-frames__open'), null);
+
+  open([rect(100, 100, 600, 500), rect(200, 200, 300, 300)]); ed.select(0); drag([250, 250], [280, 250]);
+  check('frames: an inset in a chosen frame is taken hold of itself', [shape(0)[0][0], shape(1)[0][0]], [100, 230]);
+  open([rect(100, 100, 600, 500), rect(200, 200, 300, 300)]); press([250, 250]); await apart(); press([250, 250]); await apart(); drag([250, 250], [280, 250]);
+  check('frames: ... and the one below it after another click', [shape(0)[0][0], shape(1)[0][0]], [130, 200]);
+  open([B, rect(330, 100, 600, 250)]); right([315, 170]);
+  check('frames: a right click in a gap adds a point to the nearer side', ed.value().map((f) => f.polygon.length).sort(), [4, 5]);
+  open([B]); fire('pointerdown', [200, 180], { pointerType: 'pen' }); fire('pointermove', [220, 180], { pointerType: 'pen' }); fire('pointerdown', [600, 500], { pointerType: 'touch', pointerId: 9 }); fire('pointermove', [260, 200], { pointerType: 'pen' }); fire('pointerup', [260, 200], { pointerType: 'pen' });
+  check('frames: a hand beside the pen changes nothing', near(shape(), rect(160, 120, 360, 270)), true);
+  open([], { features: { snapEdges: true } }); drag([4, 4], [200, 200]);
+  check('frames: the first corner lines up too', near(shape(), rect(0, 0, 200, 200)), true);
+  {
+    const many = Array.from({ length: 20 }, (_x, n) => Array.from({ length: 50 }, (_y, k) => [100 + (n % 5) * 210 + 100 * Math.cos(k / 50 * 6.2832), 100 + (n >> 2) * 210 + 100 * Math.sin(k / 50 * 6.2832)]));
+    const from = Date.now(); for (let i = 0; i < 5; i++) S.facing(many, 60);
+    check('frames: many corners are no trouble', (Date.now() - from) / 5 < 60, true);
+  }
 
   /* ---- In a page that is laid out ---- */
   if (real) {

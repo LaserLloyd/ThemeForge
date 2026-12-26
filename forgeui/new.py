@@ -11,6 +11,7 @@ docs/NEW_APP.md says what is what.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -24,8 +25,14 @@ from . import bundle_version, refresh, static_dir, vendor
 STARTER = Path(__file__).resolve().parent / "starter"
 
 
-def slug_of(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "app"
+def slug_of(name: str, folder: str = "") -> str:
+    """For the cookie and the offline copy, which every app on one computer shares: never the same word for two.
+    A name without Latin letters takes the folder's, or a word made from the name."""
+    for text in (name, folder):
+        slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+        if slug:
+            return slug
+    return "app-" + hashlib.sha256(name.encode("utf-8")).hexdigest()[:8]
 
 
 def fill(rel: str, text: str, name: str, slug: str) -> str:
@@ -53,7 +60,7 @@ def create(folder: Path, name: Optional[str] = None, out=print) -> Path:
         target = folder / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         with open(target, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(fill(rel, path.read_text(encoding="utf-8"), name, slug_of(name)))
+            fh.write(fill(rel, path.read_text(encoding="utf-8"), name, slug_of(name, folder.name)))
     if vendor.run(folder / vendor.MANIFEST_NAME, source=str(static_dir()), out=lambda _line: None):
         raise vendor.VendorError("could not copy the bundle")
     out(f"{folder.name}: written, with ThemeForge {bundle_version()} in web/ui-theme/")
@@ -86,6 +93,10 @@ def run(folder: str, name: Optional[str] = None, git: bool = False, checkout: Op
     try:
         if git and not (here / "project" / "parts.json").is_file():
             raise vendor.VendorError("--git needs a ThemeForge checkout (git clone), not an installed package; leave it out for the files alone")
+        if git:       # asked first, so that nothing is left half made
+            for who in ("GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"):
+                if subprocess.run(["git", "var", who], capture_output=True).returncode:
+                    raise vendor.VendorError("git does not know who you are: git config --global user.name and user.email, then once more")
         made = create(Path(folder), name, out)
         if git and in_git(made, here, out):
             out("The files are there and committed; refresh stopped as it says above.")
