@@ -1,7 +1,7 @@
 {
   "name": "ThemeForge",
   "version": "2.4.2",
-  "hash": "1acbba4913a4",
+  "hash": "f68c9e6bd673",
   "repo": "LaserLloyd/ThemeForge",
   "parts": {
     "core": {
@@ -131,7 +131,7 @@
   },
   "files": {
     "README.md": "15097907c18744bb3f59a0f4252ce7ff6390d84206381ec5bd7b43857de88c01",
-    "VERSION": "aedda32c3bb7459e7f0c779a7efe1f16cdc760b0a416f28b5eb3ff5b80c801ec",
+    "VERSION": "d729543f1cdf1489e0021edf3924363cebbd5c1b47cfca86e28b2055b02e12f2",
     "adapters/quasar.css": "c52dd5bc85cda1e2a5c3cb69608e3e0988614508c439cca85ac383fe1bd44609",
     "adapters/quasar.js": "7746ec935fefc5210f69104dc9258871fc0cdede8ccdd489c725572a98073bca",
     "adapters/tailwind-v3.preset.js": "3d09a53842c51f096915248cbf5fb1502cd4572922f3241912865e5687256efc",
@@ -152,7 +152,7 @@
     "parts/chat.md": "5372d2df9e06c5df910283e1bf738ef0f4f26541628232c7237b478ca42f9afa",
     "parts/core.md": "349fa70466533d6a4ed670b7c17fbc3f44b1d5c404b2500a08b2e513f90ce6b6",
     "parts/files.md": "5327a9e423db869c5578cc26200565783c486cf2b61bfa3e09df7b1bbcd0b499",
-    "parts/forms.md": "c22008f09c2ef9f2c1c3c7883e1209d24664a2a3211f2e3bc1d95e906a8aa42f",
+    "parts/forms.md": "241d7f1bcde150de68667bd2bffdd31966571453e55e472cd71df0023d36525a",
     "parts/frames.md": "f759fcf38f77936ef09ad284cc2abb5c9bb7f77861e1ec4848c019b9c6ffe6cc",
     "parts/index.md": "bdc1d63ee5915f184bd90102636bc92462b25264272a081dbf09c955bec75495",
     "parts/layers.md": "ea8d04eb54c13029985c06cf09b9ae5b902cbd28a4a342a58b591041da8429bb",
@@ -176,7 +176,7 @@
     "parts/ui-chat.js": "01c1b48948734b898aa50e3e3f55153112faf8b468739ce51a5c99e053df4dbc",
     "parts/ui-files.css": "dde7de681145e181ff26db1fcfa9b9f0cf52aadfcd8e258c68156c527658ab19",
     "parts/ui-files.js": "8b824a38a6c2d20edb3fe58720945e40ae272e68eb383bec39bc2274f82e0e59",
-    "parts/ui-forms.css": "2a833f2c74a3ba3127504ac3a0f797f274ada72a7c1c0751eda6dedd37e4fbfa",
+    "parts/ui-forms.css": "ad1f0f335e2b1e562b84f530e8061b51176fa4348c3869aec1c13077ac158710",
     "parts/ui-forms.js": "ea5325e5b74dcd05192c9d19a5561d15a9b2bbcf2ae34237178f8fb269bc8e08",
     "parts/ui-frames.css": "ba7f4e24c0927933dad2470d04478a38069aec7b9fd02f4f770ae91a53d60c11",
     "parts/ui-frames.js": "662b30304fc62e8b5d0444b4f3dc0fe4a30fa63877d487efd1654e3d7a3621d4",

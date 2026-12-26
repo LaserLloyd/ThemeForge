@@ -20,6 +20,8 @@ UIComponents.steps(document.querySelector('#setup'), {
 
 `secret(input, { copy, hideAfter })`: a button to look at it, one to copy it (`data-copy`). It hides again after 20 seconds, when the page is left and before the form is sent. Returns `{ show(on), hide(), destroy() }`.
 
+A label that floats over the field has to end before the buttons, or they cover it on a phone. For Quasar's fields this is done; for a label of your own beside the field: `max-inline-size: calc(100% - var(--ui-secret-room, 0px))` and an ellipsis.
+
 | `steps` option | Meaning |
 |---|---|
 | `check(step, form)` | before going on; false or a promise of false stays. `step` is `data-key`, else the name |

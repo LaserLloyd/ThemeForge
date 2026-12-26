@@ -603,6 +603,15 @@ window.partsKit = async function (env) {
   eye.click(); d.getElementById('f').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await tick(30);
   check('forms: at the end everything is handed over, the secret hidden again', [sent, k.type], [{ u: 'jo', v: '2', k: 's3cret' }, 'password']);
   st.destroy(); check('forms: taken off, every step shows', [...d.querySelectorAll('fieldset')].some((s) => s.hidden), false);
+  if (real) {
+    /* A floating label over the field, as Quasar draws it: it ends before the buttons, also in Arabic. */
+    const box = (dir, copy, name) => `<div class="${name}" dir="${dir}" style="width:280px"><div style="position:relative;padding-top:20px"><input class="q-field__native" type="password" data-ui-secret ${copy ? 'data-copy' : ''} style="width:100%;min-width:0"><div class="q-field__label" style="position:absolute;top:18px;inset-inline-start:0">The key for the service that draws pictures, which you find on your account page there</div></div></div>`;
+    const kinds = []; ['ltr', 'rtl'].forEach((dir) => [0, 1].forEach((copy) => ['q-field', 'q-field q-field--float'].forEach((name) => kinds.push([dir, copy, name]))));
+    const quasar = '<style>.q-field__label { max-width: 100%; transform-origin: left top; } [dir=rtl] .q-field__label { transform-origin: right top; } .q-field--float .q-field__label { max-width: 133%; transform: translateY(-40%) scale(.75); }</style>';
+    await open(quasar + kinds.map((x) => box(...x)).join(''), ['forms'], { width: 320 });
+    const ends = [...d.querySelectorAll('.q-field')].map((f) => { const l = f.querySelector('.q-field__label').getBoundingClientRect(), e = f.querySelector('.ui-secret__eye').getBoundingClientRect(); return f.dir === 'rtl' ? l.left - e.right : e.left - l.right; });
+    check('forms: the buttons of a secret never cover a long floating label', ends.filter((n) => n < 0 || n > 12), []);
+  }
   /* steps: jump */
   await open('<form id="f"><fieldset data-step="One"><input name="a" value="1"></fieldset><fieldset data-step="Two"><input id="u" name="u" required></fieldset><fieldset data-step="Three"><input name="v"></fieldset><fieldset data-step="Four"><input name="x"></fieldset></form>', ['forms']);
   const asked4 = []; let stops = '';

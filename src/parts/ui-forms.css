@@ -2,6 +2,13 @@
 
 .ui-secret { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
 .ui-secret > .ui-input { flex: 1 1 auto; min-width: 0; font-family: var(--font-mono); }
+.ui-secret > .ui-btn { flex: none; }
+/* How much of the field's end the buttons take, for a label of the app's own that floats over the field: it has to end before them. */
+:where(label, div, span, p, td, fieldset):has(> .ui-secret) { --ui-secret-room: calc(var(--control-h-md) + var(--space-1)); }
+:where(label, div, span, p, td, fieldset):has(> .ui-secret > .ui-btn ~ .ui-btn) { --ui-secret-room: calc(2 * (var(--control-h-md) + var(--space-1))); }
+/* Quasar's label lies beside the field in the same box; floating, it is drawn at three quarters. */
+.q-field .ui-secret ~ .q-field__label { max-inline-size: calc(100% - var(--ui-secret-room, 0px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-field--float .ui-secret ~ .q-field__label { max-inline-size: calc((100% - var(--ui-secret-room, 0px)) / .75); }
 .ui-steps { display: flex; flex-direction: column; gap: var(--space-5); }
 .ui-steps > [data-step] { min-width: 0; margin: 0; padding: 0; border: 0; }
 .ui-steps > [data-step][hidden] { display: none; }
