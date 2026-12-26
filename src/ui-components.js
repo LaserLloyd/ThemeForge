@@ -280,6 +280,7 @@
     framesTips: 'Show tips',
     framesTipInside: 'Drag to move. Ctrl+drag makes a copy.',
     framesTipSide: 'Drag to move this side. Double-click or right-click adds a point.',
+    framesTipSideClick: 'Drag to move this side. Click to add a point.',
     framesTipCorner: 'Drag this corner anywhere. Double-click or right-click removes it.',
     framesTipGap: 'Drag to move both frames at this gap.',
     waitWorking: 'Working',

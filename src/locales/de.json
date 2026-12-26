@@ -198,6 +198,7 @@
   "framesTips": "Tipps zeigen",
   "framesTipInside": "Ziehen verschiebt. Strg+Ziehen kopiert.",
   "framesTipSide": "Ziehen verschiebt diese Seite. Doppel- oder Rechtsklick fügt einen Punkt hinzu.",
+  "framesTipSideClick": "Ziehen verschiebt diese Seite. Ein Klick setzt einen Punkt.",
   "framesTipCorner": "Diese Ecke frei ziehen. Doppel- oder Rechtsklick entfernt sie.",
   "framesTipGap": "Ziehen verschiebt beide Rahmen an diesem Abstand.",
   "waitWorking": "Wird bearbeitet",

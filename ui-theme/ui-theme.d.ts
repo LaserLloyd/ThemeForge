@@ -101,7 +101,7 @@ declare global {
     | 'framesGone' | 'framesNothing' | 'framesBad' | 'framesCorners' | 'framesThree' | 'framesNoImage'
     | 'framesFind' | 'framesFindHelp' | 'framesFinding' | 'framesSuggest' | 'framesOptions' | 'framesSnapFrames'
     | 'framesSnapEdges' | 'framesSnapGaps' | 'framesGaps' | 'framesSketch' | 'framesGlass' | 'framesSizes'
-    | 'framesTips' | 'framesTipInside' | 'framesTipSide' | 'framesTipCorner' | 'framesTipGap';
+    | 'framesTips' | 'framesTipInside' | 'framesTipSide' | 'framesTipSideClick' | 'framesTipCorner' | 'framesTipGap';
 
   /** An icon in ui-theme/icons.svg (docs/ICONS.md). */
   type UIIconName = /*@icon-names*/'plus' | 'x' | 'check' | 'pencil' | 'trash' | 'copy' | 'save' | 'download' | 'upload' | 'refresh-cw' | 'shuffle' | 'undo-2' | 'minus' | 'redo-2' | 'scissors' | 'crop' | 'combine' | 'lasso' | 'polygon' | 'columns' | 'reply' | 'search' | 'link' | 'unlink' | 'external-link' | 'pin' | 'archive' | 'tag' | 'flag' | 'eraser' | 'eye' | 'eye-off' | 'sliders-horizontal' | 'user-plus' | 'list-checks' | 'menu' | 'ellipsis' | 'ellipsis-vertical' | 'chevron-down' | 'chevron-up' | 'chevron-right' | 'chevron-left' | 'arrow-left' | 'arrow-right' | 'arrow-up' | 'arrow-down' | 'arrow-up-down' | 'grip-vertical' | 'list' | 'maximize-2' | 'info' | 'triangle-alert' | 'circle-check' | 'circle-x' | 'ban' | 'circle-question-mark' | 'bell' | 'clock' | 'history' | 'activity' | 'cloud-off' | 'settings' | 'wrench' | 'palette' | 'sun' | 'moon' | 'folder' | 'file-text' | 'book-open' | 'bookmark' | 'star' | 'git-branch' | 'clipboard-list' | 'paperclip' | 'image' | 'image-off' | 'camera' | 'message-circle' | 'messages-square' | 'mail' | 'mail-open' | 'inbox' | 'send' | 'chart-column' | 'puzzle' | 'code' | 'music' | 'target' | 'user' | 'users' | 'bot' | 'brain' | 'sparkles' | 'life-buoy' | 'lock' | 'lock-open' | 'log-out' | 'key' | 'shield' | 'shield-check' | 'shield-alert' | 'monitor' | 'smartphone' | 'terminal' | 'cpu' | 'database' | 'gauge' | 'power' | 'plug' | 'globe' | 'flask-conical' | 'zap' | 'play' | 'pause' | 'square' | 'mic' | 'thumbs-up' | 'thumbs-down'/*@end-icon-names*/;
@@ -465,7 +465,7 @@ declare global {
   interface UIFramesOptions {
     /** Which way the panels are read; a cut frame keeps its id on the piece that is read first. */
     reading?: 'ltr' | 'rtl';
-    image?: string; size?: UIPoint; alt?: string; frames?: Partial<UIFrame>[]; min?: number; corners?: number; snap?: number; gap?: number; gutter?: number; tools?: string[] | null;
+    image?: string; size?: UIPoint; alt?: string; frames?: Partial<UIFrame>[]; min?: number; corners?: number; snap?: number; clickCorner?: boolean; gap?: number; gutter?: number; tools?: string[] | null;
     features?: Partial<Record<UIFrameFeature, boolean>>; hide?: UIFrameFeature[]; remember?: string; suggestions?: ([number, number, number, number] | UIPoint[])[];
     find?: (point: UIPoint) => UIPoint[] | null | Promise<UIPoint[] | null>;
     onChange?: (frames: UIFrame[], change: { kind: string }) => void; onSelect?: (places: number[]) => void; onStatus?: (text: string) => void; onBusy?: (on: boolean) => void;

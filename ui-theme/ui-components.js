@@ -1,7 +1,7 @@
 /* GENERATED component helpers: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 834ae278f5cf1446 */
+   body sha256: 8b9edf4e494b90cb */
 /* ============================================================================
    ui-components.js — behaviour for the component layer (optional) · ThemeForge
    ----------------------------------------------------------------------------
@@ -284,6 +284,7 @@
     framesTips: 'Show tips',
     framesTipInside: 'Drag to move. Ctrl+drag makes a copy.',
     framesTipSide: 'Drag to move this side. Double-click or right-click adds a point.',
+    framesTipSideClick: 'Drag to move this side. Click to add a point.',
     framesTipCorner: 'Drag this corner anywhere. Double-click or right-click removes it.',
     framesTipGap: 'Drag to move both frames at this gap.',
     waitWorking: 'Working',

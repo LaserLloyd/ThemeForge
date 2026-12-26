@@ -198,6 +198,7 @@
   "framesTips": "Mostrar dicas",
   "framesTipInside": "Arraste para mover. Ctrl+arrastar faz uma cópia.",
   "framesTipSide": "Arraste para mover este lado. Clique duplo ou clique direito adiciona um ponto.",
+  "framesTipSideClick": "Arraste para mover este lado. Clique para adicionar um ponto.",
   "framesTipCorner": "Arraste este canto para qualquer lugar. Clique duplo ou clique direito o remove.",
   "framesTipGap": "Arraste para mover os dois quadros deste espaço.",
   "waitWorking": "Trabalhando",

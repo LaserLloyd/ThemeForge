@@ -198,6 +198,7 @@
   "framesTips": "显示提示",
   "framesTipInside": "拖动可移动。Ctrl+拖动可复制。",
   "framesTipSide": "拖动可移动此边。双击或右键可添加点。",
+  "framesTipSideClick": "拖动可移动此边。单击可添加点。",
   "framesTipCorner": "可将此角拖到任意位置。双击或右键可移除。",
   "framesTipGap": "拖动可同时移动此间距两侧的画框。",
   "waitWorking": "处理中",

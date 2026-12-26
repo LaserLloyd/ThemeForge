@@ -39,7 +39,8 @@ Fixes and additions from the first apps and from running the open list in Firefo
 - **Lists:** where `handle` matches the row itself, buttons, links and fields inside keep their clicks and keys. New
   `grip`: a keyboard grip in rows that are dragged anywhere.
 - **The frame editor** keeps the keys after a press on empty ground beside the picture, or with the draw tool.
-- **The frame editor:** `reading` can be set on a live editor.
+- **The frame editor:** `reading` can be set on a live editor. New `clickCorner`: one click
+  on a side of the selected frame adds a point.
 
 ## 2.4.1
 

@@ -19,7 +19,7 @@ const editor = UIComponents.frames(document.querySelector('#page'), {
 | move one side | point at the side and drag; the corners follow along the sides next to it |
 | move one corner | drag the corner anywhere; Shift keeps the frame a box |
 | move both frames at a gap | drag in the middle of the gap, or Shift and drag a side |
-| add a point | double-click or right-click the side |
+| add a point | double-click or right-click the side; with `clickCorner`, one click |
 | take a point away | double-click or right-click it, or Delete on a chosen corner |
 | copy a frame | Ctrl (Command on a Mac) and drag it, or Ctrl+D |
 | cut | X and a line across; with frames selected it cuts those, or else every frame it crosses |
@@ -30,7 +30,7 @@ const editor = UIComponents.frames(document.querySelector('#page'), {
 
 A press takes the smallest frame under it. Another click in the same place goes to the frame below, and a drag then moves that one. Hold Space and drag to move a zoomed picture.
 
-Touch: tap a frame to choose it, then drag; hold a side to add a point and drag it, tap a corner twice to take it away; two fingers zoom and move the picture. Keyboard: Tab to a frame, arrows move it (Shift by 10), S and C walk its sides and corners and the arrows move that one, Insert adds a point, Delete removes, Ctrl+Z and Ctrl+Y. A press on the empty ground beside the picture leaves the keys with the editor.
+Touch: tap a frame to choose it, then drag; hold a side to add a point and drag it, tap a corner twice to take it away; two fingers zoom and move the picture. Keyboard: Tab to a frame, arrows move it (Shift by 10), S and C walk its sides and corners and the arrows move that one, Insert adds a point, Delete removes, Ctrl+Z and Ctrl+Y. A press beside the picture keeps the keys working.
 
 | Option | Meaning | Default |
 |---|---|---|
@@ -38,6 +38,7 @@ Touch: tap a frame to choose it, then drag; hold a side to add a point and drag 
 | `frames` | your records; every field you had is kept | `[]` |
 | `min` `corners` | smallest side in picture px; most corners | 12 60 |
 | `snap` | how near, in screen px, before it lines up | 6 |
+| `clickCorner` | a click on a side of the selected frame adds a point | off |
 | `gap` `gutter` | the widest space that still counts as a gap; the gap that copies, snapping and Even gaps use, in picture px | 6% of the picture; the page's usual gap |
 | `tools` | which buttons, in order | all |
 | `features` | first state of each switch below | all on |
@@ -57,8 +58,8 @@ Returns `value()`, `load(frames)`, `selected`, `select(i)`, `tool`, `setTool(nam
 
 **Do not** scale the coordinates yourself or lay your own handles over it.
 
-Replacing an editor of your own: `docs/ADOPTING.md` in ThemeForge has the five steps. The records stay as they are.
+Replacing your own editor: see `docs/ADOPTING.md`. The records stay as they are.
 
-`reading: 'rtl'` says that the panels are read from the right: after a cut, the piece that is read first keeps the frame's id and data. `editor.reading = 'ltr'` changes it on the editor in use; undo and the selection stay, and so does the order (`order('rtl')` renumbers).
+`reading: 'rtl'` says that the panels are read from the right: after a cut, the piece that is read first keeps the frame's id and data. Set `editor.reading` to change it: undo, selection and order stay (`order('rtl')` renumbers).
 
 `data(index, { note: 'x' })` changes your own fields of a frame as one step that Undo knows; `undefined` takes a field away.

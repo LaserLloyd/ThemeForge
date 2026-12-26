@@ -101,7 +101,7 @@ declare global {
     | 'framesGone' | 'framesNothing' | 'framesBad' | 'framesCorners' | 'framesThree' | 'framesNoImage'
     | 'framesFind' | 'framesFindHelp' | 'framesFinding' | 'framesSuggest' | 'framesOptions' | 'framesSnapFrames'
     | 'framesSnapEdges' | 'framesSnapGaps' | 'framesGaps' | 'framesSketch' | 'framesGlass' | 'framesSizes'
-    | 'framesTips' | 'framesTipInside' | 'framesTipSide' | 'framesTipCorner' | 'framesTipGap';
+    | 'framesTips' | 'framesTipInside' | 'framesTipSide' | 'framesTipSideClick' | 'framesTipCorner' | 'framesTipGap';
 
   /** An icon in ui-theme/icons.svg (docs/ICONS.md). */
   type UIIconName = /*@icon-names*/string/*@end-icon-names*/;
@@ -465,7 +465,7 @@ declare global {
   interface UIFramesOptions {
     /** Which way the panels are read; a cut frame keeps its id on the piece that is read first. */
     reading?: 'ltr' | 'rtl';
-    image?: string; size?: UIPoint; alt?: string; frames?: Partial<UIFrame>[]; min?: number; corners?: number; snap?: number; gap?: number; gutter?: number; tools?: string[] | null;
+    image?: string; size?: UIPoint; alt?: string; frames?: Partial<UIFrame>[]; min?: number; corners?: number; snap?: number; clickCorner?: boolean; gap?: number; gutter?: number; tools?: string[] | null;
     features?: Partial<Record<UIFrameFeature, boolean>>; hide?: UIFrameFeature[]; remember?: string; suggestions?: ([number, number, number, number] | UIPoint[])[];
     find?: (point: UIPoint) => UIPoint[] | null | Promise<UIPoint[] | null>;
     onChange?: (frames: UIFrame[], change: { kind: string }) => void; onSelect?: (places: number[]) => void; onStatus?: (text: string) => void; onBusy?: (on: boolean) => void;

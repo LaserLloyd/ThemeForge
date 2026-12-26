@@ -198,6 +198,7 @@
   "framesTips": "Afficher les astuces",
   "framesTipInside": "Glissez pour déplacer. Ctrl+glisser fait une copie.",
   "framesTipSide": "Glissez pour déplacer ce côté. Double-clic ou clic droit ajoute un point.",
+  "framesTipSideClick": "Glissez pour déplacer ce côté. Cliquez pour ajouter un point.",
   "framesTipCorner": "Glissez ce coin où vous voulez. Double-clic ou clic droit le retire.",
   "framesTipGap": "Glissez pour déplacer les deux cadres de cet espace.",
   "waitWorking": "En cours",

@@ -198,6 +198,7 @@
   "framesTips": "ヒントを表示",
   "framesTipInside": "ドラッグで移動。Ctrl+ドラッグでコピー。",
   "framesTipSide": "ドラッグでこの辺を動かします。ダブルクリックか右クリックで点を追加。",
+  "framesTipSideClick": "ドラッグでこの辺を移動。クリックで点を追加。",
   "framesTipCorner": "この角は自由にドラッグできます。ダブルクリックか右クリックで削除。",
   "framesTipGap": "ドラッグでこの間隔の両側の枠を動かします。",
   "waitWorking": "処理中",

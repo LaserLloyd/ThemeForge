@@ -281,7 +281,7 @@
 
   function frames(host, options = {}) {
     if (editors.has(host)) return editors.get(host);
-    const o = Object.assign({ min: 12, corners: 60, snap: 6, tools: ['square', 'draw', 'lasso', 'cut', 'merge', 'copy', 'even', 'remove', 'undo', 'zoom', 'options'], suggestions: [], remember: 'ui-frames', hide: [] }, options);
+    const o = Object.assign({ min: 12, corners: 60, snap: 6, clickCorner: false, tools: ['square', 'draw', 'lasso', 'cut', 'merge', 'copy', 'even', 'remove', 'undo', 'zoom', 'options'], suggestions: [], remember: 'ui-frames', hide: [] }, options);
     // The app's choice first, then what this person chose here before.
     const store = o.remember && keep(o.remember), on = Object.assign({}, FEATURES, options.features);
     Object.entries((store && store.get()) || {}).forEach(([k, v]) => { if (k in FEATURES && !o.hide.includes(k)) on[k] = !!v; });
@@ -460,7 +460,7 @@
 
     function begin(e, h, p) {
       const f = h.id && find(h.id);
-      g = { pointer: e.pointerId, pen: e.pointerType === 'pen', touch: e.pointerType === 'touch', from: p, x: e.clientX, y: e.clientY, h, far: false, undo: back(), base: f && f.polygon, list, ids: new Set(h.kind === 'inside' ? (picked.has(h.id) ? picked : [h.id]) : h.id ? [h.id] : []), shift: e.shiftKey, many: e.shiftKey || e.ctrlKey || e.metaKey,
+      g = { pointer: e.pointerId, pen: e.pointerType === 'pen', touch: e.pointerType === 'touch', from: p, x: e.clientX, y: e.clientY, h, far: false, undo: back(), base: f && f.polygon, list, ids: new Set(h.kind === 'inside' ? (picked.has(h.id) ? picked : [h.id]) : h.id ? [h.id] : []), shift: e.shiftKey, sole: picked.size === 1 && picked.has(h.id), many: e.shiftKey || e.ctrlKey || e.metaKey,
         copy: h.id && h.kind !== 'gap' && !e.shiftKey && (e.ctrlKey || e.metaKey || (MAC && e.altKey && h.kind === 'inside')), option: MAC && e.altKey && h.kind === 'inside' };
       g.gap = gutter(g.ids);
       try { svg.setPointerCapture(e.pointerId); } catch (err) { /* a made-up event */ }
@@ -675,6 +675,9 @@
         if (was.twice) { dropCorner(was.h.id, was.h.k); return; }
         // On a Mac, Ctrl and a click is the right button.
         if (MAC && e.ctrlKey && was.mac) { context(was.mac); return; }
+        // With clickCorner, a click on a side of the frame already selected is the whole gesture. It is not
+        // kept as a first press: a double-click would take the new corner away again.
+        if (o.clickCorner && was.sole && !was.many && was.h.kind === 'side') { commit(() => insert(was.h.id, was.h.k, was.from) !== null, 'corner'); hover(e); return; }
         last = was.many ? null : { t: Date.now(), x: e.clientX, y: e.clientY };
         click(was.h.kind === 'gap' ? { kind: 'none' } : was.h, was.many);
         return;
@@ -731,7 +734,7 @@
       hot = h;
       hide(tip); global.clearTimeout(hintTimer);
       drawOver();
-      const words = on.tips && h && { side: 'framesTipSide', corner: 'framesTipCorner', gap: 'framesTipGap', inside: picked.size ? '' : 'framesTipInside' }[h.kind];
+      const words = on.tips && h && { side: o.clickCorner && picked.size === 1 && picked.has(h.id) ? 'framesTipSideClick' : 'framesTipSide', corner: 'framesTipCorner', gap: 'framesTipGap', inside: picked.size ? '' : 'framesTipInside' }[h.kind];
       if (words) hintTimer = global.setTimeout(() => float(tip, e, t(words, host)), 400);
     }
     function leave() { if (g) return; hot = null; hide(tip); global.clearTimeout(hintTimer); drawOver(); }

@@ -69,6 +69,22 @@ window.partsFrames = async function (env) {
   ed.split([200, 50], [200, 400]);
   check('frames: the reading direction changes on a live editor, which keeps its selection and undo', [was, ed.reading, ed.value()[0].bbox[0] < ed.value()[1].bbox[0], ed.selected.includes(0), ed.undo(), ed.undo()], ['rtl', 'ltr', true, true, true, true]);
 
+  open([B], { clickCorner: true });
+  press([200, 100]);
+  check('frames: clickCorner: the click that selects a frame adds nothing', [shape().length, ed.selected], [4, [0]]);
+  await apart();
+  drag([300, 170], [340, 170]);
+  check('frames: ... nor does the end of a drag of its side', [shape().length, log.join()], [4, 'shape']);
+  await apart();
+  press([200, 100]);
+  check('frames: ... one click on a side of the selected frame adds a corner, as one step', [shape().length, log.join(), ed.undo(), shape().length], [5, 'shape,corner', true, 4]);
+  await apart();
+  press([200, 100]); press([200, 100]);
+  check('frames: ... and a double-click there leaves it', shape().length, 5);
+  open([B]);
+  press([200, 100]); await apart(); press([200, 100]);
+  check('frames: ... and without the option a click adds none', shape().length, 4);
+
   /* ---- Suggestions: a click takes one, and they never stand in front of a frame ---- */
   const dashed = () => host.querySelector('.ui-frames__suggest');
   const S2 = { suggestions: [rect(250, 200, 700, 500)] };
