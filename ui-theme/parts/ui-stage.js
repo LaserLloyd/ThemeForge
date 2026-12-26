@@ -1,7 +1,7 @@
 /* GENERATED part ui-stage.js: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: b551a33db26f4971 */
+   body sha256: 5edefdf1fa2124a3 */
 /* ui-stage.js: a character in a circle that waits, listens, thinks and talks: from a picture and a
    sound alone, or from a rig drawn in layers (optional part of ThemeForge; needs ui-components.js).
    Directions: docs/parts/stage.md. The rig format: docs/RIGS.md
@@ -32,7 +32,7 @@
   /* ---- The package: checked whole before anything of it is used ---- */
 
   const FORMAT = 'forge-rig', VERSION = 1;
-  const MAX = { text: 12e6, parts: 160, shapes: 1500, path: 20000, images: 60, clips: 200, keys: 4000, rows: 512 };
+  const MAX = { text: 12e6, parts: 160, shapes: 1500, path: 20000, images: 60, clips: 200, keys: 4000, rows: 512, dots: 64e6 };
   /* What turns an older package into the next version: MIGRATE[1] = (rig) => rig as version 2. */
   const MIGRATE = {};
   const SHAPES = ['closed', 'smile', 'frown', 'small', 'open', 'wide', 'round', 'teeth'];
@@ -47,6 +47,7 @@
     if (text.length > MAX.text) throw new Error('the package is too large');
     let rig = JSON.parse(text), notes = [];
     const from = num(rig.version, 1);
+    if (!(from >= 1) || from % 1) throw new Error('the package has no version');
     if (from > VERSION) throw new Error('the package needs a newer ThemeForge (version ' + from + ')');
     for (let v = from; v < VERSION; v++) if (MIGRATE[v]) rig = MIGRATE[v](rig);
     rig.version = VERSION;
@@ -319,7 +320,7 @@
     }
 
     /* A quick dip of the head on a stressed word. Without lips it is all there is, so it is larger. */
-    function beat(size) { if (now - beatAt < .34) return; beatAt = now; dipV += size * (lips() ? 9 : 17); if (rnd() < .35) lift += .4; }
+    function beat(size) { if (still() || now - beatAt < .34) return; beatAt = now; dipV += size * (lips() ? 9 : 17); if (rnd() < .35) lift += .4; }
 
     function step(dt) { let left = clamp(num(dt), 0, .5); while (left > 1e-6) { const d = min(left, 1 / 60); left -= d; tick(d); } return out; }
 
@@ -335,7 +336,7 @@
       env += (loud - env) * (1 - exp(-dt / (loud > env ? .02 : .05))); slow += (loud - slow) * (1 - exp(-dt / .3)); voice = env;
       let shape = null;
       if (script) {
-        const at = scriptClock ? num(scriptClock(), -1) : (now - script.at) * 1000 + script.from;
+        let at = (now - script.at) * 1000 + script.from; if (scriptClock) { try { at = num(scriptClock(), -1); } catch (e) { at = -1; } }
         if (at !== script.seen) { script.seen = at; script.stuck = 0; } else script.stuck += dt;                       // the player waits, so the mouth does
         shape = at < 0 || script.stuck > .3 ? 'closed' : latest(script.keys, at + 15) || 'closed';
         const end = script.keys[script.keys.length - 1][0]; if (at > end + 200) script = null;
@@ -348,7 +349,7 @@
       const speaks = !!shape && shape !== 'closed';
       if (said) { if (speaks) { if (quiet > .3) quiet = 0; quiet = 0; } else { const q = quiet; quiet += dt; if (w && q <= .32 && quiet > .32 && !head.busy) send(head, pick(a.heads, head.name)); } }
       // Closed lips carry the mood. A mouth stays at least two drawings long, so it never flickers.
-      const shut = m.mouth || a.mouth || 'closed', want = speaks ? shape : said && quiet < .5 ? 'closed' : shut;
+      const shut = m.mouth || a.mouth || 'closed', want = !w ? shut : speaks ? shape : said && quiet < .5 ? 'closed' : shut;
       if (want !== mouth && now - mouthAt >= FEEL.mouthHold) { mouth = want; mouthAt = now; }
 
       // Listening: it nods in the pauses, as people do.
@@ -430,7 +431,11 @@
       say(given, clock) { const keys = plan(given || {}); if (!keys.length) return false; script = { keys, at: now, from: num(given.from), seen: -1, stuck: 0 }; scriptClock = typeof clock === 'function' ? clock : null; return true; },
       look(x, y) { look = x === null || x === undefined ? null : [clamp(num(x), -1, 1), clamp(num(y), -1, 1)]; if (look) active = now; },
       idle(name) { if (IDLE.indexOf(name) >= 0) { active = now - (name === 'asleep' ? 1e6 : name === 'drowsy' ? 220 * (1.6 - clamp(who.sleepiness)) : name === 'bored' ? 90 * (1.6 - clamp(who.sleepiness)) : 0); setIdle(name); } },
-      get speaks() { return !!script && state === 'talking' && quiet < .5; },
+      /* There is more to say: also in a pause, and while a player is still loading. */
+      get speaks() { return !!script && state === 'talking' && script.stuck < 30; },
+      /* What was going on, for the mind of the next character. */
+      get talk() { return { much, live: live && now - liveAt < FEEL.voiceLost ? live : null, script: script && { keys: script.keys, from: (now - script.at) * 1000 + script.from, clock: scriptClock } }; },
+      take(t) { much = t.much; if (t.live) { live = t.live; liveAt = now; } if (t.script) { script = { keys: t.script.keys, at: now, from: t.script.from, seen: -1, stuck: 0 }; scriptClock = t.script.clock; } },
       get now() { return { state, idle: state === 'idle' ? idle : null, mood, mouth: out.mouth, time: now }; }
     };
   }
@@ -531,13 +536,23 @@
       if (rig.pixel) { const scale = max(1, floor(W / face.w)); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, W); ctx.imageSmoothingEnabled = false; ctx.drawImage(cells, 0, 0, cells.width * scale, cells.width * scale); }
       return true;
     }
-    return { draw, lips: !!lips, mouthWidth: lips ? num(lips.width, 0) : 0, has: (c) => used.has(c), channels: () => [...used], reset() { last = ''; springs.clear(); } };
+    return { draw, lips: !!lips, mouthWidth: lips ? num(lips.width, 0) : 0, has: (c) => used.has(c), channels: () => [...used], reset(all) { last = ''; springs.clear(); if (all) { sprites.clear(); cells = null; } } };
   }
 
   /* ---- The sound: whatever the app has, turned into a loudness ---- */
 
-  let shared = null;
-  const audioContext = () => { if (!shared || shared.state === 'closed') { const A = global.AudioContext || global.webkitAudioContext; if (!A) throw new Error('no Web Audio here'); shared = new A(); } return shared; };
+  /* One audio context for all, asleep while nobody listens. A phone stops it for a call or a locked screen: it is asked to go on
+     about once a second, and at every press, because some browsers only allow it then. */
+  let shared = null, users = 0, asked = -9;
+  const rouse = () => { if (!shared || !users || shared.state === 'running' || shared.state === 'closed') return; const at = global.performance.now(); if (at - asked < 900) return; asked = at; try { Promise.resolve(shared.resume()).catch(() => {}); } catch (e) { /* later */ } };
+  const press = () => { asked = -9e9; rouse(); };
+  function audioContext() {
+    if (!shared || shared.state === 'closed') {
+      const A = global.AudioContext || global.webkitAudioContext; if (!A) throw new Error('no Web Audio here'); if (!shared) ['pointerdown', 'keydown', 'visibilitychange'].forEach((k) => doc.addEventListener(k, press, { capture: true, passive: true })); shared = new A();
+    }
+    return shared;
+  }
+  const rest = () => { if (shared && !users && shared.state === 'running') Promise.resolve(shared.suspend()).catch(() => {}); };
   function meter(ctx) {
     const a = ctx.createAnalyser(); a.fftSize = 1024; a.smoothingTimeConstant = 0; const data = new Float32Array(a.fftSize);
     return { in: a, read() { a.getFloatTimeDomainData(data); let s = 0; for (let i = 0; i < data.length; i++) s += data[i] * data[i]; return min(1, Math.sqrt(s / data.length) * 3.2); } };
@@ -550,29 +565,35 @@
     if (typeof src.connect === 'function' && src.context) { const m = meter(src.context); src.connect(m.in); return { read: m.read, end() { try { src.disconnect(m.in); } catch (e) { /* gone already */ } } }; }
     const stream = typeof src.getAudioTracks === 'function';
     if (!stream && typeof src.play !== 'function') return null;
-    let m = null, from = null, dead = false, tries = 0, silent = 0;
+    let m = null, from = null, own = null, track = null, dead = false, tries = 0, begun = 0, known = false;
+    const drop = () => { if (m) { users--; rest(); } try { if (from) from.disconnect(); } catch (e) { /* gone already */ } if (own) own.getTracks().forEach((q) => q.stop()); m = from = own = track = null; tries = 0; known = false; begun = 0; };
+    /* A call that plays in an element is its stream. mozCaptureStream is left alone: it can take the sound off the speaker. */
+    const live = () => (stream ? src : src.srcObject && typeof src.srcObject.getAudioTracks === 'function' ? src.srcObject : null);
     const hook = () => {
-      if (m || dead || tries > 4) return; tries++;
+      if (m || dead || tries > 4) return; let s = live(), mine = null;
+      if (!s && !src.captureStream) { tries = 9; return; }
       try {
-        const grab = stream ? () => src : src.captureStream ? () => src.captureStream() : src.mozCaptureStream ? () => src.mozCaptureStream() : null;
-        if (!grab) { tries = 9; return; }
-        const s = grab(); if (!s.getAudioTracks().length) return;
-        const ctx = audioContext(); if (ctx.state === 'suspended') Promise.resolve(ctx.resume()).catch(() => {});
-        from = ctx.createMediaStreamSource(s); m = meter(ctx); from.connect(m.in); silent = 0;
-      } catch (e) { m = null; }
+        if (!s) { tries++; s = mine = src.captureStream(); }
+        const one = s.getAudioTracks().find((q) => q.readyState !== 'ended'); if (!one) return;
+        const ctx = audioContext(); from = ctx.createMediaStreamSource(s); const n = meter(ctx); from.connect(n.in); m = n; own = mine; track = one; users++; asked = -9e9; rouse();
+      } catch (e) { tries++; m = null; }
     };
-    const sounds = () => !stream && !src.paused && !src.ended && !src.muted && src.readyState > 2;
-    /* No way in (Safari, or a sound from another site): while it plays, a made-up murmur moves the mouth. */
+    const again = () => { if (!dead) drop(); }; if (!stream && src.addEventListener) src.addEventListener('emptied', again);        // another sound in the same element
+    const sounds = () => !src.paused && !src.ended && !src.muted && src.readyState > 2;
+    /* No way in (Safari, Firefox, or a sound from another site): while it plays, a made-up murmur moves the mouth. */
     const murmur = () => { const s = num(src.currentTime); return clamp(.5 + .42 * sin(s * 17.3) + .3 * sin(s * 7.1 + 1) - (sin(s * 1.9) > .82 ? 1 : 0)); };
     return {
       read() {
-        if (stream) { hook(); return m && shared.state === 'running' ? m.read() : 0; }
-        if (!sounds()) return 0;
-        hook(); if (!m || shared.state !== 'running') return murmur();
-        const v = m.read(); silent = v > .002 ? 0 : silent + 1; return silent > 90 ? murmur() : v;
+        if (!stream && !sounds()) return 0;
+        if (track && track.readyState === 'ended') drop();                                         // played to its end and started again
+        hook(); if (m) rouse(); const on = m && shared.state === 'running';
+        if (live()) return on ? m.read() : 0;
+        if (!on) return murmur();
+        const v = m.read(); if (v > .002) known = true; if (known) return v;
+        if (!begun) begun = num(src.currentTime) + .001; return num(src.currentTime) - begun > 1.5 ? murmur() : v;                       // never a sound in it: the browser keeps it to itself
       },
       time: stream ? null : () => num(src.currentTime) * 1000,
-      end() { dead = true; try { if (from) from.disconnect(); } catch (e) { /* gone already */ } m = null; }
+      end() { if (dead) return; dead = true; if (!stream && src.removeEventListener) src.removeEventListener('emptied', again); drop(); }
     };
   }
 
@@ -581,7 +602,8 @@
   const cast = new Set(); let frame = 0, before = 0;
   function beatAll(at) {
     frame = 0; const dt = before ? (at - before) / 1000 : 0; before = at;
-    cast.forEach((s) => s(dt, at)); if (cast.size && !doc.hidden) frame = global.requestAnimationFrame(beatAll); else before = 0;
+    cast.forEach((s) => { try { s(dt, at); } catch (e) { if (!s.said) { s.said = true; global.console.error(e); } } });       // one of them must not stop the others
+    if (cast.size && !doc.hidden) frame = global.requestAnimationFrame(beatAll); else before = 0;
   }
   const wake = () => { if (!frame && cast.size && !doc.hidden) { before = 0; frame = global.requestAnimationFrame(beatAll); } };
   doc.addEventListener('visibilitychange', wake);
@@ -597,14 +619,14 @@
     return check(JSON.parse(text), url.href);
   }
   const loadPicture = (src) => new Promise((ok, no) => { const i = new global.Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = () => no(new Error('a picture could not be loaded')); i.src = src; });
-  async function loadPictures(images) { const names = Object.keys(images), got = await Promise.all(names.map((k) => loadPicture(images[k]))); return names.reduce((o, k, i) => Object.assign(o, { [k]: got[i] }), {}); }
+  async function loadPictures(images) { const names = Object.keys(images), got = await Promise.all(names.map((k) => loadPicture(images[k]))); if (got.reduce((n, i) => n + num(i.naturalWidth) * num(i.naturalHeight), 0) > MAX.dots) throw new Error('the pictures of the package are too large'); return names.reduce((o, k, i) => Object.assign(o, { [k]: got[i] }), {}); }
 
   /* A flat picture is a rig of one part that moves very little, because there is nothing behind it. */
   const flat = (w, h) => ({ format: FORMAT, version: 1, name: '', size: [w, h], focus: { x: w / 2, y: h / 2, w: min(w, h) }, images: {}, parts: [{ id: 'picture', tags: ['head', 'body'], pivot: [w / 2, h * .9], z: 0, moves: {
     'head.turn': { x: w * .012 }, 'head.tilt': { rotate: 1.6 }, 'head.nod': { y: h * .014 }, 'body.lean': { x: w * .006 }, 'body.rise': { scaleY: .006 }, breath: { scaleY: .006 } }, arts: { rest: { draw: [] } } }] });
 
   function stage(host, options = {}) {
-    const o = Object.assign({ avatar: null, audio: null, name: '', ring: true, seed: floor(Math.random() * 1e9) + 1, clock: 'page' }, options);
+    const o = Object.assign({ avatar: null, audio: null, name: '', ring: true, seed: floor(Math.random() * 1e9) + 1, clock: 'page' }, options); o.name = o.name === null || o.name === undefined ? '' : String(o.name);
     const listeners = new Map(), emit = (type, detail = {}) => (listeners.get(type) || []).slice().forEach((fn) => { try { fn(detail); } catch (e) { global.console.error(e); } });
     const canvas = node('canvas', { class: 'ui-stage__canvas', 'aria-hidden': 'true' }), pic = node('img', { class: 'ui-stage__still', alt: '', decoding: 'async' }), letter = node('span', { class: 'ui-stage__letter', 'aria-hidden': 'true' });
     const el = node('div', { class: 'ui-stage', role: 'img', dataset: { uiState: 'idle' } }, node('span', { class: 'ui-stage__ring', 'aria-hidden': 'true' }), node('span', { class: 'ui-stage__disc' }, letter, pic, canvas));
@@ -615,10 +637,10 @@
     let tier = 0, spent = 0, frames = 0, tierAt = 0, risen = false, still = lessMotion();
     let ctx = null; try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
 
-    const label = () => { const s = el.dataset.uiState, w = WORDS[s]; el.setAttribute('aria-label', (name || '') + (w ? (name ? ', ' : '') + t(w, el) : '') || t('waitSpeaking', el)); };
+    const label = () => { const s = el.dataset.uiState, w = WORDS[s]; el.setAttribute('aria-label', (name || '') + (w ? (name ? ', ' : '') + t(w, el) : '') || t('viewerPicture', el)); };
     const make = (r, d) => mind({ seed: o.seed, has: d ? d.has : () => false, lips: () => !!d && d.lips && !el.dataset.uiFar, clips: r && r.clips, extras: r ? r.extras : [], moods: r && r.moods, still, personality: Object.assign({}, r && r.personality, o.personality), tell });
     function tell(type, detail) { if (type === 'state') { el.dataset.uiState = detail.state; el.dataset.uiIdle = detail.idle || ''; label(); } emit(type, detail); }
-    function rebuild() { const now = brain ? brain.now : null; brain = make(rig, doll); if (now) { brain.state(now.state); brain.mood(now.mood); } if (keep.look) brain.look(...keep.look); if (doll) doll.reset(); }
+    function rebuild() { const now = brain ? brain.now : null, was = brain ? brain.talk : null; brain = make(rig, doll); if (now) { brain.state(now.state); brain.mood(keep.mood || now.mood); brain.take(was); } if (keep.look) brain.look(...keep.look); if (doll) doll.reset(); }
 
     /* Every failure ends here: the still picture with the ring, and one word to the app. */
     function fail(error, where) {
@@ -630,7 +652,7 @@
       if (load) load.abort(); const mine = load = new AbortController(); failed = false; faults = 0;
       const isRig = plain(what) || (typeof what === 'string' && /\.json([?#]|$)/i.test(what));
       const showStill = (src) => { const url = src && UI.safeUrl(src) ? src : ''; pic.hidden = !url; if (url && pic.getAttribute('src') !== url) pic.src = url; };
-      letter.textContent = [...(o.name || (plain(what) && what.name) || '')][0] || '';
+      letter.textContent = [...(o.name || (plain(what) && typeof what.name === 'string' && what.name) || '')][0] || '';
       if (o.still || !isRig) showStill(o.still || what); else if (!doll) pic.hidden = true;
       if (!what) { doll = null; rig = null; el.dataset.uiStill = ''; rebuild(); label(); return false; }
       try {
@@ -670,7 +692,8 @@
     function step(dt) {
       if (over) return; dt = clamp(num(dt), 0, .5); clock += dt;
       let v = null;
-      try { if (ear) v = ear.read(); if (micEar) brain.hear(micEar.read()); } catch (e) { ear = null; global.console.warn('stage: the sound cannot be heard: ' + e.message); }
+      try { if (ear) v = ear.read(); } catch (e) { ear = null; global.console.warn('stage: the sound cannot be heard: ' + e.message); }
+      try { if (micEar) brain.hear(micEar.read()); } catch (e) { micEar = null; global.console.warn('stage: the microphone cannot be heard: ' + e.message); }
       if (v !== null) heard(v);
       if (talk && !led && clock - lastSound > FEEL.leaveTalking) { talk = false; brain.state('idle'); }
       brain.step(dt);
@@ -704,8 +727,9 @@
     const change = () => { const s = lessMotion(); if (s !== still) { still = s; rebuild(); if (still) settle(); else paint(0, true); } };
     if (calm && calm.addEventListener) calm.addEventListener('change', change);
     const attr = new global.MutationObserver(change); attr.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
-    const lost = (e) => { e.preventDefault(); }, back = () => { if (doll) doll.reset(); paint(0, true); };
-    canvas.addEventListener('contextlost', lost); canvas.addEventListener('contextrestored', back);
+    /* A lost canvas comes back by itself, unless somebody prevents it; what was painted before is gone with it. */
+    const back = () => { if (doll) doll.reset(true); paint(0, true); };
+    canvas.addEventListener('contextrestored', back);
     /* A press is told to the app and changes nothing about where it goes: the button around it still works. */
     const tap = (e) => { emit('tap', { event: e }); brain.poke(); brain.play('notice'); };
     el.addEventListener('click', tap);
@@ -715,7 +739,7 @@
     const me = {
       el,
       state(s) { if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; },
-      mood(m, amount) { const got = brain.mood(m, amount); el.dataset.uiMood = got; if (still) settle(); return got; },
+      mood(m, amount) { keep.mood = m; const got = brain.mood(m, amount); el.dataset.uiMood = got; if (still) settle(); return got; },
       level(v) { heard(clamp(num(+v))); return me; }, hear(v) { brain.hear(v); return me; }, viseme(v) { lastSound = clock; if (!led && !talk && shapeOf(v) !== 'closed') { talk = true; brain.state('talking'); } brain.viseme(v); return me; },
       say(given, time) { lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } return brain.say(given, time || (ear && ear.time) || undefined); },
       stop() { brain.stop(); if (talk) { talk = false; brain.state('idle'); } return me; },

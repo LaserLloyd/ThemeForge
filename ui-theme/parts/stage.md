@@ -6,7 +6,7 @@ A character in a circle that waits, listens, thinks and talks. Files: `ui-stage.
 const bot = UIComponents.stage(host, { avatar: rigOrPicture, audio: audioElement });
 ```
 
-That is the whole of level 0, and it will not change (`UIComponents.stage.contract` is 1): sound means talking, silence means waiting. `avatar` is a rig (object, or an address ending in `.json`) or any picture. `audio` is an audio or video element, a Web Audio node, a `MediaStream`, or a function that gives 0 to 1. It only listens in; your sound keeps its own way out.
+That is the whole of level 0, and it will not change (`UIComponents.stage.contract` is 1): sound means talking, silence means waiting. `avatar` is a rig (object, or an address ending in `.json`) or any picture. `audio` is an audio or video element, a Web Audio node, a `MediaStream`, or a function that gives 0 to 1. It only listens in; your sound keeps its own way out. Firefox does not let a page read an element's loudness, so there the mouth murmurs along; a Web Audio node gives the real thing.
 
 | Level | You tell it | It does |
 |---|---|---|

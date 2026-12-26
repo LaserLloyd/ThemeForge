@@ -126,11 +126,32 @@ window.partsStage = async function (env) {
     check('stage: each state looks different and is drawn', [new Set(shots.map((x) => x[0])).size, shots.every((x) => x[1] > .3)], [6, true]);
     s.state('talking'); const began = performance.now(); for (let i = 0; i < 300; i++) { s.level(speech(i / 60)); s.step(16); } const each = (performance.now() - began) / 300;
     check('stage: a drawing takes under 8 ms here' + ` (${each.toFixed(1)})`, each < 8, true); s.destroy();
-    s = make({ clock: 'page' }); await s.ready; const before = s.now.time; await tick(400); check('stage: the page clock runs', s.now.time > before + .1, true);
+    s = make({ clock: 'page' }); await s.ready; const before = s.now.time; for (let i = 0; i < 40 && s.now.time <= before + .1; i++) await tick(100); check('stage: the page clock runs', s.now.time > before + .1, true);
     s.destroy(); await tick(50);
     d.documentElement.dataset.motion = 'reduce'; s = make(); await s.ready; s.state('listening'); const p1 = print(s.canvas)[0]; s.step(3000); const p2 = print(s.canvas)[0]; s.state('error'); const p3 = print(s.canvas)[0];
     check('stage: with less motion one picture for each state', [p1 === p2, p1 === p3, s.supports().motion], [true, false, false]); s.destroy(); delete d.documentElement.dataset.motion;
     d.getElementById('host').style.width = '40px'; d.getElementById('host').style.setProperty('--ui-stage-size', '40px'); s = make(); await s.ready; check('stage: far away the lips rest and it says so', [s.el.dataset.uiFar, s.supports().lips], ['', false]); s.destroy();
+  }
+
+  /* ---- Faults a review found ---- */
+  {
+    const tracks = [{ readyState: 'live', stop() { this.stopped = true; } }]; let loud = .3, resumed = 0, slept = 0, state = 'suspended';
+    w = await load('<div id="host"></div>', { parts: ['stage'], css: ['stage'], before(win) {
+      const node1 = { connect() {}, disconnect() {} };
+      win.AudioContext = class { get state() { return state; } resume() { resumed++; state = 'running'; return Promise.resolve(); } suspend() { slept++; state = 'suspended'; return Promise.resolve(); } createMediaStreamSource() { return node1; } createAnalyser() { return { fftSize: 0, getFloatTimeDomainData(a) { a.fill(loud); } }; } };
+    } }); d = w.document; UI = w.UIComponents; const host = d.getElementById('host'), mk = (o) => UI.stage(host, Object.assign({ clock: 'manual', seed: 3 }, o));
+    const rigOf = (more) => Object.assign({ format: 'forge-rig', version: 1, size: [100, 100], parts: [{ id: 'head', art: { draw: [{ path: 'M0 0L9 9L0 9Z', fill: '#fff' }] } }] }, more), bad = (more) => { try { UI.stage.check(rigOf(more)); return ''; } catch (e) { return e.message; } }; // theme-lint: allow
+    check('stage: a package with a senseless version is refused at once', [bad({ version: -1e300 }), bad({ version: .5 }), bad({ version: 1 })], ['the package has no version', 'the package has no version', '']);
+    const sound = Object.assign(new w.EventTarget(), { paused: false, ended: false, muted: false, readyState: 4, currentTime: 0, play() {}, captureStream: () => ({ getAudioTracks: () => tracks, getTracks: () => tracks }) });
+    let s = mk({ audio: sound }); const run = (sec) => { for (let i = 0; i < sec * 20; i++) { sound.currentTime += .05; s.step(50); } };
+    run(1); const talks = s.now.state; loud = 0; run(6); check('stage: silence in a sound that goes on is silence', [talks, s.now.state], ['talking', 'idle']);
+    state = 'interrupted'; loud = .3; await tick(950); run(.2); check('stage: after a phone call it listens again', [state, s.now.state], ['running', 'talking']);
+    s.destroy(); check('stage: gone, it lets go of the sound', [tracks[0].stopped, slept, state], [true, 1, 'suspended']);
+    s = mk(); s.mood('happy', .4); s.say({ words: [{ text: 'hello', start: 0, end: 400 }, { text: 'again', start: 3500, end: 4200 }] }); s.step(1000); const mid = s.now.state; s.step(2800); check('stage: a long pause between words does not end the speech', [mid, s.now.state], ['talking', 'talking']); s.step(5000); check('stage: at the end it does', s.now.state, 'idle');
+    s.say({ words: [{ text: 'hello', start: 0, end: 400 }] }, () => { throw new Error('no player'); }); let threw = ''; try { s.step(100); } catch (e) { threw = e.message; } check('stage: a player that fails does not reach the page', threw, '');
+    s.destroy(); s = mk({ name: 5, avatar: rigOf({ name: { a: 1 } }) }); await s.ready; check('stage: a name that is no text is no trouble', /5/.test(s.el.getAttribute('aria-label')), true); s.destroy();
+    s = mk(); check('stage: without a name it is a picture, not "Speaking"', s.el.getAttribute('aria-label'), 'Picture'); s.mic(() => { throw new Error('off'); }); s.audio(() => .5); s.step(100); check('stage: a broken microphone does not take the voice away', s.now.state, 'talking'); s.destroy();
+    const lost = new w.Event('contextlost', { cancelable: true }); s = mk(); s.canvas.dispatchEvent(lost); check('stage: a lost canvas may come back', lost.defaultPrevented, false); s.destroy();
   }
   if (w && env.done) env.done(w);
 };

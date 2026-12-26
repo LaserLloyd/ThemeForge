@@ -106,7 +106,7 @@
   function survey(p, b) {
     const pad = max(b.h * .7, b.w * .5), X = max(1, floor(b.x - b.w * .5)), Y = max(1, floor(b.y - pad)), w = min(p.w - 1 - X, round(b.w * 2)), h = min(p.h - 1 - Y, round(b.h + pad * 2)), ring = [[], [], []], mark = new Uint8Array(max(0, w * h)), found = [];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const r = away(b, x + X, y + Y); if (r < 1.2 || r > 1.65) continue; const i = ((y + Y) * p.w + x + X) * 4; if (p.d[i + 3] > 128) for (let c = 0; c < 3; c++) ring[c].push(p.d[i + c]); }
-    const s = { X, Y, w, h, mark, found, pad, skin: ring[0].length > 20 ? ring.map(middle) : null, outer: () => false }; if (!s.skin) return s;
+    const s = { X, Y, w, h, mark, found, pad, skin: ring[0].length > 20 ? ring.map(middle) : null, outer: () => false, tied: 0 }; if (!s.skin) return s;
     const out = (k) => { const x = k % w; return far(p.d, (((k - x) / w + Y) * p.w + x + X) * 4, s.skin) > 40; }; let hidden = 0, inBox = 0, odd = 0; for (let i = 0; i < ring[0].length; i++) if (hypot(ring[0][i] - s.skin[0], ring[1][i] - s.skin[1], ring[2][i] - s.skin[2]) > 40) odd++;
     if (odd > ring[0].length * .35) { s.skin = null; return s; }                             // feathers and patterns have no one colour
     for (let k = 0; k < w * h; k++) {
@@ -115,7 +115,7 @@
       if (a === 0 || c === 0 || e === w - 1 || f === h - 1) all.forEach((q) => { mark[q] = 2; if (away(b, q % w + X, floor(q / w) + Y) < .8) hidden++; }); else if (all.length > 5) found.push([a, c, e, f, all.length]);
     }
     around(b, p, .8, (x, y) => { if (away(b, x, y) < .8) inBox++; });
-    if (hidden < inBox * .35) s.outer = (x, y) => away(b, x, y) > 1.08 && x >= X && y >= Y && x < X + w && y < Y + h && mark[(y - Y) * w + x - X] === 2;   // hair right across an eye: then there is no telling them apart
+    s.tied = hidden / max(1, inBox); if (hidden < inBox * .35) s.outer = (x, y) => away(b, x, y) > 1.08 && x >= X && y >= Y && x < X + w && y < Y + h && mark[(y - Y) * w + x - X] === 2;   // hair right across an eye: then there is no telling them apart
     return s;
   }
   /* snug(p, b): the same box drawn tight around what it is about. A box that finds nothing sensible stays. In shares. */
@@ -219,10 +219,12 @@
   /* build(picture, marks, sheets): { rig, slots }. rig.images hold { w, h, d }; slots say where each part came from:
      'drawn', 'own' (our plain shapes, or the picture itself), 'none', and why a sheet was turned down. */
   function build(p, marks, sheets = {}, templates = TEMPLATES, more = {}) {
-    const T = templates[marks.template] || TEMPLATES['flat-front-face'], big = max(p.w, p.h), B = {}, images = {}, parts = [], slots = {}, here = (k) => marks[k] === 'present', key = more.key || keyColour(p);
+    /* Brows that hair touches cannot be cut out whole: both stay in the face, which looks better than one in pieces. */
+    const tied = marks.brows === 'present' && FEATURES.brows.some((k) => survey(p, pixels(tidy(marks.boxes[k]), p)).tied > .05);
+    const T = templates[marks.template] || TEMPLATES['flat-front-face'], big = max(p.w, p.h), B = {}, images = {}, parts = [], slots = {}, here = (k) => marks[k] === 'present' && !(tied && k === 'brows'), key = more.key || keyColour(p);
     Object.keys(marks.boxes).forEach((k) => { B[k] = pixels(tidy(marks.boxes[k]), p); });
     const feats = Object.keys(FEATURES).filter(here), spots = feats.reduce((l, f) => l.concat(FEATURES[f].map((k) => B[k])), []), H = B.head, neck = marks.neck * p.h;
-    const skip = (x, y) => spots.some((b) => inside(b, x * p.w, y * p.h, 1.5) > 0);
+    const all5 = Object.keys(FEATURES).filter((k) => marks[k] === 'present').reduce((l, f) => l.concat(FEATURES[f].map((k) => B[k])), []), skip = (x, y) => all5.some((b) => inside(b, x * p.w, y * p.h, 1.5) > 0);
 
     // The face without its features: painted by the service, or closed over from its surroundings.
     let bare = copy(p), alpha = null; slots.base = { from: 'own' }; const seen = spots.map((b) => survey(p, b)), beak = T.lower && here('mouth') && !sheets.mouths; spots.forEach((b, n) => { if (!(beak && b === B.mouth)) smooth(bare, b, seen[n]); });
@@ -249,8 +251,10 @@
         const L = laid(p, k, f); let full = 0; for (let i = 3; i < L.d.length; i += 4 * 17) if (L.d[i] > 128) full++;
         if (full / (L.d.length / 68) < .03) slots.body.why = 'there is no body in it';
         else {
-          const head = copy(bare), soft = big * .025;
-          for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const i = (y * p.w + x) * 4, a = alpha.d[i + 3] / 255, low = ramp(y, neck + soft, neck + soft * 3); head.d[i + 3] = 255 * a * (1 - low); const o = a * ramp(y, neck - soft, neck); for (let c = 0; c < 3; c++) L.d[i + c] = L.d[i + c] * (1 - o) + p.d[i + c] * o; L.d[i + 3] = max(L.d[i + 3], 255 * o); }
+          /* What hangs beside the neck (hair, ears) belongs to the head: only where there is a body does the head fade into it. */
+          const head = copy(bare), soft = big * .025, is = new Float32Array(p.w * p.h), q = max(1, round(soft * .3)); for (let i = 0; i < is.length; i++) is[i] = L.d[i * 4 + 3] / 255;
+          const near = (x, y) => { let n = 0; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) n = max(n, is[clamp(y + v * q, 0, p.h - 1) * p.w + clamp(x + u * q, 0, p.w - 1)]); return n; };
+          for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const i = (y * p.w + x) * 4, a = alpha.d[i + 3] / 255, low = y > neck - soft ? ramp(y, neck + soft, neck + soft * 3) * near(x, y) : 0; head.d[i + 3] = 255 * a * (1 - low); const o = y > neck - soft ? a * ramp(y, neck - soft, neck) * is[y * p.w + x] : 0; for (let c = 0; c < 3; c++) L.d[i + c] = L.d[i + c] * (1 - o) + p.d[i + c] * o; L.d[i + 3] = max(L.d[i + 3], 255 * o); }
           images.body = L; images.head = head; split = true; slots.body.from = 'drawn';
         }
       }
@@ -280,7 +284,7 @@
       }
       parts.push({ id: 'eyes', tags: ['eyes'], parent: 'head', pivot: [x + all.w / 2, y + all.h * .62], z: 30, moves, swap: { by: 'lids', at: swap }, arts });
     }
-    slots.brows = { from: here('brows') ? 'own' : 'none' };
+    slots.brows = { from: here('brows') ? 'own' : 'none' }; if (tied) slots.brows.why = 'hair touches them, so they stay still';
     if (here('brows')) ['browL', 'browR'].forEach((id, n) => { const b = B[id], c = cut(p, bare, b); if (c.full > .02) parts.push({ id, tags: ['brows'], parent: 'head', pivot: [b.x + b.w / 2, b.y + b.h / 2], z: 34, moves: Object.assign(depth(1), { 'brows.lift': { y: -H.h * .028 }, 'brows.tilt': { rotate: n ? -11 : 11, y: H.h * .008 } }), art: add(id, c) }); });
     slots.mouth = { from: here('mouth') ? 'own' : 'none' };
     if (here('mouth')) {
@@ -300,7 +304,7 @@
     }
 
     const room = min(p.w, p.h) * (split ? 1 : .94), w = clamp(H.w * 1.7, room * .5, room), x = split ? H.x + H.w / 2 : clamp(H.x + H.w / 2, w / 2 + big * .03, p.w - w / 2 - big * .03), y = split ? H.y + H.h * .56 : clamp(H.y + H.h * .56, w / 2 + big * .03, p.h - w / 2 - big * .03);
-    const rig = { format: 'forge-rig', version: 1, name: String(more.name || '').slice(0, 80), author: '', license: '', origin: 'made with ThemeForge maker' + (Object.keys(sheets).length ? ', parts drawn by ' + (more.provider || 'an image model') : ''), template: marks.template, size: [p.w, p.h], focus: { x: round(x), y: round(y), w: round(w), face: round(H.w) }, style: 'smooth', backdrop: split ? hex(rim(p).c) : undefined, features: { eyes: marks.eyes, brows: marks.brows, mouth: marks.mouth }, images, parts };
+    const rig = { format: 'forge-rig', version: 1, name: String(more.name || '').slice(0, 80), author: '', license: '', origin: 'made with ThemeForge maker' + (Object.keys(sheets).length ? ', parts drawn by ' + (more.provider || 'an image model') : ''), template: marks.template, size: [p.w, p.h], focus: { x: round(x), y: round(y), w: round(w), face: round(H.w) }, style: 'smooth', backdrop: split && !clear(p) ? hex(rim(p).c) : undefined, features: { eyes: marks.eyes, brows: marks.brows, mouth: marks.mouth }, images, parts };
     return { rig, slots };
   }
 
@@ -313,7 +317,10 @@
     return { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data };
   }
   function urlOf(p, type = 'image/png') { const c = canvasOf(p.w, p.h), g = c.getContext('2d'), m = g.createImageData(p.w, p.h); m.data.set(p.d); g.putImageData(m, 0, 0); const url = c.toDataURL(type, .92); return url.startsWith('data:' + type) ? url : c.toDataURL('image/png'); }
-  const pack = (rig) => { const out = Object.assign({}, rig, { images: {} }); Object.keys(rig.images).forEach((k) => { out.images[k] = urlOf(rig.images[k], k === 'head' && !rig.images.body ? 'image/jpeg' : 'image/webp'); }); return JSON.parse(JSON.stringify(out)); };
+  const clear = (p) => { for (let i = 3; i < p.d.length; i += 4) if (p.d[i] < 250) return true; return false; };
+  /* A cut-out picture on a colour, because a service would see black behind it. */
+  function onto(p, c) { if (!clear(p)) return p; const o = copy(p); for (let i = 0; i < o.d.length; i += 4) { const a = o.d[i + 3] / 255; for (let n = 0; n < 3; n++) o.d[i + n] = o.d[i + n] * a + c[n] * (1 - a); o.d[i + 3] = 255; } return o; }
+  const pack = (rig) => { const out = Object.assign({}, rig, { images: {} }); Object.keys(rig.images).forEach((k) => { out.images[k] = urlOf(rig.images[k], k === 'head' && !rig.images.body && !clear(rig.images[k]) ? 'image/jpeg' : 'image/webp'); }); return JSON.parse(JSON.stringify(out)); };
   const image = (src) => new Promise((ok, no) => { const i = new global.Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error('the picture could not be opened')); i.src = src; });
   const text = (blob) => new Promise((ok, no) => { const r = new global.FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error('the file could not be read')); r.readAsDataURL(blob); });
   async function asUrl(v) { if (v && typeof v === 'object' && typeof v.b64_json === 'string') v = 'data:image/png;base64,' + v.b64_json; if (v && typeof v.arrayBuffer === 'function') v = await text(v); if (typeof v !== 'string' || !UI.safeUrl(v)) throw new Error('no picture came back'); return v; }
@@ -324,20 +331,20 @@
     choose: 'Choose a picture', mark: 'Where the face is', find: 'Find the face for me', finding: 'Looking at the picture', marked: 'Move the boxes onto the face if they are off. Drag a box, or its corner to size it. The arrow keys work too.',
     unsure: 'Please check the boxes: some may be off.', head: 'Head', eyeL: 'Left eye', eyeR: 'Right eye', browL: 'Left brow', browR: 'Right brow', mouth: 'Mouth', kind: 'Kind of face', eyes: 'Eyes', brows: 'Brows', present: 'Seen', covered: 'Covered', none: 'None', open: 'The mouth is open in the picture',
     tryIt: 'How it moves', talk: 'Talk', listen: 'Listen', think: 'Think', happy: 'Happy', sad: 'Sad', better: 'Draw better parts', cost: '{n} pictures, about ${usd}', costPlan: '{n} pictures. On a subscription they count against your plan; paid by use they are about ${usd}', costNone: '{n} pictures', goes: 'The picture is sent to {provider}.', go: 'Draw them', cancel: 'Cancel', stop: 'Stop', drawing: 'Drawing: {name} ({i} of {n}). This can take some minutes.',
-    drawn: 'drawn', own: 'made from the picture', noneSlot: 'not used', again: 'Draw again', use: 'Use this one', save: 'Save as a file', base: 'Face', body: 'Body', failed: 'It stopped: {why}. What was drawn before is kept.'
+    drawn: 'drawn', own: 'made from the picture', noneSlot: 'not used', again: 'Draw again', drawIt: 'Draw', sendIt: 'Send it', use: 'Use this one', save: 'Save as a file', base: 'Face', body: 'Body', failed: 'It stopped: {why}. What was drawn before is kept.'
   };
 
   function maker(host, options = {}) {
     const o = Object.assign({ picture: '', name: '', look: null, edit: null, price: 0, plan: false, provider: 'the picture service', size: 768, templates: {} }, options), templates = Object.assign({}, TEMPLATES, o.templates), W = Object.assign({}, WORDS, o.words);
     const say = (k, v = {}) => String(W[k]).replace(/\{(\w+)\}/g, (a, n) => (n in v ? String(v[n]) : a));
-    let p = null, marks = fresh(Object.keys(templates)[0], templates), sheets = {}, made = null, show = null, run = null, over = false, key = null, turn = 0, timer = 0;
+    let p = null, marks = fresh(Object.keys(templates)[0], templates), sheets = {}, made = null, show = null, run = null, baseFor = '', agreed = false, over = false, key = null, turn = 0, timer = 0;
     const btn = (k, fn, more = {}) => node('button', Object.assign({ type: 'button', class: 'ui-btn ui-btn--sm', on: { click: fn } }, more), say(k));
     const file = node('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: true }), note = node('p', { class: 'ui-maker__note', role: 'status' });
     const shot = node('canvas', { class: 'ui-maker__picture' }), field = node('div', { class: 'ui-maker__field' }, shot), stageHost = node('div', { class: 'ui-maker__stage' });
     const choose = (k, list, get, set) => { const s = node('select', { class: 'ui-select', 'aria-label': say(k), on: { change: () => { set(s.value); changed(true); } } }, ...list.map(([v, l]) => node('option', { value: v }, l))); s.refresh = () => { s.value = get(); }; return s; };
-    const states = ['present', 'covered', 'none'].map((v) => [v, say(v)]), kind = choose('kind', Object.keys(templates).map((k) => [k, templates[k].name || k]), () => marks.template, (v) => { const was = marks; marks = fresh(v, templates); if (was.confidence || was.moved) { marks.boxes = was.boxes; marks.neck = was.neck; marks.moved = was.moved; marks.confidence = was.confidence; } sheets = {}; });
-    const picks = Object.keys(FEATURES).map((f) => choose(f, states, () => marks[f], (v) => { marks[f] = v; })), agape = node('input', { type: 'checkbox', on: { change: () => { marks.open = agape.checked; changed(true); } } });
-    const find = btn('find', () => seek()), better = btn('better', () => ask()), use = btn('use', () => { if (made && o.onAccept) o.onAccept({ rig: made.rig, slots: made.slots, marks: JSON.parse(JSON.stringify(marks)) }); }, { class: 'ui-btn ui-btn--primary' }), save = btn('save', () => download());
+    const states = ['present', 'covered', 'none'].map((v) => [v, say(v)]), kind = choose('kind', Object.keys(templates).map((k) => [k, templates[k].name || k]), () => marks.template, (v) => { const was = marks; marks = fresh(v, templates); if (was.confidence || was.moved) marks = Object.assign(was, { template: v }); });
+    const picks = Object.keys(FEATURES).map((f) => choose(f, states, () => marks[f], (v) => { marks[f] = v; marks.moved = true; })), agape = node('input', { type: 'checkbox', on: { change: () => { marks.open = agape.checked; changed(true); } } });
+    const find = btn('find', () => { if (agreed) seek(); else offer(say('goes', { provider: o.provider }), 'sendIt', () => { agreed = true; seek(); }, find); }), better = btn('better', () => ask()), use = btn('use', () => { if (made && o.onAccept) o.onAccept({ rig: made.rig, slots: made.slots, marks: JSON.parse(JSON.stringify(marks)) }); }, { class: 'ui-btn ui-btn--primary' }), save = btn('save', () => download());
     const bill = node('div', { class: 'ui-maker__bill', hidden: true }), list = node('ul', { class: 'ui-maker__slots' }), stop = btn('stop', () => { halt(); tell(''); ready(); }, { hidden: true });
     const work = node('div', { class: 'ui-maker__work', hidden: true },
       node('section', { class: 'ui-maker__side', 'aria-label': say('mark') }, field, node('p', { class: 'ui-maker__hint' }, say('marked')), node('div', { class: 'ui-maker__row' }, o.look && find, ...[['kind', kind]].concat(Object.keys(FEATURES).map((f, i) => [f, picks[i]])).map(([k, s]) => node('label', { class: 'ui-maker__pick' }, node('span', {}, say(k)), s)), node('label', { class: 'ui-maker__check' }, agape, node('span', {}, say('open'))))),
@@ -363,18 +370,19 @@
     const tighten = () => Object.keys(FEATURES).forEach((f) => { if (marks[f] === 'present') FEATURES[f].forEach((k) => { marks.boxes[k] = snug(p, marks.boxes[k]); }); });
     const tell = (s, bad) => { note.textContent = s || ''; if (bad) note.dataset.uiState = 'error'; else delete note.dataset.uiState; };
     /* A change of marks builds the character again, at once and without any service. */
-    function changed(soon) { place(); if (!p) return; clearTimeout(timer); timer = setTimeout(rebuild, soon ? 120 : 0); }
+    function changed(soon) { bill.hidden = true; place(); if (!p) return; clearTimeout(timer); timer = setTimeout(rebuild, soon ? 120 : 0); }
     function rebuild() {
       if (over || !p) return;
       try {
-        const got = build(p, marks, sheets, templates, { name: o.name, provider: o.provider, key }), rig = UI.stage.check(pack(got.rig)).rig; made = { rig, slots: got.slots };
+        const use = Object.assign({}, sheets); if (use.base && baseFor !== goneNow()) delete use.base;           // a face drawn without eyes is no use once the eyes are to stay
+        const got = build(p, marks, use, templates, { name: o.name, provider: o.provider, key }), rig = UI.stage.check(pack(got.rig)).rig; made = { rig, slots: got.slots };
         if (!show) show = UI.stage(stageHost, { avatar: rig, name: o.name, personality: { sleep: false } }); else show.avatar(rig);
         rows(); if (o.onChange) o.onChange(made);
       } catch (e) { global.console.error(e); tell(e.message, true); }
       ready();
     }
     const SLOT = { base: 'base', body: 'body', eyes: 'eyes', mouth: 'mouths' };
-    function rows() { list.replaceChildren(...Object.keys(SLOT).map((k) => { const s = made.slots[k]; return node('li', { 'data-ui-from': s.from }, node('b', {}, say(k)), node('span', {}, say(s.from === 'none' ? 'noneSlot' : s.from) + (s.why ? ': ' + s.why : '')), o.edit && s.from !== 'none' && (sheets[SLOT[k]] || s.why) && btn('again', () => ask([SLOT[k]]), { disabled: !!run })); })); }
+    function rows() { list.replaceChildren(...Object.keys(SLOT).map((k) => { const s = made.slots[k]; return node('li', { 'data-ui-from': s.from }, node('b', {}, say(k)), node('span', {}, say(s.from === 'none' ? 'noneSlot' : s.from) + (s.why ? ': ' + s.why : '')), o.edit && s.from !== 'none' && Object.keys(sheets).length > 0 && btn(sheets[SLOT[k]] ? 'again' : 'drawIt', () => ask([SLOT[k]]), { disabled: !!run })); })); }
     function ready() { const busy = !!run; [find, better, use, save].forEach((b) => { b.disabled = busy || !made; }); stop.hidden = !busy; work.setAttribute('aria-busy', String(busy)); if (made) rows(); }
     /* A made-up voice, so that trying it needs no sound. */
     let until = 0; const voice = () => { const t = global.performance.now(), s = t / 1000; return t < until && sinOf(s * 2.1) > -.75 ? .25 + .3 * abs(sinOf(s * 14)) + .2 * sinOf(s * 5.3) : 0; }, sinOf = Math.sin;
@@ -383,7 +391,7 @@
     /* Free at once, even if a host does not heed the signal; what still comes in is dropped. */
     function halt() { if (run) run.abort(); run = null; }
     async function picture(src) {
-      const mine = ++turn; halt(); tell('');
+      const mine = ++turn; halt(); tell(''); bill.hidden = true;
       try {
         const url = src && typeof src === 'object' ? await text(src) : String(src); if (!UI.safeUrl(url)) throw new Error('that is not a picture');
         const got = pixelsOf(await image(url), o.size); if (mine !== turn || over) return false;
@@ -394,27 +402,33 @@
     async function seek() {
       if (!p || !o.look || run) return false; const mine = turn; run = new AbortController(); const { signal } = run; ready(); tell(say('finding'));
       try {
-        const req = { picture: urlOf(p, 'image/jpeg'), prompt: lookPrompt(templates), signal }; let got;
+        const req = { picture: urlOf(onto(p, [255, 255, 255]), 'image/jpeg'), prompt: lookPrompt(templates), signal }; let got;
         try { got = read(await o.look(req), templates); } catch (e) { if (signal.aborted || !/could not be read/.test(e.message)) throw e; got = read(await o.look(req), templates); }   // a muddled answer gets one more try; looking costs next to nothing
         if (signal.aborted || mine !== turn || over) return false; marks = got.marks; tighten(); tell(got.notes.length ? say('unsure') : ''); run = null; changed(); return true;
       } catch (e) { if (!signal.aborted) tell(e.message, true); return false; } finally { if (!run || run.signal === signal) { run = null; ready(); } }
     }
+    const goneNow = () => Object.keys(FEATURES).filter((f) => marks[f] === 'present').join(', ') || 'marks on the face';
+    const missing = () => { const all = wanted(), l = all.filter((k) => !sheets[k] || made.slots[Object.keys(SLOT).find((n) => SLOT[n] === k)].from !== 'drawn'); return l.length ? l : all; };
     const wanted = () => Object.keys(SHEETS).filter((k) => (k === 'mouths' ? marks.mouth === 'present' : k === 'eyes' ? marks.eyes === 'present' : true));
     /* What it will take, first; nothing is sent before the press after that. */
-    function ask(which = wanted()) {
+    function ask(which = missing()) {
       if (!p || run) return; const n = which.length, usd = (n * num(o.price)).toFixed(2);
-      bill.replaceChildren(node('p', {}, say(!o.price ? 'costNone' : o.plan ? 'costPlan' : 'cost', { n, usd }) + '. ' + say('goes', { provider: o.provider })), node('div', { class: 'ui-maker__row' }, btn('go', () => { bill.hidden = true; draw(which); }, { class: 'ui-btn ui-btn--sm ui-btn--primary' }), btn('cancel', () => { bill.hidden = true; better.focus(); }))); bill.hidden = false; bill.querySelector('button').focus();
+      offer(say(!o.price ? 'costNone' : o.plan ? 'costPlan' : 'cost', { n, usd }) + '. ' + say('goes', { provider: o.provider }), 'go', () => { agreed = true; draw(which); }, better);
+    }
+    function offer(text, word, yes, back) {
+      bill.replaceChildren(node('p', {}, text), node('div', { class: 'ui-maker__row' }, btn(word, () => { bill.hidden = true; yes(); }, { class: 'ui-btn ui-btn--sm ui-btn--primary' }), btn('cancel', () => { bill.hidden = true; back.focus(); }))); bill.hidden = false; bill.querySelector('button').focus();
     }
     /* One after another, each once: a call that fails is never sent again by itself, because it may have been paid. */
     async function draw(which = wanted()) {
       if (!p || !o.edit || run) return false; const mine = turn; run = new AbortController(); const { signal } = run; ready(); let i = 0;
-      const gone = Object.keys(FEATURES).filter((f) => marks[f] === 'present').join(', ') || 'marks on the face', about = { key: colourName(key), gone, words: (templates[marks.template] || {}).words || '' };
+      const gone = goneNow(), about = { key: colourName(key), gone, words: (templates[marks.template] || {}).words || '' };
       try {
         for (const slot of which) {
           tell(say('drawing', { name: SHEETS[slot].name, i: ++i, n: which.length }));
-          const got = await o.edit({ slot, pictures: [urlOf(p)], prompt: SHEETS[slot].prompt(about), aspect: SHEETS[slot].aspect || near(p), area: '1K', signal });
+          const got = await o.edit({ slot, pictures: [urlOf(onto(p, key))], prompt: SHEETS[slot].prompt(about), aspect: SHEETS[slot].aspect || near(p), area: '1K', signal });
           if (signal.aborted || mine !== turn || over) return false;
-          sheets[slot] = pixelsOf(await image(await asUrl(got)), 1024); rebuild();
+          const sheet = pixelsOf(await image(await asUrl(got)), 1024); if (signal.aborted || mine !== turn || over) return false;
+          sheets[slot] = sheet; if (slot === 'base') baseFor = gone; rebuild();
         }
         tell(''); return true;
       } catch (e) { if (!signal.aborted) tell(say('failed', { why: (e && e.message) || e }), true); return false; } finally { if (run && run.signal === signal) run = null; ready(); }
@@ -422,7 +436,7 @@
     const near = (q) => [[1, 1], [4, 5], [3, 4], [2, 3], [5, 4], [4, 3], [3, 2], [16, 9], [9, 16]].sort((a, b) => abs(a[0] / a[1] - q.w / q.h) - abs(b[0] / b[1] - q.w / q.h))[0].join(':');
     function download() { if (!made) return; const url = URL.createObjectURL(new Blob([JSON.stringify(made.rig)], { type: 'application/json' })), a = node('a', { href: url, download: (o.name || 'character').replace(/[^\p{L}\p{N}_-]+/gu, '-') + '.json' }); el.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); }
     file.addEventListener('change', () => { const f = file.files[0]; file.value = ''; if (f) picture(f); });
-    const drop = UI.dropZone ? UI.dropZone(el, { accept: 'image/png,image/jpeg,image/webp', multiple: false, paste: true, onFiles: (l) => picture(l[0]) }) : null;
+    const drop = UI.dropZone ? UI.dropZone(el, { accept: 'image/png,image/jpeg,image/webp', multiple: false, paste: el, onFiles: (l) => picture(l[0]) }) : null;
     ready(); const me = { el, picture, find: seek, draw, get marks() { return marks; }, set marks(v) { marks = Object.assign(fresh(marks.template, templates), v); changed(); }, get made() { return made; }, get busy() { return !!run; }, ready: o.picture ? picture(o.picture) : Promise.resolve(false), destroy() { over = true; clearTimeout(timer); if (run) run.abort(); if (show) show.destroy(); if (drop) drop.destroy(); el.remove(); } };
     return me;
   }

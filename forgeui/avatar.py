@@ -104,6 +104,8 @@ def post(path: str, data: Dict[str, Any], key: str, base: str = BASE, timeout: f
             status, raw = answer.status, answer.read(80 * 1024 * 1024)
     except urllib.error.HTTPError as exc:
         status, raw = exc.code, exc.read(1024 * 1024)
+    except ValueError:  # its text would hold the key
+        raise ServiceError("key", "the request could not be made: look at the key and the address") from None
     except (urllib.error.URLError, OSError) as exc:
         reason = getattr(exc, "reason", exc)
         raise ServiceError("service", f"the service could not be reached: {reason}") from None
@@ -177,7 +179,7 @@ SCRIPT = """(async () => {
     picture: s.picture, name: s.name, price: s.price, plan: true, provider: s.provider, words: { use: 'Save ' + s.out },
     look: s.key ? async ({ picture, prompt, signal }) => (await ask('/look', { picture, prompt }, signal)).text : null,
     edit: s.key ? async ({ pictures, prompt, aspect, area, signal }) => (await ask('/edit', { pictures, prompt, aspect, area }, signal)).picture : null,
-    onAccept: async ({ rig }) => { try { await ask('/save', { rig }); UI.toast('Saved as ' + s.out, { tone: 'success' }); } catch (e) { UI.toast(e.message, { tone: 'danger' }); } }
+    onAccept: async ({ rig }) => { try { await ask('/save', { rig }); UI.toast('Saved as ' + s.out, { kind: 'success' }); } catch (e) { UI.toast(e.message, { kind: 'danger' }); } }
   });
 })();
 """
@@ -193,6 +195,18 @@ def data_url(path: Path) -> str:
     return f"data:{kind};base64,{base64.b64encode(raw).decode('ascii')}"
 
 
+def free(out: Path) -> Path:
+    """The file may be new, or a character from before; anything else is not ours to replace."""
+    if out.exists():
+        try:
+            ours = json.loads(out.read_text(encoding="utf-8")).get("format") == "forge-rig"
+        except (OSError, ValueError, AttributeError):
+            ours = False
+        if not ours:
+            raise vendor.VendorError(f"{out} is there already and is not a character: name another file with --out")
+    return out
+
+
 class Server(http.server.ThreadingHTTPServer):
     """Only for this computer, and only for the page it opened: a loopback address, a token, and its own name as host."""
 
@@ -200,7 +214,7 @@ class Server(http.server.ThreadingHTTPServer):
 
     def __init__(self, picture: Path, out: Path, key: str = "", base: str = BASE, look_model: str = LOOK_MODEL,
                  edit_model: str = EDIT_MODEL, port: int = 0):
-        self.picture, self.out, self.key, self.base = data_url(picture), out, key, base
+        self.picture, self.out, self.key, self.base = data_url(picture), free(out), key, base
         self.look_model, self.edit_model, self.token, self.stem = look_model, edit_model, secrets.token_urlsafe(24), picture.stem
         super().__init__(("127.0.0.1", port), Handler)
 
@@ -315,6 +329,8 @@ def build_parser(p: argparse.ArgumentParser) -> argparse.ArgumentParser:
 def run(args: argparse.Namespace) -> int:
     picture, key = Path(args.picture), os.environ.get("MINIMAX_API_KEY", "").strip()
     out = Path(args.out) if args.out else picture.with_suffix(".json")
+    if not all("!" <= c <= "~" for c in key):
+        raise vendor.VendorError("the key in MINIMAX_API_KEY holds a space, a line break or a letter that no key has")
     if args.find:
         if not key:
             raise vendor.VendorError("--find needs a key in MINIMAX_API_KEY")

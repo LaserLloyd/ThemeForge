@@ -10,7 +10,7 @@ an app, then for an AI agent that is asked to do either. The format of the resul
 3. Drag the boxes onto the eyes, the brows and the mouth, a little larger than the thing itself. Choose the kind of
    face. Set what sunglasses or a mask hide to *Covered*, and what is not there to *None*.
 4. Press *Talk*, *Think* and *Happy*. If you like it, press *Save*: that is the finished character, for free.
-5. For more, set your key first (`MINIMAX_API_KEY`) and start again. *Find the face for me* places the boxes.
+5. For more, set your key first (`MINIMAX_API_KEY`) and start again. *Find the face for me* places the boxes (it first says who the picture is sent to).
    *Draw better parts* asks for up to four pictures and says what they cost before it sends them.
 
 | it says | that means |

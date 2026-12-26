@@ -81,6 +81,20 @@ class Avatar(unittest.TestCase):
         with self.assertRaises(avatar.ServiceError):
             avatar.look(URL, "x", "k", base="http://example.com/v1")
 
+    def test_a_broken_key_is_not_repeated(self):
+        with self.assertRaises(avatar.ServiceError) as got:
+            avatar.look(URL, "x", "sk-one\ntwo", base=self.base)
+        self.assertNotIn("sk-one", str(got.exception))
+
+    def test_another_file_is_not_replaced(self):
+        with tempfile.TemporaryDirectory() as folder:
+            other = Path(folder) / "package.json"
+            other.write_text('{"name": "app"}', encoding="utf-8")
+            with self.assertRaises(avatar.vendor.VendorError):
+                avatar.free(other)
+            other.write_text('{"format": "forge-rig"}', encoding="utf-8")
+            self.assertEqual(avatar.free(other), other)
+
     def ask(self, server, path, data=None, token=None, host=None):
         root = server.url.split("#")[0].rstrip("/")
         headers = {"X-Token": server.token if token is None else token, **({"Host": host} if host else {})}
