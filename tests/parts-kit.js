@@ -76,6 +76,10 @@ window.partsKit = async function (env) {
   UI.lock({ userField: true, user: 'ann', verify: () => true });
   check('lock: a name that is there leaves the focus to the secret', [d.activeElement === F(), L().querySelector('.ui-lock__user').value, L().querySelector('.ui-lock__label').textContent, F().type], [true, 'ann', 'User name', 'password']);
   type(F(), 'x1'); L().querySelector('.ui-lock__go').click(); await tick(20);
+  asked = []; const alone = UI.lock({ kind: 'password', userField: true, userOptional: true, verify: (secret, more) => { asked.push([secret, more.user]); return false; } }), maybe = L().querySelector('.ui-lock__user');
+  const begins = d.activeElement === maybe; L().querySelector('form').requestSubmit(); const goes = d.activeElement === F(); type(F(), 'key'); L().querySelector('.ui-lock__go').click(); await tick(20);
+  type(F(), 'key'); type(maybe, 'ann'); L().querySelector('.ui-lock__go').click(); await tick(20);
+  check('lock: a name that may stay empty: verify gets it empty and decides', [begins, goes, asked], [true, true, [['key', ''], ['key', 'ann']]]); alone.unlock(); asked = [];
   answer(200, { ok: true });
   await UI.lock.server('/api/unlock', { userField: 'login' })('1', { remember: false, user: 'ann' });
   check('lock: the server is sent the name', asked[2], { pin: '1', login: 'ann', remember: false });

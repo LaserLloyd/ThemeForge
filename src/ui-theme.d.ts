@@ -265,7 +265,7 @@ declare global {
     resizable?(element: HTMLElement, options?: { name?: string; minWidth?: number; minHeight?: number; centred?: boolean; edges?: string[] }): { readonly size: { width: number; height: number } | null; set(width: number, height: number): void; reset(): void; full(on?: boolean): void; destroy(): void };
     /** Part lock: the PIN or password page. It only asks: the server has to keep the data back (docs/parts/lock.md). */
     lock?: {
-      (options: { verify: (secret: string, extra: { remember: boolean; user?: string }) => UIUnlock | boolean | Promise<UIUnlock | boolean>; kind?: 'pin' | 'password'; length?: number; title?: string; hint?: string; icon?: UIIconName; user?: string; userField?: boolean | string; save?: boolean; openLabel?: string; remember?: boolean | string; mount?: Element; onUnlock?: (result: UIUnlock) => void }): { node: HTMLElement; closed: Promise<UIUnlock>; readonly locked: boolean; unlock(): void };
+      (options: { verify: (secret: string, extra: { remember: boolean; user?: string }) => UIUnlock | boolean | Promise<UIUnlock | boolean>; kind?: 'pin' | 'password'; length?: number; title?: string; hint?: string; icon?: UIIconName; user?: string; userField?: boolean | string; userOptional?: boolean; save?: boolean; openLabel?: string; remember?: boolean | string; mount?: Element; onUnlock?: (result: UIUnlock) => void }): { node: HTMLElement; closed: Promise<UIUnlock>; readonly locked: boolean; unlock(): void };
       server(url: string, options?: { headers?: Record<string, string>; field?: string; userField?: string }): (secret: string, extra: { remember: boolean; user?: string }) => Promise<UIUnlock>;
     };
     /** Part lock: runs onLock when nobody did anything in any tab for that long. */

@@ -15,7 +15,7 @@
   const { node, t } = UI;
   let up = null;                     // the lock that covers the page now
 
-  /* lock({ kind, length, title, hint, icon, user, userField, save, openLabel, remember, verify, onUnlock, mount })
+  /* lock({ kind, length, title, hint, icon, user, userField, userOptional, save, openLabel, remember, verify, onUnlock, mount })
      verify(secret, { remember, user }) → { ok, retryAfter, message } or a promise of it; throw when the
      server cannot be reached. Returns { node, unlock(), closed: promise }. */
   function lock(options) {
@@ -30,8 +30,9 @@
     // The visible name field, where the app asks who it is; `user` is what it starts with.
     const who = o.userField ? node('input', { class: 'ui-input ui-lock__user', id: id + '-u', type: 'text', name: 'username', autocomplete: 'username', value: o.user || '', dir: 'auto', 'aria-describedby': id + '-m', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'next' }) : null;
     const whoWords = who && (typeof o.userField === 'string' ? o.userField : t('lockUser'));
-    const named = () => !who || !!who.value.trim();
-    const first = () => (named() ? field : who);
+    // With userOptional an empty name is an answer too: it is sent as '', and verify decides.
+    const named = () => !who || !!o.userOptional || !!who.value.trim();
+    const first = () => (!who || who.value.trim() ? field : who);
     // save: false asks password managers to leave the secret alone. Browsers offer to save any
     // password field whatever it says, so where CSS can mask a text field, it is one. The mask is set
     // here, on the field itself: it must hold even without the part's stylesheet.

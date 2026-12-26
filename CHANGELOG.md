@@ -11,7 +11,7 @@ Fixes and additions from the first apps and from running the open list in Firefo
 - **Jobs** have the states `paused` (the bar stays, `clear()` leaves it) and `unknown`; a state they do not know showed
   as "Done" and went with `clear()`, and now shows as unknown and stays. `actions` and `onAction` put the app's own buttons on a row.
 - **The lock** can ask for a user name (`userField`), say its own word on the button (`openLabel`), and ask password
-  managers not to save a PIN (`save: false`).
+  managers not to save a PIN (`save: false`). With `userOptional` the name may stay empty.
 - **A secret field** tells a floating label how much room its buttons take (`--ui-secret-room`), so the eye no longer covers
   a long one on a phone; Quasar's labels end there by themselves.
 - **Steps:** `jump: true` makes the steps in the list buttons; going forward still passes each check on the way.
