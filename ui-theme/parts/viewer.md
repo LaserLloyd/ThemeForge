@@ -22,7 +22,7 @@ UIComponents.viewer({
     data: 17                                          // yours, handed back to onAction
   }],
   index: 0,
-  actions: [{ id: 'use', label: 'Use again', icon: 'refresh' }, { id: 'delete', label: 'Delete', icon: 'trash', danger: true }],
+  actions: [{ id: 'use', label: 'Use again', icon: 'refresh-cw' }, { id: 'delete', label: 'Delete', icon: 'trash', danger: true }],
   onAction: (id, data, item) => {}                    // the viewer has closed by then
 });                                                   // the dialog, or null: nothing to show
 ```

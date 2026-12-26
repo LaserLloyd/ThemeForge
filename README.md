@@ -81,7 +81,7 @@ If you work with a coding assistant, [`AGENTS.md`](AGENTS.md) holds the same ste
 
 ## Requirements
 
-Python 3.9 or newer to install (the theme itself needs none). Works in current Chrome, Edge, Firefox and Safari (2024 or newer). Version 2.2.0: see the [changelog](CHANGELOG.md).
+Python 3.9 or newer to install (the theme itself needs none). Works in current Chrome, Edge, Firefox and Safari (2024 or newer). Versions: see the [changelog](CHANGELOG.md).
 
 ## Documentation
 

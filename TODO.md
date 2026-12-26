@@ -6,9 +6,9 @@ Nothing on `dev` is half done. Take a line out of this file when it is finished.
 
 ## Where the checks stand
 
-Code commit `02c1eb1`: every CI job passed (unit tests, real Chrome by mouse and keyboard, Windows, the oldest
-Python, screenshots). After it only this file was added, and that was checked with the quick commands alone.
-The code that is only on `dev` had one review with nine findings, all fixed. **The fixes in `02c1eb1` had no second review.**
+The full CI (unit tests, real Chrome by mouse and keyboard, Windows, the oldest Python, screenshots) last passed on
+`316efcc`. What came after it was checked on Linux with the commands below, and the browser suite also in Firefox and in
+the WebKit engine; the larger changes had a second reader. Start the full CI after a push:
 
 ```
 python3 tools/sync_theme.py build && python3 tools/sync_theme.py check
