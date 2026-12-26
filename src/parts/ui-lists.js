@@ -32,6 +32,26 @@
     return best;
   }
 
+  // The arrows up and down among things in rows and columns, by where they are on screen: the one of the next row
+  // that way (among those `ok` allows) nearest to the column of `el`. undefined: one column or one row, so
+  // there is no grid; null: no row that way.
+  function beside(els, el, by, ok = () => true) {
+    const rows = [];
+    els.map((n) => ({ n, r: n.getBoundingClientRect() })).sort((a, b) => a.r.top - b.r.top).forEach((x) => {
+      const row = rows[rows.length - 1];
+      if (row && x.r.top + x.r.height / 2 < row.bottom) { row.all.push(x); row.bottom = Math.max(row.bottom, x.r.bottom); } else rows.push({ all: [x], bottom: x.r.bottom });
+    });
+    if (rows.length < 2 || rows.every((r) => r.all.length < 2)) return undefined;
+    const at = rows.findIndex((r) => r.all.some((x) => x.n === el));
+    if (at < 0) return undefined;
+    const here = rows[at].all.find((x) => x.n === el).r, off = (x) => Math.abs(x.r.left + x.r.width / 2 - here.left - here.width / 2);
+    for (let i = at + by; rows[i]; i += by) {
+      const found = rows[i].all.filter((x) => ok(x.n)).sort((a, b) => off(a) - off(b))[0];
+      if (found) return found.n;
+    }
+    return null;
+  }
+
   /* sortable(list, { items, handle, group, id, name, filter, selected, image, onto, onDrop, onChange }): drag with a mouse at
      once, with a finger from the handle or after a short rest; Alt and the arrows move the item
      that has the focus, and a handle moves with the arrows alone. */
@@ -154,7 +174,9 @@
       if (!el || !(e.altKey || grip) || e.ctrlKey || e.metaKey) return;
       const all = along(el), now = items().filter((n) => n === el || !all.includes(n)), i = now.indexOf(el), rtl = isRtl(list);
       const by = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[e.key];
-      let to = e.key === 'Home' ? 0 : e.key === 'End' ? now.length - 1 : by ? i + by : -1, where = list;
+      // In a grid up and down go a row, not a place.
+      const under = e.key === 'ArrowUp' || e.key === 'ArrowDown' ? beside(items(), el, by, (n) => now.includes(n)) : undefined;
+      let to = e.key === 'Home' ? 0 : e.key === 'End' ? now.length - 1 : under !== undefined ? now.indexOf(under) : by ? i + by : -1, where = list;
       if (to < 0 && !by && e.key !== 'Home') return;
       e.preventDefault(); e.stopPropagation();
       if (o.group && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && others().length > 1) {
@@ -268,7 +290,7 @@
   }
 
   UI.sortable = sortable;
-  UI.sortable.sums = { slot, compare };
+  UI.sortable.sums = { slot, beside, compare };
   UI.table = table;
   UI.wire('[data-ui-sortable]', (el) => { if (!lists.has(el)) sortable(el, { handle: el.dataset.uiSortable === 'handle' ? '.ui-sort__handle' : '', group: el.dataset.group || '' }); });
   UI.wire('table[data-ui-table]', (el) => table(el));

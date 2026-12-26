@@ -1,7 +1,7 @@
 /* GENERATED part ui-picker.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: eeea24ad136172e9 */
+   body sha256: b54098fa138b5bd0 */
 /* ui-picker.js: the bar to pick a character, a voice, a model or an account with
    (optional part of ThemeForge; needs ui-components.js, ui-layers.js, ui-menus.js and
    ui-lists.js). Directions: docs/parts/picker.md
@@ -175,6 +175,15 @@
     // A wheel that only goes up and down still moves the row.
     const wheel = (e) => { if (way !== 'horizontal' || e.deltaX || e.ctrlKey || row.scrollWidth <= row.clientWidth) return; const was = row.scrollLeft; row.scrollLeft += (e.deltaMode ? e.deltaY * 24 : e.deltaY) * (global.getComputedStyle(row).direction === 'rtl' ? -1 : 1); if (row.scrollLeft !== was) e.preventDefault(); };
     row.addEventListener('wheel', wheel, { passive: false });
+    // In a grid the arrows up and down go a row; core's, one item, stay for the rest.
+    row.addEventListener('keydown', (e) => {
+      if (o.tab === 'each' || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+      const all = [...row.querySelectorAll('.ui-picker__item, .ui-picker__tile')];
+      const to = all.includes(e.target) ? UI.sortable.sums.beside(all, e.target, e.key === 'ArrowDown' ? 1 : -1) : undefined;
+      if (to === undefined) return;
+      e.preventDefault();
+      if (to) to.focus();
+    });
     doc.addEventListener('ui-strings', words);
     lie(o.orientation); words(); draw();
     global.requestAnimationFrame(() => reveal(false));

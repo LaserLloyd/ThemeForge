@@ -51,6 +51,6 @@ set `orientation` when your media query changes.
 
 Returns `{ value, items, orientation, update(id, change), next(step), search(), destroy() }`; `value`, `items` and `orientation` can be set. `UIComponents.picker.face(item)` gives only the face, for a header or a message.
 
-**Built in, do not write again:** arrow keys, Home and End, the chosen one kept in view, scrolling, faces that do not load, letters and tints, reordering by keyboard.
+**Built in, do not write again:** arrow keys (in a grid up and down go a row), Home and End, the chosen one kept in view, scrolling, faces that do not load, letters and tints, reordering by keyboard.
 
 **Do not** use it for two or three choices (a segmented control does that) or for pages (tabs or the nav rail).

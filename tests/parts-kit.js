@@ -224,6 +224,17 @@ window.partsKit = async function (env) {
   check('lists: a column put away', [...d.querySelectorAll('tr')].every((r) => r.cells[2].hidden), true);
   so.move('three', 0); check('lists: moved by its name', so.order()[0], 'three');
 
+  if (real) {
+    await open('<ul id="gr" style="display:grid;grid-template-columns:repeat(3,60px);padding:0;list-style:none">' + [0, 1, 2, 3, 4, 5, 6].map((n) => '<li data-id="' + n + '" tabindex="0" style="height:40px">' + n + '</li>').join('') + '</ul>', ['layers', 'lists']);
+    const gl = d.getElementById('gr'), g = UI.sortable(gl), cell = (n) => d.querySelector('#gr [data-id="' + n + '"]');
+    const press = (n, k) => { key(cell(n), k, { altKey: true }); return g.order().join(''); };
+    check('lists: in a grid Alt+Down goes a row down, and Alt+Up back', [press(1, 'ArrowDown'), press(1, 'ArrowUp')], ['0234156', '0123456']);
+    check('lists: ... to the last place of a short last row', press(5, 'ArrowDown'), '0123465');
+    check('lists: ... and nowhere past the first or last row', [press(2, 'ArrowUp'), press(5, 'ArrowDown')], ['0123465', '0123465']);
+    check('lists: ... side to side one place', press(0, 'ArrowRight'), '1023465');
+    gl.dir = 'rtl'; check('lists: ... the other way round in RTL', [press(0, 'ArrowRight'), press(0, 'ArrowDown')], ['0123465', '1230465']);
+  }
+
   /* ---- Picker ---- */
   await open('<div id="p"></div>', ['layers', 'menus', 'lists', 'picker']);
   let picked = [];
@@ -247,6 +258,14 @@ window.partsKit = async function (env) {
     v.value = 'a'; await tick(600); if (real) check('picker: ... and it follows the choice', inView('v'), true);
     v.orientation = 'grid'; await tick(40);
     check('picker: the same bar as a grid', [v.orientation, $('v').getAttribute('data-ui-orientation'), w.getComputedStyle(vrow).flexWrap], ['grid', 'grid', 'wrap']);
+    if (real) {
+      $('v').style.width = '230px'; await tick(50);
+      const item = (id) => $('v').querySelector('[data-id="' + id + '"]'), all = inRow('v', '.ui-picker__item'), top = (n) => n.getBoundingClientRect().top;
+      const below = all.find((n) => top(n) > top(all[0]) && Math.abs(n.getBoundingClientRect().left - all[0].getBoundingClientRect().left) < 2);
+      item('a').focus(); key(item('a'), 'ArrowDown'); const went = d.activeElement === below; key(below, 'ArrowUp');
+      check('picker: in a grid the arrows go a row down and up', [went, d.activeElement === item('a'), all.indexOf(below) > 1], [true, true, true]);
+      $('v').style.width = '';
+    }
     v.orientation = 'horizontal'; check('picker: ... and as a row again', [$('v').hasAttribute('data-ui-orientation'), w.getComputedStyle(vrow).flexDirection], [false, 'row']);
 
     const cast = [{ id: 'a', name: 'Ada', group: 'Home' }, { id: 'b', name: 'Bo', group: 'Work' }, { id: 'c', name: 'Cy', group: 'Home', className: 'mine', data: { kind: 'bot', id: 'no', 'two words': 1, deep: {} } }, { id: 'd', name: 'Di', group: 'Work' }];
