@@ -401,7 +401,7 @@ window.partsKit = async function (env) {
   check('files: a picture beside text is left alone', [pasted('words from a document'), pasted('')], [false, true]);
 
   /* ---- Several rows at once, folders, news for the viewer ---- */
-  await open('<ul id="m" style="width:300px;padding:0"><li data-id="a" tabindex="0">a</li><li data-id="b" tabindex="0">b</li><li data-id="c" tabindex="0">c</li><li data-id="e" tabindex="0">e</li></ul><div id="bin" class="bin" style="height:60px;width:200px;margin-top:40px">Bin</div>', ['layers', 'lists', 'viewer', 'frames'], { width: 900 });
+  await open('<ul id="m" style="width:300px;padding:0"><li data-id="a" tabindex="0">a</li><li data-id="b" tabindex="0">b</li><li data-id="c" tabindex="0">c</li><li data-id="e" tabindex="0">e</li></ul><div id="bin" class="bin" style="height:60px;width:200px;margin-top:40px">Bin</div>', ['layers', 'menus', 'lists', 'viewer', 'frames'], { width: 900 });
   {
     const by = (x) => d.querySelector('#m [data-id="' + x + '"]'); let chosen = [], last = null, dropped = null;
     const many = UI.sortable(d.getElementById('m'), { selected: () => chosen, onChange: (x) => { last = x; }, onto: '.bin', onDrop: (x) => { dropped = x; } });
