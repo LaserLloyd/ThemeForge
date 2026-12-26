@@ -29,6 +29,20 @@ window.partsStage = async function (env) {
   check('stage 0: a picture has no lips and says so', [s.supports().lips, s.supports().rig], [false, true]);
   s.destroy(); check('stage 0: gone without a trace', d.getElementById('host').children.length, 0);
 
+  /* Talked over: the player still sounds for a moment, and that is not a new reply. */
+  s = S.create(d.getElementById('host'), { avatar: pic, audio: () => loud, clock: 'manual' }); await s.ready;
+  const run = (ms, v) => { const seen = new Set(); loud = v; for (let t = 0; t < ms; t += 16) { s.step(16); seen.add(s.now.state); } return [...seen].join(); };
+  run(200, .5); s.stop();
+  check('stage: talked over, the rest of the old sound does not start it again', [run(100, .5), run(48, 0), run(120, .5)], ['idle', 'idle', 'idle']);
+  check('stage: ... and sound after a silence does, at once', [run(160, 0), run(16, .5)], ['idle', 'talking']);
+  s.stop(); run(300, 0); check('stage: ... also after a long one', run(16, .5), 'talking');
+  s.stop(); loud = .5; s.level(.5); check('stage: ... and the app’s word ends the wait: a level', s.now.state, 'talking');
+  s.stop(); s.state('auto'); check('stage: ... or auto', run(32, .5), 'talking');
+  s.stop(); s.say({ visemes: [[0, 'aa']] }); check('stage: ... or what it is to say', run(32, .5), 'talking');
+  s.stop(); s.audio(() => loud); check('stage: ... or another source of sound', run(32, .5), 'talking');
+  run(2500, 0); s.stop(); check('stage: stop while it is silent holds nothing back', run(16, .5), 'talking');
+  s.destroy(); loud = 0;
+
   /* ---- Level 1 and 2 ---- */
   s = make({ name: 'Juno' }); await s.ready;
   const heard = []; s.on('state', (e) => heard.push(e.state));

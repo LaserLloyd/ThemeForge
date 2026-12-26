@@ -1,7 +1,7 @@
 /* GENERATED part ui-stage.js: ThemeForge 2.4.1, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: d1591e9eda21fbc9 */
+   body sha256: d3f86897de511cc7 */
 /* ui-stage.js: a character in a circle that waits, listens, thinks and talks: from a picture and a
    sound alone, or from a rig drawn in layers (optional part of ThemeForge; needs ui-components.js).
    Directions: docs/parts/stage.md. The rig format: docs/RIGS.md
@@ -26,7 +26,7 @@
   const FEEL = {
     snap: [.2, .3], dip: .05, over: 1.35, hold: [2, 8], head: [3.1, 7.7], body: [5, 7.9], extra: [7, 17], scene: [18, 42],
     blink: { shut: .07, stay: .04, open: .11, every: [2, 6], twice: .15 }, breath: [3.2, 4.8],
-    mouthHold: .083, voiceLost: .24, leaveTalking: 2, minMouth: 12, minView: 1 / .45
+    mouthHold: .083, voiceLost: .24, leaveTalking: 2, afterStop: .12, minMouth: 12, minView: 1 / .45
   };
 
   /* ---- The package: checked whole before anything of it is used ---- */
@@ -653,7 +653,7 @@
     if (!o.ring) el.dataset.uiRing = 'off';
     host.append(el);
 
-    let doll = null, brain = null, rig = null, over = false, failed = false, faults = 0, led = false, lastSound = -9, clock = 0, seen = true, W = 0, due = 0, load = null, ear = null, micEar = null, talk = false, shownLevel = -1, name = o.name, keep = {}, mouths = null, tapped = null, told = -9;
+    let doll = null, brain = null, rig = null, over = false, failed = false, faults = 0, led = false, lastSound = -9, clock = 0, seen = true, W = 0, due = 0, load = null, ear = null, micEar = null, talk = false, quiet = 9, cut = false, shownLevel = -1, name = o.name, keep = {}, mouths = null, tapped = null, told = -9;
     let tier = 0, spent = 0, frames = 0, tierAt = 0, risen = false, still = lessMotion();
     let ctx = null; try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
 
@@ -753,7 +753,8 @@
       let v = null;
       try { if (ear) v = ear.read(); } catch (e) { ear = null; global.console.warn('stage: the sound cannot be heard: ' + e.message); }
       try { if (micEar) brain.hear(micEar.read()); } catch (e) { micEar = null; global.console.warn('stage: the microphone cannot be heard: ' + e.message); }
-      if (v !== null) heard(v);
+      // Cut off while it sounded: what the player still lets out is not a new reply, until it has been quiet for a moment.
+      if (v !== null) { quiet = v > .03 ? 0 : quiet + dt; if (quiet >= FEEL.afterStop) cut = false; if (cut) v = 0; heard(v); }
       if (mouths) readLips(dt, v);
       if (talk && !led && clock - lastSound > FEEL.leaveTalking) { talk = false; brain.state('idle'); }
       brain.step(dt);
@@ -811,14 +812,14 @@
     brain = make(null, null); tell('state', { state: 'idle', idle: 'attentive' });
     const me = {
       el,
-      state(s) { posed = null; if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; },
+      state(s) { posed = null; cut = false; if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; },
       mood(m, amount) { keep.mood = m; const got = brain.mood(m, amount); el.dataset.uiMood = got; if (still) settle(); return got; },
-      level(v) { heard(clamp(num(+v))); return me; }, hear(v) { brain.hear(v); return me; }, viseme(v) { lastSound = told = clock; if (!led && !talk && shapeOf(v) !== 'closed') { talk = true; brain.state('talking'); } brain.viseme(v); return me; },
-      say(given, time) { lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } return brain.say(given, time || (ear && ear.time && ear.time()) || undefined); },
-      stop() { brain.stop(); if (talk) { talk = false; brain.state('idle'); } return me; },
+      level(v) { cut = false; heard(clamp(num(+v))); return me; }, hear(v) { brain.hear(v); return me; }, viseme(v) { if (shapeOf(v) !== 'closed') cut = false; lastSound = told = clock; if (!led && !talk && shapeOf(v) !== 'closed') { talk = true; brain.state('talking'); } brain.viseme(v); return me; },
+      say(given, time) { cut = false; lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } return brain.say(given, time || (ear && ear.time && ear.time()) || undefined); },
+      stop() { if (ear && (talk || quiet < FEEL.afterStop)) { cut = true; quiet = 0; } brain.stop(); if (talk) { talk = false; brain.state('idle'); } return me; },
       look(x, y) { keep.look = x === null || x === undefined ? null : [x, y]; brain.look(x, y); return me; }, play: (c, more) => brain.play(c, more), poke() { brain.poke(); return me; }, idle(n) { brain.idle(n); return me; },
       avatar(what) { me.ready = avatar(what); return me.ready; },
-      audio(src) { if (ear) ear.end(); try { ear = listen(src); } catch (e) { ear = null; emit('error', { error: e, where: 'audio' }); } return !!ear; },
+      audio(src) { if (ear) ear.end(); cut = false; quiet = 9; try { ear = listen(src); } catch (e) { ear = null; emit('error', { error: e, where: 'audio' }); } return !!ear; },
       mic(src) { if (micEar) micEar.end(); try { micEar = listen(src); } catch (e) { micEar = null; } return !!micEar; },
       lips(reader) { lips(reader); return me; },
       scene,

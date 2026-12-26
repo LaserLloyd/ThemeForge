@@ -27,6 +27,12 @@ That is the whole of level 0, and it will not change (`UIComponents.stage.contra
 | `stage.check(rig)` | `{ rig, notes }`: a clean copy, or an error that says why not. `stage.open(file)` for one a person chose |
 | CSS | `--ui-stage-size` (160px). `--ui-stage-level` is the voice |
 
+**Talked over:** call `stop()` and stop your player. What the player still lets out (its buffer, about a quarter of a
+second) does not start the character again: after `stop()` cut off sound that was playing, the stage takes no notice of the
+sound until it has been quiet for 0.12 s. The next reply moves the mouth from its first sound. `state`, `say`, `level`,
+`viseme` with an open mouth and `audio(next)` end the wait at once; use one if a new reply can follow with no silence
+between. An app that calls `stop()` and lets the sound play on gets a still character until the sound pauses.
+
 **A tap** reaches your code and is never swallowed, so a button around the stage still interrupts or pauses.
 
 **Your own character** from one picture: [maker](maker.md).
