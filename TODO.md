@@ -41,7 +41,8 @@ that name that tag work only from then on. The owner says when.
       no stutter, no freeze, no crackle.
    6. Open `https://ADDRESS:8443/specimen/kit.html`. Tap the "Find" box under the lists so that the keyboard comes up,
       then, without closing it, scroll up to "Menus and commands" and tap **Menu**. See: the menu opens and stays by its
-      button while the keyboard goes away (if the keyboard stays, close it with its own key: the menu stays).
+      button while the keyboard goes away (if the keyboard stays, close it with its own key: the menu stays). Turn the phone
+      with a menu open, and scroll a little so that the address bar goes: the menu stays by its button.
    7. In the list under "No handles here", swipe up quickly: the page scrolls and the order stays. Then rest a finger
       on a row for a moment until it lifts, and move it to the bottom. See: it follows the finger and stays there.
    8. Note anything that failed with the phone and its system version. Stop the server with Ctrl+C.

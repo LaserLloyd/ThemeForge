@@ -717,6 +717,22 @@ window.partsKit = async function (env) {
   UI.menu([{ label: 'New', badge: 3 }], { at: d.getElementById('b') });
   d.dispatchEvent(new w.Event('scroll'));
   check('menu: a scroll that leaves the button where it is leaves the menu', [!!d.querySelector('.ui-menu__item'), d.querySelector('.ui-menu__badge').textContent], [true, '3']);
+  if (real) {
+    /* It goes along with its button: the frame gets another size, the page lays itself out late, something above grows, a box scrolls. */
+    const go = d.createElement('div'); go.innerHTML = '<div id="grow" style="height:100px"></div><div id="roll" style="height:120px;overflow:auto"><div style="height:60px"></div><button id="mb" type="button">Message</button><div style="height:600px"></div></div>'; d.body.append(go);
+    const mb = d.getElementById('mb'), frame = w.frameElement, off = () => { const m = d.querySelector('.ui-menu--made'); if (!m) return 'closed'; const p = m.getBoundingClientRect(), b = mb.getBoundingClientRect(); return Math.round(Math.min(Math.abs(p.top - b.bottom - 6), Math.abs(b.top - p.bottom - 6)) + Math.abs(p.left - b.left)); };
+    const settled = () => tick(400), seen3 = [], was = frame.style.width;
+    d.body.style.cssText = 'max-width:none;display:flow-root'; go.style.marginLeft = '30vw'; await settled();
+    UI.menu([{ label: 'One' }, { label: 'Two' }], { at: mb }); await settled(); seen3.push(off());
+    frame.style.width = '600px'; await settled(); seen3.push(off());
+    setTimeout(() => { d.getElementById('grow').style.height = '10px'; }, 50); await settled(); seen3.push(off());
+    d.getElementById('roll').scrollTop = 25; await settled(); seen3.push(off());
+    if (w.visualViewport) { go.style.marginLeft = '20px'; w.visualViewport.dispatchEvent(new w.Event('resize')); seen3.push(off()); }
+    check('menu: stays by its button when that moves', seen3, seen3.map(() => 0));
+    d.getElementById('roll').scrollTop = 300; await settled(); check('menu: goes when its button is scrolled out of sight', off(), 'closed');
+    d.getElementById('roll').scrollTop = 0; await settled(); UI.menu([{ label: 'One' }], { at: mb }); mb.remove(); w.dispatchEvent(new w.Event('resize')); check('menu: goes when its button is gone', off(), 'closed');
+    frame.style.width = was; go.remove(); d.body.style.cssText = ''; await settled(); d.querySelectorAll('.ui-menu--made').forEach((n) => n.remove());
+  }
   const have = UI.attachments(d.getElementById('t'), { send() { throw new Error('not again'); } });
   have.have([{ name: 'a.pdf', size: 2048, type: 'application/pdf', result: 7 }]);
   check('tray: what the server has is shown, not sent', [have.items[0].state, have.items[0].result, have.items[0].there, have.busy], ['done', 7, true, false]);
