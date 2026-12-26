@@ -658,6 +658,22 @@
   }
   const wake = () => { if (!frame && cast.size && !doc.hidden) { before = 0; frame = global.requestAnimationFrame(beatAll); } };
   doc.addEventListener('visibilitychange', wake);
+  /* stage.clock(): one time for several characters, which the app can stop and step. While it plays it is one member of the
+     page's clock, so they are drawn in the same frame, and a hidden page rests it like any other. */
+  const clocks = new WeakMap();
+  function sharedClock() {
+    const members = new Set(); let now = 0, playing = true;
+    const each = (fn) => members.forEach((m) => { try { fn(m); } catch (e) { if (!m.said) { m.said = true; global.console.error(e); } } });
+    const beat = (dt, at) => { now += clamp(num(dt), 0, .5) * 1000; each((m) => m.frame(dt, at)); };
+    const sync = () => { if (playing && members.size) { cast.add(beat); wake(); } else cast.delete(beat); };
+    const clock = {
+      get now() { return now; }, get playing() { return playing; },
+      play() { playing = true; sync(); return clock; }, pause() { playing = false; sync(); return clock; },
+      step(ms) { const by = num(ms); if (by > 0) { now += by; each((m) => m.step(by)); } return clock; }
+    };
+    clocks.set(clock, (frame, step) => { const m = { frame, step }; members.add(m); sync(); return () => { members.delete(m); sync(); }; });
+    return clock;
+  }
   const lessMotion = () => doc.documentElement.dataset.motion === 'reduce' || (!!global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ---- The stage ---- */
@@ -972,12 +988,13 @@
       supports() { return { rig: !!doll, lips: !!doll && doll.lips && el.dataset.uiFar !== '', channels: doll ? doll.channels() : [], clips: Object.keys(CLIPS).concat(rig ? Object.keys(rig.clips) : []), moods: rig && rig.moods ? ['neutral'].concat(rig.moods.filter((m) => m !== 'neutral')) : Object.keys(MOODS), states: STATES.slice(), canvas: !!ctx, motion: !still }; },
       step(ms) { posed = null; let left = num(ms) / 1000; while (left > 1e-6) { const d = min(left, 1 / 60); step(d); left -= d; } const d = hold; hold = 0; paint(d); return brain.out; },
       get now() { return Object.assign({ still: !doll }, brain.now); }, get canvas() { return canvas; }, ready: null,
-      destroy() { if (over) return; unprompt(); over = true; reading = null; unfollow(); if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
+      destroy() { if (over) return; unprompt(); over = true; reading = null; unfollow(); if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); leave(); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
     };
     homes.set(host, me);
+    const join = o.clock && clocks.get(o.clock); let leave = () => {};
     if (o.audio) me.audio(o.audio);
     if (o.lips) lips(o.lips);
-    if (o.clock !== 'manual') { cast.add(onFrame); wake(); }
+    if (join) leave = join(onFrame, (ms) => me.step(ms)); else if (o.clock !== 'manual') { cast.add(onFrame); wake(); }
     me.avatar(o.avatar);
     ['back', 'front'].forEach((k) => { if (o[k]) scene(k, o[k]); });
     return me;
@@ -991,7 +1008,7 @@
     return check(raw).rig;
   }
 
-  UI.stage = Object.assign(stage, { create: stage, contract: 1, check, open, rigs: {}, scenes: {}, checkScene, states: STATES, follows: FOLLOWS, moods: Object.keys(MOODS), visemes: Object.keys(VISEMES), feel: FEEL });
+  UI.stage = Object.assign(stage, { create: stage, clock: sharedClock, contract: 1, check, open, rigs: {}, scenes: {}, checkScene, states: STATES, follows: FOLLOWS, moods: Object.keys(MOODS), visemes: Object.keys(VISEMES), feel: FEEL });
   UI.stage.sums = { cleanClip, mind, puppet, plan, pacer, snap, keyed, shapeOf, MIGRATE, SHAPES, listen };
   UI.part('stage', /*@version*/'', true);
 })(typeof window !== 'undefined' ? window : globalThis);

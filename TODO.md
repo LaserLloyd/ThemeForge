@@ -59,5 +59,3 @@ that name that tag work only from then on. The owner says when.
 
 ## Later: not built
 
-13. **Several characters in one scene, and export to video.** `src/parts/ui-stage.js`. `stage.pose(clip, ms)` draws one moment, so an
-    export can step through it. Done when: two characters share one clock, and a clip saves as a file that plays.

@@ -325,12 +325,14 @@ declare global {
   type UISceneLoop = { kind?: 'drift' | 'sway' | 'pulse'; seconds?: number; from?: number };
   interface UIScene { format: 'forge-scene'; version: 1; size: [number, number]; parts: unknown[]; name?: string; layer?: 'back' | 'front'; states?: string[]; palette?: Record<string, string>; loops?: Record<string, UISceneLoop>; images?: Record<string, string>; [more: string]: any }
   type UISceneSource = UIScene | HTMLElement | string | null;
-  interface UIStageOptions { back?: UISceneSource; front?: UISceneSource; avatar?: UIRig | string | null; audio?: UIStageSound | null; lips?: UILipsReader | null; name?: string; still?: string; ring?: boolean; size?: number; seed?: number; /** A button on the character when the browser holds sound back: true, or your own words. */ unmute?: boolean | string; clock?: 'page' | 'manual'; personality?: { energy?: number; curiosity?: number; sleepiness?: number; sleep?: boolean } }
+  interface UIStageOptions { back?: UISceneSource; front?: UISceneSource; avatar?: UIRig | string | null; audio?: UIStageSound | null; lips?: UILipsReader | null; name?: string; still?: string; ring?: boolean; size?: number; seed?: number; /** A button on the character when the browser holds sound back: true, or your own words. */ unmute?: boolean | string; clock?: 'page' | 'manual' | UIStageClock; personality?: { energy?: number; curiosity?: number; sleepiness?: number; sleep?: boolean } }
   interface UILipsReader { open(node: AudioNode): void; read(seconds: number): string | number | Record<string, number> | null; close(): void }
   interface UILips extends UILipsReader { readonly on: boolean; readonly why: string; ready?: Promise<boolean> }
   interface UISpeech { words?: Array<{ text: string; start: number; end: number }>; visemes?: Array<[number, string | number]>; from?: number }
   /** What a followed wait's state (or 'failed') makes the character do; null leaves it as it is. */
   type UIStageFollow = Partial<Record<UIWaitState | 'failed', UIStageState | 'auto' | null | ((e: { state: UIWaitState; phase: UIWait['phase'] }) => UIStageState | 'auto' | null)>>;
+  /** One time for several characters; it starts playing. `now` is the ms that have passed on it. */
+  interface UIStageClock { readonly now: number; readonly playing: boolean; play(): UIStageClock; pause(): UIStageClock; step(ms: number): UIStageClock }
   interface UIStageVoice { add(chunk: string): UIStageVoice; end(): UIStageVoice; stop(): void }
   interface UIStage {
     readonly el: HTMLElement; readonly canvas: HTMLCanvasElement; readonly ready: Promise<boolean>;
@@ -355,6 +357,7 @@ declare global {
   interface UIStageMaker {
     (host: HTMLElement, options?: UIStageOptions): UIStage;
     create(host: HTMLElement, options?: UIStageOptions): UIStage;
+    clock(): UIStageClock;
     readonly contract: 1;
     check(rig: unknown): { rig: UIRig; notes: string[] };
     open(file: Blob): Promise<UIRig>;

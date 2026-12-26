@@ -394,6 +394,25 @@ window.partsStage = async function (env) {
     check('unmute: destroy takes it along', d.getElementById('host').children.length, 0);
   }
 
+  /* ---- Several characters on one clock ---- */
+  {
+    await open('<div id="host" style="width:200px"></div><div id="h2" style="width:200px"></div>');
+    const time = S.clock(), a = make({ clock: time }), b = S(d.getElementById('h2'), { clock: time, seed: 3, avatar: S.rigs.frog }); await a.ready; await b.ready;
+    check('clock: it starts playing', [time.playing, time.pause().playing], [true, false]);
+    let from = [time.now, a.now.time, b.now.time]; const moved = () => [time.now, a.now.time, b.now.time].map((v, i) => Math.round((v - from[i]) * (i ? 1000 : 1)));
+    await tick(200); check('clock: paused, nobody moves', moved(), [0, 0, 0]);
+    time.step(500); time.step(-5); time.step(NaN); check('clock: a step moves all by exactly that', moved(), [500, 500, 500]);
+    if (real) {
+      from = [time.now, a.now.time, b.now.time]; time.play(); await tick(400); time.pause(); const m = moved();
+      check('clock: playing, all move together with the page’s frames', [m[0] > 150, Math.abs(m[1] - m[0]) < 2, Math.abs(m[2] - m[0]) < 2], [true, true, true]);
+    }
+    const errors = [], err = w.console.error; w.console.error = (e) => errors.push(e); a.audio(() => .5); a.el.style.setProperty = () => { throw new Error('mine'); };
+    from = [time.now, a.now.time, b.now.time]; time.step(100); time.step(100); w.console.error = err;
+    check('clock: one that fails does not stop the others, and is said once', [moved()[2], errors.length], [200, 1]);
+    a.destroy(); from = [time.now, a.now.time, b.now.time]; time.step(100); check('clock: a destroyed one has left', moved(), [100, 0, 100]); b.destroy();
+    time.play(); const at = time.now; await tick(150); check('clock: with nobody on it, its time stands', time.now, at);
+  }
+
   if (real) {
     /* Out of sight the text goes by all the same. */
     await open('<div style="height:3000px"></div><div id="host" style="width:200px"></div>');
