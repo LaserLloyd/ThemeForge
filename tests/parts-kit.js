@@ -664,6 +664,9 @@ window.partsKit = async function (env) {
   check('forms: jump: ... or where the app says no', [js.step, asked4, d.querySelectorAll('fieldset')[2].hidden], [2, ['Two', 'Three'], false]);
   stops = ''; dot()[3].click(); await tick(30);
   check('forms: jump: ... and arrives when all pass', [js.step, dot()[0].getAttribute('aria-label')], [3, 'One, Done']);
+  await open('<form id="f"><fieldset data-step="One"><input name="a"></fieldset><fieldset data-step="Two"><input name="b" required></fieldset><fieldset data-step="Three"><input name="c"></fieldset></form>', ['forms']);
+  const ja = UI.steps(d.getElementById('f'), { jump: 'all' }), every = [...d.querySelectorAll('.ui-steps__jump')].map((b) => b.disabled); d.querySelectorAll('.ui-steps__jump')[2].click(); await tick(30); const held5 = ja.step;
+  d.querySelector('[name=b]').value = 'x'; d.querySelectorAll('.ui-steps__jump')[2].click(); await tick(30); check('forms: jump all: every step is open from the start, and the checks still run', [every, held5, ja.step], [[false, false, false], 1, 2]);
   js.destroy();
 
   /* ---- Board ---- */

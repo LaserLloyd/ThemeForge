@@ -15,6 +15,7 @@ Fixes and additions from the first apps and from running the open list in Firefo
 - **A secret field** tells a floating label how much room its buttons take (`--ui-secret-room`), so the eye no longer covers
   a long one on a phone; Quasar's labels end there by themselves.
 - **Steps:** `jump: true` makes the steps in the list buttons; going forward still passes each check on the way.
+  `jump: 'all'` opens the steps not seen yet too.
 - **Viewer actions** with `keep: true` leave the viewer open; a promise from `onAction` shows the button busy.
 - **Files:** a drop zone can offer several `targets`, or be without an element (`dropZone(null, ...)`); `dropGuard()`
   keeps a file that misses from replacing the page; `attachments` takes `thumbs: false`, `failed` and `retry`.

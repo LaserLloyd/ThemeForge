@@ -46,7 +46,7 @@
 
   /* steps(form, { onStep, onFinish, check, finish, jump }): each [data-step="Name"] inside is one step. Next
      checks the fields of the step, Back never loses what was typed, Enter goes on. jump: the list's
-     steps are buttons. */
+     steps are buttons; 'all' opens those not seen yet too. */
   function steps(form, options = {}) {
     if (forms.has(form)) return forms.get(form);
     const all = [...form.querySelectorAll('[data-step]')];
@@ -70,7 +70,7 @@
         const bits = [node('span', { class: 'ui-steps__mark', 'aria-hidden': 'true' }, i < at ? UI.icon('check') : String(i + 1)), node('span', { class: 'ui-steps__name', text: s.dataset.step }), i < at && node('span', { class: 'ui-visually-hidden', text: t('jobDone', form) })];
         return node('li', { class: 'ui-steps__item', 'aria-current': i === at && !options.jump ? 'step' : null, 'data-state': i < at ? 'done' : i === at ? 'now' : 'next' },
           // The name is given to the button too: a narrow screen hides it.
-          options.jump ? node('button', { class: 'ui-steps__jump', type: 'button', disabled: i > at && !seen.has(s), 'aria-current': i === at ? 'step' : null, 'aria-label': s.dataset.step + (i < at ? ', ' + t('jobDone', form) : ''), on: { click: () => jump(s) } }, bits.filter(Boolean)) : bits);
+          options.jump ? node('button', { class: 'ui-steps__jump', type: 'button', disabled: i > at && options.jump !== 'all' && !seen.has(s), 'aria-current': i === at ? 'step' : null, 'aria-label': s.dataset.step + (i < at ? ', ' + t('jobDone', form) : ''), on: { click: () => jump(s) } }, bits.filter(Boolean)) : bits);
       }));
       back.textContent = t('back', form); back.hidden = at === 0;
       next.textContent = at === now.length - 1 ? options.finish || t('stepsFinish', form) : t('stepsNext', form);
