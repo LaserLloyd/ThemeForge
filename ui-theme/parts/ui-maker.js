@@ -1,7 +1,7 @@
 /* GENERATED part ui-maker.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 352b97663bdb6226 */
+   body sha256: 1df79e34676ea56d */
 /* ui-maker.js: from one picture to a character that talks (optional part of ThemeForge; needs
    ui-stage.js). Your app lends it two functions: look at a picture, and draw from a picture.
    Without them it still works: a person marks the eyes and the mouth. Directions: docs/parts/maker.md
@@ -73,9 +73,11 @@
   /* The flat colour becomes see-through, and its shine leaves the edges. Null when the back is not flat. */
   function keyed(p, key) {
     const r = rim(p); if (r.share < .8 || hypot(r.c[0] - key[0], r.c[1] - key[1], r.c[2] - key[2]) > 150) return null;
-    const out = copy(p), d = out.d, k = r.c;
+    const out = copy(p), d = out.d, k = r.c, W = p.w, off = new Uint8Array(p.w * p.h); for (let q = 0; q < off.length; q++) off[q] = far(p.d, q * 4, k) < 48 ? 1 : 0;
+    /* The shine of the back is only at its edge. A tongue that is a little like the key colour, in the middle of a mouth, is none. */
+    const edge = (q) => { const x = q % W, y = (q - x) / W; for (let v = max(0, y - 3); v <= min(p.h - 1, y + 3); v++) for (let u = max(0, x - 3); u <= min(W - 1, x + 3); u++) if (off[v * W + u]) return true; return false; };
     for (let i = 0; i < d.length; i += 4) {
-      const a = ramp(far(d, i, k), 48, 150); d[i + 3] = d[i + 3] * a;
+      let a = ramp(far(d, i, k), 48, 150); if (a > 0 && a < 1 && !edge(i / 4)) a = 1; d[i + 3] = d[i + 3] * a;
       if (a > 0 && a < 1) for (let n = 0; n < 3; n++) d[i + n] = clamp((d[i + n] - k[n] * (1 - a)) / a, 0, 255);
     }
     return out;
@@ -134,6 +136,14 @@
     near.forEach(([a, c, e, f, n]) => { if (n < first[4] * .12 || c - y2 > gap || y1 - f > gap || a - x2 > b.w * .4 || x1 - e > b.w * .4) return; x1 = min(x1, a); y1 = min(y1, c); x2 = max(x2, e); y2 = max(y2, f); });
     const W = x2 - x1 + 1, H = y2 - y1 + 1; return W > b.w * .4 && W < b.w * 1.6 && H > b.h * .25 && H < max(b.h * 1.8, b.w * .6) ? tidy([(s.X + x1) / p.w, (s.Y + y1) / p.h, W / p.w, H / p.h]) : share;
   }
+  /* wider(p, b): the survey of a box that may have been drawn too small: inside an eye all around is the white of the eye, not skin. */
+  function wider(p, b) { const s = survey(p, b), t = survey(p, { x: b.x - b.w * .6, y: b.y - b.h * .6, w: b.w * 2.2, h: b.h * 2.2 }); return t.skin && (!s.skin || hypot(...t.skin.map((v, c) => v - s.skin[c])) > 40) ? t : s; }
+  /* reach(p, b, not): a box with all of what it cuts through, such as the lashes of an eye; `not` is a box whose things stay out. */
+  function reach(p, b, not) {
+    const s = wider(p, b); if (!s.skin) return b; let x1 = b.x, y1 = b.y, x2 = b.x + b.w, y2 = b.y + b.h;
+    s.found.forEach(([a, c, e, f, n]) => { const l = s.X + a, t = s.Y + c, r = s.X + e + 1, u = s.Y + f + 1; if (n < 12 || r < b.x || l > b.x + b.w || u < b.y || t > b.y + b.h || r - l > b.w * 1.8 || u - t > b.h * 2.2 || (not && away(not, (l + r) / 2, (t + u) / 2) < 1)) return; x1 = min(x1, l); y1 = min(y1, t); x2 = max(x2, r); y2 = max(y2, u); });
+    return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+  }
   /* smooth(p, b, s): what lies around a box, drawn across it: a face without that feature. Hair is left alone and lends no colour. */
   function smooth(p, b, s = survey(p, b), grow = GROW) {
     const list = []; around(b, p, grow, (x, y, i) => { if (inside(b, x, y, grow) > 0 && !s.outer(x, y)) list.push(i); }); if (!list.length) return;
@@ -144,13 +154,82 @@
     list.forEach((i, k) => { const q = i / 4, a = inside(b, q % p.w, floor(q / p.w), grow); for (let c = 0; c < 3; c++) d[i + c] += (v[k * 3 + c] - d[i + c]) * a; });
   }
   /* cut(p, bare, b): only what makes the feature, as a small picture: where the two differ. */
-  function cut(p, bare, b, s = survey(p, b), grow = GROW) {
+  function cut(p, bare, b, s = survey(p, b), grow = GROW, not = () => false) {
     const cx = b.x + b.w / 2, cy = b.y + b.h / 2, x0 = max(0, floor(cx - b.w / 2 * grow)), y0 = max(0, floor(cy - b.h / 2 * grow)), w = min(p.w - x0, round(b.w * grow)), h = min(p.h - y0, round(b.h * grow)), out = blank(max(1, w), max(1, h)); let sum = 0;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((y + y0) * p.w + x + x0) * 4, j = (y * w + x) * 4, a = s.outer(x + x0, y + y0) ? 0 : ramp(far(p.d, i, [bare.d[i], bare.d[i + 1], bare.d[i + 2]]), 10, 34); for (let c = 0; c < 3; c++) out.d[j + c] = p.d[i + c]; out.d[j + 3] = a * p.d[i + 3]; sum += a; }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((y + y0) * p.w + x + x0) * 4, j = (y * w + x) * 4, a = s.outer(x + x0, y + y0) || not(x + x0, y + y0) ? 0 : ramp(far(p.d, i, [bare.d[i], bare.d[i + 1], bare.d[i + 2]]), 10, 34); for (let c = 0; c < 3; c++) out.d[j + c] = p.d[i + c]; out.d[j + 3] = a * p.d[i + 3]; sum += a; }
     return { img: out, at: [x0, y0, out.w, out.h], full: sum / (out.w * out.h) };
   }
   /* The darkest fifth and the middle colour of a box: for lines and lids of our own. */
   function shades(p, b) { const l = []; around(b, p, 1, (x, y, i) => { if (p.d[i + 3] > 200) l.push([p.d[i], p.d[i + 1], p.d[i + 2], grey(p.d, i)]); }); l.sort((a, z) => a[3] - z[3]); const mean = (q) => [0, 1, 2].map((c) => q.reduce((s, v) => s + v[c], 0) / max(1, q.length)); return l.length ? { dark: mean(l.slice(0, max(1, floor(l.length * .12)))), mid: mean(l) } : { dark: [40, 30, 35], mid: [200, 160, 140] }; }
+
+  /* pieces(w, h, is): what hangs together of the points where is(k) is true, largest first: { all: the points, box }. */
+  function pieces(w, h, is) {
+    const seen = new Uint8Array(w * h), out = [];
+    for (let k = 0; k < w * h; k++) {
+      if (seen[k] || !is(k)) continue; const heap = [k], all = []; seen[k] = 1; let a = w, c = h, e = 0, f = 0;
+      while (heap.length) { const q = heap.pop(), x = q % w, y = (q - x) / w; all.push(q); a = min(a, x); e = max(e, x); c = min(c, y); f = max(f, y); for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const X = x + u, Y = y + v, z = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && !seen[z] && is(z)) { seen[z] = 1; heap.push(z); } } }
+      out.push({ all, box: [a, c, e, f] });
+    }
+    return out.sort((x, y) => y.all.length - x.all.length);
+  }
+  /* The boxes of an eye and its brow can lie over each other. What hangs together goes to one of them, or a closed eye keeps
+     the lash that went with the brow. Gives not(feature) for cut(): is this point the other one's? */
+  function shareOut(p, bare, eye, brow) {
+    const x0 = max(0, floor(min(eye.x - eye.w * .3, brow.x - brow.w * .3))), y0 = max(0, floor(min(eye.y - eye.h * .3, brow.y - brow.h * .5))), w = min(p.w - x0, round(max(eye.x + eye.w * 1.3, brow.x + brow.w * 1.3)) - x0), h = min(p.h - y0, round(max(eye.y + eye.h * 1.3, brow.y + brow.h * 1.5)) - y0), whose = new Uint8Array(w * h);
+    const at = (k) => (floor(k / w) + y0) * p.w + k % w + x0;
+    pieces(w, h, (k) => { const i = at(k) * 4; return far(p.d, i, [bare.d[i], bare.d[i + 1], bare.d[i + 2]]) > 24; }).forEach(({ all }) => {
+      let e = 0, b = 0; all.forEach((k) => { const x = k % w + x0, y = floor(k / w) + y0, E = away(eye, x, y), O = away(brow, x, y); if (E < 1.1 && E < O) e++; else if (O < 1.1) b++; });
+      const n = e >= b ? 1 : 2; all.forEach((k) => { const x = k % w, y = floor(k / w); for (let v = max(0, y - 2); v <= min(h - 1, y + 2); v++) for (let u = max(0, x - 2); u <= min(w - 1, x + 2); u++) { const z = v * w + u; if (!whose[z] || (u === x && v === y)) whose[z] = n; } });
+    });
+    return (mine) => (x, y) => { const u = x - x0, v = y - y0, n = u >= 0 && v >= 0 && u < w && v < h ? whose[v * w + u] : 0; return n > 0 && n !== mine; };
+  }
+  /* A drawn pair of eyes, cleaned: the two lids and what belongs to them. A crease, loose lashes and strokes beside them look
+     like the open eye that was not taken away. False when there are no two alike. */
+  function onlyLids(k, row) {
+    const Y = floor(row * k.h / 2), h = floor((row + 1) * k.h / 2) - Y, all = pieces(k.w, h, (q) => k.d[(q + Y * k.w) * 4 + 3] > 60), mid = (q) => (q.box[0] + q.box[2]) / 2, [a] = all, b = a && all.slice(1).find((q) => abs(mid(q) - mid(a)) > (a.box[2] - a.box[0]) * .6);
+    if (!b || b.all.length < a.all.length * .5 || abs(b.box[1] + b.box[3] - a.box[1] - a.box[3]) > max(a.box[3] - a.box[1], b.box[3] - b.box[1]) * 1.2) return false;
+    all.forEach((q) => { if (q !== a && q !== b && q.all.length < b.all.length * .5) q.all.forEach((z) => { const x = z % k.w, y = floor(z / k.w); for (let v = max(0, y - 2); v <= min(h - 1, y + 2); v++) for (let u = max(0, x - 2); u <= min(k.w - 1, x + 2); u++) { const i = ((v + Y) * k.w + u) * 4 + 3; if (k.d[i] <= 60 || (u === x && v === y)) k.d[i] = 0; } }); });
+    return true;
+  }
+  /* Services like to draw full lips with an outline. On a face whose own mouth is a line that is a ring around the mouth, of
+     another skin. lipsOf() finds their colour, or null when what is drawn has none; peel() leaves the opening and its line. */
+  function depth(k, [X, Y, w, h]) {                                                            // how far each point is from the outside, counted in points
+    const d = new Uint16Array(w * h).fill(65535), heap = [], full = (q) => k.d[((floor(q / w) + Y) * k.w + q % w + X) * 4 + 3] > 90;
+    for (let q = 0; q < w * h; q++) { const x = q % w, y = floor(q / w); if ((x === 0 || y === 0 || x === w - 1 || y === h - 1) && !full(q)) { d[q] = 0; heap.push(q); } }
+    for (let n = 0; n < heap.length; n++) { const q = heap[n], x = q % w, y = floor(q / w); [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].forEach(([u, v]) => { const z = v * w + u; if (u < 0 || v < 0 || u >= w || v >= h) return; const to = full(z) ? d[q] + 1 : d[q]; if (d[z] === 65535 && (full(z) || d[q] === 0)) { d[z] = to; heap.push(z); } }); }
+    return d;
+  }
+  /* Is this colour only skin on its way to a dark line? */
+  const faded = (d, i, skin) => { let t = 0, all = 0; for (let c = 0; c < 3; c++) { t += d[i + c] * skin[i + c]; all += skin[i + c] * skin[i + c]; } t = clamp(t / (all || 1)); return hypot(d[i] - skin[i] * t, d[i + 1] - skin[i + 1] * t, d[i + 2] - skin[i + 2] * t) < 28; };
+  /* The marks move many times over the same sheet: what does not depend on them is worked out once. */
+  const known = new WeakMap();
+  function once(sheet, key, work) { const had = known.get(sheet); if (had && had.key === key.join()) return had.got; const got = work(keyed(sheet, key)); known.set(sheet, { key: key.join(), got }); return got; }
+  function lipsOf(k, crop) {
+    const [X, Y, w, h] = crop, d = depth(k, crop), band = max(3, h * .16), bins = new Map(); let all = 0;
+    for (let q = 0; q < w * h; q++) { if (!d[q] || d[q] === 65535) continue; all++; if (d[q] > band) continue; const i = ((floor(q / w) + Y) * k.w + q % w + X) * 4; if (grey(k.d, i) < 70) continue; const key = [0, 1, 2].map((c) => k.d[i + c] >> 5).join(), b = bins.get(key) || [0, 0, 0, 0]; b[0]++; for (let c = 0; c < 3; c++) b[c + 1] += k.d[i + c]; bins.set(key, b); }
+    const best = [...bins.values()].sort((a, b) => b[0] - a[0])[0]; if (!best) return null; const colour = [1, 2, 3].map((c) => best[c] / best[0]); let n = 0;
+    for (let q = 0; q < w * h; q++) if (d[q] && d[q] !== 65535 && far(k.d, ((floor(q / w) + Y) * k.w + q % w + X) * 4, colour) < 50) n++;
+    return n > all * .2 ? { colour, d } : null;
+  }
+  function peel(k, crop, { colour, d }) {
+    const [X, Y, w, h] = crop, i4 = (q) => ((floor(q / w) + Y) * k.w + q % w + X) * 4, lip = (q) => far(k.d, i4(q), colour) < 60;
+    // The outline is as thick as it takes, from outside, to reach the lip.
+    const reach = []; for (let q = 0; q < w * h; q++) if (d[q] && d[q] !== 65535 && lip(q)) { const x = q % w, y = floor(q / w); if ((y > 0 && d[q - w] < d[q] && !lip(q - w)) || (y < h - 1 && d[q + w] < d[q] && !lip(q + w))) reach.push(d[q]); }
+    const line = min(max(2, middle(reach) + 1), h * .2), keep = new Uint8Array(w * h), inner = pieces(w, h, (q) => d[q] > line && d[q] !== 65535 && !lip(q)); if (!inner.length) return null;
+    const need = max(12, inner[0].all.length * .08); inner.forEach(({ all }) => { if (all.length >= need) all.forEach((q) => { keep[q] = 1; }); });
+    // Strokes that stick out of the opening were the folds of the lips: what is no thicker than a line goes.
+    const thick = new Uint8Array(w * h), solid = (x, y) => { for (let v = y - 2; v <= y + 2; v++) for (let u = x - 2; u <= x + 2; u++) if (u < 0 || v < 0 || u >= w || v >= h || !keep[v * w + u]) return false; return true; };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (keep[y * w + x] && solid(x, y)) for (let v = y - 2; v <= y + 2; v++) for (let u = x - 2; u <= x + 2; u++) thick[v * w + u] = 1;
+    const back = new Uint8Array(w * h); for (let q = 0; q < w * h; q++) if (keep[q]) { const x = q % w, y = floor(q / w); for (let v = max(0, y - 3); v <= min(h - 1, y + 3) && !back[q]; v++) for (let u = max(0, x - 3); u <= min(w - 1, x + 3); u++) if (thick[v * w + u]) { back[q] = 1; break; } }
+    keep.set(back);                                                                          // with its whole line
+    let x1 = w, y1 = h, x2 = 0, y2 = 0, n = 0;
+    for (let q = 0; q < w * h; q++) {
+      const x = q % w, y = floor(q / w); if (keep[q]) { n++; x1 = min(x1, x); x2 = max(x2, x); y1 = min(y1, y); y2 = max(y2, y); continue; }
+      let near = 0; for (let v = max(0, y - 1); v <= min(h - 1, y + 1); v++) for (let u = max(0, x - 1); u <= min(w - 1, x + 1); u++) near += keep[v * w + u];
+      const i = i4(q); if (near && !lip(q)) k.d[i + 3] = k.d[i + 3] * min(1, near / 3); else k.d[i + 3] = 0;                // a soft edge, one point wide
+    }
+    return n > w * h * .02 && x2 - x1 > w * .15 ? { crop: [X + max(0, x1 - 1), Y + max(0, y1 - 1), min(w, x2 - x1 + 3), min(h, y2 - y1 + 3)] } : null;
+  }
 
   /* cells(sheet, columns, rows): the drawing in each cell of a keyed sheet, or null with a reason. */
   function cells(p, cols, rows) {
@@ -230,6 +309,7 @@
     const tied = marks.brows === 'present' && FEATURES.brows.some((k) => survey(p, pixels(tidy(marks.boxes[k]), p)).tied > .05);
     const T = templates[marks.template] || TEMPLATES['flat-front-face'], W = more.words || WORDS, why = (k, v) => fill(W[k], v), big = max(p.w, p.h), B = {}, images = {}, parts = [], slots = {}, here = (k) => marks[k] === 'present' && !(tied && k === 'brows'), key = more.key || keyColour(p);
     Object.keys(marks.boxes).forEach((k) => { B[k] = pixels(tidy(marks.boxes[k]), p); });
+    if (here('eyes')) [['eyeL', 'browL'], ['eyeR', 'browR']].forEach(([e, b]) => { B[e] = reach(p, B[e], marks.brows === 'present' && B[b]); });
     const feats = Object.keys(FEATURES).filter(here), spots = feats.reduce((l, f) => l.concat(FEATURES[f].map((k) => B[k])), []), H = B.head, neck = marks.neck * p.h;
     const all5 = Object.keys(FEATURES).filter((k) => marks[k] === 'present').reduce((l, f) => l.concat(FEATURES[f].map((k) => B[k])), []), skip = (x, y) => all5.some((b) => inside(b, x * p.w, y * p.h, 1.5) > 0);
 
@@ -277,34 +357,44 @@
     /* The place of a drawn cell: scaled so that the first one is as wide as the feature. */
     const put = (id, cell, scale, x, y, up) => ({ image: id, crop: cell.crop, at: [x - cell.crop[2] * scale / 2, up ? y : y - cell.crop[3] * scale / 2, cell.crop[2] * scale, cell.crop[3] * scale].map((n) => round(n * 100) / 100) });
 
+    /* Nothing of the open eye may be left on the face when lids are laid on it. A box that was drawn too small leaves some. */
+    const leftOf = (b) => { const s = wider(bare, b); return s.skin ? s.found.filter(([x1, y1, x2, y2, n]) => n > 8 && away(b, s.X + (x1 + x2) / 2, s.Y + (y1 + y2) / 2) < 1.2) : []; }, unclean = here('eyes') && ['eyeL', 'eyeR'].some((k) => leftOf(B[k]).reduce((n, f) => n + f[4], 0) > B[k].w * B[k].h * .02);
+    /* Whose is what where the boxes of an eye and its brow meet. */
+    const not = {}; if (here('eyes') && here('brows')) [['eyeL', 'browL'], ['eyeR', 'browR']].forEach(([e, b]) => { const of = shareOut(p, bare, B[e], B[b]); not[e] = of(1); not[b] = of(2); });
     slots.eyes = { from: here('eyes') ? 'own' : 'none' };
     if (here('eyes')) {
       const l = B.eyeL, r = B.eyeR, x = min(l.x, r.x), y = min(l.y, r.y), all = { x, y, w: max(l.x + l.w, r.x + r.w) - x, h: max(l.y + l.h, r.y + r.h) - y }, two = blank(p.w, p.h);
-      [l, r].forEach((b) => { const c = cut(p, bare, b); for (let v = 0; v < c.img.h; v++) for (let u = 0; u < c.img.w; u++) { const i = ((v + c.at[1]) * p.w + u + c.at[0]) * 4, j = (v * c.img.w + u) * 4; if (c.img.d[j + 3] > two.d[i + 3]) for (let n = 0; n < 4; n++) two.d[i + n] = c.img.d[j + n]; } });
+      [l, r].forEach((b, n) => { const c = cut(p, bare, b, undefined, undefined, not[n ? 'eyeR' : 'eyeL']); for (let v = 0; v < c.img.h; v++) for (let u = 0; u < c.img.w; u++) { const i = ((v + c.at[1]) * p.w + u + c.at[0]) * 4, j = (v * c.img.w + u) * 4; if (c.img.d[j + 3] > two.d[i + 3]) for (let n = 0; n < 4; n++) two.d[i + n] = c.img.d[j + n]; } });
       const gx = floor(max(0, x - l.w * .2)), gy = floor(max(0, y - l.h * .2)), gw = min(p.w - gx, round(all.w + l.w * .4)), gh = min(p.h - gy, round(all.h + l.h * .4)), img = blank(gw, gh); for (let v = 0; v < gh; v++) img.d.set(two.d.subarray(((v + gy) * p.w + gx) * 4, ((v + gy) * p.w + gx + gw) * 4), v * gw * 4);
       const arts = { rest: add('eyes', { img, at: [gx, gy, gw, gh] }), shut: ownShut([l, r], shades(p, l), y + all.h * .62) }, swap = [[.6, 'shut']], moves = Object.assign(depth(1), { 'eyes.x': { x: l.w * .07 }, 'eyes.y': { y: l.h * .06 }, lids: { scaleY: -SQUASH } });
       const lid = (cell, s, v) => { const a = put('lids', cell, s, x + all.w / 2, y + all.h * .6), y0 = y + all.h * .62, t = tall(y0, a.at[1], v); a.at[3] = tall(y0, a.at[1] + a.at[3], v) - t; a.at[1] = t; return a; };
       if (sheets.eyes) {
-        const k = keyed(sheets.eyes, key), c = k && cells(k, 1, 2), shape = c && c[0].crop ? c[0].crop[2] / c[0].crop[3] : 0;
-        if (!k) slots.eyes.why = why('whyFlat'); else if (!c[0].crop) slots.eyes.why = why({ empty: 'whyEyesEmpty', full: 'whyEyesFull', 'over the edge': 'whyEyesOver' }[c[0].why]); else if (shape < all.w / all.h * .7) slots.eyes.why = why('whyNotPair');
-        else { images.lids = k; const s = all.w / c[0].crop[2]; arts.shut = lid(c[0], s, 1); slots.eyes.from = 'drawn'; if (c[1].crop && abs(c[1].crop[2] / c[0].crop[2] - 1) < .2 && c[1].crop[3] > c[0].crop[3]) { arts.half = lid(c[1], s, .5); swap.unshift([.3, 'half']); swap[1][0] = .7; } }
+        const { k, pair, c } = once(sheets.eyes, key, (k) => ({ k, pair: k && [onlyLids(k, 0), onlyLids(k, 1)], c: k && cells(k, 1, 2) })), shape = c && c[0].crop ? c[0].crop[2] / c[0].crop[3] : 0;
+        if (!k) slots.eyes.why = why('whyFlat'); else if (!c[0].crop) slots.eyes.why = why({ empty: 'whyEyesEmpty', full: 'whyEyesFull', 'over the edge': 'whyEyesOver' }[c[0].why]); else if (!pair[0] || shape < all.w / all.h * .7) slots.eyes.why = why('whyNotPair'); else if (unclean) slots.eyes.why = why('whyStillOpen');
+        else { images.lids = k; const s = all.w / c[0].crop[2]; arts.shut = lid(c[0], s, 1); slots.eyes.from = 'drawn'; if (pair[1] && c[1].crop && abs(c[1].crop[2] / c[0].crop[2] - 1) < .2 && c[1].crop[3] > c[0].crop[3]) { arts.half = lid(c[1], s, .5); swap.unshift([.3, 'half']); swap[1][0] = .7; } }
       }
       parts.push({ id: 'eyes', tags: ['eyes'], parent: 'head', pivot: [x + all.w / 2, y + all.h * .62], z: 30, moves, swap: { by: 'lids', at: swap }, arts });
     }
     slots.brows = { from: here('brows') ? 'own' : 'none' }; if (tied) slots.brows.why = why('whyHair');
-    if (here('brows')) ['browL', 'browR'].forEach((id, n) => { const b = B[id], c = cut(p, bare, b); if (c.full > .02) parts.push({ id, tags: ['brows'], parent: 'head', pivot: [b.x + b.w / 2, b.y + b.h / 2], z: 34, moves: Object.assign(depth(1), { 'brows.lift': { y: -H.h * .028 }, 'brows.tilt': { rotate: n ? -11 : 11, y: H.h * .008 } }), art: add(id, c) }); });
+    if (here('brows')) ['browL', 'browR'].forEach((id, n) => { const b = B[id], c = cut(p, bare, b, undefined, undefined, not[id]); if (c.full > .02) parts.push({ id, tags: ['brows'], parent: 'head', pivot: [b.x + b.w / 2, b.y + b.h / 2], z: 34, moves: Object.assign(depth(1), { 'brows.lift': { y: -H.h * .028 }, 'brows.tilt': { rotate: n ? -11 : 11, y: H.h * .008 } }), art: add(id, c) }); });
     slots.mouth = { from: here('mouth') ? 'own' : 'none' };
     if (here('mouth')) {
       const b = B.mouth, arts = beak ? lowerBeak(b, shades(p, b)) : ownMouths(b, shades(p, b), T.open || 1);
       if (beak) { const under = copy(p); smooth(under, b); parts.push({ id: 'beak', tags: ['beak'], parent: 'head', pivot: [b.x + b.w / 2, b.y], z: 33, art: add('beak', cut(p, under, b)) }); }
       else if (!marks.open) { arts.closed = add('mouth', cut(p, bare, b)); delete arts.smile; delete arts.frown; }
       if (sheets.mouths) {
-        const k = keyed(sheets.mouths, key), c = k && cells(k, 3, 2), good = c ? c.filter((q) => q.crop).length : 0;
-        if (!k) slots.mouth.why = why('whyFlat'); else if (!c[0].crop || good < 4) slots.mouth.why = why('whyFew', { n: good });
+        const read6 = once(sheets.mouths, key, (k) => { const c = k && cells(k, 3, 2); return { k, c, lips: c && c.map((q) => (q.crop ? lipsOf(k, q.crop) : null)) }; }), k = read6.k && copy(read6.k), c = read6.c && read6.c.slice(), scale = c && c[0].crop && b.w / c[0].crop[2]; let good = c ? c.filter((q) => q.crop).length : 0, lips = false;
+        /* Lips on a face that has none: does the picture's own mouth hold any of their colour, apart from the skin? */
+        const drawn = scale && good > 3 ? read6.lips : [], first = drawn.find(Boolean);
+        if (first) { let own = 0, all = 0; around(b, p, 1.1, (x, y, i) => { if (far(p.d, i, [bare.d[i], bare.d[i + 1], bare.d[i + 2]]) < 24) return; all++; if (!faded(p.d, i, bare.d) && drawn.some((l) => l && far(p.d, i, l.colour) < 60)) own++; }); lips = own < all * .25; }
+        if (lips) { c.forEach((q, n) => { if (!q.crop || !drawn[n]) return; const got = n ? peel(k, q.crop, drawn[n]) : null; c[n] = (got && got.crop[2] * scale > b.w * .32 && got) || (n ? { why: 'lips' } : q); }); good = 1 + c.slice(1).filter((q) => q.crop).length; }
+        if (!k) slots.mouth.why = why('whyFlat'); else if (!c[0].crop || good < 4) slots.mouth.why = why(lips ? 'whyLips' : 'whyFew', { n: good });
         else {
-          images.mouths = k; const s = b.w / c[0].crop[2], top = b.y + b.h / 2 - c[0].crop[3] * s / 2;   // the upper lip stays where it is, the jaw drops
+          /* A tongue in a shade of the key colour is the key's doing. */
+          for (let i = 0; i < k.d.length; i += 4) if (k.d[i + 3] > 200) { const a = 1 - ramp(far(k.d, i, key), 110, 210); if (a > 0) for (let n = 0; n < 3; n++) k.d[i + n] += ([204, 100, 108][n] - k.d[i + n]) * a; }
+          images.mouths = k; const s = scale, top = b.y + b.h / 2 - (lips ? 0 : c[0].crop[3] * s / 2);   // the upper lip stays where it is, the jaw drops
           MOUTHS.forEach((name, n) => { if (c[n].crop && !(name === 'closed' && !marks.open)) arts[name] = put('mouths', c[n], s, b.x + b.w / 2, name === 'closed' ? b.y + b.h / 2 : top, name !== 'closed'); });
-          slots.mouth.from = 'drawn'; if (good < 6) slots.mouth.why = why('whyOurs', { n: 6 - good });
+          slots.mouth.from = 'drawn'; if (lips) slots.mouth.why = why('whyPeeled'); else if (good < 6) slots.mouth.why = why('whyOurs', { n: 6 - good });
         }
       }
       parts.push({ id: 'mouth', tags: ['mouth'], parent: 'head', pivot: [b.x + b.w / 2, b.y + b.h / 2], z: 32, width: b.w, moves: beak ? {} : depth(1.2), swap: { by: 'mouth' }, arts });
@@ -347,6 +437,8 @@
     whyFlat: 'its background is not one flat colour', whyOther: 'it is not the same picture any more', whyColours: 'some of its colours were too far off, so those places were closed over',
     whyFaceFirst: 'the face has to be drawn first', whyOtherBody: 'it is not the same body', whyNoBody: 'there is no body in it', whyHair: 'hair touches them, so they stay still',
     whyEyesEmpty: 'the closed eyes are empty', whyEyesFull: 'the closed eyes are full', whyEyesOver: 'the closed eyes are over the edge', whyNotPair: 'it does not show a pair of eyes',
+    whyStillOpen: 'the open eyes could not be taken off the face cleanly: draw their boxes a little larger',
+    whyLips: 'its mouths have lips that the picture does not have', whyPeeled: 'without the lips it drew, which the picture does not have',
     whyFew: 'only {n} of the 6 mouths can be used', whyOurs: '{n} of the 6 mouths are our own'
   };
   /* The built-in kinds of face and the sheets, by the key of their shown name. An app's own kind keeps the name it gave. */
@@ -465,6 +557,6 @@
   }
 
   UI.maker = Object.assign(maker, { templates: TEMPLATES, sheets: Object.keys(SHEETS), words: WORDS });
-  maker.sums = { build, read, keyed, fit, laid, survey, smooth, snug, cut, cells, keyColour, rim, fresh, lookPrompt, SHEETS, blank, copy };
+  maker.sums = { build, read, keyed, fit, laid, survey, smooth, snug, cut, reach, cells, pieces, onlyLids, lipsOf, peel, keyColour, rim, fresh, lookPrompt, SHEETS, blank, copy };
   UI.part('maker', /*@version*/'2.4.2', true);
 })(typeof window !== 'undefined' ? window : globalThis);

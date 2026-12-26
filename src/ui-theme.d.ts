@@ -408,7 +408,7 @@ declare global {
     emptyPicture?: string; longPicture?: string; cantOpen?: string; cantRead?: string; elsewhere?: string; notRead?: string;
     noPicture?: string; whyFlat?: string; whyOther?: string; whyColours?: string; whyFaceFirst?: string; whyOtherBody?: string;
     whyNoBody?: string; whyHair?: string; whyEyesEmpty?: string; whyEyesFull?: string; whyEyesOver?: string; whyNotPair?: string;
-    whyFew?: string; whyOurs?: string;
+    whyFew?: string; whyOurs?: string; whyLips?: string; whyPeeled?: string; whyStillOpen?: string;
     [more: string]: string | undefined;
   }
   interface UIMakerOptions {

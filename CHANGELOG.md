@@ -8,6 +8,8 @@ API: removing or renaming one is a major version.
 
 Fixes and additions from the first apps and from running the open list in Firefox and WebKit; nothing is renamed or removed.
 
+- **The maker** repairs drawn parts that did not sit on the face: outlined lips on a face without lips, loose strokes around
+  closed eyes, a lash of the open eye that stayed with the brow. It says so when it cannot.
 - **The maker's texts** are all in its `words`: the names of the kinds of face and of the sheets, the reasons a drawn part is
   turned down, the error messages and the name of a saved file were English only.
 - **Jobs** have the states `paused` (the bar stays, `clear()` leaves it) and `unknown`; a state they do not know showed

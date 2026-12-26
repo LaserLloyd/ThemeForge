@@ -12,7 +12,7 @@ keys you leave out stay English. `eyes`, `brows`, `mouth`, `base` and `body` als
 | Before sending | `cost` `costPlan` `costNone` `goes` `bill` `provider` |
 | Drawing | `drawing` `sheetBase` `sheetBody` `sheetMouths` `sheetEyes` `failed` |
 | The list of parts | `base` `body` `drawn` `own` `noneSlot` `slotWhy` |
-| Why a drawn part was turned down | `whyFlat` `whyOther` `whyColours` `whyFaceFirst` `whyOtherBody` `whyNoBody` `whyHair` `whyEyesEmpty` `whyEyesFull` `whyEyesOver` `whyNotPair` `whyFew` `whyOurs` |
+| Why a drawn part was turned down | `whyFlat` `whyOther` `whyColours` `whyFaceFirst` `whyOtherBody` `whyNoBody` `whyHair` `whyEyesEmpty` `whyEyesFull` `whyEyesOver` `whyNotPair` `whyFew` `whyOurs` `whyLips` `whyPeeled` `whyStillOpen` |
 | What went wrong | `notPicture` `emptyPicture` `longPicture` `cantOpen` `cantRead` `elsewhere` `notRead` `noPicture` |
 | The saved file | `fileName` |
 

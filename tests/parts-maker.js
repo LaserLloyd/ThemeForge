@@ -55,6 +55,25 @@ window.partsMaker = async function (env) {
   const why = (bad) => M.build(p, marks(), Object.assign({}, sheets, bad), undefined, { key: KEY }).slots;
   check('maker: another picture is turned down, the rest is kept', [why({ base: grid(1, 1, (q, x, y) => paint(q, oval(x, y, 90, 30), DARK)) }).base.from, why({ mouths: mouths(true) }).mouth.from, why({ mouths: mouths(true) }).eyes.from, why({ eyes: make() }).eyes.from, why({ body: grid(1, 1, () => {}) }).body.from], ['own', 'own', 'drawn', 'own', 'own']);
   check('maker: each refusal has a reason', [why({ mouths: mouths(true) }).mouth.why, why({ eyes: make() }).eyes.why], ['only 2 of the 6 mouths can be used', 'its background is not one flat colour']);
+  /* What a real service drew for a face whose mouth is a line: outlined lips, creases beside the closed eyes; and a brow's box that reaches over the lash. */
+  {
+    const LIP = [246, 176, 166], INK = [16, 12, 14], thin = () => { const q = make({ skip: 'mouth' }); paint(q, rect(88, 117, 112, 119), DARK); [80, 120].forEach((x) => paint(q, rect(x - 11, 75, x + 11, 79), INK)); return q; };
+    const lined = grid(3, 2, (q, x, y, i) => { const h = [7, 13, 22, 13, 16, 13][i], wide = i === 4 ? 14 : 30; paint(q, oval(x, y, wide, h), INK); paint(q, oval(x, y, wide - 2, h - 2), LIP); if (i) { paint(q, oval(x, y, wide * .6, h * .5), INK); paint(q, oval(x, y + 1, wide * .3, h * .2), RED); } });
+    const loose2 = grid(1, 2, (q, x, y, i) => [-40, 40].forEach((o) => { paint(q, rect(x + o - 20, y - 2 - i * 8, x + o + 20, y + 3), INK); paint(q, rect(x + o - 14, y - 24, x + o + 10, y - 22), INK); }));
+    const low = marks(); low.boxes.browL = [.34, .32, .12, .08]; low.boxes.browR = [.54, .32, .12, .08];
+    const face = thin(), r2 = M.build(face, low, { mouths: lined, eyes: loose2 }, undefined, { key: KEY }), im = r2.rig.images, m2 = r2.rig.parts.find((x) => x.id === 'mouth').arts.open, seen2 = (q, a, x, y) => { const u = Math.round(x - a.at[0]), v = Math.round(y - a.at[1]); return u >= 0 && v >= 0 && u < q.w && v < q.h ? px(q, u, v)[3] : 0; };
+    check('maker: lips that the face does not have come off, the opening stays', [r2.slots.mouth.from, /lips/.test(r2.slots.mouth.why), px(im.mouths, 250, 50)[3], px(im.mouths, 250, 31)[3], px(im.mouths, 224, 50)[3], m2.crop[2] < 46], ['drawn', true, 255, 0, 0, true]);
+    check('maker: ... and a face with lips keeps them', M.build(p, marks(), { mouths: mouths() }, undefined, { key: KEY }).slots.mouth.why, undefined);
+    check('maker: closed eyes lose the strokes beside the lids', [r2.slots.eyes.from, px(im.lids, 110, 50)[3], px(im.lids, 110, 27)[3]], ['drawn', 255, 0]);
+    const brow = r2.rig.parts.find((x) => x.id === 'browL').art, eyes2 = r2.rig.parts.find((x) => x.id === 'eyes').arts.rest;
+    check('maker: the lash goes with the eye, not with the brow, and leaves the face', [seen2(im.browL, brow, 80, 68) > 200, seen2(im.browL, brow, 80, 77), seen2(im.eyes, eyes2, 80, 77) > 200, close(px(im.head, 80, 77), SKIN)], [true, 0, true, true]);
+    const small = marks(); small.boxes.eyeL = [.37, .4, .06, .04]; small.boxes.eyeR = [.57, .4, .06, .04]; const r3 = M.build(p, small, { eyes: lids() }, undefined, { key: KEY });
+    check('maker: a box drawn a little small still takes the whole eye off the face', [r3.slots.eyes.from, close(px(r3.rig.images.head, 72, 84), SKIN), close(px(r3.rig.images.head, 80, 78), SKIN)], ['drawn', true, true]);
+    const tiny2 = marks(); tiny2.boxes.eyeL = [.39, .41, .02, .015]; tiny2.boxes.eyeR = [.59, .41, .02, .015]; const r4 = M.build(p, tiny2, { eyes: lids() }, undefined, { key: KEY });
+    check('maker: where the open eye cannot be taken off, drawn lids are turned down with the reason', [r4.slots.eyes.from, /open eyes/.test(r4.slots.eyes.why)], ['own', true]);
+    const pink = [235, 60, 200], tongue = grid(1, 1, (q, x, y) => { paint(q, oval(x, y, 60, 40), INK); paint(q, oval(x, y, 40, 20), pink); }); for (let i = 0; i < tongue.d.length; i += 4) if (tongue.d[i] === 0 && tongue.d[i + 1] === 255) { tongue.d[i] = 255; tongue.d[i + 1] = 0; tongue.d[i + 2] = 255; }
+    check('maker: a colour like the key inside a drawing is not see-through', px(M.keyed(tongue, [255, 0, 255]), 150, 100), pink.concat(255));
+  }
   const t0 = performance.now(); M.build(p, marks()); check('maker: a small picture takes under a second and a half', performance.now() - t0 < 1500, true);
 
   /* ---- The tool. Where there is no canvas, one that knows only our made-up pictures. ---- */
