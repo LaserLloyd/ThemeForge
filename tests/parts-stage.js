@@ -121,6 +121,29 @@ window.partsStage = async function (env) {
     { const l = M.edit(S.rigs.person, 'long'); l.about({ length: 60000 }); l.record('lids', Array.from({ length: 3000 }, (_, i) => [i * 20, i % 2 ? .4 + (i % 7) / 20 : 0])); const k = l.clip.tracks.lids; check('motion: a long recording keeps its end', [k.length <= 400, k[k.length - 1][0]], [true, 59980]); }
     m.destroy(); check('motion: gone without a trace', host.children.length, 0);
   }
+  /* One take for several sliders, and the sounds of marks. */
+  {
+    const M = UI.motion, rang = [], host = d.getElementById('host');
+    const m = M(host, { rig: S.rigs.person, clip: 'mine', sounds: { ding: () => rang.push(Math.round(+m.el.querySelector('.ui-motion__time').value)) } }); await m.stage.ready;
+    m.edit.about({ length: 600 }); for (const k of ['head.nod', 'head.turn', 'lids']) { m.edit.set('tracks', k, 0, .2); m.edit.set('tracks', k, 600, .2); }
+    const rec = () => m.el.querySelector('[id$="-record"]'), slider = (n) => m.el.querySelectorAll('.ui-motion__desk input')[n], before = JSON.stringify(m.edit.clip);
+    const move = (n, v) => { slider(n).value = v; slider(n).dispatchEvent(new w.Event('input', { bubbles: true })); }, touch = (n, type) => slider(n).dispatchEvent(new w.PointerEvent(type, { bubbles: true, pointerType: 'touch' }));
+    rec().click();
+    check('record: a slider for each moving row, and it says it is on', [m.el.querySelectorAll('.ui-motion__desk input').length, rec().getAttribute('aria-pressed')], [3, 'true']);
+    touch(0, 'pointerdown'); touch(1, 'pointerdown'); move(0, 1); move(1, -1); await tick(150); touch(0, 'pointerup'); touch(1, 'pointerup');
+    slider(0).focus(); await tick(30); move(0, -.5); await tick(100); slider(1).focus(); await tick(700); rec().click();
+    const t = m.edit.clip.tracks, has = (k, v) => t[k].some((p) => p[1] === v);
+    check('record: two at once and one after the other are recorded, the untouched row stays', [has('head.nod', 1), has('head.turn', -1), has('head.nod', -.5), t.lids], [true, true, true, [[0, .2], [600, .2]]]);
+    check('record: off again, and the whole take is one step back', [m.el.querySelector('.ui-motion__desk').hidden, rec().getAttribute('aria-pressed'), m.edit.undo(), JSON.stringify(m.edit.clip) === before], [true, 'false', true, true]);
+    rec().click(); rec().dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    check('record: Escape ends it, and a take that touched nothing is no step', [rec().getAttribute('aria-pressed'), JSON.stringify(m.edit.clip) === before], ['false', true]);
+    const add = m.el.querySelector('[id$="-add"]'); m.show(200); add.value = 'marks:'; m.el.querySelector('[id$="-add-go"]').click();
+    const names = m.el.querySelector('[id$="-sound"]');
+    check('sounds: a mark is made with a name that can be chosen', [m.edit.clip.marks, names && [...names.options].map((x) => x.value)], [[[200, 'ding']], ['', 'ding']]);
+    m.show(0); m.show(500); check('sounds: none while the time is dragged', rang, []);
+    m.show(0); m.play(); await tick(450); m.pause(); const once = rang.length; await tick(700); check('sounds: the preview plays it at its moment, none after pause', [once, rang.length], [1, 1]);
+    m.destroy();
+  }
   check('stage: thirteen characters in all', Object.keys(S.rigs).length, 13);
   for (const k of Object.keys(S.rigs)) {
     const one = make({ avatar: S.rigs[k] }), seen = new Set(), errs = []; one.on('error', (e) => errs.push(e)); await one.ready; one.step(500);

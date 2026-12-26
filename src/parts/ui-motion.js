@@ -19,7 +19,7 @@
 
   const WORDS = {
     name: 'Name', length: 'Length in ms', when: 'Plays by itself', never: 'only when asked', play: 'Play', pause: 'Pause', time: 'Time', undo: 'Undo', redo: 'Redo', add: 'Add a row', addNow: 'Add', start: 'Start from', startNow: 'Use', record: 'Record with the slider',
-    recordHint: 'Hold the slider and move it: the time line runs until you let go.', addKey: 'Add a point here', removeRow: 'Remove the row', removeKey: 'Remove the point', at: 'At ms', value: 'Value', ease: 'How it gets there', letGo: 'let go', yes: 'hidden', no: 'shown',
+    recordHint: 'Hold the slider and move it: the time line runs until you let go.', recordAll: 'Record', recordStop: 'Stop recording', deskHint: 'Move any slider, two at once if you like. The movement repeats until you stop.', mark: 'Mark', sound: 'Sound', noSound: 'none', addKey: 'Add a point here', removeRow: 'Remove the row', removeKey: 'Remove the point', at: 'At ms', value: 'Value', ease: 'How it gets there', letGo: 'let go', yes: 'hidden', no: 'shown',
     eases: { '': 'soft', linear: 'even', snap: 'quick', hold: 'jump' }, kinds: { tracks: 'Move', swap: 'Drawing', hide: 'Hide', order: 'Depth', mask: 'Cut to' }, save: 'Save', copy: 'Copy as text', copied: 'Copied', copyFailed: 'Could not copy', file: 'Save as a file', load: 'Open a file',
     empty: 'Nothing moves yet. Add a row, or start from one of the ready movements.', fine: 'No problems found.', badName: 'Use letters, digits, - and _ for the name.', saved: 'Saved.', point: '{0}, {1} ms, {2}',
     startsOff: '{0} does not start at 0: the character jumps when it begins.', endsOff: '{0} does not end at 0: the character jumps back at the end.', stuck: '{0} is not let go: it springs back at the end.', unknownPart: 'This character has no {0}: that row does nothing here.', noFit: 'This movement needs parts this character does not have.', skipped: 'Left out, because this character has no {0}.', notClip: 'That file is not a movement.', newer: 'That movement needs a newer ThemeForge.'
@@ -129,47 +129,99 @@
   let count = 0;
   function motion(host, options = {}) {
     const o = Object.assign({ clip: 'mine' }, options), w = Object.assign({}, WORDS, o.words), id = 'ui-motion-' + (++count);
-    const e = edit(o.rig, o.clip, w); let now = 0, running = false, raf = 0, before = 0, picked = null, take = null, over = false, off = null;
+    const e = edit(o.rig, o.clip, w); let now = 0, running = false, raf = 0, before = 0, picked = null, take = null, over = false, off = null, live = null, passed = 0;
+    const sounds = Object.assign({}, o.sounds), heard = new Map();           // live: the sliders being recorded, by channel; passed: marks up to here have sounded
     const button = (text, click, more = {}) => node('button', Object.assign({ class: 'ui-btn ui-btn--sm', type: 'button', on: { click } }, more), text);
     const labelled = (text, control) => node('label', { class: 'ui-motion__field' }, node('span', {}, text), control);
     const select = (list, value, change, more = {}) => { const s = node('select', Object.assign({ class: 'ui-select' }, more), ...list.map((x) => (x.group ? node('optgroup', { label: x.group }, ...x.items.map((y) => node('option', { value: y[0] }, y[1]))) : node('option', { value: x[0] }, x[1])))); s.value = value; s.addEventListener('change', () => change(s.value)); return s; };
     const input = (type, value, change, more = {}) => { const i = node('input', Object.assign({ class: 'ui-input', type }, more)); i.value = value; i.addEventListener('change', () => change(i.value)); return i; };
 
     const seat = node('div', { class: 'ui-motion__stage' }), bar = node('div', { class: 'ui-motion__bar' }), about = node('div', { class: 'ui-motion__about' }), rows = node('div', { class: 'ui-motion__rows', role: 'group', 'aria-label': w.time }), key = node('div', { class: 'ui-motion__key' }), notes = node('ul', { class: 'ui-motion__notes' }), said = node('p', { class: 'ui-motion__said', role: 'status' });
-    const play = button(w.play, () => (running ? halt() : run()), { class: 'ui-btn ui-btn--primary ui-btn--sm' }), undo = button(w.undo, () => e.undo()), redo = button(w.redo, () => e.redo());
+    const play = button(w.play, () => (running ? halt() : run()), { class: 'ui-btn ui-btn--primary ui-btn--sm' }), undo = button(w.undo, () => { halt(); e.undo(); }), redo = button(w.redo, () => { halt(); e.redo(); });
+    const record = button(w.recordAll, () => (live ? halt() : startDesk()), { 'aria-pressed': 'false', id: id + '-record' }), desk = node('div', { class: 'ui-motion__desk', role: 'group', 'aria-label': w.recordAll, hidden: true });
     /* A choice and its button: with the arrow keys a list changes at every step. */
     const choose = (list, value, label, go, fn, name) => { const s = select(list, value, () => {}, { 'aria-label': label, id: id + '-' + name }); return node('span', { class: 'ui-motion__pair' }, s, button(go, () => { if (s.value !== value) fn(s.value); }, { id: id + '-' + name + '-go' })); };
     const scrub = node('input', { type: 'range', class: 'ui-motion__time', min: 0, step: 10, 'aria-label': w.time, on: { input: () => { halt(); show(+scrub.value); } } }), clock = node('output', { class: 'ui-motion__clock' });
     const pick = node('input', { type: 'file', accept: '.json,application/json', hidden: true, on: { change: async () => { const f = pick.files[0]; pick.value = ''; if (f) await open(f); } } });
     const foot = node('div', { class: 'ui-motion__bar' }, button(w.save, save, { class: 'ui-btn ui-btn--primary ui-btn--sm' }), button(w.copy, async () => tell((await UI.copy(JSON.stringify(e.file(), null, 1))) ? w.copied : w.copyFailed)), button(w.file, download), button(w.load, () => pick.click()), pick);
-    const el = node('div', { class: 'ui-motion', tabindex: -1, on: { keydown: keys } }, node('div', { class: 'ui-motion__top' }, seat, about), bar, node('div', { class: 'ui-motion__ruler' }, clock, scrub), rows, key, notes, foot, said);
+    const el = node('div', { class: 'ui-motion', tabindex: -1, on: { keydown: keys } }, node('div', { class: 'ui-motion__top' }, seat, about), bar, desk, node('div', { class: 'ui-motion__ruler' }, clock, scrub), rows, key, notes, foot, said);
     host.append(el);
     const bot = UI.stage(seat, { avatar: e.rig, clock: 'manual', ring: false }); bot.ready.then(() => { if (!over) show(now); });
 
     const tell = (text) => { said.textContent = text; };
     const place = (ms) => (100 * ms) / e.clip.length + '%';
-    function show(ms, dt = 0) { const c = e.clip; now = clamp(ms, 0, c.length); scrub.value = now; clock.textContent = Math.round(now) + ' ms'; el.style.setProperty('--ui-motion-now', String(now / c.length)); bot.pose(c, now, dt); }
-    function halt() { if (!running) return; running = false; global.cancelAnimationFrame(raf); play.textContent = w.play; if (take) finish(); }
-    function run() { if (running || over) return; running = true; before = 0; if (now >= e.clip.length - 5) now = 0; play.textContent = w.pause; raf = global.requestAnimationFrame(tick); }
+    function show(ms, dt = 0) {
+      const c = e.clip; now = clamp(ms, 0, c.length); scrub.value = now; clock.textContent = Math.round(now) + ' ms'; el.style.setProperty('--ui-motion-now', String(now / c.length));
+      // A slider being recorded shows where the hand is; the others follow their rows, so that a key starts from there.
+      if (live) live.forEach((s) => { if (s.points) c.tracks[s.key] = [[0, +s.input.value]]; else s.input.value = e.value('tracks', s.key, now); });
+      bot.pose(c, now, dt);
+    }
+    /* ended: the movement ran out by itself, so what it just sounded may finish. */
+    function halt(ended) { if (ended !== true) hush(); if (!running) return; running = false; global.cancelAnimationFrame(raf); play.textContent = w.play; if (take) finish(); if (live) stopDesk(); }
+    function run() { if (running || over) return; running = true; before = 0; if (now >= e.clip.length - 5) now = 0; passed = now - 1; play.textContent = w.pause; raf = global.requestAnimationFrame(tick); }
     function tick(at) {
       if (!running || over) return; const dt = before ? Math.min(100, at - before) : 0, end = e.clip.length; before = at; let next = now + dt;
       if (take) take.points.push([Math.min(next, end), +take.from.value]);
-      if (next >= end) { if (take) { show(end, dt / 1000); halt(); return; } next = o.loop === false ? end : next % end; if (o.loop === false) { show(end); halt(); return; } }
+      if (live) live.forEach((s) => s.points && s.points.push([Math.min(next, end), +s.input.value]));
+      ring(Math.min(next, end));
+      if (next >= end) {
+        if (take) { show(end, dt / 1000); halt(true); return; }
+        if (!live && o.loop === false) { show(end); halt(true); return; }
+        next %= end; passed = -1; ring(next);
+        // Round again: what a slider drew up to the end is kept, and it goes on from the start.
+        if (live) live.forEach((s) => { if (s.points) { keep(s); s.points = [[0, +s.input.value]]; } });
+      }
       show(next, Math.max(.001, dt / 1000)); raf = global.requestAnimationFrame(tick);
     }
     function finish() { const t = take; take = null; e.record(t.key, t.points); }
 
+    /* The marks the preview has just passed; only a running time line gets here, never a hand on it. */
+    function ring(to) {
+      e.clip.marks.forEach(([ms, name]) => {
+        if (ms <= passed || ms > to || !own(sounds, name)) return;
+        try {
+          if (typeof sounds[name] === 'function') { sounds[name](); return; }
+          let a = heard.get(name); if (!a) { if (!UI.safeUrl(sounds[name])) return; a = new global.Audio(sounds[name]); heard.set(name, a); } a.currentTime = 0; const p = a.play(); if (p) p.catch(() => {});
+        } catch (x) { global.console.warn('motion: the sound ' + name + ': ' + x.message); }
+      });
+      passed = to;
+    }
+    function hush() { heard.forEach((a) => a.pause()); }
+
+    /* One take for any number of sliders. Each records while a finger or the mouse holds it, or, moved by keys, until the focus
+       leaves it; the rest of its row, and the rows nobody touched, stay as they are. The whole take is one step back. */
+    const keep = (s) => { const p = s.points; if (!p) return; if (p.length < 2) p.push([p[0][0] + 10, p[0][1]]); e.record(s.key, p); };
+    const lift = (s) => { keep(s); s.points = null; };
+    function startDesk() {
+      halt(); const keys = Object.keys(e.clip.tracks); if (!keys.length || over) return;
+      live = new Map(); e.hold(true); record.textContent = w.recordStop; record.setAttribute('aria-pressed', 'true');
+      desk.replaceChildren(...keys.map((k, n) => {
+        const s = { key: k, points: null }, begin = () => { if (!s.points) s.points = [[now, +s.input.value]]; };
+        s.input = node('input', { type: 'range', class: 'ui-motion__value', id: id + '-rec-' + n, min: -1.25, max: 1.25, step: .01, on: { pointerdown: begin, input: begin, pointerup: () => lift(s), pointercancel: () => lift(s), blur: () => { if (live) lift(s); } } });
+        s.input.value = e.value('tracks', k, now); live.set(k, s); return labelled(k, s.input);
+      }), node('small', {}, w.deskHint));
+      desk.hidden = false; run();
+    }
+    function stopDesk() {
+      const sliders = live, focused = desk.contains(doc.activeElement); sliders.forEach(lift); live = null; e.hold(false);
+      desk.hidden = true; desk.replaceChildren(); record.textContent = w.recordAll; record.setAttribute('aria-pressed', 'false');
+      if (focused) record.focus({ preventScroll: true }); draw();
+    }
+
     /* Which rows can be added: only what this character has. */
     const rowName = (r) => (r.kind === 'tracks' ? r.key : r.kind === 'marks' ? 'marks' : w.kinds[r.kind] + ': ' + r.key);
-    function addRow(v) { const at = v.indexOf(':'), kind = v.slice(0, at), k = v.slice(at + 1); if (!k) return; e.hold(true); if (kind === 'tracks') { e.set(kind, k, 0, 0); e.set(kind, k, e.clip.length, 0); } else e.set(kind, k, now, kind === 'hide' ? true : kind === 'swap' ? e.offer.drawings(k)[0] || null : kind === 'order' ? 0 : null); e.hold(false); picked = { kind, key: k, i: 0 }; draw(); }
+    const markName = () => Object.keys(sounds)[0] || 'mark';
+    function addRow(v) { const at = v.indexOf(':'), kind = v.slice(0, at), k = v.slice(at + 1); if (kind === 'marks') { halt(); picked = { kind, key: '', i: e.set(kind, '', now, markName()) }; draw(); return; } if (!k) return; halt(); e.hold(true); if (kind === 'tracks') { e.set(kind, k, 0, 0); e.set(kind, k, e.clip.length, 0); } else e.set(kind, k, now, kind === 'hide' ? true : kind === 'swap' ? e.offer.drawings(k)[0] || null : kind === 'order' ? 0 : null); e.hold(false); picked = { kind, key: k, i: 0 }; draw(); }
 
     function draw() {
-      if (over) return; const clip = e.clip, list = e.rows(), can = e.can, had = el.contains(doc.activeElement) ? doc.activeElement : null;
+      if (over || live) return; const clip = e.clip, list = e.rows(), can = e.can, had = el.contains(doc.activeElement) ? doc.activeElement : null;
       scrub.max = clip.length; undo.disabled = !can.undo; redo.disabled = !can.redo;
       const used = new Set(list.map((r) => r.kind + ':' + r.key)), free = (kind, names) => names.filter((k) => !used.has(kind + ':' + k)).map((k) => [kind + ':' + k, k]);
       const groups = [['tracks', e.offer.channels], ['swap', e.offer.tags.filter((k) => e.offer.drawings(k).length > 1)], ['hide', e.offer.tags], ['order', e.offer.tags], ['mask', e.offer.tags]].map(([kind, names]) => ({ group: w.kinds[kind], items: free(kind, names) })).filter((g) => g.items.length);
+      if (!clip.marks.length) groups.push({ group: w.mark, items: [['marks:', w.mark]] });
+      record.disabled = !Object.keys(clip.tracks).length;
       const starts = Object.keys(STARTERS).concat(e.clips.filter((k) => !own(STARTERS, k)));
-      bar.replaceChildren(play, undo, redo, choose([[':', w.add]].concat(groups), ':', w.add, w.addNow, addRow, 'add'), choose([['', w.start]].concat(starts.map((k) => [k, k])), '', w.start, w.startNow, (k) => e.from(k), 'start'));
+      bar.replaceChildren(play, record, undo, redo, choose([[':', w.add]].concat(groups), ':', w.add, w.addNow, addRow, 'add'), choose([['', w.start]].concat(starts.map((k) => [k, k])), '', w.start, w.startNow, (k) => { halt(); e.from(k); }, 'start'));
       const states = [].concat((clip.trigger && clip.trigger.state) || []).filter((s) => typeof s === 'string'), all = uniq(['', ...['neutral', 'curious', 'eager', 'bored', 'drowsy', 'relaxed'], ...states]);
       about.replaceChildren(labelled(w.name, input('text', e.name, (v) => { try { e.name = v.trim(); tell(''); } catch (x) { tell(x.message); } }, { id: id + '-name', maxlength: 60 })), labelled(w.length, input('number', clip.length, (v) => { if (+v >= 100) e.about({ length: +v }); else draw(); }, { id: id + '-length', min: 100, max: MOST.length, step: 100 })), labelled(w.when, select(all.map((s) => [s, s || w.never]), states[0] || '', (v) => e.about({ trigger: v ? { state: uniq([v, ...states.slice(1)]) } : undefined }), { id: id + '-when' })));
       if (picked && !list.some((r) => r.kind === picked.kind && r.key === picked.key && r.keys[picked.i])) picked = null;
@@ -184,7 +236,7 @@
       return node('div', { class: 'ui-motion__row' }, node('span', { class: 'ui-motion__name', title: rowName(r) }, rowName(r)), lane, button('+', () => add(r, now), { class: 'ui-btn ui-btn--ghost ui-btn--icon ui-btn--sm', title: w.addKey, 'aria-label': w.addKey + ': ' + rowName(r), id: id + '-plus-' + n }), button('×', () => e.remove(r.kind, r.key), { class: 'ui-btn ui-btn--ghost ui-btn--icon ui-btn--sm', title: w.removeRow, 'aria-label': w.removeRow + ': ' + rowName(r), id: id + '-less-' + n }));
     }
     const where = (lane, x) => { const b = lane.getBoundingClientRect(); return b.width ? Math.round((clamp((x - b.left) / b.width, 0, 1) * e.clip.length) / 10) * 10 : 0; };
-    function add(r, ms) { const v = e.value(r.kind, r.key, ms); halt(); const i = e.set(r.kind, r.key, ms, r.kind === 'marks' && !v ? 'mark' : v); picked = { kind: r.kind, key: r.key, i }; now = ms; draw(); }
+    function add(r, ms) { const v = e.value(r.kind, r.key, ms); halt(); const i = e.set(r.kind, r.key, ms, r.kind === 'marks' && !v ? markName() : v); picked = { kind: r.kind, key: r.key, i }; now = ms; draw(); }
     const spoken = (v) => (v === null ? w.letGo : v === true ? w.yes : v === false ? w.no : String(v));
     function dot(r, n, k, i, lane) {
       const on = picked && picked.kind === r.kind && picked.key === r.key && picked.i === i;
@@ -215,10 +267,11 @@
         more.push(labelled(w.value, s), labelled(w.ease, select(EASES.map((x) => [x, w.eases[x]]), p[2] || '', (v) => e.set(kind, k, p[0], p[1], v), { id: id + '-ease' })), node('div', { class: 'ui-motion__field' }, node('span', {}, w.record), rec, node('small', {}, w.recordHint)));
       } else if (kind === 'swap' || kind === 'mask') more.push(labelled(w.value, select([['', w.letGo]].concat((kind === 'swap' ? e.offer.drawings(k) : e.offer.tags).map((x) => [x, x])), p[1] === null ? '' : p[1], change, { id: id + '-value' })));
       else if (kind === 'hide') more.push(labelled(w.value, select([['1', w.yes], ['', w.no]], p[1] ? '1' : '', change, { id: id + '-value' })));
+      else if (kind === 'marks' && Object.keys(sounds).length) more.push(labelled(w.mark, input('text', p[1], change, { id: id + '-value', maxlength: 60 })), labelled(w.sound, select([['', w.noSound]].concat(Object.keys(sounds).map((x) => [x, x])), own(sounds, p[1]) ? p[1] : '', (v) => { if (v) change(v); }, { id: id + '-sound' })));
       else more.push(labelled(kind === 'order' ? w.value + ' (' + w.letGo + ': empty)' : w.value, input(kind === 'order' ? 'number' : 'text', p[1] === null ? '' : p[1], change, { id: id + '-value' })));
       key.replaceChildren(...more, button(w.removeKey, () => e.remove(kind, k, i)));
     }
-    function keys(ev) { if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || /^(text|number)$/.test(ev.target.type || '')) return; const k = ev.key.toLowerCase(); if (k === 'z' || k === 'y') { ev.preventDefault(); if (k === 'y' || ev.shiftKey) e.redo(); else e.undo(); } }
+    function keys(ev) { if (ev.key === 'Escape' && live) { ev.preventDefault(); ev.stopPropagation(); halt(); return; } if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || /^(text|number)$/.test(ev.target.type || '')) return; const k = ev.key.toLowerCase(); if (k === 'z' || k === 'y') { ev.preventDefault(); halt(); if (k === 'y' || ev.shiftKey) e.redo(); else e.undo(); } }
 
     function save() { try { const rig = e.save(), file = e.file(), problems = e.check(); if (o.onSave) o.onSave({ rig, file, problems }); tell(w.saved); return rig; } catch (x) { tell(x.message); return null; } }
     function download() { const url = global.URL.createObjectURL(new global.Blob([JSON.stringify(e.file(), null, 1)], { type: 'application/json' })), a = node('a', { href: url, download: e.name + '.clip.json' }); a.click(); global.setTimeout(() => global.URL.revokeObjectURL(url), 9000); }
@@ -226,7 +279,7 @@
       try { if (f.size > 2e6) throw new Error(w.notClip); let file; try { file = JSON.parse(await f.text()); } catch (x) { throw new Error(w.notClip); } const got = apply(e.rig, file, w); halt(); picked = null; now = 0; e.hold(true); e.name = file.name; e.from(got.rig.clips[file.name]); e.hold(false); draw(); tell(got.notes.join(' ')); return true; } catch (x) { tell(x.message); return false; }
     }
     off = e.on(draw); draw();
-    return { el, stage: bot, get edit() { return e; }, open, save, play: run, pause: halt, show, destroy() { if (over) return; halt(); over = true; if (off) off(); bot.destroy(); el.remove(); } };
+    return { el, stage: bot, get edit() { return e; }, open, save, play: run, pause: halt, show, destroy() { if (over) return; halt(); over = true; heard.clear(); if (off) off(); bot.destroy(); el.remove(); } };
   }
 
   UI.motion = Object.assign(motion, { create: motion, edit, apply, thin, offer, starters: STARTERS, words: WORDS });

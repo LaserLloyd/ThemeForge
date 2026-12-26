@@ -26,6 +26,8 @@ Fixes and additions from the first apps and from running the open list in Firefo
   `state: 'done'` ends that one only.
 - **Blocked sound:** `bot.blocked(retry)` shows a button on the character that starts it with one tap; with the option
   `unmute` it also comes by itself when the app's Web Audio is held while it speaks. Event `blocked`; word `stageUnmute`.
+- **The movement maker** records several sliders in one take (button Record), adds marks, and plays the sound of a mark
+  in the preview (option `sounds`).
 - **A chat message** whose wait was cancelled shows the next `wait()` again.
 - **The docs of stage and lips** give the measured lag of the mouth behind the sound (about 55 ms, no offset needed).
 - **The specimen pages** have what a try on a phone needs: a Microphone button on `face.html` and a list without

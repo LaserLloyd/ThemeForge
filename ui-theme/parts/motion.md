@@ -14,6 +14,12 @@ const maker = UIComponents.motion(host, { rig, clip: 'tuckIn', onSave: ({ rig, f
   move the chosen point by 10 ms (100 with Shift); up and down change its value.
 - **Record:** choose a point, then hold the record slider and move it. The time line runs until you let go, and the many points
   become the few that say the same.
+- **Record** (the button): a slider for each moving row, and the movement repeats until you stop it (the button or Escape).
+  Whatever you move is recorded, two at once with two fingers, or one after the other: a slider records while it is held,
+  and one moved by keys until you leave it. What you do not touch stays. The whole take is one step back.
+- **Marks** are names at a moment, added from "Add a row". With `sounds: { ding: 'ding.mp3', thud: () => play() }` the
+  names are offered and sound when the preview passes them, not while you drag the time. The file keeps only the name; your
+  app plays it for real: `bot.on('mark', ({ name }) => mySounds[name].play())`.
 - Ctrl+Z and Ctrl+Y go back and forward. Below the rows it says what would look wrong: a movement that does not end at 0 jumps.
 - **Files:** a movement is saved as a small `forge-clip` file and opens on another character; rows that character has no part for
   are left out and named.

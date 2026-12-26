@@ -34,3 +34,7 @@
 .ui-motion__said, .ui-motion__none { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 @container (max-width: 520px) { .ui-motion__ruler, .ui-motion__row { --ui-motion-name: 5rem; } .ui-motion__ruler { grid-template-columns: var(--ui-motion-name) minmax(0, 1fr); } }
 @media (forced-colors: active) { .ui-motion__dot::after { background: ButtonText; } .ui-motion__dot[aria-pressed="true"]::after, .ui-motion__now { background: Highlight; } }
+/* The sliders of a take. Two fingers on two of them must not scroll or zoom the page. */
+.ui-motion__desk { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-2) var(--space-4); touch-action: none; }
+.ui-motion__desk[hidden] { display: none; }
+.ui-motion__desk small { grid-column: 1 / -1; color: var(--text-secondary); }
