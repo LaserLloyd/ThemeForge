@@ -555,6 +555,22 @@ window.partsKit = async function (env) {
   eye.click(); d.getElementById('f').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await tick(30);
   check('forms: at the end everything is handed over, the secret hidden again', [sent, k.type], [{ u: 'jo', v: '2', k: 's3cret' }, 'password']);
   st.destroy(); check('forms: taken off, every step shows', [...d.querySelectorAll('fieldset')].some((s) => s.hidden), false);
+  /* steps: jump */
+  await open('<form id="f"><fieldset data-step="One"><input name="a" value="1"></fieldset><fieldset data-step="Two"><input id="u" name="u" required></fieldset><fieldset data-step="Three"><input name="v"></fieldset><fieldset data-step="Four"><input name="x"></fieldset></form>', ['forms']);
+  const asked4 = []; let stops = '';
+  const js = UI.steps(d.getElementById('f'), { jump: true, check: (s) => { asked4.push(s); return s !== stops; } });
+  const dot = () => [...d.querySelectorAll('.ui-steps__list button')];
+  check('forms: jump: real buttons, the current one said, the unseen ones off', [dot().map((b) => [b.type, b.disabled]), dot()[0].getAttribute('aria-current'), dot().map((b) => b.getAttribute('aria-label'))], [[['button', false], ['button', true], ['button', true], ['button', true]], 'step', ['One', 'Two', 'Three', 'Four']]);
+  d.getElementById('u').value = 'jo'; await js.next(); await js.next(); await js.next();
+  dot()[0].click(); await tick(20);
+  check('forms: jump: back, and the steps seen stay open', [js.step, dot().map((b) => b.disabled)], [0, [false, false, false, false]]);
+  asked4.length = 0; d.getElementById('u').value = ''; dot()[3].click(); await tick(30);
+  check('forms: jump: forward stays at the first step with a fault and shows it', [js.step, asked4, d.activeElement === d.getElementById('u')], [1, ['One'], true]);
+  d.getElementById('u').value = 'jo'; stops = 'Three'; asked4.length = 0; dot()[3].click(); await tick(30);
+  check('forms: jump: ... or where the app says no', [js.step, asked4, d.querySelectorAll('fieldset')[2].hidden], [2, ['Two', 'Three'], false]);
+  stops = ''; dot()[3].click(); await tick(30);
+  check('forms: jump: ... and arrives when all pass', [js.step, dot()[0].getAttribute('aria-label')], [3, 'One, Done']);
+  js.destroy();
 
   /* ---- Board ---- */
   await open('<div id="h" style="height:500px"></div>', ['layers', 'menus', 'board'], { width: 900 });

@@ -1,7 +1,7 @@
 {
   "name": "ThemeForge",
   "version": "2.4.2",
-  "hash": "28cffbd066e4",
+  "hash": "cd868bb3c427",
   "repo": "LaserLloyd/ThemeForge",
   "parts": {
     "core": {
@@ -131,7 +131,7 @@
   },
   "files": {
     "README.md": "15097907c18744bb3f59a0f4252ce7ff6390d84206381ec5bd7b43857de88c01",
-    "VERSION": "20e9aef11a41c5caf4052390083cc3af543c3066efdb7dd42fc3cbc72318e890",
+    "VERSION": "d5aa523fad336f14cd4fd253a4664430159d1d6556014c4525253c69793fa08d",
     "adapters/quasar.css": "c52dd5bc85cda1e2a5c3cb69608e3e0988614508c439cca85ac383fe1bd44609",
     "adapters/quasar.js": "7746ec935fefc5210f69104dc9258871fc0cdede8ccdd489c725572a98073bca",
     "adapters/tailwind-v3.preset.js": "3d09a53842c51f096915248cbf5fb1502cd4572922f3241912865e5687256efc",
@@ -152,7 +152,7 @@
     "parts/chat.md": "5372d2df9e06c5df910283e1bf738ef0f4f26541628232c7237b478ca42f9afa",
     "parts/core.md": "349fa70466533d6a4ed670b7c17fbc3f44b1d5c404b2500a08b2e513f90ce6b6",
     "parts/files.md": "0cf665c5c5a36e774b898421a9d8f8068813f033a5408673519fd9f667f6d8e0",
-    "parts/forms.md": "998dc58835b79fb6917b08da923b86d3ca5d84daa18b55f2604741b3842a8303",
+    "parts/forms.md": "c22008f09c2ef9f2c1c3c7883e1209d24664a2a3211f2e3bc1d95e906a8aa42f",
     "parts/frames.md": "f759fcf38f77936ef09ad284cc2abb5c9bb7f77861e1ec4848c019b9c6ffe6cc",
     "parts/index.md": "bdc1d63ee5915f184bd90102636bc92462b25264272a081dbf09c955bec75495",
     "parts/layers.md": "ea8d04eb54c13029985c06cf09b9ae5b902cbd28a4a342a58b591041da8429bb",
@@ -176,8 +176,8 @@
     "parts/ui-chat.js": "01c1b48948734b898aa50e3e3f55153112faf8b468739ce51a5c99e053df4dbc",
     "parts/ui-files.css": "ba5c1f007275a95ba5cb02f849e0d4b7dd29c6aba1f6d1e139521d41d1a1c6a1",
     "parts/ui-files.js": "1125d8e7e3c4a4574dd546cac9c8389e69c559ae0c8f347664ef9fae287746d0",
-    "parts/ui-forms.css": "d7121659dc4e1b7267f53089cd79cccda6e498930394f4eef95be36c8c5471b7",
-    "parts/ui-forms.js": "f48e62617291c09a6de065ace1e5cd7b41944a4335d8e15753eec67c4e76decf",
+    "parts/ui-forms.css": "2a833f2c74a3ba3127504ac3a0f797f274ada72a7c1c0751eda6dedd37e4fbfa",
+    "parts/ui-forms.js": "ea5325e5b74dcd05192c9d19a5561d15a9b2bbcf2ae34237178f8fb269bc8e08",
     "parts/ui-frames.css": "ba7f4e24c0927933dad2470d04478a38069aec7b9fd02f4f770ae91a53d60c11",
     "parts/ui-frames.js": "662b30304fc62e8b5d0444b4f3dc0fe4a30fa63877d487efd1654e3d7a3621d4",
     "parts/ui-layers.js": "2bfe670e9b47d173bc3b641ec0ddc3843f0b166ac65f3801435bd756fbe572bc",
@@ -219,7 +219,7 @@
     "ui-layered.css": "a0216e1913ff5eeea936ecebf4847da3c44fa754786305bf46c07f81f2bb5c81",
     "ui-theme-base.css": "d59dc80c9e496c6db38a529d9a8e93a6a5c001eed3ae09a6992736f4ece26142",
     "ui-theme.css": "0603abd5c62bd390e061e8a17717d5f65878d5ea8f71dcedcab15ccdb731364c",
-    "ui-theme.d.ts": "cf070b9387b947305e4c739f02ed3e9176939afe02fe69b7521e0275abc78d14",
+    "ui-theme.d.ts": "68441d78f9b827968fa73aba8a4df4f7eb4a12aad3cd8d7a0dbac3eb7b87ef5e",
     "ui-theme.js": "eb1e72db863e04864060de738ff82a5329a60e9b2b8add72cf34521c55b40177",
     "update.py": "266d8566f78f75b79dbb2145b081c86d1d28183d26c67767a787b34a52ec540c"
   }

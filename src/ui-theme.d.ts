@@ -302,7 +302,7 @@ declare global {
     /** Part forms: a field for a key or password: hidden, shown for a moment, copied. */
     secret?(input: HTMLInputElement, options?: { copy?: boolean; hideAfter?: number }): { show(): void; hide(): void; destroy(): void };
     /** Part forms: a form in steps, one fieldset[data-step] at a time. */
-    steps?(form: HTMLFormElement, options?: { check?: (step: string, form: HTMLFormElement) => boolean | Promise<boolean>; skip?: (step: string) => boolean; onStep?: (n: number) => void; finish?: string; onFinish?: (data: FormData, form: HTMLFormElement) => void | Promise<void> }): { go(n: number): void; next(): void; back(): void; readonly step: number; readonly total: number; update(): void; destroy(): void };
+    steps?(form: HTMLFormElement, options?: { check?: (step: string, form: HTMLFormElement) => boolean | Promise<boolean>; skip?: (step: string) => boolean; onStep?: (n: number) => void; finish?: string; jump?: boolean; onFinish?: (data: FormData, form: HTMLFormElement) => void | Promise<void> }): { go(n: number): void; next(): void; back(): void; readonly step: number; readonly total: number; update(): void; destroy(): void };
     /** Part board: things to arrange by hand. */
     board?(host: HTMLElement, options: UIBoardOptions): UIBoard;
     /** Part motion: a movement for any character, made with sliders and a time line. */

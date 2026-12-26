@@ -44,7 +44,7 @@
   },
   "2.4.2": {
     "attribute": ["data-ui-fixed", "data-ui-orientation"],
-    "class": ["ui-lock__user", "ui-picker__add", "ui-picker__dot--own", "ui-picker__group", "ui-picker__more", "ui-picker__own", "ui-picker__tile", "ui-progress-row__actions"],
+    "class": ["ui-lock__user", "ui-picker__add", "ui-picker__dot--own", "ui-picker__group", "ui-picker__more", "ui-picker__own", "ui-picker__tile", "ui-progress-row__actions", "ui-steps__jump"],
     "file": ["parts/stage.chat.md"],
     "word": ["framesTipSideClick", "jobPaused", "jobUnknown", "lockUser", "sortDropped", "sortKept", "sortNoTarget", "sortOnto", "sortOntoAt"]
   }
