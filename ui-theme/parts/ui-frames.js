@@ -1,7 +1,7 @@
 /* GENERATED part ui-frames.js: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 635eabbaaaa14763 */
+   body sha256: 676d7e80661cceae */
 /* ui-frames.js: frames on a picture. Mark the panels of a page, the parts of a picture or the
    areas of a scan, and put them right quickly (optional part of ThemeForge; needs
    ui-components.js and ui-menus.js). Directions: docs/parts/frames.md
@@ -887,7 +887,7 @@
     // Every frame the stroke crosses; where it crosses selected ones, only those.
     function slice(a, b) {
       let done = 0;
-      const parted = (f) => { const parts = cut(f.polygon, a, b, 10 * unit()); return parts && parts.every(sound) ? parts : null; };
+      const parted = (f) => { const parts = cut(f.polygon, a, b, 10 * unit()); return parts && parts.every(sound) ? readingOrder(parts, o.reading).map((i) => parts[i]) : null; };
       const only = list.some((f) => picked.has(f.id) && parted(f));
       commit(() => {
         list = list.flatMap((f) => {

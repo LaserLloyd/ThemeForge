@@ -231,7 +231,7 @@ declare global {
       refresh(): void;
     };
     /** Part viewer. */
-    viewer?(options: { items: (string | UIViewerItem)[]; index?: number; actions?: { id: string; label: string; icon?: string; danger?: boolean }[]; onAction?: (id: string, data: unknown, item: UIViewerItem) => void }): HTMLDialogElement | null;
+    viewer?(options: { items: (string | UIViewerItem)[]; index?: number; actions?: UIViewerAction[] | ((data: any, item: UIViewerItem) => UIViewerAction[]); onAction?: (id: string, data: unknown, item: UIViewerItem) => void }): HTMLDialogElement | null;
     /** For parts of your own: an element from a tag, attributes (`class`, `text`, `on`), and children; text is never read as HTML. */
     node?(tag: string, attributes?: Record<string, unknown> | null, ...children: unknown[]): HTMLElement;
     /** Whether an address may go into a link or a picture (no javascript: and the like). */
@@ -277,7 +277,7 @@ declare global {
     /** Part files: files dropped, pasted or chosen. */
     dropZone?(zone: HTMLElement, options?: { accept?: string; multiple?: boolean; maxSize?: number; maxFiles?: number; page?: boolean; paste?: boolean | Element; button?: Element; onFiles?: (files: File[]) => void; onRefused?: (list: { file: File; why: 'type' | 'size' | 'many' }[]) => void }): { choose(): void; take(files: Iterable<File>): void; destroy(): void };
     /** Part files: what waits to be sent. */
-    attachments?(tray: HTMLElement, options?: { maxFiles?: number; send?: (file: File, on: { progress(part: number): void; signal: AbortSignal }) => unknown; onChange?: (items: UIAttachment[]) => void }): { add(files: Iterable<File>): void; remove(id: number): void; clear(): void; destroy(): void; readonly items: UIAttachment[]; readonly busy: boolean };
+    attachments?(tray: HTMLElement, options?: { maxFiles?: number; send?: (file: File, on: { progress(part: number): void; signal: AbortSignal }) => unknown; onChange?: (items: UIAttachment[]) => void }): { add(files: Iterable<File>): void; have(files: Iterable<{ name: string; size?: number; type?: string; url?: string; result?: unknown }>): void; remove(id: number): void; clear(): void; destroy(): void; readonly items: UIAttachment[]; readonly busy: boolean };
     fileSize?(bytes: number): string;
     /** Part live: a log that follows its end until the person scrolls up. */
     logView?(host: HTMLElement, options?: { max?: number; label?: string; wrap?: boolean; levels?: boolean }): { add(text: string | { text: string; level?: string }[], level?: 'debug' | 'info' | 'warning' | 'error'): void; clear(): void; text(): string; readonly following: boolean; flush(): void; destroy(): void };
@@ -385,7 +385,7 @@ declare global {
 
   type UIWaitState = 'working' | 'thinking' | 'drafting' | 'searching' | 'reading' | 'loading' | 'model' | 'queued' | 'picture' | 'tool' | 'connecting' | 'saving' | 'listening' | 'speaking';
   interface UIWaitOptions {
-    state?: UIWaitState; label?: string; detail?: string; value?: number | null; position?: number; usual?: number; after?: number; long?: number; stall?: number;
+    state?: UIWaitState; label?: string; detail?: string; value?: number | null; position?: number; since?: number | string | Date; usual?: number; after?: number; long?: number; stall?: number;
     size?: 'row' | 'inline' | 'block'; ratio?: string | number; cancel?: boolean; onCancel?: () => void; onRetry?: () => void;
   }
   interface UIWait {
@@ -416,7 +416,7 @@ declare global {
     cut(message: UIChatMessage): void; clear(): void; destroy(): void;
   }
   interface UIMenuItem {
-    label: string; icon?: UIIconName; hint?: string; keys?: string; href?: string; danger?: boolean; disabled?: boolean;
+    label: string; icon?: UIIconName; hint?: string; badge?: string | number; keys?: string; href?: string; danger?: boolean; disabled?: boolean;
     /** With stay the menu stays open, and run gets the new state of checked. */
     checked?: boolean; stay?: boolean; items?: UIMenuList; run?: (value: any) => void;
   }
@@ -431,7 +431,7 @@ declare global {
     id: string | number; name: string; image?: string; emoji?: string; badge?: string | number; group?: string; note?: string; disabled?: boolean;
     status?: 'live' | 'idle' | 'success' | 'warning' | 'danger' | 'info'; statusText?: string; [more: string]: any;
   }
-  interface UIAttachment { id: number; file: File; state: 'waiting' | 'sending' | 'done' | 'failed'; result?: any }
+  interface UIAttachment { id: number; there?: boolean; file: File; state: 'waiting' | 'sending' | 'done' | 'failed'; result?: any }
   interface UIJob { label?: string; value?: number | null; detail?: string; state?: 'running' | 'done' | 'failed' | 'cancelled' }
 
   interface UIBoardItem { id: string; type: string; x: number; y: number; w: number; h: number; title?: string; data?: any; locked?: boolean }
@@ -450,6 +450,8 @@ declare global {
   interface UIFrame { key?: string | null; polygon: UIPoint[]; over?: UIPoint[][]; bbox?: [number, number, number, number]; reading_idx?: number; check?: string | null; [more: string]: any }
   type UIFrameFeature = 'snapFrames' | 'snapEdges' | 'snapGaps' | 'gaps' | 'sketch' | 'glass' | 'sizes' | 'tips';
   interface UIFramesOptions {
+    /** Which way the panels are read; a cut frame keeps its id on the piece that is read first. */
+    reading?: 'ltr' | 'rtl';
     image?: string; size?: UIPoint; alt?: string; frames?: Partial<UIFrame>[]; min?: number; corners?: number; snap?: number; gap?: number; gutter?: number; tools?: string[] | null;
     features?: Partial<Record<UIFrameFeature, boolean>>; hide?: UIFrameFeature[]; remember?: string; suggestions?: ([number, number, number, number] | UIPoint[])[];
     find?: (point: UIPoint) => UIPoint[] | null | Promise<UIPoint[] | null>;
@@ -468,8 +470,9 @@ declare global {
 
   interface UIDrag { x: number; y: number; dx: number; dy: number; vx: number; vy: number; event: PointerEvent }
 
+  interface UIViewerAction { id: string; label: string; icon?: string; danger?: boolean }
   interface UIViewerItem {
-    src: string; thumb?: string; href?: string; name?: string; alt?: string; video?: boolean;
+    src: string; thumb?: string; href?: string; name?: string; alt?: string; video?: boolean; loop?: boolean;
     text?: string; textLabel?: string; copyLabel?: string; details?: { label: string; value: string }[]; data?: unknown;
   }
 

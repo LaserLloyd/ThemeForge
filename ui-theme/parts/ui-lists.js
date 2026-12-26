@@ -1,7 +1,7 @@
 /* GENERATED part ui-lists.js: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: bb2fd36717b256bc */
+   body sha256: 6cf4f6ed33b54e9a */
 /* ui-lists.js: lists people put in order by hand, and tables that sort and filter
    (optional part of ThemeForge; needs ui-components.js and ui-layers.js).
    Directions: docs/parts/lists.md
@@ -109,6 +109,8 @@
         if (!el || e.target.closest('input, textarea, select, [contenteditable]')) return false;
         const grip = o.handle && e.target.closest(o.handle);
         if (o.handle && !grip) return false;
+        // A button or a link inside a row keeps its press: following the pointer would take the click away from it.
+        const own = !grip && e.target.closest('button, a[href], summary, label, [role="button"]'); if (own && own !== el && el.contains(own)) return false;
         from = el;
         if (e.pointerType === 'touch' && !grip) {
           // Without a handle a finger rests first, so that a swipe still scrolls the list.

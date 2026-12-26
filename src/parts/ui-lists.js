@@ -105,6 +105,8 @@
         if (!el || e.target.closest('input, textarea, select, [contenteditable]')) return false;
         const grip = o.handle && e.target.closest(o.handle);
         if (o.handle && !grip) return false;
+        // A button or a link inside a row keeps its press: following the pointer would take the click away from it.
+        const own = !grip && e.target.closest('button, a[href], summary, label, [role="button"]'); if (own && own !== el && el.contains(own)) return false;
         from = el;
         if (e.pointerType === 'touch' && !grip) {
           // Without a handle a finger rests first, so that a swipe still scrolls the list.

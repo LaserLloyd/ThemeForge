@@ -389,7 +389,8 @@
     const failed = new Set();     // indexes whose original did not load
     const isPic = () => !isVideo(nav.current()) && !failed.has(nav.index);
     const rtl = global.getComputedStyle(doc.documentElement).direction === 'rtl';
-    const appActions = (Array.isArray(actions) ? actions : []).filter((a) => a && a.id && a.label);
+    // The app's own buttons: one list for all, or a function that gives the list for one picture.
+    const appActions = () => { let l = actions; if (typeof l === 'function') { try { const it = nav.current(); l = l(it.data, it); } catch (e) { global.console.error(e); l = []; } } return (Array.isArray(l) ? l : []).filter((a) => a && a.id && a.label); };
 
     // ---- the parts -----------------------------------------------------------------
     const chromeCls = 'ui-viewer-chrome';
@@ -532,7 +533,7 @@
       const it = nav.items[i];
       if (failed.has(i)) return errorFor(i);
       if (!isVideo(it)) return imgFor(i);
-      return el('video', { src: it.src, controls: '', autoplay: '', loop: '', playsinline: '', class: 'ui-viewer-media' });
+      return el('video', { src: it.src, controls: '', autoplay: '', ...(it.loop === false ? {} : { loop: '' }), playsinline: '', class: 'ui-viewer-media' });
     };
     const neighbourFor = (i) => {
       const it = nav.items[i];
@@ -642,7 +643,7 @@
           close();
           if (typeof onAction === 'function') onAction(a.id, item.data, item);
         }, a.danger ? 'ui-viewer-act-danger' : '');
-      acts.append(...appActions.filter((a) => !a.danger).map(appBtn));
+      const mine = appActions(); acts.append(...mine.filter((a) => !a.danger).map(appBtn));
       const href = it.href;
       if (it.text) {
         acts.append(actBtn(it.copyLabel || t('viewerCopyText'), UI.icon('copy'), async (e) => {
@@ -661,7 +662,7 @@
           [UI.icon('download'), el('span', { text: t('viewerDownload') })]),
         el('a', { class: 'ui-viewer-act', href, target: '_blank', rel: 'noopener noreferrer' },
           [UI.icon('external-link'), el('span', { text: t('viewerOpenOriginal') })]),
-        ...appActions.filter((a) => a.danger).map(appBtn));
+        ...mine.filter((a) => a.danger).map(appBtn));
       const rows = el('dl', { class: 'ui-viewer-rows' });
       const probe = probeFor(it);
       const size = [probe.width ? `${probe.width} × ${probe.height}` : '', formatBytes(probe.bytes), typeLabel(probe.mime)].filter(Boolean).join(' · ');

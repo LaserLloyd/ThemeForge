@@ -206,6 +206,14 @@ def put_section(path: Path, section: str, fresh: str, before: Optional[str] = No
     return text.encode("utf-8")
 
 
+def repo_title(repo: Path) -> str:
+    """What the repository is called where it is pushed to; a clone's folder can have any name."""
+    url = git(repo, "remote", "get-url", "origin", ok=False).strip().rstrip("/")
+    name = re.split(r"[/:\\]", url)[-1] if url else ""
+    name = name[:-4] if name.endswith(".git") else name
+    return name if re.fullmatch(r"[A-Za-z0-9._-]+", name) else repo.name
+
+
 def fresh_page(name: str) -> str:
     return (f"# {name}: how the interface works\n\n## This app (written by hand)\n\n"
             "Not written yet: where the pages, styles and scripts are, what serves them, what only this app has, "
@@ -378,7 +386,7 @@ def refresh(repo: Path, origin: Origin, *, branch: str = "dev", check: bool = Fa
         if why:
             report.update(state="held", why=why)
             return report
-        write_all(tree, repo.name, origin, force)
+        write_all(tree, repo_title(repo), origin, force)
         git(tree, "add", "--all")
         report["changed"] = git(tree, "diff", "--cached", "--name-only").splitlines()
         if not report["changed"]:

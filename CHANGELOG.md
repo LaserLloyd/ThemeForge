@@ -8,6 +8,10 @@ API: removing or renaming one is a major version.
 
 A minor change: nothing is renamed or removed.
 
+- **From putting the kit into real apps:** a menu no longer closes on a scroll that was still running, and a line can have a badge;
+  buttons in a sortable row work without a handle; a wait can go on from the server's start time (`since`); a tray shows files that
+  are there already (`have`) and leaves the picture alone that a document pastes beside its text; the viewer takes other buttons for
+  each picture and `loop: false`; a cut frame follows the reading direction (`reading`). Icons `bookmark` and `git-branch`.
 - **A character that talks**: the new part *stage*. Give it a picture or a rig and your audio player; it waits,
   listens, thinks and talks, gets bored, falls asleep and wakes up. Tell it more (a state, a mood, word
   timings) and it does more. Everything that can go wrong ends at the still picture with a ring.

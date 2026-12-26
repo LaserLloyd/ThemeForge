@@ -58,3 +58,5 @@ Returns `value()`, `load(frames)`, `selected`, `select(i)`, `tool`, `setTool(nam
 **Do not** scale the coordinates yourself or lay your own handles over it.
 
 Replacing an editor of your own: `docs/ADOPTING.md` in ThemeForge has the five steps. The records stay as they are.
+
+`reading: 'rtl'` says that the panels are read from the right: after a cut, the piece that is read first keeps the frame's id and data.

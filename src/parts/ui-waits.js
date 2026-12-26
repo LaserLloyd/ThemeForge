@@ -43,7 +43,9 @@
   /* wait(host, options): see docs/parts/waits.md. */
   function wait(host, options = {}) {
     const o = Object.assign({ state: 'working', after: 1000, long: 10000, stall: 60000, size: 'row' }, options);
-    let began = Date.now(), beat = began, timer = 0, told = '', shown = '', over = false;
+    // since: when the server began, so that a reload goes on counting instead of starting again.
+    const from = Math.min(Date.now(), Number(new Date(o.since === undefined || o.since === null ? Date.now() : o.since)) || Date.now());
+    let began = from, beat = Date.now(), timer = 0, told = '', shown = '', over = false;
     const mark = waitMark(o.state);
     const text = node('span', { class: 'ui-wait__text', role: 'status' }), detail = node('span', { class: 'ui-wait__detail' }), time = node('span', { class: 'ui-wait__time', 'aria-hidden': 'true' });
     const bar = node('progress', { class: 'ui-progress ui-wait__bar', max: '1' });

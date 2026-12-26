@@ -387,5 +387,17 @@ window.partsKit = async function (env) {
     drag(el('b'), [x2, y2], [x2 + 160, y2], { ctrlKey: true });
     check('board: Ctrl and a drag copies', [bo.items.length, it('b').x], [3, 280]);
   }
+
+  /* ---- What real apps ran into ---- */
+  await open('<button id="b" type="button">Menu</button><div id="t"></div><div id="z"></div><ul id="l"><li>one <button type="button">Go</button></li><li>two</li></ul>', ['layers', 'menus', 'files'], { width: 900 });
+  UI.menu([{ label: 'New', badge: 3 }], { at: d.getElementById('b') });
+  d.dispatchEvent(new w.Event('scroll'));
+  check('menu: a scroll that leaves the button where it is leaves the menu', [!!d.querySelector('.ui-menu__item'), d.querySelector('.ui-menu__badge').textContent], [true, '3']);
+  const have = UI.attachments(d.getElementById('t'), { send() { throw new Error('not again'); } });
+  have.have([{ name: 'a.pdf', size: 2048, type: 'application/pdf', result: 7 }]);
+  check('tray: what the server has is shown, not sent', [have.items[0].state, have.items[0].result, have.items[0].there, have.busy], ['done', 7, true, false]);
+  const got = []; UI.dropZone(d.getElementById('z'), { paste: d, onFiles: (f) => got.push(f.length) });
+  const pasted = (text) => { const e = new w.Event('paste', { bubbles: true, cancelable: true }); e.clipboardData = { files: [new w.File(['x'], 'p.png', { type: 'image/png' })], getData: () => text }; d.body.dispatchEvent(e); return e.defaultPrevented; };
+  check('files: a picture beside text is left alone', [pasted('words from a document'), pasted('')], [false, true]);
   if (env.done) env.done(w);
 };

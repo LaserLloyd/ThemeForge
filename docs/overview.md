@@ -17,7 +17,7 @@ The longer product description, the icon notes, the theme list and the folder co
 ThemeForge is a drop-in CSS theme system for web apps that an AI coding agent installs in
 one step: thirteen colour themes (dark, OLED black, light, a neutral default and a high-contrast
 pair, with automatic dark mode from the OS setting), a theme picker, design tokens, a base element layer, text standards,
-ready-made component classes and 115 outline icons that take the theme's colours. MIT-0 licensed: use it any way you like, nothing to credit or keep. Plain CSS and a small script in one folder,
+ready-made component classes and 117 outline icons that take the theme's colours. MIT-0 licensed: use it any way you like, nothing to credit or keep. Plain CSS and a small script in one folder,
 `ui-theme/`. No build step, no dependencies, any framework. The Python package is the
 **`themeforge`** distribution (a wheel; you `import forgeui` and run `python -m forgeui`), installed from the git
 release tag until it is published on PyPI; the repository, the `ui-theme/` folder and every token and class keep
@@ -38,13 +38,13 @@ Tell it: "Unzip ThemeForge.zip and add the theme to this app following its AGENT
 
 ## Icons, not emoji
 
-Emoji used as icons look cheap and ignore the theme. The folder carries 115 outline icons
+Emoji used as icons look cheap and ignore the theme. The folder carries 117 outline icons
 (drawn for ThemeForge, MIT-0 like the rest) in one sprite: the ones the LaserLloyd
 apps (DisPatch, MailForge, StudioForge, ChatForge, CrucibleForge and the rest) use. They take the
 text colour and the theme's stroke weight, so every theme has the same set in its own colours,
 and the high-contrast pair draws them heavier:
 
-![The 115 icons](images/icons.svg)
+![The 117 icons](images/icons.svg)
 
 ```html
 <button class="ui-btn"><svg class="ui-icon" aria-hidden="true"><use href="/static/ui-theme/icons.svg#trash"/></svg>Delete</button>
@@ -122,7 +122,7 @@ states read by shape as well as colour in every theme. More in
 | `ui-layered.css`, `ui-layered-nobase.css`, `ui-icon-masks.css` | optional: the stylesheets in cascade layers, with and without the element defaults; every icon as a CSS mask |
 | `ui-theme.css` | the tokens of all thirteen themes (about 26 KB gzipped) |
 | `ui-components.js` | optional: themed `confirm()`, `alert()`, `prompt()` and toasts, copy-to-clipboard, inline validation, settings rows, icon and emoji helpers, translatable words (`locales/`) |
-| `icons.svg`, `icons.json` | 115 outline icons in one sprite, and their names, labels, and the emoji and Material Icons names each replaces (license in `icons-LICENSE.txt`) |
+| `icons.svg`, `icons.json` | 117 outline icons in one sprite, and their names, labels, and the emoji and Material Icons names each replaces (license in `icons-LICENSE.txt`) |
 | `locales/` | the words `ui-components.js` shows, in eight languages (en, ar, de, es, fr, ja, pt, zh) |
 | `adapters/` | NiceGUI/Quasar, Tailwind CSS v4 and v3 |
 | `update.py` | installs and updates the folder, checking every file (apps without pip); `python -m forgeui vendor` does the same from a manifest |

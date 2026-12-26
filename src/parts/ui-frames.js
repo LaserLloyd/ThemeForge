@@ -883,7 +883,7 @@
     // Every frame the stroke crosses; where it crosses selected ones, only those.
     function slice(a, b) {
       let done = 0;
-      const parted = (f) => { const parts = cut(f.polygon, a, b, 10 * unit()); return parts && parts.every(sound) ? parts : null; };
+      const parted = (f) => { const parts = cut(f.polygon, a, b, 10 * unit()); return parts && parts.every(sound) ? readingOrder(parts, o.reading).map((i) => parts[i]) : null; };
       const only = list.some((f) => picked.has(f.id) && parted(f));
       commit(() => {
         list = list.flatMap((f) => {

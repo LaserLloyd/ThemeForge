@@ -2,7 +2,7 @@
 
 Generated from `src/icons/icons.json` by `tools/sync_theme.py build` (ThemeForge 2.4.0).
 
-115 outline icons for app chrome, one sprite (`ui-theme/icons.svg`). They draw in
+117 outline icons for app chrome, one sprite (`ui-theme/icons.svg`). They draw in
 `currentColor` with the theme's `--icon-stroke`, so every theme colours them and the
 high-contrast pair draws them heavier. They are not decoration: use them where an app
 would otherwise put an emoji in a button, tab, menu or status line. The set is what the
@@ -169,6 +169,8 @@ ui.label('Done ✅')  # forgeui: allow-icons
 | `folder` | Folder | folder, files, browse | 📁 📂 🗂 | `folder`, `folder_open` |
 | `file-text` | Document | document, page, notes | 📄 📃 📑 📜 📰 📕 | `description`, `article`, `sticky_note_2`, `note` |
 | `book-open` | Knowledge | docs, manual, library | 📖 📚 📘 📗 📙 📓 📔 📒 | `menu_book`, `library_books`, `auto_stories` |
+| `bookmark` | Bookmark | save the place, keep for later |  | `bookmark`, `bookmark_border`, `bookmark_add` |
+| `git-branch` | Branch | another version, a side path, fork |  | `call_split`, `fork_right` |
 | `clipboard-list` | Jobs | jobs, tasks, board | 📋 💼 🗒 | `assignment`, `work` |
 | `paperclip` | Attach | attachment, attach a file | 📎 🖇 | `attach_file`, `attachment` |
 | `image` | Image | image, photo, gallery | 🖼 🎞 | `image`, `photo`, `collections` |
