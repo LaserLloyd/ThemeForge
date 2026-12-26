@@ -56,7 +56,8 @@ Fixes and additions from the first apps and from running the open list in Firefo
 - **The avatar maker** was tried with the live service ([docs/AVATARS.md](docs/AVATARS.md) has the times and what was turned down), and a service that does not answer in time says so, with the warning that the drawing may have been paid for.
 - **Lists and pickers in a grid:** Alt+Down and Alt+Up move the item a row, not one place; in the picker's grid the
   plain arrows up and down go a row too.
-- **Lists:** in a list of two rows a dragged row goes above or below the other, not by left or right.
+- **Lists:** with only one other item, a dragged one goes above or below it in a column and beside it in a row, and the marker
+  shows it: the list's own layout says which.
 - **Lists:** a row that is one whole link and its own `handle` opens at a click and still sorts. New in `drag`: `late`.
 - **Lists:** rows can be dropped onto a target by keyboard: Alt+Enter, the arrows, Enter (`onto`, `onDrop`).
 - **Lists:** where `handle` matches the row itself, buttons, links and fields inside keep their clicks and keys. New

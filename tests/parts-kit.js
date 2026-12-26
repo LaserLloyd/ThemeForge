@@ -224,7 +224,7 @@ window.partsKit = async function (env) {
     '<input id="q" type="search"><table data-ui-table="t" data-filter="#q"><thead><tr><th data-sort>Name</th><th data-sort="number" data-first="desc">Size</th><th>Note</th></tr></thead><tbody><tr><td>b10</td><td>5</td><td>x</td></tr><tr><td>b9</td><td></td><td>y</td></tr><tr><td>a</td><td>1,200</td><td>x</td></tr></tbody></table>', ['layers', 'lists']);
   const S = UI.sortable.sums, boxes = [0, 1, 2].map((n) => ({ left: 0, top: n * 40, width: 100, height: 40 }));
   check('lists: the place between two rows', [S.slot(boxes, 50, 5), S.slot(boxes, 50, 30), S.slot(boxes, 50, 75), S.slot(boxes, 50, 500), S.slot([], 0, 0)], [0, 1, 2, 3, 0]);
-  check('lists: ... with one row left, above or below it; with one chip, before or behind', [S.slot([boxes[0]], 10, boxes[0].top + boxes[0].height, false, boxes[0].width), S.slot([boxes[0]], boxes[0].left + boxes[0].width, boxes[0].top, false, boxes[0].width), S.slot([boxes[0]], boxes[0].left + boxes[0].width, boxes[0].top, false, boxes[0].width * 4)], [1, 0, 1]);
+  check('lists: ... with one left, above or below it in a column, before or behind it in a row', [S.slot([boxes[0]], 10, boxes[0].top + boxes[0].height, false, false), S.slot([boxes[0]], boxes[0].left + boxes[0].width, boxes[0].top, false, false), S.slot([boxes[0]], boxes[0].left + boxes[0].width, boxes[0].top, false, true)], [1, 0, 1]);
   const list = d.getElementById('a'), so = UI.sortable(list);
   UI.sortable(d.getElementById('z'), { group: 'g' });
   const li = (id) => d.querySelector('[data-id="' + id + '"]');
@@ -297,6 +297,16 @@ window.partsKit = async function (env) {
   }
 
   if (real) {
+    /* One other item: the marker stands beside it in a row and lies under it in a column. */
+    const ways = [['display:flex', '80px', 1], ['display:flex', '62%', 1], ['display:flex;flex-direction:column', '80px', 0], ['display:flex;flex-wrap:wrap', '100%', 0], ['display:grid;grid-template-columns:repeat(3,80px)', '80px', 1], ['display:grid', '80px', 0], ['display:grid;grid-auto-flow:column;grid-auto-columns:80px', '80px', 1], ['', '100%', 0], ['', '80px;display:inline-block', 1], ['writing-mode:vertical-rl', '80px', 1], ['writing-mode:vertical-rl;display:flex', '80px', 0]];
+    await open(ways.map(([box, item], n) => '<div id="r' + n + '" style="width:300px;height:100px;' + box + '"><div data-id="a" style="box-sizing:border-box;height:30px;flex:none;width:' + item + '">a</div><div data-id="b" style="box-sizing:border-box;height:30px;flex:none;width:' + item + '">b</div></div>').join(''), ['layers', 'lists'], { height: 1300 });
+    const drawn = [];
+    for (let n = 0; n < ways.length; n++) {
+      const host = d.getElementById('r' + n), rl = UI.sortable(host), a = host.children[0], b = host.children[1], from = at(a), r = b.getBoundingClientRect(), to = ways[n][2] ? [r.left < a.getBoundingClientRect().left ? r.left + 5 : Math.min(r.right - 5, 318), r.top + 15] : [r.left + 40, r.bottom - 3];
+      point(a, 'pointerdown', ...from); point(a, 'pointermove', from[0] + 8, from[1] + 8); point(a, 'pointermove', ...to); await tick(60);
+      const m = d.querySelector('[data-ui-marker]'), q = m && m.getBoundingClientRect(); drawn.push(q ? Number(q.height > q.width) : 'none'); point(a, 'pointercancel', ...to); rl.destroy();
+    }
+    check('lists: with one other item the marker follows how the list runs', drawn, ways.map((x) => x[2]));
     await open('<ul id="o" style="padding:0">' + ['a', 'b'].map((n) => '<li data-id="' + n + '" style="padding:4px"><a href="#" style="display:block;height:40px">' + n + '</a></li>').join('') + '</ul>', ['layers', 'lists']);
     const ol = UI.sortable(d.getElementById('o'), { handle: 'li' }), link = (n) => d.querySelector('[data-id="' + n + '"] a');
     drag(link('a'), at(link('a')), [at(link('b'))[0], at(link('b'))[1] + 14]); const pulled = ol.order(); link('a').focus(); key(link('a'), 'ArrowUp');

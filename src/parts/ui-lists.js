@@ -20,10 +20,10 @@
 
   // Where among `boxes` a pointer at (x, y) points: the place before box n. Works for a column, a
   // row and a grid that wraps.
-  function slot(boxes, x, y, rtl, room = 0) {
+  function slot(boxes, x, y, rtl, across = true) {
     let best = boxes.length, least = Infinity;
-    // One box left tells by its width: as wide as the list (room) it is a row, and what counts is above or below.
-    const lined = boxes.length > 1 ? boxes.every((b) => Math.abs(b.left - boxes[0].left) < 4) : room > 0 && !!boxes[0] && boxes[0].width > room * .6;
+    // One box alone does not say how the list runs; the caller does (across).
+    const lined = boxes.length > 1 ? boxes.every((b) => Math.abs(b.left - boxes[0].left) < 4) : !across;
     boxes.forEach((b, i) => {
       const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
       // Another row of a grid counts for more than another column.
@@ -31,6 +31,15 @@
       if (d < least) { least = d; const after = lined ? y > cy : rtl ? x < cx : x > cx; best = i + (after ? 1 : 0); }
     });
     return best;
+  }
+
+  /* Do things in the place of `el` stand beside each other? By how its parent lays them out, for when there is only one to look at. */
+  function runsAcross(el) {
+    const box = el.parentElement, s = global.getComputedStyle(box), upright = /^(vertical|sideways)/.test(s.writingMode), wide = el.getBoundingClientRect().width > box.clientWidth * .6;
+    let line = /^inline/.test(global.getComputedStyle(el).display) || global.getComputedStyle(el).float !== 'none';       // along the line of the text
+    if (/flex/.test(s.display)) line = /^row/.test(s.flexDirection) && !(s.flexWrap !== 'nowrap' && !upright && wide);
+    else if (/grid/.test(s.display)) line = /^column/.test(s.gridAutoFlow) || (s.gridTemplateColumns.replace(/\[[^\]]*\]/g, ' ').trim().split(/\s+/).length > 1 && !wide);
+    return line !== upright;
   }
 
   // The arrows up and down among things in rows and columns, by where they are on screen: the one of the next row
@@ -128,9 +137,9 @@
       over = [self].concat(others()).find((l) => { const r = l.list.getBoundingClientRect(); return pageX >= r.left - 24 && pageX <= r.right + 24 && pageY >= r.top - 24 && pageY <= r.bottom + 24; }) || null;
       if (!over || (o.filter && !band.every((x) => o.filter(x, over.list)))) { over = null; marker.remove(); return; }
       const rows = over.items().filter((n) => !band.includes(n)), boxes = rows.map((n) => n.getBoundingClientRect());
-      at = slot(boxes, pageX, pageY, isRtl(over.list), over.list.clientWidth);
+      const across = boxes.length > 1 ? !boxes.every((b) => Math.abs(b.left - boxes[0].left) < 4) : !!rows[0] && runsAcross(rows[0]);
+      at = slot(boxes, pageX, pageY, isRtl(over.list), across);
       const near = boxes[Math.min(at, boxes.length - 1)], area = over.list.getBoundingClientRect();
-      const across = boxes.length > 1 && !boxes.every((b) => Math.abs(b.left - boxes[0].left) < 4);
       const last = at >= boxes.length, rtl = isRtl(over.list);
       const st = marker.style;
       if (marker.parentNode !== doc.body) (held.closest('dialog[open]') || doc.body).append(marker);
@@ -376,7 +385,7 @@
   }
 
   UI.sortable = sortable;
-  UI.sortable.sums = { slot, beside, compare };
+  UI.sortable.sums = { slot, runsAcross, beside, compare };
   UI.table = table;
   UI.wire('[data-ui-sortable]', (el) => { if (!lists.has(el)) sortable(el, { handle: el.dataset.uiSortable === 'handle' ? '.ui-sort__handle' : '', group: el.dataset.group || '' }); });
   UI.wire('table[data-ui-table]', (el) => table(el));
