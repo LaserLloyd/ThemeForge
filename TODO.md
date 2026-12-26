@@ -30,9 +30,12 @@ that name that tag work only from then on. The owner says when.
 3. **A real phone.** `src/parts/ui-stage.js`, `src/parts/ui-menus.js`, `specimen/face.html`. Never run on one. Done when, on an iPhone and an Android phone:
    the face starts after one tap, listens, moves its mouth with a voice and stays smooth for five minutes; an open menu
    stays when the keyboard goes away; a list row can be dragged after a long press. The microphone needs https.
-4. **Safari and Firefox.** The checks run in Chrome only. Done when `specimen/` pages open with no error in the console in
-   both, and menus, drag and drop, the viewer, the frame editor and the face work by hand. Look first at `:modal`,
-   popovers, `AudioWorklet` and `ClipboardItem`.
+4. **Safari.** Firefox 153 on Linux (headless, driven by script) ran clean on 2026-12-26: `tests/runtime.html`, every
+   `specimen/` page without a console error, and menus, list dragging, the viewer, the frame editor and the face with a
+   test sound. Safari has not been run at all: the WebKit build for Linux did not start for want of system libraries.
+   Done when, in Safari on a Mac or an iPhone, the `specimen/` pages open without an error in the console and those five
+   work by hand. Look first at `:modal`, popovers, `AudioWorklet` and `ClipboardItem`. Not tried in either Firefox or
+   Safari: a real microphone, sound you can hear, and a finger on a touch screen.
 
 ## Later: never tried for real
 

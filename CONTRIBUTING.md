@@ -47,6 +47,9 @@ python tools/selftest_forgeui.py --wheel dist/themeforge-*.whl   # vendors the e
 python -m http.server 8000                      # then /specimen/ and /tests/runtime.html
 ```
 
+The two runners drive Chromium browsers only. For Firefox or Safari, serve the repository as in the last line, open
+`/tests/runtime.html` there, keep it in front and read the title.
+
 CI runs the same checks on every push and pull request, and builds the wheel on Linux and Windows.
 Each pull request also uploads a `specimen-screenshots` artifact: `shots/before/` (the base branch) and
 `shots/after/` (the pull request), each with every theme's PNG and a `gallery.png`, to compare by eye.

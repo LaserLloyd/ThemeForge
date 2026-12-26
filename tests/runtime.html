@@ -9,9 +9,10 @@
   .pass::marker { content: "✔ "; }
   .fail { font-weight: 700; }
   .fail::marker { content: "✘ "; }
-  /* Frames render off-screen (not display: none), so media queries and
-     focus behave as on a real page. */
-  iframe { position: absolute; left: -10000px; top: 0; width: 800px; height: 600px; border: 0; }
+  /* Frames render unseen but inside the window (not display: none, not moved out of view), so media
+     queries, focus and animation frames behave as on a real page: Firefox draws a frame that is
+     scrolled out of view about once a second. */
+  iframe { position: fixed; left: 0; top: 0; width: 800px; height: 600px; border: 0; opacity: 0; z-index: -1; }
   code { font-family: ui-monospace, Consolas, monospace; }
 </style>
 </head>
@@ -1127,7 +1128,7 @@
       { head: '<script>document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"<\/script>' });
     const w = f.contentWindow, d = f.contentDocument, U = w.UIComponents;
     check('rtl: direction is rtl', w.getComputedStyle(d.body).direction, 'rtl');
-    check('rtl: the copy button is at the inline end (visually left)', rect(d.getElementById('rb')).right <= rect(d.getElementById('rv')).left + 1, true);
+    check('rtl: the copy button is at the inline end (visually left)', rect(d.getElementById('rb')).right <= rect(d.getElementById('rv')).left + 1.01, true); // (their shared pixel, give or take rounding)
     check('rtl: the settings text starts on the right, the control follows to its left',
           rect(d.querySelector('#rs .ui-setting__text')).left >= rect(d.getElementById('rc')).right - 1 || rect(d.querySelector('#rs .ui-setting__text')).top < rect(d.getElementById('rc')).top, true);
     check('rtl: the cancel slot is on the left', rect(d.getElementById('rpc')).right <= rect(d.getElementById('rpb')).left + 1, true);

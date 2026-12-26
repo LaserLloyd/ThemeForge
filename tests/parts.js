@@ -282,7 +282,8 @@ window.partsTests = async function (env) {
   // Scripts blocked: the content reads as a panel.
   const plain = await load('<ui-window name="n" heading="Notes"><p>inside</p></ui-window>', { parts: [] , width: 800, height: 600, css: ['windows'] });
   const lone = plain.document.querySelector('ui-window');
-  check('windows: without the script the content is on the page, with its heading', [plain.getComputedStyle(lone).display, plain.getComputedStyle(lone, '::before').content, lone.querySelector('p').offsetHeight > 0], ['block', '"Notes"', true]);
+  // (Firefox gives the content as it is written, attr(heading), where the others give what it draws.)
+  check('windows: without the script the content is on the page, with its heading', [plain.getComputedStyle(lone).display, plain.getComputedStyle(lone, '::before').content.replace('attr(heading)', '"Notes"'), lone.querySelector('p').offsetHeight > 0], ['block', '"Notes"', true]);
   // A phone.
   w = await load(three + '<ui-window name="f" heading="Frame"><iframe srcdoc="<input id=x>"></iframe></ui-window>', { parts: ['layers', 'windows'], width: 390, height: 700, before: (win) => win.localStorage.removeItem('ui-windows:v1') });
   d = w.document; W = w.UIComponents.windows;
