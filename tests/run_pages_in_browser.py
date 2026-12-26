@@ -71,7 +71,7 @@ class Page:
         target = browser.call("Target.createTarget", {"url": "about:blank"})["targetId"]
         self.session = browser.call("Target.attachToTarget", {"targetId": target, "flatten": True})["sessionId"]
         self.call("Page.enable")
-        self.call("Page.addScriptToEvaluateOnNewDocument", {"source": WATCH})
+        self.call("Page.addScriptToEvaluateOnNewDocument", source=WATCH)
         self.size(width, height)
         self.open(url)
 
