@@ -330,6 +330,47 @@ window.partsStage = async function (env) {
     check('lines: two waits in one host end on their own, busy until the last', [host.children.length, host.getAttribute('aria-busy'), (y.done(), host.getAttribute('aria-busy'))], [1, 'true', null]);
   }
 
+  /* ---- Sound the browser holds back ---- */
+  {
+    await open('<div id="wrap"><div id="host" style="width:200px"></div></div>', null, ['waits']);
+    const ctx = { state: 'suspended', currentTime: 0, resumed: 0, resume() { this.resumed++; this.state = 'running'; return Promise.resolve(); } };
+    let loud = 0; ctx.createAnalyser = () => ({ context: ctx, connect() {}, disconnect() {}, getFloatTimeDomainData(b) { b.fill(loud); } });
+    const src = { context: ctx, connect() {}, disconnect() {} };
+    const run = (ms) => { for (let t = 0; t < ms; t += 16) s.step(16); }, button = () => s.el.querySelector('.ui-stage__unmute');
+    s = make({ audio: src }); await s.ready; s.state('talking'); run(2000); check('unmute: off unless asked for', [!!button(), s.el.getAttribute('role')], [false, 'img']); s.destroy();
+    const heard = []; let taps = 0, around = 0; d.getElementById('wrap').addEventListener('click', () => { around++; });
+    s = make({ audio: src, unmute: true, name: 'Juno' }); await s.ready; s.on('blocked', (e) => heard.push(e.blocked)); s.on('tap', () => { taps++; });
+    run(3000); s.read().add('words without any sound '); run(1500); s.stop(); const w1 = UI.wait(d.getElementById('wrap'), { state: 'drafting' }); void w1;
+    check('unmute: an idle context and a silent reading show nothing', [!!button(), heard], [false, []]);
+    w1.destroy(); s.say({ words: [{ text: 'hello', start: 0, end: 3000 }] }); run(300); ctx.state = 'running'; run(1000); check('unmute: a context that is only slow to start shows nothing', !!button(), false);
+    ctx.state = 'suspended'; s.say({ words: [{ text: 'hello', start: 0, end: 5000 }] }); run(900);
+    check('unmute: speaking into a held context shows a named button, in a group', [button() && button().tagName, button() && button().getAttribute('aria-label'), button() && button().type, s.el.getAttribute('role'), heard], ['BUTTON', 'Turn on sound', 'button', 'group', [true]]);
+    const box = button().getBoundingClientRect(), all = s.el.getBoundingClientRect();
+    if (real) check('unmute: big enough for a finger, low on the face, inside the circle', [box.height >= 44 && box.width >= 44, box.top - all.top > all.height * .5, box.bottom <= all.bottom], [true, true, true]);
+    if (real) {
+      const host = d.getElementById('host'), at = () => { const b = button().getBoundingClientRect(); return d.elementFromPoint(b.left + b.width / 2, b.top - 5) === button(); };
+      host.style.width = '80px'; s.el.style.setProperty('--ui-stage-size', '80px'); await tick(60);
+      check('unmute: small, the sign shows little and takes more', [button().getBoundingClientRect().height, at()], [30, true]); host.style.width = '200px'; s.el.style.removeProperty('--ui-stage-size'); await tick(60);
+    }
+    run(6000); check('unmute: it stays while the context is held', !!button(), true);
+    ctx.state = 'running'; run(100); check('unmute: it goes when the context runs', [!!button(), heard, s.el.getAttribute('role')], [false, [true, false], 'img']);
+    ctx.state = 'suspended'; s.say({ words: [{ text: 'hello', start: 0, end: 5000 }] }); run(900); button().click();
+    check('unmute: a tap resumes inside the tap, and is nobody else’s tap', [ctx.resumed, !!button(), taps, around], [1, false, 0, 0]);
+    s.stop(); ctx.state = 'suspended'; s.destroy();
+
+    s = make(); await s.ready; heard.length = 0; s.on('blocked', (e) => heard.push(e.blocked)); let tries = 0, fail = true;
+    const retry = () => { tries++; return fail ? Promise.reject(new Error('no')) : Promise.resolve(); };
+    s.blocked(retry); check('unmute: blocked() works without the option', !!button(), true);
+    button().click(); const at = tries; await tick(20); check('unmute: retry runs at once, and a failed one brings the button back', [at, !!button(), heard], [1, true, [true, false, true]]);
+    fail = false; button().click(); await tick(20); check('unmute: a good one ends it', [tries, !!button()], [2, false]);
+    const warn = w.console.warn; w.console.warn = () => {}; s.blocked(() => { throw new Error('mine'); }); button().click(); w.console.warn = warn; check('unmute: a retry that throws brings it back', !!button(), true);
+    s.blocked(false); check('unmute: false takes it away', !!button(), false);
+    s.blocked(retry); s.stop(); check('unmute: stop() takes it away', !!button(), false);
+    s.blocked(retry); s.level(0); run(200); const silent = !!button(); s.audio(() => .5); run(100); check('unmute: sound heard another way takes it away', [silent, !!button()], [true, false]);
+    s.destroy(); s = make({ unmute: 'Tap to hear me' }); await s.ready; s.blocked(); check('unmute: the app’s own words', button().textContent, 'Tap to hear me'); s.destroy();
+    check('unmute: destroy takes it along', d.getElementById('host').children.length, 0);
+  }
+
   if (real) {
     /* Out of sight the text goes by all the same. */
     await open('<div style="height:3000px"></div><div id="host" style="width:200px"></div>');

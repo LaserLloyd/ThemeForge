@@ -156,6 +156,7 @@
     viewerSize: 'Size',
     viewerCopyText: 'Copy text',
     viewerPicture: 'Picture',
+    stageUnmute: 'Turn on sound',
     undo: 'Undo',
     redo: 'Redo',
     menu: 'Menu',

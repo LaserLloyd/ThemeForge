@@ -18,12 +18,14 @@ That is the whole of level 0, and it will not change (`UIComponents.stage.contra
 
 **In a text chat** with no sound it can still think, talk and rest: [stage.chat.md](stage.chat.md).
 
+**Sound the browser holds back:** a button on the character, one tap starts it: [stage.sound.md](stage.sound.md).
+
 **The mouth** takes the best thing it has: `say` with timings (`words: [{ text, start, end }]` in ms, or `visemes: [[ms, 'aa']]` in the Oculus names, VRM vowels or Azure numbers), then `viseme`, then the sounds the part [lips](lips.md) hears, then loudness. `say(plan, () => audio.currentTime * 1000)` ties it to your player. With lips, three synthetic English voices in Chromium had the mouth about 55 ms behind the sound's node and closed in silences: set no offset. Closed lips on p, b and m are seldom right.
 
 | | |
 |---|---|
 | options | `name`, `still` (picture to fall back on), `ring: false`, `seed`, `personality: { energy, curiosity, sleepiness, sleep: false }`, `clock: 'manual'` with `step(ms)` for tests and export |
-| `on(type, fn)` | `state` `clip` `mark` `tap` `ready` `error`; returns a function that stops it |
+| `on(type, fn)` | `state` `clip` `mark` `tap` `ready` `error` `blocked`; returns a function that stops it |
 | `supports()` | what this character and browser can do: `lips`, `channels`, `clips`, `moods` |
 | also | `stage(host)` without options gives back the one that is there; `avatar(next)` and its promise `ready`, `audio(next)`, `lips(reader)`, `mic(stream)`, `idle('asleep')`, `now`, `destroy()` |
 | `stage.check(rig)` | `{ rig, notes }`: a clean copy, or an error that says why not. `stage.open(file)` for one a person chose |

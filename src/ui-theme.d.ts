@@ -87,7 +87,7 @@ declare global {
     | 'undo' | 'redo' | 'menu' | 'recent' | 'pickSearch' | 'pickNone' | 'commands' | 'commandsHint'
     | 'shortcuts' | 'keysPress' | 'keysNone' | 'splitBar' | 'resizeGrip' | 'lockTitle' | 'lockPin' | 'lockUser'
     | 'lockPassword' | 'lockOpen' | 'lockKeys' | 'lockDelete' | 'lockRemember' | 'lockWait' | 'lockOffline'
-    | 'lockWrongPin' | 'lockWrong' | 'sortMoved' | 'sortOnto' | 'sortOntoAt' | 'sortDropped' | 'sortKept' | 'sortNoTarget' | 'sortedUp' | 'sortedDown' | 'tableFound' | 'pickerLabel'
+    | 'lockWrongPin' | 'lockWrong' | 'stageUnmute' | 'sortMoved' | 'sortOnto' | 'sortOntoAt' | 'sortDropped' | 'sortKept' | 'sortNoTarget' | 'sortedUp' | 'sortedDown' | 'tableFound' | 'pickerLabel'
     | 'pickerSearch' | 'pickerAdd' | 'filesDrop' | 'filesBig' | 'filesMany' | 'filesType' | 'filesFolder'
     | 'filesFailed' | 'filesNotSent' | 'filesRetry' | 'filesRemove' | 'logLabel' | 'logFind' | 'logLevel'
     | 'logAll' | 'logInfo' | 'logWarnings' | 'logErrors' | 'logNew' | 'logEnd' | 'jobDone' | 'jobFailed'
@@ -325,7 +325,7 @@ declare global {
   type UISceneLoop = { kind?: 'drift' | 'sway' | 'pulse'; seconds?: number; from?: number };
   interface UIScene { format: 'forge-scene'; version: 1; size: [number, number]; parts: unknown[]; name?: string; layer?: 'back' | 'front'; states?: string[]; palette?: Record<string, string>; loops?: Record<string, UISceneLoop>; images?: Record<string, string>; [more: string]: any }
   type UISceneSource = UIScene | HTMLElement | string | null;
-  interface UIStageOptions { back?: UISceneSource; front?: UISceneSource; avatar?: UIRig | string | null; audio?: UIStageSound | null; lips?: UILipsReader | null; name?: string; still?: string; ring?: boolean; size?: number; seed?: number; clock?: 'page' | 'manual'; personality?: { energy?: number; curiosity?: number; sleepiness?: number; sleep?: boolean } }
+  interface UIStageOptions { back?: UISceneSource; front?: UISceneSource; avatar?: UIRig | string | null; audio?: UIStageSound | null; lips?: UILipsReader | null; name?: string; still?: string; ring?: boolean; size?: number; seed?: number; /** A button on the character when the browser holds sound back: true, or your own words. */ unmute?: boolean | string; clock?: 'page' | 'manual'; personality?: { energy?: number; curiosity?: number; sleepiness?: number; sleep?: boolean } }
   interface UILipsReader { open(node: AudioNode): void; read(seconds: number): string | number | Record<string, number> | null; close(): void }
   interface UILips extends UILipsReader { readonly on: boolean; readonly why: string; ready?: Promise<boolean> }
   interface UISpeech { words?: Array<{ text: string; start: number; end: number }>; visemes?: Array<[number, string | number]>; from?: number }
@@ -341,12 +341,14 @@ declare global {
     /** The character follows a waiting line until it ends; returns what lets it go. One at a time; null lets go. */
     follow(wait: Pick<UIWait, 'on' | 'state' | 'phase'> | null, map?: UIStageFollow): () => void;
     look(x: number | null, y?: number): UIStage; play(clip: string | object, options?: { mirror?: boolean }): boolean; poke(): UIStage; idle(name: string): UIStage;
+    /** Sound was held back: shows the button, and a tap calls `retry` inside the tap. A retry that rejects or throws shows it again; false takes it away. */
+    blocked(retry?: (() => unknown) | false): UIStage;
     avatar(next: UIRig | string | null): Promise<boolean>; audio(source: UIStageSound | null): boolean; mic(source: UIStageSound | null): boolean; lips(reader: UILipsReader | null): UIStage;
     /** A ready scene by its name, a scene package, a picture address, or an element of your own such as a video. Null takes it away. */
     scene(where: 'back' | 'front', what: UISceneSource): Promise<boolean>;
     /** Draws one moment of a clip on a character at rest: for an editor or an export. */
     pose(clip: string | object, ms: number, seconds?: number): boolean;
-    on(type: 'state' | 'clip' | 'mark' | 'tap' | 'ready' | 'error', fn: (detail: any) => void): () => void;
+    on(type: 'state' | 'clip' | 'mark' | 'tap' | 'ready' | 'error' | 'blocked', fn: (detail: any) => void): () => void;
     supports(): { rig: boolean; lips: boolean; channels: string[]; clips: string[]; moods: string[]; states: string[]; canvas: boolean; motion: boolean };
     step(ms: number): unknown; readonly now: { state: string; idle: string | null; mood: string; mouth: string; time: number; still: boolean }; destroy(): void;
   }

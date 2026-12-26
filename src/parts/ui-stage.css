@@ -16,6 +16,13 @@
 .ui-stage[data-ui-pixel="on"] .ui-stage__canvas { image-rendering: pixelated; }
 .ui-stage__letter { font-size: calc(var(--ui-stage-size, 160px) * .42); font-weight: var(--fw-semibold); line-height: 1; }
 
+/* Sound held back: a button low on the character, under the face and inside the circle. Small, it is the sign alone,
+   and less of it shows than takes a finger, so that the face stays in view. */
+.ui-stage__unmute { position: absolute; z-index: 1; inset-block-end: 9%; inset-inline: 0; margin-inline: auto; inline-size: fit-content; max-inline-size: 70%; min-inline-size: 44px; min-block-size: 44px; justify-content: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); border-radius: 999px; font-size: var(--fs-xs); line-height: 1.15; white-space: normal; box-shadow: var(--shadow-2); }
+.ui-stage[data-ui-small] .ui-stage__unmute { inset-block-end: 6px; inline-size: 30px; min-inline-size: 30px; min-block-size: 30px; block-size: 30px; padding: 0; }
+.ui-stage[data-ui-small] .ui-stage__unmute::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+.ui-stage[data-ui-small] .ui-stage__unmute span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* The ring says the state in colour and grows with the voice, so it works for a still picture too. */
 .ui-stage__ring { position: absolute; inset: -4px; border-radius: 50%; border: 3px solid var(--ui-stage-ring); transition: border-color .2s var(--ease-standard); }
 .ui-stage__ring::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--ui-stage-ring); opacity: calc(var(--ui-stage-level) * .55); transform: scale(calc(1 + var(--ui-stage-level) * .09)); transition: transform .08s linear, opacity .08s linear; }

@@ -597,6 +597,8 @@
     return shared;
   }
   const rest = () => { if (shared && !users && shared.state === 'running') Promise.resolve(shared.suspend()).catch(() => {}); };
+  const held = (ctx) => ctx.state !== 'running' && ctx.state !== 'closed';
+  const resume = (ctx) => { if (held(ctx)) Promise.resolve(ctx.resume()).catch(() => {}); };
   function meter(ctx) {
     const a = ctx.createAnalyser(); a.fftSize = 1024; a.smoothingTimeConstant = 0; const data = new Float32Array(a.fftSize);
     return { in: a, read() { a.getFloatTimeDomainData(data); let s = 0; for (let i = 0; i < data.length; i++) s += data[i] * data[i]; return min(1, Math.sqrt(s / data.length) * 3.2); } };
@@ -606,7 +608,7 @@
   function listen(src) {
     if (!src) return null;
     if (typeof src === 'function') return { read: () => clamp(num(+src())), end() {} };
-    if (typeof src.connect === 'function' && src.context) { const m = meter(src.context); src.connect(m.in); return { read: () => (src.context.state === 'running' ? m.read() : 0), node: () => m.in, end() { try { src.disconnect(m.in); } catch (e) { /* gone already */ } } }; }
+    if (typeof src.connect === 'function' && src.context) { const m = meter(src.context); src.connect(m.in); return { read: () => (src.context.state === 'running' ? m.read() : 0), node: () => m.in, blocked: () => held(src.context), wake: () => resume(src.context), end() { try { src.disconnect(m.in); } catch (e) { /* gone already */ } } }; }
     const stream = typeof src.getAudioTracks === 'function';
     if (!stream && typeof src.play !== 'function') return null;
     let m = null, from = null, own = null, track = null, dead = false, tries = 0, begun = 0, known = false;
@@ -638,6 +640,8 @@
         if (!begun) begun = num(src.currentTime) + .001; return num(src.currentTime) - begun > 1.5 ? murmur() : v;                       // never a sound in it: the browser keeps it to itself
       },
       node: () => (m ? m.in : null),
+      /* In a tap: a context made now may run at once. An element is heard by itself, so it never counts as blocked. */
+      wake: () => { if (!dead && (live() || src.captureStream)) resume(audioContext()); },
       /* The element's own time is the clock of a plan. A stream, or an element still at the end of the last sound, counts from now. */
       time: stream ? null : () => { let from0 = src.ended || src.srcObject || src.duration === Infinity ? num(src.currentTime) : 0; return () => { const at = num(src.currentTime); if (at < from0) from0 = 0; return (at - from0) * 1000; }; },
       end() { if (dead) return; dead = true; if (!stream && src.removeEventListener) { src.removeEventListener('emptied', again); src.removeEventListener('pause', idle); } drop(); }
@@ -695,10 +699,12 @@
 
     let doll = null, brain = null, rig = null, over = false, failed = false, faults = 0, led = false, lastSound = -9, clock = 0, seen = true, W = 0, due = 0, load = null, ear = null, micEar = null, talk = false, quiet = 9, cut = false, shownLevel = -1, name = o.name, keep = {}, mouths = null, tapped = null, told = -9, reading = null;
     let following = null, held = false, soft = false, flash = 0;                 // a wait followed: it set the state; words may override it; when an error pose ends
+    let prompt = null, onTap = null, asked = false, turn = 0, heldFor = 0, sounding = false;     // sound held back: the button; what a tap runs; whether the app said so; the app expects to be heard
     let tier = 0, spent = 0, frames = 0, tierAt = 0, risen = false, still = lessMotion();
     let ctx = null; try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
 
     const label = () => { const s = el.dataset.uiState, w = WORDS[s]; el.setAttribute('aria-label', (name || '') + (w ? (name ? ', ' : '') + t(w, el) : '') || t('viewerPicture', el)); };
+    const unmuteWords = () => (typeof o.unmute === 'string' && o.unmute) || t('stageUnmute', el);
     const make = (r, d) => mind({ seed: o.seed, has: d ? d.has : () => false, lips: () => !!d && d.lips && el.dataset.uiFar === undefined, clips: r && r.clips, extras: r ? r.extras : [], moods: r && r.moods, still, personality: Object.assign({}, r && r.personality, o.personality), tell });
     function tell(type, detail) { if (type === 'state') { el.dataset.uiState = detail.state; el.dataset.uiIdle = detail.idle || ''; label(); showScenes(); } emit(type, detail); }
     function rebuild() { const now = brain ? brain.now : null, was = brain ? brain.talk : null; brain = make(rig, doll); if (now) { brain.state(now.state); brain.mood(keep.mood || now.mood); brain.take(was); } if (keep.look) brain.look(...keep.look); if (doll) doll.reset(); }
@@ -735,6 +741,7 @@
 
     function size() {
       const w = el.clientWidth || num(o.size, 160), n = clamp(round(w * min(global.devicePixelRatio || 1, tier > 1 ? 1 : 2)), 16, 1024);
+      el.toggleAttribute('data-ui-small', w < 140);
       if (n !== W || canvas.width !== n) { W = n; canvas.width = canvas.height = n; if (doll) { doll.reset(); far(); } }
     }
     /* A mouth of a few dots flickers more than it talks: then the head and the ring do it. */
@@ -797,12 +804,49 @@
       // Cut off while it sounded: what the player still lets out is not a new reply, until it has been quiet for a moment.
       if (v !== null) { quiet = v > .03 ? 0 : quiet + dt; if (quiet >= FEEL.afterStop) cut = false; if (cut) v = 0; heard(v); }
       if (mouths) readLips(dt, v);
+      listenFor(dt, v);
       if (flash && clock >= flash) handBack();
       if (talk && !led && clock - lastSound > FEEL.leaveTalking) { talk = false; brain.state('idle'); }
       brain.step(dt);
       if (talk && brain.speaks) lastSound = clock;
       const l = round(clamp(brain.out.ch.voice || 0) * 20) / 20; if (l !== shownLevel) { shownLevel = l; el.style.setProperty('--ui-stage-level', String(l)); }
       hold += dt;
+    }
+    /* The button goes when the sound is heard after all. With the option it comes by itself for one case only, which cannot be
+       an idle context: the app's own Web Audio is not running while the app has been saying something for a moment. */
+    function listenFor(dt, v) {
+      if (brain.now.state !== 'talking') sounding = false;
+      const shut = !!(ear && ear.blocked && ear.blocked());
+      if (prompt) { if (asked ? v !== null && v > .03 : !shut) unprompt(); return; }
+      if (!o.unmute || !sounding || !shut) { heldFor = 0; return; }
+      heldFor += dt; if (heldFor >= .6) showPrompt();
+    }
+    /* A real button on the character. Its presses stay with it: neither the tap of the stage nor a button around it hears them. */
+    function showPrompt() {
+      if (prompt || over) return;
+      const keep = (e) => e.stopPropagation(), words = unmuteWords();
+      prompt = node('button', { class: 'ui-btn ui-stage__unmute', type: 'button', 'aria-label': words, title: words, on: { click: unmuteTap, pointerdown: keep, pointerup: keep, keydown: keep, keyup: keep } }, UI.icon('play'), node('span', { text: words }));
+      el.append(prompt); el.setAttribute('role', 'group');                  // what is inside a picture is not read out
+      UI.announce(words, el); emit('blocked', { blocked: true });
+    }
+    function unprompt() {
+      turn++; heldFor = 0; asked = false; onTap = null; if (!prompt) return;
+      const focused = prompt.contains(doc.activeElement); prompt.remove(); prompt = null; el.setAttribute('role', 'img');
+      if (focused) { let to = el.parentElement && el.parentElement.closest('button, a[href], [tabindex]'); if (!to) { to = el; el.tabIndex = -1; } to.focus({ preventScroll: true }); }
+      emit('blocked', { blocked: false });
+    }
+    /* Everything here runs inside the tap, which is the only time a browser lets sound start. */
+    function unmuteTap(e) {
+      e.preventDefault(); e.stopPropagation();
+      const retry = onTap; unprompt(); const mine = turn;
+      try { if (ear && ear.wake) ear.wake(); if (shared && users) resume(shared); } catch (err) { global.console.warn('stage: the sound cannot be started: ' + err.message); }
+      if (!retry) return;
+      const failed = () => { if (mine === turn) blocked(retry); };
+      try { const got = retry(); if (got && got.then) got.then(null, failed); } catch (err) { global.console.warn('stage: ' + ((err && err.message) || err)); failed(); }
+    }
+    function blocked(retry) {
+      if (over) return me; if (retry === false) { unprompt(); return me; }
+      turn++; asked = true; onTap = typeof retry === 'function' ? retry : null; showPrompt(); return me;
     }
     function heard(v) {
       if (v > .03) { lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } }
@@ -851,13 +895,13 @@
     /* A press is told to the app and changes nothing about where it goes: the button around it still works. */
     const tap = (e) => { emit('tap', { event: e }); brain.poke(); brain.play('notice'); };
     el.addEventListener('click', tap);
-    const words = () => label(); doc.addEventListener('ui-strings', words);
+    const words = () => { label(); if (prompt) { const s = unmuteWords(); prompt.title = s; prompt.setAttribute('aria-label', s); prompt.lastChild.textContent = s; } }; doc.addEventListener('ui-strings', words);
 
     /* The text being read aloud, silently, is over: cut off by a say, a stop or the next one. */
     function unread() { reading = null; if (brain.reading) { brain.stop(); if (quiet >= FEEL.afterStop) lastSound = -9; } }
     function read(options) {
       unread();
-      const text = pacer(options), mine = { open: true }; if (!over) reading = mine;
+      sounding = false; const text = pacer(options), mine = { open: true }; if (!over) reading = mine;
       const speak = (words, ms) => {
         if (!words.length) return;
         cut = false; lastSound = clock; if (soft || flash) { led = held = soft = false; flash = 0; }          // words are a surer sign than a wait that still says thinking, or an error that is over
@@ -873,7 +917,7 @@
     }
 
     /* The state a followed wait asks for holds like one the app sets. */
-    function lead(s) { posed = null; cut = false; led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; }
+    function lead(s) { sounding = false; posed = null; cut = false; led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; }
     /* Back to its own guess, without cutting off what is still being said or heard. soon: the first words are on their way. */
     function handBack(soon) {
       led = held = soft = false; flash = 0; posed = null;
@@ -906,17 +950,17 @@
     brain = make(null, null); tell('state', { state: 'idle', idle: 'attentive' });
     const me = {
       el,
-      state(s) { posed = null; cut = false; held = soft = false; flash = 0; if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; },
+      state(s) { sounding = false; posed = null; cut = false; held = soft = false; flash = 0; if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); sounding = got === 'talking'; if (still) settle(); return got; },
       mood(m, amount) { keep.mood = m; const got = brain.mood(m, amount); el.dataset.uiMood = got; if (still) settle(); return got; },
-      level(v) { cut = false; heard(clamp(num(+v))); return me; }, hear(v) { brain.hear(v); return me; }, viseme(v) { if (shapeOf(v) !== 'closed') cut = false; lastSound = told = clock; if (!led && !talk && shapeOf(v) !== 'closed') { talk = true; brain.state('talking'); } brain.viseme(v); return me; },
-      say(given, time) { unread(); cut = false; lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } return brain.say(given, time || (ear && ear.time && ear.time()) || undefined); },
-      stop() { if (ear && (talk || quiet < FEEL.afterStop)) { cut = true; quiet = 0; } reading = null; lastSound = -9; brain.stop(); if (talk) { talk = false; brain.state('idle'); } return me; },
+      level(v) { cut = false; if (num(+v) > .03) sounding = true; heard(clamp(num(+v))); return me; }, hear(v) { brain.hear(v); return me; }, viseme(v) { if (shapeOf(v) !== 'closed') { cut = false; sounding = true; } lastSound = told = clock; if (!led && !talk && shapeOf(v) !== 'closed') { talk = true; brain.state('talking'); } brain.viseme(v); return me; },
+      say(given, time) { unread(); sounding = true; cut = false; lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } return brain.say(given, time || (ear && ear.time && ear.time()) || undefined); },
+      stop() { sounding = false; unprompt(); if (ear && (talk || quiet < FEEL.afterStop)) { cut = true; quiet = 0; } reading = null; lastSound = -9; brain.stop(); if (talk) { talk = false; brain.state('idle'); } return me; },
       look(x, y) { keep.look = x === null || x === undefined ? null : [x, y]; brain.look(x, y); return me; }, play: (c, more) => brain.play(c, more), poke() { brain.poke(); return me; }, idle(n) { brain.idle(n); return me; },
       avatar(what) { me.ready = avatar(what); return me.ready; },
       audio(src) { if (ear) ear.end(); cut = false; quiet = 9; try { ear = listen(src); } catch (e) { ear = null; emit('error', { error: e, where: 'audio' }); } return !!ear; },
       mic(src) { if (micEar) micEar.end(); try { micEar = listen(src); } catch (e) { micEar = null; } return !!micEar; },
       lips(reader) { lips(reader); return me; },
-      read, follow,
+      read, follow, blocked,
       scene,
       /* One moment of a clip and nothing else, for an editor or an export: the character at rest, with the clip added. */
       pose(clip, ms, seconds = 0) {
@@ -928,7 +972,7 @@
       supports() { return { rig: !!doll, lips: !!doll && doll.lips && el.dataset.uiFar !== '', channels: doll ? doll.channels() : [], clips: Object.keys(CLIPS).concat(rig ? Object.keys(rig.clips) : []), moods: rig && rig.moods ? ['neutral'].concat(rig.moods.filter((m) => m !== 'neutral')) : Object.keys(MOODS), states: STATES.slice(), canvas: !!ctx, motion: !still }; },
       step(ms) { posed = null; let left = num(ms) / 1000; while (left > 1e-6) { const d = min(left, 1 / 60); step(d); left -= d; } const d = hold; hold = 0; paint(d); return brain.out; },
       get now() { return Object.assign({ still: !doll }, brain.now); }, get canvas() { return canvas; }, ready: null,
-      destroy() { if (over) return; over = true; reading = null; unfollow(); if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
+      destroy() { if (over) return; unprompt(); over = true; reading = null; unfollow(); if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
     };
     homes.set(host, me);
     if (o.audio) me.audio(o.audio);

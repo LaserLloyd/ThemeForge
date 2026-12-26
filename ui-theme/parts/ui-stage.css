@@ -1,7 +1,7 @@
 /* GENERATED part ui-stage.css: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 23580a545c8c9834 */
+   body sha256: a5fde3148afdf68b */
 /* ui-stage.css: the circle around ui-stage.js: its ring, its still picture (optional part of ThemeForge).
    Directions: docs/parts/stage.md. --ui-stage-size is its width; --ui-stage-level the voice, 0 to 1. */
 
@@ -19,6 +19,13 @@
 .ui-stage[data-ui-live] :is(.ui-stage__still, .ui-stage__letter), .ui-stage__still[hidden] { display: none; }
 .ui-stage[data-ui-pixel="on"] .ui-stage__canvas { image-rendering: pixelated; }
 .ui-stage__letter { font-size: calc(var(--ui-stage-size, 160px) * .42); font-weight: var(--fw-semibold); line-height: 1; }
+
+/* Sound held back: a button low on the character, under the face and inside the circle. Small, it is the sign alone,
+   and less of it shows than takes a finger, so that the face stays in view. */
+.ui-stage__unmute { position: absolute; z-index: 1; inset-block-end: 9%; inset-inline: 0; margin-inline: auto; inline-size: fit-content; max-inline-size: 70%; min-inline-size: 44px; min-block-size: 44px; justify-content: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); border-radius: 999px; font-size: var(--fs-xs); line-height: 1.15; white-space: normal; box-shadow: var(--shadow-2); }
+.ui-stage[data-ui-small] .ui-stage__unmute { inset-block-end: 6px; inline-size: 30px; min-inline-size: 30px; min-block-size: 30px; block-size: 30px; padding: 0; }
+.ui-stage[data-ui-small] .ui-stage__unmute::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+.ui-stage[data-ui-small] .ui-stage__unmute span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* The ring says the state in colour and grows with the voice, so it works for a still picture too. */
 .ui-stage__ring { position: absolute; inset: -4px; border-radius: 50%; border: 3px solid var(--ui-stage-ring); transition: border-color .2s var(--ease-standard); }

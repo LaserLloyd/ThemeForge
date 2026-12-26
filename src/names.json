@@ -43,11 +43,11 @@
     "token": ["--ui-mask-star"]
   },
   "2.4.2": {
-    "attribute": ["data-action", "data-ui-fixed", "data-ui-orientation", "data-ui-target", "data-ui-targets"],
-    "class": ["ui-drop__target", "ui-drop__targets", "ui-lock__user", "ui-picker__add", "ui-picker__dot--own", "ui-picker__group", "ui-picker__more", "ui-picker__own", "ui-picker__tile", "ui-progress-row__actions", "ui-steps__jump"],
-    "file": ["parts/stage.chat.md"],
+    "attribute": ["data-action", "data-ui-fixed", "data-ui-orientation", "data-ui-small", "data-ui-target", "data-ui-targets"],
+    "class": ["ui-drop__target", "ui-drop__targets", "ui-lock__user", "ui-picker__add", "ui-picker__dot--own", "ui-picker__group", "ui-picker__more", "ui-picker__own", "ui-picker__tile", "ui-progress-row__actions", "ui-stage__unmute", "ui-steps__jump"],
+    "file": ["parts/stage.chat.md", "parts/stage.sound.md"],
     "script": ["UIComponents.dropGuard"],
     "token": ["--ui-secret-room"],
-    "word": ["framesTipSideClick", "jobPaused", "jobUnknown", "lockUser", "sortDropped", "sortKept", "sortNoTarget", "sortOnto", "sortOntoAt"]
+    "word": ["framesTipSideClick", "jobPaused", "jobUnknown", "lockUser", "sortDropped", "sortKept", "sortNoTarget", "sortOnto", "sortOntoAt", "stageUnmute"]
   }
 }
