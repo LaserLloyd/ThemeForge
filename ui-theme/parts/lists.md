@@ -20,6 +20,7 @@ UIComponents.table(table, { filter: searchField });
 |---|---|---|
 | `items` | selector of what can be moved | the children |
 | `handle` | selector of a grip; without one the whole item is dragged | none |
+| `grip` | without `handle`: selector of a grip that takes the focus and the arrows alone, while the whole item still drags | none |
 | `group` | lists with the same group exchange items | none |
 | `id(el)` | what stands for an item in `order` | `data-id` |
 | `name(el)` | how it is spoken | its text |
@@ -41,7 +42,10 @@ A `th` with `data-sort` can be sorted: empty for words, `number`, `date`; `data-
 
 **Do not** save on every move: `onChange` comes once, after the drop.
 
-Buttons and links inside a row work without a handle too: a drag starts beside them. A row that is one whole link, label or button has no beside: give it a `handle`.
+Buttons and links inside a row work without a handle too: a drag starts beside them. A row that is one whole link, label or button has no beside: give it a `handle`. A `handle` may match the row itself:
+buttons, links and fields inside keep their clicks, fields all their keys, and the others their arrows (Alt and an arrow moves the row from there).
+
+**A grip beside whole-row dragging:** `{ grip: '.grip' }`, with a `<button type="button" class="ui-sort__handle grip" aria-label="Move …">` in each row. It is the keyboard's place to sort from, and a finger on it drags at once. Another class needs `touch-action: none`.
 
 `onDrop` only tells you: move the data, then take the rows away. If they go only after a server answers, return the promise.
 

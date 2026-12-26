@@ -36,6 +36,8 @@ Fixes and additions from the first apps and from running the open list in Firefo
 - **Lists and pickers in a grid:** Alt+Down and Alt+Up move the item a row, not one place; in the picker's grid the
   plain arrows up and down go a row too.
 - **Lists:** rows can be dropped onto a target by keyboard: Alt+Enter, the arrows, Enter (`onto`, `onDrop`).
+- **Lists:** where `handle` matches the row itself, buttons, links and fields inside keep their clicks and keys. New
+  `grip`: a keyboard grip in rows that are dragged anywhere.
 
 ## 2.4.1
 

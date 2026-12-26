@@ -1,7 +1,7 @@
 /* GENERATED part ui-lists.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 57d009df0e0779ac */
+   body sha256: 6b4517c44a18bac8 */
 /* ui-lists.js: lists people put in order by hand, and tables that sort and filter
    (optional part of ThemeForge; needs ui-components.js and ui-layers.js).
    Directions: docs/parts/lists.md
@@ -56,9 +56,10 @@
     return null;
   }
 
-  /* sortable(list, { items, handle, group, id, name, filter, selected, image, onto, onDrop, onChange }): drag with a mouse at
+  /* sortable(list, { items, handle, grip, group, id, name, filter, selected, image, onto, onDrop, onChange }): drag with a mouse at
      once, with a finger from the handle or after a short rest; Alt and the arrows move the item
-     that has the focus, and a handle moves with the arrows alone. */
+     that has the focus, and a handle moves with the arrows alone. grip: a handle too, but the whole item
+     still drags. */
   function sortable(list, options = {}) {
     if (lists.has(list)) return lists.get(list);
     const o = Object.assign({ items: ':scope > *', handle: '', group: '' }, options);
@@ -66,6 +67,7 @@
     const id = (el) => (o.id ? o.id(el) : el.dataset.id || el.id || el.textContent.trim());
     const name = (el) => (o.name ? o.name(el) : el.dataset.name || el.getAttribute('aria-label') || el.textContent.trim()).slice(0, 80);
     const shown = (n) => n.getClientRects().length > 0 && global.getComputedStyle(n).visibility !== 'hidden';
+    const gripped = o.handle || o.grip;   // what takes the sorting keys with the arrows alone
     const itemOf = (n) => { const own = items(); while (n && n !== list) { if (own.includes(n)) return n; n = n.parentElement; } return null; };
     const marker = node('div', { class: 'ui-sort__marker', 'data-ui-marker': true, 'aria-hidden': 'true' });
     let held = null, band = [], aim = null, ghost = null, over = null, at = 0, pageX = 0, pageY = 0, frame = 0, rest = 0, ripe = false, box = null;
@@ -167,8 +169,8 @@
       if (!list.isConnected || (now && now !== doc.body && !c.el.contains(now))) return;
       const rows = items().filter(shown);
       if (rows.includes(c.el)) { if (!c.el.contains(now)) c.focus.focus(); return; }
-      const next = rows[Math.min(c.at, rows.length - 1)], grip = o.handle || o.grip;
-      const to = !next ? list : (grip && c.focus !== c.el && c.focus.matches(grip) && next.querySelector(grip)) || next;
+      const next = rows[Math.min(c.at, rows.length - 1)];
+      const to = !next ? list : (gripped && c.focus !== c.el && c.focus.matches(gripped) && next.querySelector(gripped)) || next;
       to.focus();
       if (doc.activeElement === to) return;
       const inner = to.querySelector('a[href], button, input, [tabindex]');
@@ -205,10 +207,11 @@
       filter: (e) => {
         const el = itemOf(e.target);
         if (!el || e.target.closest('input, textarea, select, [contenteditable]')) return false;
-        const grip = o.handle && e.target.closest(o.handle);
+        const grip = gripped && e.target.closest(gripped);
         if (o.handle && !grip) return false;
         // A button or a link inside a row keeps its press: following the pointer would take the click away from it.
-        const own = !grip && e.target.closest('button, a[href], summary, label, [role="button"]'); if (own && own !== el && el.contains(own)) return false;
+        // So it does where the handle is the row itself.
+        const own = (!grip || grip === el) && e.target.closest('button, a[href], summary, label, [role="button"]'); if (own && own !== el && el.contains(own)) return false;
         from = el;
         if (e.pointerType === 'touch' && !grip) {
           // Without a handle a finger rests first, so that a swipe still scrolls the list.
@@ -238,10 +241,13 @@
     const block = (e) => { if (held || ripe && from && from.hasAttribute('data-ui-held')) e.preventDefault(); };
     const esc = (e) => { if (held && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); drop(false); } };
     const key = (e) => {
-      const grip = o.handle && e.target.closest(o.handle), el = itemOf(e.target);
+      const grip = gripped && e.target.closest(gripped), el = itemOf(e.target);
       if (!el || e.ctrlKey || e.metaKey) return;
+      // A handle that is the row holds its fields and buttons too: fields keep their keys, the others their arrows.
+      const field = e.target !== el && e.target.closest('input, textarea, select, [contenteditable]');
+      if (grip === el && field) return;
       if (o.onto && o.onDrop && e.altKey && e.key === 'Enter' && !e.target.closest('input, textarea, select, [contenteditable]')) { e.preventDefault(); e.stopPropagation(); choose(el); return; }
-      if (!(e.altKey || grip)) return;
+      if (!(e.altKey || (grip && (grip !== el || e.target === el)))) return;
       const all = along(el), now = items().filter((n) => n === el || !all.includes(n)), i = now.indexOf(el), rtl = isRtl(list);
       const by = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[e.key];
       // In a grid up and down go a row, not a place.

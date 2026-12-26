@@ -255,6 +255,29 @@ window.partsKit = async function (env) {
     kl.destroy();
   }
 
+  const inner = (n) => '<li data-id="' + n + '" tabindex="0" style="height:44px"><button type="button" class="grip">=</button><span>' + n + '</span><button type="button" class="act">do</button><input value="x"></li>';
+  await open('<ul id="w" style="padding:0">' + ['a', 'b', 'c'].map(inner).join('') + '</ul><ul id="v" style="padding:0">' + ['d', 'e', 'f'].map(inner).join('') + '</ul>', ['layers', 'lists']);
+  {
+    const q = (x, sel) => d.querySelector('[data-id="' + x + '"]' + (sel ? ' ' + sel : ''));
+    const wl = UI.sortable(d.getElementById('w'), { handle: 'li' }), vl = UI.sortable(d.getElementById('v'), { grip: '.grip' });
+    key(q('a', 'input'), 'ArrowDown'); key(q('a', 'input'), 'ArrowDown', { altKey: true }); key(q('a', '.act'), 'ArrowDown');
+    check('lists: a handle that is the row: fields keep their keys, buttons their arrows', wl.order(), ['a', 'b', 'c']);
+    key(q('a', '.act'), 'ArrowDown', { altKey: true }); key(q('a'), 'ArrowDown');
+    check('lists: ... Alt from a button, and the arrows on the row, move it', wl.order(), ['b', 'c', 'a']);
+    key(q('d'), 'ArrowDown'); key(q('d', '.act'), 'ArrowDown'); key(q('d', '.grip'), 'ArrowDown');
+    check('lists: a grip takes the arrows alone, the rest of the row does not', vl.order(), ['e', 'd', 'f']);
+    if (real) {
+      const pull = (from, onto) => drag(from, at(from), [at(onto)[0], at(onto)[1] + 14]);
+      pull(q('b', '.act'), q('a')); pull(q('b', 'input'), q('a'));
+      check('lists: a handle that is the row: a press on a button or a field does not drag', wl.order(), ['b', 'c', 'a']);
+      pull(q('b', 'span'), q('a'));
+      check('lists: ... on the rest of the row it does', wl.order(), ['c', 'a', 'b']);
+      pull(q('e', '.act'), q('f')); pull(q('e', '.grip'), q('d')); pull(q('e', 'span'), q('f'));
+      check('lists: with a grip the grip drags and so does the rest of the row, not its other buttons', vl.order(), ['d', 'f', 'e']);
+    }
+    wl.destroy(); vl.destroy();
+  }
+
   /* ---- Picker ---- */
   await open('<div id="p"></div>', ['layers', 'menus', 'lists', 'picker']);
   let picked = [];
