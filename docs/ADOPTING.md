@@ -19,6 +19,8 @@ the app holds a copy of the files it uses.
    python -m forgeui refresh ../my-app             # one commit on its dev branch, after its tests pass
    ```
 
+   Is `dev` checked out in another worktree? Then it stops; `--branch my-work` puts the commit on that branch,
+   which has to be there already (`git branch my-work dev`).
    A copy that somebody edited is refused by name. Move that edit into the app's own files, then run it again.
 3. **Load the part.** `python -m forgeui head --manifest ../my-app/forgeui.json --prefix /static/ui-theme` prints the tags in
    the right order: part stylesheets before `ui-theme.css`, part scripts after `ui-components.js`. An app that builds its

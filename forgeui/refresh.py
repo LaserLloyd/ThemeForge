@@ -375,7 +375,8 @@ def refresh(repo: Path, origin: Origin, *, branch: str = "dev", check: bool = Fa
         elsewhere = [w for w in git(repo, "worktree", "list", "--porcelain").split("\n\n")
                      if f"branch refs/heads/{branch}" in w.splitlines() and here != branch]
         if elsewhere and not check:
-            raise Stop(f"{branch} is checked out in another worktree")
+            raise Stop(f"{branch} is checked out in another worktree: name the branch to work on with --branch, "
+                       "or run it on that worktree")
         scratch = Path(tempfile.mkdtemp(prefix="themeforge-refresh-"))
         tree = scratch / repo.name
         git(repo, "worktree", "add", "--detach", "--quiet", str(tree), start)

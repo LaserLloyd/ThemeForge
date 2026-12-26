@@ -124,6 +124,13 @@ class Refresh(unittest.TestCase):
         self.assertIn("Refresh the shared parts", self.git("log", "-1", "--format=%s", "dev"))
         self.assertFalse((self.app / "forgeui.lock.json").exists(), "the branch in use is left alone")
 
+    def test_branch_checked_out_elsewhere_names_the_way_out(self):
+        self.git("checkout", "--quiet", "-b", "work")
+        self.git("worktree", "add", "--quiet", str(Path(self.tmp.name) / "other"), "dev")
+        report = self.run_it()
+        self.assertEqual(report["state"], "stopped")
+        self.assertIn("--branch", report["why"])
+
     def test_check_writes_nothing(self):
         before = self.git("rev-parse", "dev")
         report = self.run_it(check=True)

@@ -52,6 +52,7 @@ Fixes and additions from the first apps and from running the open list in Firefo
   changes the video on screen as it plays; one that has ended begins again when `loop` turns on.
 - **The picker and the palette** no longer match a group's name while anything matches without it: with a group
   "Actions", typing "ion" matched every action and Enter ran the first.
+- **A refresh** that finds its branch checked out in another worktree says what to do: `--branch`.
 - **Menus:** a `data` key that makes no attribute name is left out, and the menu still opens.
 - **The avatar maker** was tried with the live service ([docs/AVATARS.md](docs/AVATARS.md) has the times and what was turned down), and a service that does not answer in time says so, with the warning that the drawing may have been paid for.
 - **Lists and pickers in a grid:** Alt+Down and Alt+Up move the item a row, not one place; in the picker's grid the

@@ -62,3 +62,9 @@ that name that tag work only from then on. The owner says when.
    2. "Save as video" in the movement maker gives a file that plays, in Safari too, or the button is not there.
    3. A lock with `save: false`: a browser and a password manager do not offer to save the PIN, and a screen reader can use it.
    4. A file dragged from the desktop: onto each of two `targets`, and beside them with `dropGuard()` on; the page stays.
+
+## Later: not built
+
+8. **The viewer says nothing when the browser will not start a video.** `src/parts/ui-viewer.js` (`mediaFor`). The hint "Turn on
+   sound" belongs to the stage only (`bot.blocked`, `src/parts/ui-stage.js`). Done when: a video whose `play()` the browser
+   refuses shows a button on the picture, one tap starts it, and a test with a refused `play()` proves both.
