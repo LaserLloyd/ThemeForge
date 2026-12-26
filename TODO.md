@@ -6,9 +6,8 @@ Nothing on `dev` is half done. Take a line out of this file when it is finished.
 
 ## Where the checks stand
 
-The full CI (unit tests, real Chrome by mouse and keyboard, Windows, the oldest Python, screenshots) last passed on
-`316efcc`. What came after it was checked on Linux with the commands below, and the browser suite also in Firefox and in
-the WebKit engine; the larger changes had a second reader. Start the full CI after a push:
+All of these pass before a change is pushed; the browser suite also runs in Firefox and in the WebKit engine
+([CONTRIBUTING.md](CONTRIBUTING.md), "The loop"). The full CI has the state of the last push:
 
 ```
 python3 tools/sync_theme.py build && python3 tools/sync_theme.py check
@@ -17,7 +16,6 @@ python3 -m unittest discover -s tests
 python3 tests/run_browser_tests.py        # needs Chrome or Chromium
 python3 tests/run_pages_in_browser.py     # needs Chrome or Chromium
 gh workflow run ci.yml --ref dev          # all of it, with Windows and screenshots
-git diff 2be0ece..HEAD -- src/parts src/ui-theme.d.ts forgeui     # what a review has to read
 ```
 
 ## Must do before a release
@@ -25,8 +23,6 @@ git diff 2be0ece..HEAD -- src/parts src/ui-theme.d.ts forgeui     # what a revie
 The number is set: **2.4.2**. Pushing `dev` to `main` publishes it and makes the tag `v2.4.2`, so the install lines in the docs
 that name that tag work only from then on. The owner says when.
 
-2. **Look over the last fixes.** `git show 02c1eb1`: `ui-viewer.js` (`update`), `ui-files.js` (`shut`), `ui-lists.js`
-   (`target`), `ui-menus.js` (`data`). Done when: someone other than the writer has read them.
 3. **A real phone.** `src/parts/ui-stage.js`, `src/parts/ui-menus.js`, `specimen/face.html`. Never run on one. About ten
    minutes for each phone. Done when every "see" below holds on an iPhone and on an Android phone.
    1. On a computer on the same Wi-Fi, in this repository (needs `openssl` and Python 3.14 or newer), run this and leave

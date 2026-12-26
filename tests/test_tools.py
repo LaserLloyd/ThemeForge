@@ -240,6 +240,13 @@ class IconTests(unittest.TestCase):
         for name in self.icons["icons"]:
             self.assertIn(f"'{name}'", dts)
 
+    def test_docs_examples_use_icons_that_exist(self):
+        known = {path.stem for path in (ROOT / "src" / "icons" / "svg").glob("*.svg")}
+        used = re.compile(r"""\bicon(?:\(|:\s*)['"]([^'"]+)['"]""")
+        found = [(path.name, name) for path in sorted((ROOT / "docs").rglob("*.md")) for name in used.findall(path.read_text(encoding="utf-8"))]
+        self.assertGreater(len(found), 5)
+        self.assertEqual([x for x in found if x[1] not in known], [])
+
     def test_the_icons_are_mit0_and_our_own(self):
         self.assertIn("MIT No Attribution", self.bundle["icons-LICENSE.txt"])
         self.assertNotIn("ISC", self.bundle["icons-LICENSE.txt"])
