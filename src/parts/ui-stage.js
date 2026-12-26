@@ -678,8 +678,9 @@
 
   /* ---- A canvas as a video file, recorded as it plays ---- */
 
-  const FILMS = [['video/mp4;codecs=avc1.42E028', 'mp4'], ['video/webm;codecs=vp9', 'webm'], ['video/webm;codecs=vp8', 'webm']];
-  const filmType = () => { const R = global.MediaRecorder; return R && global.HTMLCanvasElement.prototype.captureStream ? FILMS.find((f) => R.isTypeSupported(f[0])) || null : null; };
+  // H.264 by level: 4.0 holds pictures up to about 1440 by 1440, 5.1 the larger ones.
+  const FILMS = [['video/mp4;codecs=avc1.42E028', 'mp4', 1440], ['video/mp4;codecs=avc1.42E033', 'mp4'], ['video/webm;codecs=vp9', 'webm'], ['video/webm;codecs=vp8', 'webm']];
+  const filmType = (side = 0) => { const R = global.MediaRecorder; return R && global.HTMLCanvasElement.prototype.captureStream ? FILMS.find((f) => side <= (f[2] || side) && R.isTypeSupported(f[0])) || null : null; };
   const stopped = () => Object.assign(new Error('stopped'), { name: 'AbortError' });
   /* paint(ms) draws the moment on the canvas. A page that is put away draws nothing, so the recording waits for it. */
   function tape(canvas, type, fps, length, paint, signal) {
@@ -700,7 +701,8 @@
         if (why || !got.length) no(why || new Error('the video could not be recorded')); else ok(new global.Blob(got, { type: type.split(';')[0] }));
       };
       doc.addEventListener('visibilitychange', away); if (signal) signal.addEventListener('abort', abort);
-      rec.start(); away(); frame = global.requestAnimationFrame(next);
+      try { rec.start(); } catch (e) { why = e; rec.onstop(); return; }
+      away(); frame = global.requestAnimationFrame(next);
     });
   }
 
@@ -876,7 +878,7 @@
     function unprompt() {
       turn++; heldFor = 0; asked = false; onTap = null; if (!prompt) return;
       const focused = prompt.contains(doc.activeElement); prompt.remove(); prompt = null; el.setAttribute('role', 'img');
-      if (focused) { let to = el.parentElement && el.parentElement.closest('button, a[href], [tabindex]'); if (!to) { to = el; el.tabIndex = -1; } to.focus({ preventScroll: true }); }
+      if (focused) { let to = el.parentElement && el.parentElement.closest('button, a[href], [tabindex]'); if (!to) { to = el; el.tabIndex = -1; el.addEventListener('blur', () => el.removeAttribute('tabindex'), { once: true }); } to.focus({ preventScroll: true }); }
       emit('blocked', { blocked: false });
     }
     /* Everything here runs inside the tap, which is the only time a browser lets sound start. */
@@ -884,9 +886,10 @@
       e.preventDefault(); e.stopPropagation();
       const retry = onTap; unprompt(); const mine = turn;
       try { if (ear && ear.wake) ear.wake(); if (shared && users) resume(shared); } catch (err) { global.console.warn('stage: the sound cannot be started: ' + err.message); }
-      if (!retry) return;
-      const failed = () => { if (mine === turn) blocked(retry); };
-      try { const got = retry(); if (got && got.then) got.then(null, failed); } catch (err) { global.console.warn('stage: ' + ((err && err.message) || err)); failed(); }
+      if (!retry) { rest(); return; }
+      // A play() that a newer sound of the app cut short did not fail.
+      const failed = (e) => { rest(); if (mine === turn && !(e && e.name === 'AbortError')) blocked(retry); };
+      try { const got = retry(); if (got && got.then) got.then(rest, failed); else rest(); } catch (err) { global.console.warn('stage: ' + ((err && err.message) || err)); failed(err); }
     }
     function blocked(retry) {
       if (over) return me; if (retry === false) { unprompt(); return me; }
@@ -992,15 +995,17 @@
     }
 
     const clipOf = (clip) => cleanClip(typeof clip === 'string' && rig ? rig.clips[clip] || CLIPS[clip] : clip);
-    const momentOf = (c, ms) => { const m = { ch: {}, art: {}, hide: {}, order: {}, mask: {}, bare: bare() }; at(c, clamp(num(ms), 0, c.length), m); m.mouth = m.art.mouth || 'closed'; return m; };
-    /* A clip as a video file, from a canvas and puppets of its own: the one on the page is left alone. */
+    const momentOf = (c, ms, plain = bare()) => { const m = { ch: {}, art: {}, hide: {}, order: {}, mask: {}, bare: plain }; at(c, clamp(num(ms), 0, c.length), m); m.mouth = m.art.mouth || 'closed'; return m; };
+    const films = new Set();
+    /* A clip as a video file, from a canvas and puppets of its own: the one on the page is left alone, and what changes there
+       while it records does not change the film. destroy() ends it. */
     async function film(clip, options = {}) {
       await me.ready;
-      const type = filmType(), c = clipOf(clip);
+      const side = clamp(round(num(options.size, 512)), 64, 1920) & ~1, type = filmType(side), c = clipOf(clip), plain = bare();
       if (!type) throw new Error('this browser cannot record video');
       if (!c) throw new Error('no such movement');
       if (!art) throw new Error('there is no character to film');
-      const side = clamp(round(num(options.size, 512)), 64, 1920) & ~1, fps = clamp(num(options.fps, 30), 1, 60);
+      const fps = clamp(num(options.fps, 30), 1, 60);
       const sheet = () => { const s = doc.createElement('canvas'); s.width = s.height = side; return [s, s.getContext('2d')]; };
       const [out, g] = sheet(), disc = global.getComputedStyle(el.querySelector('.ui-stage__disc')).backgroundColor;
       const back = options.back === undefined ? disc || 'black' : options.back;
@@ -1010,9 +1015,11 @@
         const s = seats[k].scene; if (!s || !s.art || seats[k].el.hasAttribute('data-ui-off')) return null;
         return layer(s.art, (ms) => { const m = { ch: { voice: 0 }, art: {}, hide: {}, order: {}, mask: {}, mouth: 'closed' }; Object.keys(s.loops).forEach((n) => { const l = s.loops[n], v = ms / 1000 / l.seconds + l.from; m.ch[n] = l.wave(v - floor(v)); }); return m; });
       };
-      const layers = [scenery('back'), layer(art, (ms) => momentOf(c, ms)), scenery('front')].filter(Boolean);
+      const layers = [scenery('back'), layer(art, (ms) => momentOf(c, ms, plain)), scenery('front')].filter(Boolean);
       const paint = (ms) => { g.clearRect(0, 0, side, side); if (back && back !== 'none') { g.fillStyle = 'black'; g.fillRect(0, 0, side, side); g.fillStyle = back; g.fillRect(0, 0, side, side); } layers.forEach((draw) => draw(ms)); };
-      const blob = await tape(out, type[0], fps, c.length, paint, options.signal);
+      const end = new global.AbortController(), from = options.signal, cut = () => end.abort();
+      if (over || (from && from.aborted)) cut(); if (from) from.addEventListener('abort', cut); films.add(end);
+      let blob; try { blob = await tape(out, type[0], fps, c.length, paint, end.signal); } finally { films.delete(end); if (from) from.removeEventListener('abort', cut); }
       return { blob, type: blob.type, ext: type[1], seconds: c.length / 1000 };
     }
 
@@ -1042,7 +1049,7 @@
       supports() { return { rig: !!doll, lips: !!doll && doll.lips && el.dataset.uiFar !== '', channels: doll ? doll.channels() : [], clips: Object.keys(CLIPS).concat(rig ? Object.keys(rig.clips) : []), moods: rig && rig.moods ? ['neutral'].concat(rig.moods.filter((m) => m !== 'neutral')) : Object.keys(MOODS), states: STATES.slice(), canvas: !!ctx, film: !!ctx && !!filmType(), motion: !still }; },
       step(ms) { posed = null; let left = num(ms) / 1000; while (left > 1e-6) { const d = min(left, 1 / 60); step(d); left -= d; } const d = hold; hold = 0; paint(d); return brain.out; },
       get now() { return Object.assign({ still: !doll }, brain.now); }, get canvas() { return canvas; }, ready: null,
-      destroy() { if (over) return; unprompt(); over = true; reading = null; unfollow(); if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); leave(); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
+      destroy() { if (over) return; unprompt(); over = true; films.forEach((f) => f.abort()); reading = null; unfollow(); if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); leave(); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
     };
     homes.set(host, me);
     const join = o.clock && clocks.get(o.clock); let leave = () => {};

@@ -213,6 +213,8 @@ declare global {
       move?: (drag: UIDrag) => void;
       end?: (drag: UIDrag & { cancelled: boolean }) => void;
       slop?: number;
+      /** True for a press that may still be a click on a link: the pointer is captured only once it has moved. */
+      late?: (event: PointerEvent) => boolean;
     }): () => void;
     reducedMotion?(): boolean;
     /** Part windows. */

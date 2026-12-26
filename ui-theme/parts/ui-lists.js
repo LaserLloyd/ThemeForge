@@ -1,7 +1,7 @@
 /* GENERATED part ui-lists.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: c11f68646c8d43b1 */
+   body sha256: 0673588c6710a334 */
 /* ui-lists.js: lists people put in order by hand, and tables that sort and filter
    (optional part of ThemeForge; needs ui-components.js and ui-layers.js).
    Directions: docs/parts/lists.md
@@ -100,6 +100,15 @@
     const takes = (n, rows) => !n.contains(list) && !rows.some((x) => x.contains(n)) && (!o.filter || rows.every((x) => o.filter(x, n)));
     const dropOn = (el, rows, into) => o.onDrop({ item: el, id: id(el), items: rows, ids: rows.map(id), from: list, target: into });
 
+    const leaving = new WeakSet();       // dropped, and the app's promise is not kept yet: not a second time
+    /* By pointer or keyboard. A promise from onDrop: the rows may go only once it is kept. */
+    function hand(el, rows, into, after = () => {}) {
+      if (rows.some((n) => leaving.has(n))) return;
+      const done = dropOn(el, rows, into); if (!done || !done.then) { after(); return; }
+      const free = () => rows.forEach((n) => leaving.delete(n)); rows.forEach((n) => leaving.add(n));
+      done.then(() => { free(); after(); }, (e) => { free(); global.console.error('UIComponents.sortable: onDrop failed', e); UI.announce(t('sortKept', list), list); });
+    }
+
     /* The folder, tab or bin under the pointer. One that is a row itself takes things in its middle; at its edges they go beside it. */
     const target = () => {
       const el = o.onto && o.onDrop && doc.elementFromPoint(pageX, pageY), n = el && el.closest(o.onto); if (!n) return null;
@@ -142,12 +151,11 @@
       ghost = null; marker.remove();
       all.forEach((n) => n.removeAttribute('data-ui-held')); if (el) el.removeAttribute('data-ui-held');
       // Into a folder: what that means is up to the app, which also takes the rows away.
-      if (go && el && into) dropOn(el, all, into);
+      if (go && el && into) hand(el, all, into);
       else if (go && el && to) put(el, to.list, at, all);
     };
     /* The same drop by keyboard: Alt+Enter, the arrows go through the targets, Enter drops. The focus stays on the row. */
     let choosing = null;
-    const leaving = new WeakSet();       // dropped, and the app's promise is not kept yet: not a second time
     const label = (n) => (items().includes(n) ? name(n) : (n.dataset.name || n.getAttribute('aria-label') || n.textContent.trim()).slice(0, 80));
     const where = (key) => { const c = choosing, into = c.targets[c.n]; mark(into); into.scrollIntoView({ block: 'nearest', inline: 'nearest' }); UI.announce(t(key, list, { name: label(into), n: c.n + 1, total: c.targets.length }), list); };
     const quit = (word) => {
@@ -186,12 +194,8 @@
       if (!into.isConnected || !c.rows.every((n) => n.isConnected)) { quit('sortKept'); return; }
       const word = label(into), had = c.el.contains(doc.activeElement);
       quit();
-      const done = dropOn(c.el, c.rows, into);
       const after = () => { UI.announce(t('sortDropped', list, { name: word }), list); if (had) refocus(c); };
-      // A promise from onDrop: the rows may go only once it is kept.
-      if (!done || !done.then) { after(); return; }
-      const free = () => c.rows.forEach((n) => leaving.delete(n)); c.rows.forEach((n) => leaving.add(n));
-      done.then(() => { free(); after(); }, (e) => { free(); global.console.error('UIComponents.sortable: onDrop failed', e); UI.announce(t('sortKept', list), list); });
+      hand(c.el, c.rows, into, after);
     }
     function chosen(e) {
       const c = choosing, k = e.key;
@@ -209,9 +213,11 @@
     // Where there is a target to choose, the row or grip in focus says which key starts it.
     const hint = (e) => { if (o.onto && o.onDrop && itemOf(e.target) && !e.target.hasAttribute('aria-keyshortcuts') && !e.target.matches('input, textarea, select, [contenteditable]')) e.target.setAttribute('aria-keyshortcuts', 'Alt+Enter'); };
     list.addEventListener('focusin', hint);
-    let from = null;
+    let from = null, whole = false;       // whole: the press is on a link or button that is the row, and may still be a click
+    const native = (e) => { if (whole && from && from.contains(e.target)) e.preventDefault(); };      // the browser would drag the link's address
+    list.addEventListener('dragstart', native);
     const stop = UI.drag(list, {
-      slop: 5,
+      slop: 5, late: () => whole,
       filter: (e) => {
         const el = itemOf(e.target);
         if (!el || e.target.closest('input, textarea, select, [contenteditable]')) return false;
@@ -220,7 +226,7 @@
         // A button or a link inside a row keeps its press: following the pointer would take the click away from it.
         // So it does where the handle is the row itself, unless there is nothing beside it to drag by.
         const own = (!grip || grip === el) && e.target.closest('button, a[href], summary, label, [role="button"]'); if (own && own !== el && el.contains(own) && !(grip && fills(own, el))) return false;
-        from = el;
+        from = el; whole = !!own && own !== el;
         if (e.pointerType === 'touch' && !grip) {
           // Without a handle a finger rests first, so that a swipe still scrolls the list.
           ripe = false; global.clearTimeout(rest);
@@ -285,7 +291,7 @@
     const self = {
       list, group: o.group, options: o, items, order: () => items().map(id), get dragging() { return !!held; },
       move: (el, index) => { const it = el && el.nodeType ? el : items().find((x) => id(x) === String(el)); if (it) put(it, list, index); },
-      destroy() { quit(); list.removeEventListener('focusin', hint); list.querySelectorAll('[aria-keyshortcuts="Alt+Enter"]').forEach((n) => n.removeAttribute('aria-keyshortcuts')); drop(false); stop(); lift(); lists.delete(list); all.delete(self); list.removeAttribute('data-ui-sortable'); list.removeEventListener('keydown', key); list.removeEventListener('pointerup', lift); list.removeEventListener('pointercancel', lift); list.removeEventListener('touchmove', block); doc.removeEventListener('keydown', esc, true); }
+      destroy() { quit(); list.removeEventListener('focusin', hint); list.removeEventListener('dragstart', native); list.querySelectorAll('[aria-keyshortcuts="Alt+Enter"]').forEach((n) => n.removeAttribute('aria-keyshortcuts')); drop(false); stop(); lift(); lists.delete(list); all.delete(self); list.removeAttribute('data-ui-sortable'); list.removeEventListener('keydown', key); list.removeEventListener('pointerup', lift); list.removeEventListener('pointercancel', lift); list.removeEventListener('touchmove', block); doc.removeEventListener('keydown', esc, true); }
     };
     lists.set(list, self); all.add(self);
     return self;

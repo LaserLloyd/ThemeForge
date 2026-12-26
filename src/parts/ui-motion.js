@@ -137,7 +137,7 @@
     const input = (type, value, change, more = {}) => { const i = node('input', Object.assign({ class: 'ui-input', type }, more)); i.value = value; i.addEventListener('change', () => change(i.value)); return i; };
 
     const seat = node('div', { class: 'ui-motion__stage' }), bar = node('div', { class: 'ui-motion__bar' }), about = node('div', { class: 'ui-motion__about' }), rows = node('div', { class: 'ui-motion__rows', role: 'group', 'aria-label': w.time }), key = node('div', { class: 'ui-motion__key' }), notes = node('ul', { class: 'ui-motion__notes' }), said = node('p', { class: 'ui-motion__said', role: 'status' });
-    const play = button(w.play, () => (running ? halt() : run()), { class: 'ui-btn ui-btn--primary ui-btn--sm' }), undo = button(w.undo, () => { halt(); e.undo(); }), redo = button(w.redo, () => { halt(); e.redo(); });
+    const play = button(w.play, () => (running ? halt() : run()), { class: 'ui-btn ui-btn--primary ui-btn--sm' }), undo = button(w.undo, () => { settle(); e.undo(); }), redo = button(w.redo, () => { settle(); e.redo(); });
     const record = button(w.recordAll, () => (live ? halt() : startDesk()), { 'aria-pressed': 'false', id: id + '-record' }), desk = node('div', { class: 'ui-motion__desk', role: 'group', 'aria-label': w.recordAll, hidden: true });
     /* A choice and its button: with the arrow keys a list changes at every step. */
     const choose = (list, value, label, go, fn, name) => { const s = select(list, value, () => {}, { 'aria-label': label, id: id + '-' + name }); return node('span', { class: 'ui-motion__pair' }, s, button(go, () => { if (s.value !== value) fn(s.value); }, { id: id + '-' + name + '-go' })); };
@@ -151,9 +151,10 @@
     const tell = (text) => { said.textContent = text; }, gone = new global.AbortController();
     if (bot.supports().film) {
       const video = button(w.video, async () => {
-        halt(); video.disabled = true; tell(w.filming);
+        if (video.getAttribute('aria-disabled')) return;
+        halt(); video.setAttribute('aria-disabled', 'true'); tell(w.filming);
         try { const f = await bot.film(e.clip, { signal: gone.signal }); give(f.blob, e.name + '.' + f.ext); tell(w.saved); } catch (x) { tell(x.message); }
-        video.disabled = false;
+        video.removeAttribute('aria-disabled');
       });
       foot.insertBefore(video, pick);
     }
@@ -165,6 +166,8 @@
       bot.pose(c, now, dt);
     }
     /* ended: the movement ran out by itself, so what it just sounded may finish. */
+    /* A take ends before anything else changes the movement; a preview that only plays goes on. */
+    const settle = () => { if (live || take) halt(); };
     function halt(ended) { if (ended !== true) hush(); if (!running) return; running = false; global.cancelAnimationFrame(raf); play.textContent = w.play; if (take) finish(); if (live) stopDesk(); }
     function run() { if (running || over) return; running = true; before = 0; if (now >= e.clip.length - 5) now = 0; passed = now - 1; play.textContent = w.pause; raf = global.requestAnimationFrame(tick); }
     function tick(at) {
@@ -208,10 +211,11 @@
         s.input = node('input', { type: 'range', class: 'ui-motion__value', id: id + '-rec-' + n, min: -1.25, max: 1.25, step: .01, on: { pointerdown: begin, input: begin, pointerup: () => lift(s), pointercancel: () => lift(s), blur: () => { if (live) lift(s); } } });
         s.input.value = e.value('tracks', k, now); live.set(k, s); return labelled(k, s.input);
       }), node('small', {}, w.deskHint));
-      desk.hidden = false; run();
+      // The rows are not drawn during a take, so their points are not where they seem: hands off until it is over.
+      rows.inert = key.inert = about.inert = true; desk.hidden = false; run();
     }
     function stopDesk() {
-      const sliders = live, focused = desk.contains(doc.activeElement); sliders.forEach(lift); live = null; e.hold(false);
+      const sliders = live, focused = desk.contains(doc.activeElement); sliders.forEach(lift); live = null; e.hold(false); rows.inert = key.inert = about.inert = false;
       desk.hidden = true; desk.replaceChildren(); record.textContent = w.recordAll; record.setAttribute('aria-pressed', 'false');
       if (focused) record.focus({ preventScroll: true }); draw();
     }
@@ -219,7 +223,7 @@
     /* Which rows can be added: only what this character has. */
     const rowName = (r) => (r.kind === 'tracks' ? r.key : r.kind === 'marks' ? 'marks' : w.kinds[r.kind] + ': ' + r.key);
     const markName = () => Object.keys(sounds)[0] || 'mark';
-    function addRow(v) { const at = v.indexOf(':'), kind = v.slice(0, at), k = v.slice(at + 1); if (kind === 'marks') { halt(); picked = { kind, key: '', i: e.set(kind, '', now, markName()) }; draw(); return; } if (!k) return; halt(); e.hold(true); if (kind === 'tracks') { e.set(kind, k, 0, 0); e.set(kind, k, e.clip.length, 0); } else e.set(kind, k, now, kind === 'hide' ? true : kind === 'swap' ? e.offer.drawings(k)[0] || null : kind === 'order' ? 0 : null); e.hold(false); picked = { kind, key: k, i: 0 }; draw(); }
+    function addRow(v) { const at = v.indexOf(':'), kind = v.slice(0, at), k = v.slice(at + 1); if (kind === 'marks') { halt(); picked = { kind, key: '', i: e.set(kind, '', now, markName()) }; draw(); return; } if (!k) return; settle(); e.hold(true); if (kind === 'tracks') { e.set(kind, k, 0, 0); e.set(kind, k, e.clip.length, 0); } else e.set(kind, k, now, kind === 'hide' ? true : kind === 'swap' ? e.offer.drawings(k)[0] || null : kind === 'order' ? 0 : null); e.hold(false); picked = { kind, key: k, i: 0 }; draw(); }
 
     function draw() {
       if (over || live) return; const clip = e.clip, list = e.rows(), can = e.can, had = el.contains(doc.activeElement) ? doc.activeElement : null;
@@ -229,7 +233,7 @@
       if (!clip.marks.length) groups.push({ group: w.mark, items: [['marks:', w.mark]] });
       record.disabled = !Object.keys(clip.tracks).length;
       const starts = Object.keys(STARTERS).concat(e.clips.filter((k) => !own(STARTERS, k)));
-      bar.replaceChildren(play, record, undo, redo, choose([[':', w.add]].concat(groups), ':', w.add, w.addNow, addRow, 'add'), choose([['', w.start]].concat(starts.map((k) => [k, k])), '', w.start, w.startNow, (k) => { halt(); e.from(k); }, 'start'));
+      bar.replaceChildren(play, record, undo, redo, choose([[':', w.add]].concat(groups), ':', w.add, w.addNow, addRow, 'add'), choose([['', w.start]].concat(starts.map((k) => [k, k])), '', w.start, w.startNow, (k) => { settle(); e.from(k); }, 'start'));
       const states = [].concat((clip.trigger && clip.trigger.state) || []).filter((s) => typeof s === 'string'), all = uniq(['', ...['neutral', 'curious', 'eager', 'bored', 'drowsy', 'relaxed'], ...states]);
       about.replaceChildren(labelled(w.name, input('text', e.name, (v) => { try { e.name = v.trim(); tell(''); } catch (x) { tell(x.message); } }, { id: id + '-name', maxlength: 60 })), labelled(w.length, input('number', clip.length, (v) => { if (+v >= 100) e.about({ length: +v }); else draw(); }, { id: id + '-length', min: 100, max: MOST.length, step: 100 })), labelled(w.when, select(all.map((s) => [s, s || w.never]), states[0] || '', (v) => e.about({ trigger: v ? { state: uniq([v, ...states.slice(1)]) } : undefined }), { id: id + '-when' })));
       if (picked && !list.some((r) => r.kind === picked.kind && r.key === picked.key && r.keys[picked.i])) picked = null;
@@ -279,7 +283,7 @@
       else more.push(labelled(kind === 'order' ? w.value + ' (' + w.letGo + ': empty)' : w.value, input(kind === 'order' ? 'number' : 'text', p[1] === null ? '' : p[1], change, { id: id + '-value' })));
       key.replaceChildren(...more, button(w.removeKey, () => e.remove(kind, k, i)));
     }
-    function keys(ev) { if (ev.key === 'Escape' && live) { ev.preventDefault(); ev.stopPropagation(); halt(); return; } if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || /^(text|number)$/.test(ev.target.type || '')) return; const k = ev.key.toLowerCase(); if (k === 'z' || k === 'y') { ev.preventDefault(); halt(); if (k === 'y' || ev.shiftKey) e.redo(); else e.undo(); } }
+    function keys(ev) { if (ev.key === 'Escape' && live) { ev.preventDefault(); ev.stopPropagation(); halt(); return; } if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || /^(text|number)$/.test(ev.target.type || '')) return; const k = ev.key.toLowerCase(); if (k === 'z' || k === 'y') { ev.preventDefault(); settle(); if (k === 'y' || ev.shiftKey) e.redo(); else e.undo(); } }
 
     function save() { try { const rig = e.save(), file = e.file(), problems = e.check(); if (o.onSave) o.onSave({ rig, file, problems }); tell(w.saved); return rig; } catch (x) { tell(x.message); return null; } }
     function give(blob, name) { const url = global.URL.createObjectURL(blob), a = node('a', { href: url, download: name }); a.click(); global.setTimeout(() => global.URL.revokeObjectURL(url), 9000); }

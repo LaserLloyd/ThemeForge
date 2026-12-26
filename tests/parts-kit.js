@@ -282,7 +282,12 @@ window.partsKit = async function (env) {
     let refuse = null; done = () => new Promise((_ok, no) => { refuse = no; }); row('p').focus(); enter('p'); key(row('p'), 'Enter'); enter('p');
     const twice = marked(), hushed = w.console.error; w.console.error = () => {}; refuse(new Error('down'));
     check('lists: ... not a second time while the app is at it, and a drop that failed is spoken', [twice, got.length, await heard()], ['', 3, 'Not dropped']); w.console.error = hushed;
-    enter('p'); const chose = marked(); row('p').remove(); const free = new w.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }); d.body.dispatchEvent(free);
+    let calls = got.length, open = null; done = () => new Promise((ok) => { open = ok; });
+    if (real) {
+      const into = at(bins[0]), pull = () => { point(row('p'), 'pointerdown', ...at(row('p'))); point(row('p'), 'pointermove', into[0], into[1] - 3); point(row('p'), 'pointermove', ...into); point(row('p'), 'pointerup', ...into); };
+      pull(); pull(); check('lists: ... nor a second time by pointer', got.length - calls, 1); open(); await tick(20);
+    }
+    done = null; enter('p'); const chose = marked(); row('p').remove(); const free = new w.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }); d.body.dispatchEvent(free);
     check('lists: ... a row that is taken away meanwhile gives the keys back', [chose, free.defaultPrevented, marked()], ['1', false, '']);
     row('q').focus(); const told = row('q').getAttribute('aria-keyshortcuts'); kl.destroy(); check('lists: ... and destroy takes the key name away', [told, row('q').getAttribute('aria-keyshortcuts')], ['Alt+Enter', null]);
   }
@@ -292,6 +297,9 @@ window.partsKit = async function (env) {
     const ol = UI.sortable(d.getElementById('o'), { handle: 'li' }), link = (n) => d.querySelector('[data-id="' + n + '"] a');
     drag(link('a'), at(link('a')), [at(link('b'))[0], at(link('b'))[1] + 14]); const pulled = ol.order(); link('a').focus(); key(link('a'), 'ArrowUp');
     check('lists: a row that is one whole link sorts by a handle that is the row, dragged and by the arrows', [pulled, ol.order()], [['b', 'a'], ['a', 'b']]);
+    const list = d.getElementById('o'); let caught = 0; list.setPointerCapture = () => { caught++; }; const mid = at(link('a'));
+    point(link('a'), 'pointerdown', ...mid); const early = caught, own = new w.Event('dragstart', { bubbles: true, cancelable: true }); link('a').dispatchEvent(own); point(link('a'), 'pointermove', mid[0], mid[1] + 20); const later = caught; point(link('a'), 'pointerup', mid[0], mid[1] + 20);
+    check('lists: ... a press on it stays a click until it moves, and the browser does not drag the link itself', [early, own.defaultPrevented, later], [0, true, 1]);
   }
 
   const inner = (n) => '<li data-id="' + n + '" tabindex="0" style="height:44px"><button type="button" class="grip">=</button><span>' + n + '</span><button type="button" class="act">do</button><input value="x"></li>';

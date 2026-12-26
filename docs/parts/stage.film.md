@@ -28,4 +28,4 @@ waits. The character on the page is not touched. `size` is the side of the squar
 Behind the character is the theme's colour of the circle, or `back: '#0a7'`; `back: 'none'` paints nothing, which most
 players show as black. Ready scenes and scene packages behind and in front are in the video. A picture, a video or an
 element of your own given to `scene` is not. There is no sound, and marks play none. It rejects with a message where the
-browser cannot record, and with an `AbortError` when `signal` aborts.
+browser cannot record, and with an `AbortError` when `signal` aborts or the character is destroyed.

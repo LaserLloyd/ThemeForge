@@ -4,13 +4,13 @@ A [character](stage.md) whose sound the browser holds back until a tap. Comes wi
 
 ```js
 const bot = UIComponents.stage(host, { avatar, unmute: true });             // or unmute: 'Tap to hear me'
-audio.play().catch(() => bot.blocked(() => audio.play()));                  // works without the option too
+audio.play().catch((e) => { if (e.name === 'NotAllowedError') bot.blocked(() => audio.play()); });   // works without the option too
 bot.on('blocked', ({ blocked }) => { if (blocked) showCaptions(); });
 ```
 
 `bot.blocked(retry)` puts a button low on the character, inside its circle. A tap, Enter or Space resumes the Web Audio
 the stage listens to and calls `retry` inside the tap, which is what browsers ask for. A `retry` that throws or rejects
-brings the button back. It also goes when the stage hears sound, at `stop()`, and at `bot.blocked(false)`: call that if
+brings the button back (not with an `AbortError`: a newer sound took its place). It also goes when the stage hears sound, at `stop()`, and at `bot.blocked(false)`: call that if
 your sound starts by another way that the stage does not hear. The press is the button's own: no `tap` event, and a button
 around the stage does not get it. Under 140 px only the sign shows; the words are still its name.
 

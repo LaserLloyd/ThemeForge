@@ -129,6 +129,7 @@ window.partsStage = async function (env) {
     const rec = () => m.el.querySelector('[id$="-record"]'), slider = (n) => m.el.querySelectorAll('.ui-motion__desk input')[n], before = JSON.stringify(m.edit.clip);
     const move = (n, v) => { slider(n).value = v; slider(n).dispatchEvent(new w.Event('input', { bubbles: true })); }, touch = (n, type) => slider(n).dispatchEvent(new w.PointerEvent(type, { bubbles: true, pointerType: 'touch' }));
     rec().click();
+    check('record: the rows take no hand while they are not drawn', [m.el.querySelector('.ui-motion__rows').inert, m.el.querySelector('.ui-motion__key').inert], [true, true]);
     check('record: a slider for each moving row, and it says it is on', [m.el.querySelectorAll('.ui-motion__desk input').length, rec().getAttribute('aria-pressed')], [3, 'true']);
     touch(0, 'pointerdown'); touch(1, 'pointerdown'); move(0, 1); move(1, -1); await tick(150); touch(0, 'pointerup'); touch(1, 'pointerup');
     slider(0).focus(); await tick(30); move(0, -.5); await tick(100); slider(1).focus(); await tick(700); rec().click();
@@ -387,6 +388,7 @@ window.partsStage = async function (env) {
     button().click(); const at = tries; await tick(20); check('unmute: retry runs at once, and a failed one brings the button back', [at, !!button(), heard], [1, true, [true, false, true]]);
     fail = false; button().click(); await tick(20); check('unmute: a good one ends it', [tries, !!button()], [2, false]);
     const warn = w.console.warn; w.console.warn = () => {}; s.blocked(() => { throw new Error('mine'); }); button().click(); w.console.warn = warn; check('unmute: a retry that throws brings it back', !!button(), true);
+    s.blocked(() => Promise.reject(Object.assign(new Error('a newer sound'), { name: 'AbortError' }))); button().click(); await tick(20); check('unmute: a play cut short by a newer sound does not', !!button(), false);
     s.blocked(false); check('unmute: false takes it away', !!button(), false);
     s.blocked(retry); s.stop(); check('unmute: stop() takes it away', !!button(), false);
     s.blocked(retry); s.level(0); run(200); const silent = !!button(); s.audio(() => .5); run(100); check('unmute: sound heard another way takes it away', [silent, !!button()], [true, false]);
@@ -430,6 +432,8 @@ window.partsStage = async function (env) {
       const loaded = await once('loadeddata'), ended = once('ended'); await v.play(); const done = await ended; const seek = async (t) => { const there = once('seeked'); v.currentTime = t; await there; await tick(50); return look(); }; const first = await seek(.05), last = await seek(.75);
       check('film: it plays to the end, at its size and length, and it moves', [loaded, done, v.videoWidth, Math.abs(v.duration - .8) <= .12, first.some((x, i) => Math.abs(x - last[i]) > 60), first[3]], [true, true, 128, true, true, 255]);
       check('film: the one on the page is left alone', s.canvas.toDataURL() === shown, true);
+      const lone = d.createElement('div'); d.body.append(lone); const gone = S(lone, { avatar: S.rigs.person, clock: 'manual' }); await gone.ready; const never = why(gone.film({ length: 9000, tracks: { 'head.turn': [[0, -1], [9000, 1]] } })); await tick(80); gone.destroy();
+      check('film: destroy ends it', await Promise.race([never, tick(2000).then(() => 'still recording')]), 'AbortError');
     }
     const has = async () => { const m = UI.motion(d.getElementById('host'), { rig: S.rigs.person, clip: 'nod' }); await m.stage.ready; const n = [...m.el.querySelectorAll('button')].filter((b) => b.textContent === 'Save as video').length; m.destroy(); return n; };
     if (real) check('film: the movement maker offers it', await has(), 1);

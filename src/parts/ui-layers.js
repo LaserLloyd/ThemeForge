@@ -99,10 +99,12 @@
     let s = null;
     const facts = (e) => ({ x: e.clientX, y: e.clientY, dx: e.clientX - s.x, dy: e.clientY - s.y, vx: s.vx, vy: s.vy, event: e });
     const down = (e) => {
+      if (s && s.late && !s.moved) s = null;       // that press ended elsewhere
       if (s || (e.pointerType === 'mouse' && e.button !== 0) || (on.filter && !on.filter(e))) return;
-      s = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, at: e.timeStamp, vx: 0, vy: 0, moved: false };
-      // Now, not at the first move: a quick move can leave a slim bar before it is noticed.
-      try { target.setPointerCapture(e.pointerId); } catch (err) { /* a made-up event */ }
+      s = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, at: e.timeStamp, vx: 0, vy: 0, moved: false, late: !!(on.late && on.late(e)) };
+      // Now, not at the first move: a quick move can leave a slim bar before it is noticed. Later where the press may turn
+      // out to be a click on a link: a pointer that is followed takes the click away from it.
+      if (!s.late) try { target.setPointerCapture(e.pointerId); } catch (err) { /* a made-up event */ }
     };
     const move = (e) => {
       if (!s || e.pointerId !== s.id) return;
@@ -114,6 +116,7 @@
         if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < slop) return;
         if (on.start && on.start(facts(e)) === false) { s = null; return; }
         s.moved = true;
+        if (s.late) try { target.setPointerCapture(e.pointerId); } catch (err) { /* a made-up event */ }
         // Frames inside the page would swallow the pointer.
         doc.documentElement.setAttribute('data-ui-dragging', '');
       }
