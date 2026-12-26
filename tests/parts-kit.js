@@ -446,15 +446,19 @@ window.partsKit = async function (env) {
   const paste = (on, data) => { const e = new w.Event('paste', { bubbles: true, cancelable: true }); e.clipboardData = data; return on.dispatchEvent(e); };       // Firefox makes no paste event with files
   const got6 = [], refused6 = [];
   const z = d.getElementById('z');
-  const dz = UI.dropZone(z, { paste: d.getElementById('p'), targets: [{ id: 'attach', label: 'Attach' }, { id: 'read', label: 'Read text', accept: 'image/*' }], onFiles: (f, to) => got6.push([to, f[0].name]), onRefused: (l) => refused6.push(l[0].why) });
+  const dz = UI.dropZone(z, { paste: d.getElementById('p'), targets: [{ id: 'attach', label: 'Attach' }, { id: 'read', label: 'Read text', detail: 'from a picture', icon: 'file-text', accept: 'image/*' }], onFiles: (f, to) => got6.push([to, f[0].name]), onRefused: (l) => refused6.push(l[0].why) });
   const box = z.querySelector('.ui-drop__targets'), [a, b] = box.children;
-  check('files: two targets, out of sight and of the screen reader until files come', [box.hidden, box.getAttribute('aria-hidden'), [a.textContent, b.textContent]], [true, 'true', ['Attach', 'Read text']]);
+  check('files: two targets, out of sight and of the screen reader until files come', [box.hidden, box.getAttribute('aria-hidden'), [a.textContent, b.textContent]], [true, 'true', ['Attach', 'Read textfrom a picture']]);
+  check('files: ... with an icon and a second line', [a.querySelectorAll('svg, small').length, b.querySelectorAll('.ui-icon, svg').length > 0, b.querySelector('small').textContent], [0, true, 'from a picture']);
   const pic = () => dt(file('a.png', 'image/png'));
   fire(d.getElementById('in'), 'dragenter', pic()); fire(b, 'dragover', pic());
   const wide = [a, b].map((x) => x.getBoundingClientRect());
   check('files: ... then two areas side by side, the one under the pointer marked', [box.hidden, wide[0].width > 100, wide[1].left >= wide[0].right, a.hasAttribute('data-ui-over'), b.hasAttribute('data-ui-over')], [false, true, true, false, true]);
   fire(b, 'drop', pic());
   fire(a, 'dragenter', pic()); fire(a, 'drop', pic());
+  fire(a, 'dragenter', pic()); const beside = pic(); fire(z, 'dragover', beside); fire(z, 'drop', pic()); const taken = got6.length;
+  fire(a, 'dragenter', pic()); const heardEsc = key(d.body, 'Escape'), hid = box.hidden; fire(b, 'dragover', pic()); fire(b, 'drop', pic()); const after6 = got6.length; fire(b, 'dragenter', pic()); const anew = box.hidden; fire(b, 'dragleave', pic());
+  check('files: ... beside the targets nothing is taken, and Escape calls it off until the next time', [taken, heardEsc, hid, after6, anew, box.hidden], [2, false, true, 2, false, true]);
   dz.take([file('c.png', 'image/png')]); paste(d.getElementById('p'), pic());
   check('files: ... a drop says where, anything else gives the first', [got6, box.hidden], [[['read', 'a.png'], ['attach', 'a.png'], ['attach', 'c.png'], ['attach', 'a.png']], true]);
   fire(b, 'drop', dt(file('n.txt', 'text/plain')));
@@ -484,6 +488,9 @@ window.partsKit = async function (env) {
   check('files: ... and a handler added later comes first', effect, false);
   undo();
   check('files: ... and is undone', fire(d.body, 'dragover', pic()), false);
+  const address = () => { const x = new w.DataTransfer(); x.setData('text/uri-list', 'https://example.org/'); return x; }, over6 = (on) => fire(on, 'drop', address());
+  const plain6 = UI.dropGuard(), passes = over6(z); plain6(); const some = UI.dropGuard({ links: '#z' }), onZone = [over6(d.getElementById('in')), over6(d.getElementById('b')), over6(d.getElementById('p'))]; some(); const all6 = UI.dropGuard({ links: true }), page6 = [over6(d.getElementById('b')), over6(d.getElementById('p'))]; all6();
+  check('files: the guard stops a link where it is told to, and leaves it to a field', [passes, onZone, page6, over6(z)], [false, [true, false, false], [true, false], false]);
   const make = w.URL.createObjectURL; let urls = 0; w.URL.createObjectURL = (x) => { urls++; return make.call(w.URL, x); };
   const hush6 = w.console.error; w.console.error = () => {};
   const own6 = UI.attachments(d.getElementById('t'), { thumbs: false, failed: (e, f) => e.message + ' for ' + f.name, retry: 'Once more', send: async () => { throw new Error('No room'); } });

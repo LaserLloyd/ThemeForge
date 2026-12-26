@@ -17,8 +17,8 @@ Fixes and additions from the first apps and from running the open list in Firefo
 - **Steps:** `jump: true` makes the steps in the list buttons; going forward still passes each check on the way.
   `jump: 'all'` opens the steps not seen yet too.
 - **Viewer actions** with `keep: true` leave the viewer open; a promise from `onAction` shows the button busy.
-- **Files:** a drop zone can offer several `targets`, or be without an element (`dropZone(null, ...)`); `dropGuard()`
-  keeps a file that misses from replacing the page; `attachments` takes `thumbs: false`, `failed` and `retry`.
+- **Files:** a drop zone can offer several `targets` (with `icon` and `detail`; beside them nothing is taken), or be without an element (`dropZone(null, ...)`); `dropGuard()`
+  keeps a file that misses from replacing the page, and with `links` a link too; `attachments` takes `thumbs: false`, `failed` and `retry`.
 - **A character talks without sound:** `bot.read()` gives a voice that is fed a reply piece by piece as it arrives and
   moves the mouth at a reading pace. A number given to `say` as a word now opens the mouth too.
 - **A character follows a waiting line:** `bot.follow(wait)` thinks, works, talks and shows a failure as the wait says.
