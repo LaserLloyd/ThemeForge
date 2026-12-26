@@ -55,6 +55,22 @@ window.partsFrames = async function (env) {
   drag([300, 250], [340, 300], { shiftKey: true });
   check('frames: with Shift a box stays a box', near(shape(), rect(100, 100, 340, 300)), true);
 
+  /* ---- Suggestions: a click takes one, and they never stand in front of a frame ---- */
+  const dashed = () => host.querySelector('.ui-frames__suggest');
+  const S2 = { suggestions: [rect(250, 200, 700, 500)] };
+  open([B], S2);
+  { const [x, y] = on([300, 250]); dashed().dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, clientX: x, clientY: y })); }
+  fire('pointermove', [340, 300]); fire('pointerup', [340, 300]);
+  check('frames: a corner under a suggestion is still taken hold of', [near(shape(), [[100, 100], [300, 100], [340, 300], [100, 250]]), ed.value().length], [true, 1]);
+  press([600, 400]);
+  check('frames: a click takes the suggestion', [ed.value().length, near(shape(1), rect(250, 200, 700, 500)), dashed()], [2, true, null]);
+  open([], Object.assign({ features: { sketch: false } }, S2));
+  press([600, 400]); check('frames: ... also with drawing switched off', ed.value().length, 1);
+  open([], S2);
+  press([600, 400], { pointerType: 'touch' }); check('frames: ... and by finger', ed.value().length, 1);
+  open([], S2);
+  dashed().dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); check('frames: ... and by key', ed.value().length, 1);
+
   /* ---- Points ---- */
   open([B]);
   press([200, 100]); press([200, 100]);

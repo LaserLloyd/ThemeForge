@@ -1,7 +1,7 @@
 /* GENERATED part ui-frames.css: ThemeForge 2.3.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 3a2ea76b1105f25d */
+   body sha256: 80f9aae1a95e12a5 */
 /* ui-frames.css: how ui-frames.js looks (optional part of ThemeForge). Directions: docs/parts/frames.md */
 
 .ui-frames { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -30,7 +30,7 @@
 .ui-frames__tag > text { fill: var(--on-selected); font-family: var(--font-sans); font-weight: var(--fw-semibold); }
 .ui-frames__frame[data-check] circle { fill: var(--warning); }
 .ui-frames__frame[data-check] text { fill: var(--on-warning); }
-.ui-frames__suggest { fill: color-mix(in srgb, var(--warning) 10%, transparent); stroke: var(--warning); stroke-width: 2; stroke-dasharray: 8 6; cursor: pointer; }
+.ui-frames__suggest { fill: color-mix(in srgb, var(--warning) 10%, transparent); stroke: var(--warning); stroke-width: 2; stroke-dasharray: 8 6; }
 .ui-frames__suggest:is(:hover, :focus-visible) { fill: color-mix(in srgb, var(--warning) 24%, transparent); outline: 0; stroke-width: 4; }
 .ui-frames__shapes > [aria-hidden] { pointer-events: none; }
 .ui-frames__hot { stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }

@@ -26,7 +26,7 @@
 .ui-frames__tag > text { fill: var(--on-selected); font-family: var(--font-sans); font-weight: var(--fw-semibold); }
 .ui-frames__frame[data-check] circle { fill: var(--warning); }
 .ui-frames__frame[data-check] text { fill: var(--on-warning); }
-.ui-frames__suggest { fill: color-mix(in srgb, var(--warning) 10%, transparent); stroke: var(--warning); stroke-width: 2; stroke-dasharray: 8 6; cursor: pointer; }
+.ui-frames__suggest { fill: color-mix(in srgb, var(--warning) 10%, transparent); stroke: var(--warning); stroke-width: 2; stroke-dasharray: 8 6; }
 .ui-frames__suggest:is(:hover, :focus-visible) { fill: color-mix(in srgb, var(--warning) 24%, transparent); outline: 0; stroke-width: 4; }
 .ui-frames__shapes > [aria-hidden] { pointer-events: none; }
 .ui-frames__hot { stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }

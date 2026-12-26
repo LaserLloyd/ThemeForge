@@ -395,6 +395,7 @@
     function cursor(h) {
       if (tool) return 'crosshair';
       if (space) return 'grab';
+      if (h && h.kind === 'none' && suggested(h.at) >= 0) return 'pointer';
       if (!h || h.kind === 'none') return on.sketch ? 'crosshair' : 'default';
       if (h.kind === 'inside') return 'move';
       if (h.kind === 'corner') return 'pointer';
@@ -497,8 +498,12 @@
       };
       svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
     }
-    function click(h, many) {
+    const outline = (b) => (b.length === 4 && !Array.isArray(b[0]) ? box(...b) : b);
+    const suggested = (p) => o.suggestions.findIndex((b) => inside(outline(b), p));
+    function accept(i) { const q = outline(o.suggestions[i]); o.suggestions = o.suggestions.filter((_x, k) => k !== i); add(q); }
+    function click(h, many, p = h.at) {
       let id = h.id || (h.others && h.others[0]) || null;
+      if (!id && p && suggested(p) >= 0) { accept(suggested(p)); return; }
       // Another click on a place several frames share goes through them.
       if (h.others && h.others.length > 1 && !many && picked.size === 1) { const i = h.others.indexOf([...picked][0]); if (i >= 0) id = h.others[(i + 1) % h.others.length]; }
       if (many && id) { if (picked.has(id)) picked.delete(id); else picked.add(id); active = null; }
@@ -737,7 +742,7 @@
     function toolUp() {
       const was = g, points = open, used = tool;
       finish(); open = [];
-      if (!was.far) { if (!used) click({ kind: 'none' }); draw(); return; }
+      if (!was.far) { if (!used) click({ kind: 'none', at: was.from }); draw(); return; }
       if (used === 'cut') { slice(points[0], points[1]); return; }
       let q = points;
       if (used === 'lasso') { let by = 2 * unit(); do { q = tidy(simplify(points.concat([points[0]]), by).slice(0, -1)); by *= 1.5; } while (q.length > o.corners); }
@@ -961,11 +966,10 @@
         n.num.textContent = (i + 1) + (f.data.check ? '?' : '');
       });
       layer.extra.replaceChildren(...o.suggestions.map((b, i) => {
-        const s = make('polygon', { class: 'ui-frames__suggest', points: text(b.length === 4 && !Array.isArray(b[0]) ? box(...b) : b), role: 'button', tabindex: '0', 'aria-label': t('framesSuggest', host) });
-        const take2 = (e) => { e.stopPropagation(); e.preventDefault(); const q = o.suggestions[i]; o.suggestions = o.suggestions.filter((_x, k) => k !== i); add(q.length === 4 && !Array.isArray(q[0]) ? box(...q) : q); };
-        s.addEventListener('pointerdown', (e) => e.stopPropagation());
-        s.addEventListener('click', take2);
-        s.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') take2(e); });
+        const s = make('polygon', { class: 'ui-frames__suggest', points: text(outline(b)), role: 'button', tabindex: '0', 'aria-label': t('framesSuggest', host) });
+        // A pointer goes the same way as everywhere, so a frame that lies here is still taken hold of; see click().
+        s.addEventListener('click', (e) => { if (!e.detail) accept(i); });
+        s.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); accept(i); } });
         return s;
       }));
       drawOver(); drawBar();
