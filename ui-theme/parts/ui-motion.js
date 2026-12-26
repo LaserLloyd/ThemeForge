@@ -1,7 +1,7 @@
-/* GENERATED part ui-motion.js: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
+/* GENERATED part ui-motion.js: ThemeForge 2.4.1, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 15b9ffe86c797677 */
+   body sha256: 6d01b7a371166172 */
 /* ui-motion.js: making a movement for any character of ui-stage.js with sliders and a time line, no code
    (optional part of ThemeForge; needs ui-layers.js and ui-stage.js).
    Directions: docs/parts/motion.md
@@ -234,5 +234,5 @@
   }
 
   UI.motion = Object.assign(motion, { create: motion, edit, apply, thin, offer, starters: STARTERS, words: WORDS });
-  UI.part('motion', /*@version*/'2.4.0', true);
+  UI.part('motion', /*@version*/'2.4.1', true);
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,7 +1,7 @@
 # To do on dev
 
 What is left as of 2026-12-26, for whoever picks this up. `dev` is ahead of `main` by everything under
-"Not released yet" in [CHANGELOG.md](CHANGELOG.md). Edit `src/`, `tools/` and `forgeui/`, never `ui-theme/`: it is built.
+"2.4.1" in [CHANGELOG.md](CHANGELOG.md). Edit `src/`, `tools/` and `forgeui/`, never `ui-theme/`: it is built.
 Nothing on `dev` is half done. Take a line out of this file when it is finished.
 
 ## Where the checks stand
@@ -22,9 +22,9 @@ git diff 2be0ece..HEAD -- src/parts src/ui-theme.d.ts forgeui     # what a revie
 
 ## Must do before a release
 
-1. **Version number.** Everything still says 2.4.0, which is released with other contents. The owner picks the number (the
-   additions make it a minor one). Files: `CHANGELOG.md` ("Not released yet" becomes the number and date) and every place
-   `tools/sync_theme.py check` names when they differ. Done when: `check` says ok and `python3 -m forgeui --version` gives the new number.
+The number is set: **2.4.1**. Pushing `dev` to `main` publishes it and makes the tag `v2.4.1`, so the install lines in the docs
+that name that tag work only from then on. The owner says when.
+
 2. **Look over the last fixes.** `git show 02c1eb1`: `ui-viewer.js` (`update`), `ui-files.js` (`shut`), `ui-lists.js`
    (`target`), `ui-menus.js` (`data`). Done when: someone other than the writer has read them.
 3. **A real phone.** `src/parts/ui-stage.js`, `src/parts/ui-menus.js`, `specimen/face.html`. Never run on one. Done when, on an iPhone and an Android phone:
