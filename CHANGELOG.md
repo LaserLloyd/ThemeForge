@@ -9,7 +9,7 @@ API: removing or renaming one is a major version.
 Fixes and additions from the first apps and from running the open list in Firefox and WebKit; nothing is renamed or removed.
 
 - **Jobs** have the states `paused` (the bar stays, `clear()` leaves it) and `unknown`; a state they do not know showed
-  as "Done" and now shows as unknown. `actions` and `onAction` put the app's own buttons on a row.
+  as "Done" and went with `clear()`, and now shows as unknown and stays. `actions` and `onAction` put the app's own buttons on a row.
 - **The lock** can ask for a user name (`userField`), say its own word on the button (`openLabel`), and ask password
   managers not to save a PIN (`save: false`).
 - **A secret field** tells a floating label how much room its buttons take (`--ui-secret-room`), so the eye no longer covers
@@ -45,6 +45,7 @@ Fixes and additions from the first apps and from running the open list in Firefo
 - **The avatar maker** was tried with the live service ([docs/AVATARS.md](docs/AVATARS.md) has the times and what was turned down), and a service that does not answer in time says so, with the warning that the drawing may have been paid for.
 - **Lists and pickers in a grid:** Alt+Down and Alt+Up move the item a row, not one place; in the picker's grid the
   plain arrows up and down go a row too.
+- **Lists:** in a list of two rows a dragged row goes above or below the other, not by left or right.
 - **Lists:** rows can be dropped onto a target by keyboard: Alt+Enter, the arrows, Enter (`onto`, `onDrop`).
 - **Lists:** where `handle` matches the row itself, buttons, links and fields inside keep their clicks and keys. New
   `grip`: a keyboard grip in rows that are dragged anywhere.

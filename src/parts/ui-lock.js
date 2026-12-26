@@ -23,7 +23,7 @@
     const o = Object.assign({ kind: 'pin', length: 0, icon: 'lock', save: true }, options);
     if (typeof o.verify !== 'function') throw new Error('UIComponents.lock: verify is needed; UIComponents.lock.server(url) makes one');
     const pin = o.kind === 'pin', cover = !o.mount;
-    let busy = false, open = true, wait = 0, timer = 0, done = null;
+    let asked = null, pressed = false, busy = false, open = true, wait = 0, timer = 0, done = null;
     const closed = new Promise((ok) => { done = ok; });
     const id = 'ui-lock-' + Math.random().toString(36).slice(2, 8);
 
@@ -41,7 +41,8 @@
       autocomplete: o.save ? 'current-password' : 'off', inputmode: pin ? (global.matchMedia && global.matchMedia('(pointer: coarse)').matches ? 'none' : 'numeric') : null,
       maxlength: pin ? String(o.length || 32) : null, 'aria-describedby': id + '-m', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'go'
     }, o.save ? null : { autocorrect: 'off', 'data-1p-ignore': '', 'data-lpignore': 'true', 'data-bwignore': '', 'data-protonpass-ignore': '', 'data-form-type': 'other' }));
-    if (masked) field.style.setProperty('-webkit-text-security', 'disc');
+    // A password field cannot be copied from; a masked text field could, in some browsers in plain digits.
+    if (masked) { field.style.setProperty('-webkit-text-security', 'disc'); ['copy', 'cut', 'dragstart'].forEach((type) => field.addEventListener(type, (e) => e.preventDefault())); }
     first().setAttribute('autofocus', '');
     const row = () => (pin && o.length ? node('div', { class: 'ui-lock__dots', 'aria-hidden': 'true' }, Array.from({ length: o.length }, () => node('i'))) : null);
     let dots = row();
@@ -88,7 +89,7 @@
         // Spoken once, not each second; what is read on the screen counts down.
         note.setAttribute('aria-live', 'off');
         say(wait ? t('lockWait', null, { time: Math.floor(wait / 60) + ':' + String(wait % 60).padStart(2, '0') }) : '');
-        if (wait) timer = global.setTimeout(tick, 1000); else { note.removeAttribute('aria-live'); if (open) field.focus(); }
+        if (wait) timer = global.setTimeout(tick, 1000); else { note.removeAttribute('aria-live'); if (open && (!who || doc.activeElement !== who)) field.focus(); }
       };
       UI.announce(t('lockWait', null, { time: wait + ' s' }), form);
       tick();
@@ -100,7 +101,7 @@
       if (who && doc.activeElement === who && named() && !secret) { field.focus(); return; }
       if (!named()) { say(whoWords, who); who.focus(); return; }
       if (!secret) { say(t(pin ? 'lockPin' : 'lockPassword')); field.focus(); return; }
-      setBusy(true);
+      setBusy(true); asked = who ? who.value.trim() : '';
       let got;
       try { got = await o.verify(secret, Object.assign({ remember: !!(stay && stay.checked) }, who && { user: who.value.trim() })); }
       catch (e) { global.console.error('UIComponents.lock: verify failed', e); got = { ok: false, message: t('lockOffline'), keep: true }; }
@@ -138,8 +139,12 @@
     const again = () => { if (open && root.isConnected) { root.showModal(); first().focus(); } };
     const me = { node: root, closed, unlock: () => finish({ ok: true }), get locked() { return open; } };
     field.addEventListener('input', changed);
-    // `change` and not `input`: the first letter of a name is not the name.
-    if (who) { who.addEventListener('input', () => { if (!wait) say(''); }); who.addEventListener('change', complete); }
+    // Leaving the name (not the window) and not each letter: the first one is not the name. Enter and the button send by themselves, and only once.
+    if (who) {
+      who.addEventListener('input', () => { if (!wait) say(''); });
+      go.addEventListener('pointerdown', () => { pressed = true; global.setTimeout(() => { pressed = false; }); });
+      who.addEventListener('focusout', (e) => { if (!pressed && e.relatedTarget !== go && doc.activeElement !== who && who.value.trim() !== asked) complete(); });
+    }
     if (pin) form.addEventListener('keydown', (e) => { if (e.target !== field && e.target !== who && /^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); press(e.key); field.focus(); } });
     if (cover) {
       up = me;

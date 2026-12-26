@@ -1,7 +1,7 @@
 /* GENERATED part ui-files.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 7b0721aa47bf3f0e */
+   body sha256: b4019de47c24fd7f */
 /* ui-files.js: files dropped, pasted or chosen, and the row of what waits to be sent
    (optional part of ThemeForge; needs ui-components.js). Directions: docs/parts/files.md
 
@@ -214,11 +214,13 @@
       e.preventDefault();
       e.dataTransfer.dropEffect = 'none';
     };
-    const start = () => { inside = true; }, end = () => { inside = false; };
-    // pointerdown too: a dragged element that is removed never says that its drag ended.
-    const on = [['dragover', stop], ['drop', stop], ['dragstart', start], ['dragend', end], ['pointerdown', end]];
-    on.forEach(([type, fn]) => global.addEventListener(type, fn));
-    return () => on.forEach(([type, fn]) => global.removeEventListener(type, fn));
+    // Last of all, also after a handler that the app adds later: only then is it known that nobody takes the file.
+    const last = (e) => { global.removeEventListener(e.type, stop); global.addEventListener(e.type, stop); };
+    const start = (e) => { inside = !e.defaultPrevented; }, end = () => { inside = false; };
+    // The pointer too: a dragged element that is removed never says that its drag ended, and during a drag there are no pointer events.
+    const on = [['dragover', stop], ['drop', stop], ['dragstart', start], ['dragend', end], ['pointerdown', end], ['pointermove', end]];
+    on.forEach(([type, fn]) => global.addEventListener(type, fn)); ['dragover', 'drop'].forEach((type) => global.addEventListener(type, last, true));
+    return () => { on.forEach(([type, fn]) => global.removeEventListener(type, fn)); ['dragover', 'drop'].forEach((type) => global.removeEventListener(type, last, true)); };
   }
 
   UI.dropGuard = dropGuard;

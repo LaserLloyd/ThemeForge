@@ -210,11 +210,13 @@
       e.preventDefault();
       e.dataTransfer.dropEffect = 'none';
     };
-    const start = () => { inside = true; }, end = () => { inside = false; };
-    // pointerdown too: a dragged element that is removed never says that its drag ended.
-    const on = [['dragover', stop], ['drop', stop], ['dragstart', start], ['dragend', end], ['pointerdown', end]];
-    on.forEach(([type, fn]) => global.addEventListener(type, fn));
-    return () => on.forEach(([type, fn]) => global.removeEventListener(type, fn));
+    // Last of all, also after a handler that the app adds later: only then is it known that nobody takes the file.
+    const last = (e) => { global.removeEventListener(e.type, stop); global.addEventListener(e.type, stop); };
+    const start = (e) => { inside = !e.defaultPrevented; }, end = () => { inside = false; };
+    // The pointer too: a dragged element that is removed never says that its drag ended, and during a drag there are no pointer events.
+    const on = [['dragover', stop], ['drop', stop], ['dragstart', start], ['dragend', end], ['pointerdown', end], ['pointermove', end]];
+    on.forEach(([type, fn]) => global.addEventListener(type, fn)); ['dragover', 'drop'].forEach((type) => global.addEventListener(type, last, true));
+    return () => { on.forEach(([type, fn]) => global.removeEventListener(type, fn)); ['dragover', 'drop'].forEach((type) => global.removeEventListener(type, last, true)); };
   }
 
   UI.dropGuard = dropGuard;

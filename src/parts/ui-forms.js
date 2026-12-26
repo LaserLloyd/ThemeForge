@@ -107,7 +107,7 @@
       if (busy || n < 0 || n === at) return;
       if (n < at) return go(n);
       busy = true; next.setAttribute('aria-busy', 'true');
-      let stopped = null;
+      const from = at; let stopped = null;
       try {
         for (let now = usable(); at < now.indexOf(step); now = usable()) {
           const s = now[at];
@@ -119,7 +119,7 @@
       finally { busy = false; next.removeAttribute('aria-busy'); }
       draw(true);
       if (stopped) sound(stopped);
-      if (options.onStep) options.onStep(at);
+      if (at !== from && options.onStep) options.onStep(at);
     }
     const send = (e) => { e.preventDefault(); e.stopImmediatePropagation(); go(at + 1); }, speak = () => { if (form.isConnected) draw(false); };
     form.addEventListener('submit', send, true);

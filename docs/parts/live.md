@@ -24,7 +24,7 @@ const data = await UIComponents.retry(() => load('/api/models'), { tries: 4 });
 | `connection({ connect, after, banner, host, onState })` | `lost()`, `up()`, `now()`, `state`, `destroy()`. `connect` returns true when the connection stands. The banner shows after `after` ms (1500) |
 | `retry(fn, { tries, when, signal })` | runs `fn` again after 1, 2, 4 ... 30 s; `when(error)` false gives up at once |
 
-**States.** `paused` is unfinished: the bar stays where it is, `clear()` leaves it, it does not count as `running`, and its button is Cancel (none without `onCancel`). `unknown` says that nobody knows, for a job the server lost track of; `clear()` leaves it too, its button puts it away. Any other state shows as unknown.
+**States.** `paused` is unfinished: the bar stays where it is, `clear()` leaves it, it does not count as `running`, and its button is Cancel (none without `onCancel`). `unknown` says that nobody knows, for a job the server lost track of; `clear()` leaves it too, its button puts it away. Any other state shows as unknown and is left by `clear()` too; `data-state` on the row keeps your word.
 
 **Your own buttons** on a row, beside the built-in one: `actions: [{ id, label, icon, danger }]`, or `(id, job) => [...]` asked again at each `set`; a press calls `onAction(actionId, jobId, job)`. The buttons are made again only when the list changes, so progress does not move the focus.
 

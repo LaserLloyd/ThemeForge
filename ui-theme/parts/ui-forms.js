@@ -1,7 +1,7 @@
 /* GENERATED part ui-forms.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 84900c9d41755f02 */
+   body sha256: bb7281d46983ffae */
 /* ui-forms.js: a field for a secret, and a form in steps (optional part of ThemeForge; needs
    ui-components.js). Directions: docs/parts/forms.md
 
@@ -111,7 +111,7 @@
       if (busy || n < 0 || n === at) return;
       if (n < at) return go(n);
       busy = true; next.setAttribute('aria-busy', 'true');
-      let stopped = null;
+      const from = at; let stopped = null;
       try {
         for (let now = usable(); at < now.indexOf(step); now = usable()) {
           const s = now[at];
@@ -123,7 +123,7 @@
       finally { busy = false; next.removeAttribute('aria-busy'); }
       draw(true);
       if (stopped) sound(stopped);
-      if (options.onStep) options.onStep(at);
+      if (at !== from && options.onStep) options.onStep(at);
     }
     const send = (e) => { e.preventDefault(); e.stopImmediatePropagation(); go(at + 1); }, speak = () => { if (form.isConnected) draw(false); };
     form.addEventListener('submit', send, true);

@@ -120,7 +120,7 @@
       j.value.textContent = !run ? t(JOB_WORDS[state], host) : known ? Math.floor(d.value * 100) + '%' : '';
       j.detail.textContent = d.detail || ''; j.detail.hidden = !d.detail;
       j.el.setAttribute('aria-busy', String(run));
-      if (run) j.el.removeAttribute('data-state'); else j.el.setAttribute('data-state', state);
+      if (run) j.el.removeAttribute('data-state'); else j.el.setAttribute('data-state', d.state);                 // the app's own word stays for its CSS
       const cancels = run || (state === 'paused' && !!options.onCancel);
       const act = cancels ? 'cancel' : state === 'failed' && options.onRetry ? 'viewerRetry' : 'dismiss';
       j.act.textContent = t(act, host); j.act.setAttribute('aria-label', t(act, host) + ': ' + d.label);
@@ -137,12 +137,13 @@
       const next = JSON.stringify([j.data.label, list.map((a) => [a.id, a.label, a.icon, !!a.danger])]);
       if (next === j.drawn) return;
       j.drawn = next;
-      const focused = j.more.contains(doc.activeElement) ? doc.activeElement.getAttribute('data-action') : null;
+      const had = [...j.more.children].indexOf(doc.activeElement), focused = had >= 0 ? doc.activeElement.getAttribute('data-action') : null;
       j.more.replaceChildren(...list.map((a) => node('button', { class: 'ui-btn ui-btn--ghost ui-btn--sm' + (a.danger ? ' ui-btn--danger' : ''), type: 'button', 'data-action': a.id, 'aria-label': a.label + ': ' + j.data.label,
         on: { click: () => { if (options.onAction) options.onAction(a.id, id, Object.assign({}, j.data)); } } }, a.icon && UI.icon(a.icon), a.label)));
       j.more.hidden = !list.length;
       if (focused !== null) {
-        const again = [...j.more.children].find((b) => b.getAttribute('data-action') === focused) || (j.act.hidden ? j.more.firstChild : j.act);
+        // Resume where Pause was: never on to Cancel while the app has a button there.
+        const now = [...j.more.children], again = now.find((b) => b.getAttribute('data-action') === focused) || now[Math.min(had, now.length - 1)] || (j.act.hidden ? null : j.act);
         if (again) again.focus();
       }
     }

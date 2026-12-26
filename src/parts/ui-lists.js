@@ -20,9 +20,10 @@
 
   // Where among `boxes` a pointer at (x, y) points: the place before box n. Works for a column, a
   // row and a grid that wraps.
-  function slot(boxes, x, y, rtl) {
+  function slot(boxes, x, y, rtl, room = 0) {
     let best = boxes.length, least = Infinity;
-    const lined = boxes.length > 1 && boxes.every((b) => Math.abs(b.left - boxes[0].left) < 4);
+    // One box left tells by its width: as wide as the list (room) it is a row, and what counts is above or below.
+    const lined = boxes.length > 1 ? boxes.every((b) => Math.abs(b.left - boxes[0].left) < 4) : room > 0 && !!boxes[0] && boxes[0].width > room * .6;
     boxes.forEach((b, i) => {
       const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
       // Another row of a grid counts for more than another column.
@@ -63,6 +64,8 @@
     const id = (el) => (o.id ? o.id(el) : el.dataset.id || el.id || el.textContent.trim());
     const name = (el) => (o.name ? o.name(el) : el.dataset.name || el.getAttribute('aria-label') || el.textContent.trim()).slice(0, 80);
     const shown = (n) => n.getClientRects().length > 0 && global.getComputedStyle(n).visibility !== 'hidden';
+    /* A link or button that is as good as the whole row. */
+    const fills = (n, el) => { const a = n.getBoundingClientRect(), b = el.getBoundingClientRect(); return b.width > 0 && a.width >= b.width * .75 && a.height >= b.height * .6; };
     const gripped = o.handle || o.grip;   // what takes the sorting keys with the arrows alone
     const itemOf = (n) => { const own = items(); while (n && n !== list) { if (own.includes(n)) return n; n = n.parentElement; } return null; };
     const marker = node('div', { class: 'ui-sort__marker', 'data-ui-marker': true, 'aria-hidden': 'true' });
@@ -116,7 +119,7 @@
       over = [self].concat(others()).find((l) => { const r = l.list.getBoundingClientRect(); return pageX >= r.left - 24 && pageX <= r.right + 24 && pageY >= r.top - 24 && pageY <= r.bottom + 24; }) || null;
       if (!over || (o.filter && !band.every((x) => o.filter(x, over.list)))) { over = null; marker.remove(); return; }
       const rows = over.items().filter((n) => !band.includes(n)), boxes = rows.map((n) => n.getBoundingClientRect());
-      at = slot(boxes, pageX, pageY, isRtl(over.list));
+      at = slot(boxes, pageX, pageY, isRtl(over.list), over.list.clientWidth);
       const near = boxes[Math.min(at, boxes.length - 1)], area = over.list.getBoundingClientRect();
       const across = boxes.length > 1 && !boxes.every((b) => Math.abs(b.left - boxes[0].left) < 4);
       const last = at >= boxes.length, rtl = isRtl(over.list);
@@ -140,6 +143,7 @@
     };
     /* The same drop by keyboard: Alt+Enter, the arrows go through the targets, Enter drops. The focus stays on the row. */
     let choosing = null;
+    const leaving = new WeakSet();       // dropped, and the app's promise is not kept yet: not a second time
     const label = (n) => (items().includes(n) ? name(n) : (n.dataset.name || n.getAttribute('aria-label') || n.textContent.trim()).slice(0, 80));
     const where = (key) => { const c = choosing, into = c.targets[c.n]; mark(into); into.scrollIntoView({ block: 'nearest', inline: 'nearest' }); UI.announce(t(key, list, { name: label(into), n: c.n + 1, total: c.targets.length }), list); };
     const quit = (word) => {
@@ -152,6 +156,7 @@
     const away = () => quit('sortKept');
     function choose(el) {
       const rows = along(el);
+      if (rows.some((n) => leaving.has(n))) return;
       let modal = null; try { modal = list.closest('dialog:modal'); } catch (e) { /* an older browser */ }
       const targets = [...(modal || doc).querySelectorAll(o.onto)].filter((n) => shown(n) && !n.closest('[inert]') && takes(n, rows));
       if (!targets.length) { UI.announce(t('sortNoTarget', list), list); return; }
@@ -180,10 +185,13 @@
       const done = dropOn(c.el, c.rows, into);
       const after = () => { UI.announce(t('sortDropped', list, { name: word }), list); if (had) refocus(c); };
       // A promise from onDrop: the rows may go only once it is kept.
-      if (done && done.then) done.then(after, (e) => global.console.error('UIComponents.sortable: onDrop failed', e)); else after();
+      if (!done || !done.then) { after(); return; }
+      const free = () => c.rows.forEach((n) => leaving.delete(n)); c.rows.forEach((n) => leaving.add(n));
+      done.then(() => { free(); after(); }, (e) => { free(); global.console.error('UIComponents.sortable: onDrop failed', e); UI.announce(t('sortKept', list), list); });
     }
     function chosen(e) {
       const c = choosing, k = e.key;
+      if (!c.el.isConnected) { quit(); return; }       // taken away meanwhile, and not every browser says that the focus went
       if (k === 'Tab') { quit('sortKept'); return; }
       if (e.ctrlKey || e.metaKey) return;
       const rtl = isRtl(list), by = { ArrowDown: 1, ArrowUp: -1, ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[k];
@@ -206,8 +214,8 @@
         const grip = gripped && e.target.closest(gripped);
         if (o.handle && !grip) return false;
         // A button or a link inside a row keeps its press: following the pointer would take the click away from it.
-        // So it does where the handle is the row itself.
-        const own = (!grip || grip === el) && e.target.closest('button, a[href], summary, label, [role="button"]'); if (own && own !== el && el.contains(own)) return false;
+        // So it does where the handle is the row itself, unless there is nothing beside it to drag by.
+        const own = (!grip || grip === el) && e.target.closest('button, a[href], summary, label, [role="button"]'); if (own && own !== el && el.contains(own) && !(grip && fills(own, el))) return false;
         from = el;
         if (e.pointerType === 'touch' && !grip) {
           // Without a handle a finger rests first, so that a swipe still scrolls the list.
@@ -243,7 +251,7 @@
       const field = e.target !== el && e.target.closest('input, textarea, select, [contenteditable]');
       if (grip === el && field) return;
       if (o.onto && o.onDrop && e.altKey && e.key === 'Enter' && !e.target.closest('input, textarea, select, [contenteditable]')) { e.preventDefault(); e.stopPropagation(); choose(el); return; }
-      if (!(e.altKey || (grip && (grip !== el || e.target === el)))) return;
+      if (!(e.altKey || (grip && (grip !== el || e.target === el || fills(e.target, el))))) return;
       const all = along(el), now = items().filter((n) => n === el || !all.includes(n)), i = now.indexOf(el), rtl = isRtl(list);
       const by = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[e.key];
       // In a grid up and down go a row, not a place.
@@ -273,7 +281,7 @@
     const self = {
       list, group: o.group, options: o, items, order: () => items().map(id), get dragging() { return !!held; },
       move: (el, index) => { const it = el && el.nodeType ? el : items().find((x) => id(x) === String(el)); if (it) put(it, list, index); },
-      destroy() { quit(); list.removeEventListener('focusin', hint); drop(false); stop(); lift(); lists.delete(list); all.delete(self); list.removeAttribute('data-ui-sortable'); list.removeEventListener('keydown', key); list.removeEventListener('pointerup', lift); list.removeEventListener('pointercancel', lift); list.removeEventListener('touchmove', block); doc.removeEventListener('keydown', esc, true); }
+      destroy() { quit(); list.removeEventListener('focusin', hint); list.querySelectorAll('[aria-keyshortcuts="Alt+Enter"]').forEach((n) => n.removeAttribute('aria-keyshortcuts')); drop(false); stop(); lift(); lists.delete(list); all.delete(self); list.removeAttribute('data-ui-sortable'); list.removeEventListener('keydown', key); list.removeEventListener('pointerup', lift); list.removeEventListener('pointercancel', lift); list.removeEventListener('touchmove', block); doc.removeEventListener('keydown', esc, true); }
     };
     lists.set(list, self); all.add(self);
     return self;

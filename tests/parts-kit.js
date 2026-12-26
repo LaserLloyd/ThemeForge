@@ -65,10 +65,13 @@ window.partsKit = async function (env) {
   check('lock: a full PIN waits for the name', [asked.length, F().value], [0, '1234']);
   who.focus(); key(who, '7'); L().querySelector('.ui-lock__go').click(); await tick(20);
   check('lock: ... nothing is sent without one, and a digit typed there is not the PIN\'s', [asked.length, F().value, who.getAttribute('aria-invalid'), note()], [0, '1234', 'true', 'Who']);
-  type(who, ' ann '); who.dispatchEvent(new w.Event('change', { bubbles: true })); await tick(20);
+  type(who, ' ann '); F().focus(); await tick(20);
   check('lock: ... and it goes when the name is there', asked, [['1234', 'ann']]);
   const masks = w.CSS.supports('-webkit-text-security', 'disc');
   check('lock: save: false leaves a password manager nothing to take, and the field is masked', [F().autocomplete, L().querySelectorAll('input[autocomplete="current-password"], input[aria-hidden]').length, F().hasAttribute('data-1p-ignore'), F().type, F().style.getPropertyValue('-webkit-text-security')], ['off', 0, true, masks ? 'text' : 'password', masks ? 'disc' : '']);
+  type(who, ''); type(F(), '1234'); who.focus(); type(who, 'bob'); L().querySelector('.ui-lock__go').focus(); await tick(20); L().querySelector('.ui-lock__go').click(); await tick(20);
+  check('lock: ... leaving the name for the button sends once', asked.slice(1), [['1234', 'bob']]);
+  const copied = new w.Event('copy', { bubbles: true, cancelable: true }); F().dispatchEvent(copied); check('lock: a masked PIN cannot be copied', copied.defaultPrevented, masks);
   two.unlock();
   UI.lock({ userField: true, user: 'ann', verify: () => true });
   check('lock: a name that is there leaves the focus to the secret', [d.activeElement === F(), L().querySelector('.ui-lock__user').value, L().querySelector('.ui-lock__label').textContent, F().type], [true, 'ann', 'User name', 'password']);
@@ -81,6 +84,8 @@ window.partsKit = async function (env) {
   auto.now(); auto.now();
   check('lock: locks once', locked, 1);
   auto.start(); auto.now(); check('lock: ... and again once it is started again', locked, 2);
+  const slow = UI.lock({ length: 4, userField: true, user: 'ann', verify: () => ({ ok: false, retryAfter: 1 }) }); type(F(), '1234'); await tick(20);
+  const other = L().querySelector('.ui-lock__user'); other.focus(); await tick(1300); check('lock: when the wait is over the focus stays where a name is being typed', [d.activeElement === other, F().disabled], [true, false]); slow.unlock();
   if (real) {
     const page = d.createElement('div'); d.body.append(page);
     UI.lock({ mount: page, kind: 'password', verify: () => true });
@@ -215,6 +220,7 @@ window.partsKit = async function (env) {
     '<input id="q" type="search"><table data-ui-table="t" data-filter="#q"><thead><tr><th data-sort>Name</th><th data-sort="number" data-first="desc">Size</th><th>Note</th></tr></thead><tbody><tr><td>b10</td><td>5</td><td>x</td></tr><tr><td>b9</td><td></td><td>y</td></tr><tr><td>a</td><td>1,200</td><td>x</td></tr></tbody></table>', ['layers', 'lists']);
   const S = UI.sortable.sums, boxes = [0, 1, 2].map((n) => ({ left: 0, top: n * 40, width: 100, height: 40 }));
   check('lists: the place between two rows', [S.slot(boxes, 50, 5), S.slot(boxes, 50, 30), S.slot(boxes, 50, 75), S.slot(boxes, 50, 500), S.slot([], 0, 0)], [0, 1, 2, 3, 0]);
+  check('lists: ... with one row left, above or below it; with one chip, before or behind', [S.slot([boxes[0]], 10, boxes[0].top + boxes[0].height, false, boxes[0].width), S.slot([boxes[0]], boxes[0].left + boxes[0].width, boxes[0].top, false, boxes[0].width), S.slot([boxes[0]], boxes[0].left + boxes[0].width, boxes[0].top, false, boxes[0].width * 4)], [1, 0, 1]);
   const list = d.getElementById('a'), so = UI.sortable(list);
   UI.sortable(d.getElementById('z'), { group: 'g' });
   const li = (id) => d.querySelector('[data-id="' + id + '"]');
@@ -272,7 +278,20 @@ window.partsKit = async function (env) {
     check('lists: ... focus going elsewhere cancels, and a field keeps the key', [left, marked(), got.length], ['', '', 1]);
     chosen = []; done = async (x) => { await tick(20); x.items.forEach((n) => n.remove()); }; row('a').focus(); enter('a'); key(row('a'), 'Enter'); await tick(80);
     check('lists: ... rows taken later, by a promise: the focus goes to the empty list', [got.length, d.activeElement === d.getElementById('k')], [2, true]);
-    kl.destroy();
+    d.getElementById('k').innerHTML = '<li data-id="p" tabindex="0">p</li><li data-id="q" tabindex="0">q</li>';
+    let refuse = null; done = () => new Promise((_ok, no) => { refuse = no; }); row('p').focus(); enter('p'); key(row('p'), 'Enter'); enter('p');
+    const twice = marked(), hushed = w.console.error; w.console.error = () => {}; refuse(new Error('down'));
+    check('lists: ... not a second time while the app is at it, and a drop that failed is spoken', [twice, got.length, await heard()], ['', 3, 'Not dropped']); w.console.error = hushed;
+    enter('p'); const chose = marked(); row('p').remove(); const free = new w.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }); d.body.dispatchEvent(free);
+    check('lists: ... a row that is taken away meanwhile gives the keys back', [chose, free.defaultPrevented, marked()], ['1', false, '']);
+    row('q').focus(); const told = row('q').getAttribute('aria-keyshortcuts'); kl.destroy(); check('lists: ... and destroy takes the key name away', [told, row('q').getAttribute('aria-keyshortcuts')], ['Alt+Enter', null]);
+  }
+
+  if (real) {
+    await open('<ul id="o" style="padding:0">' + ['a', 'b'].map((n) => '<li data-id="' + n + '" style="padding:4px"><a href="#" style="display:block;height:40px">' + n + '</a></li>').join('') + '</ul>', ['layers', 'lists']);
+    const ol = UI.sortable(d.getElementById('o'), { handle: 'li' }), link = (n) => d.querySelector('[data-id="' + n + '"] a');
+    drag(link('a'), at(link('a')), [at(link('b'))[0], at(link('b'))[1] + 14]); const pulled = ol.order(); link('a').focus(); key(link('a'), 'ArrowUp');
+    check('lists: a row that is one whole link sorts by a handle that is the row, dragged and by the arrows', [pulled, ol.order()], [['b', 'a'], ['a', 'b']]);
   }
 
   const inner = (n) => '<li data-id="' + n + '" tabindex="0" style="height:44px"><button type="button" class="grip">=</button><span>' + n + '</span><button type="button" class="act">do</button><input value="x"></li>';
@@ -426,7 +445,12 @@ window.partsKit = async function (env) {
   fire(own, 'dragover', carried);
   fire(d.getElementById('b'), 'dragstart', carried);
   check('files: ... nor what was taken, nor what is dragged within the page', [kept, fire(d.body, 'dragover', pic())], [true, false]);
-  fire(d.getElementById('b'), 'dragend', carried); undo();
+  fire(d.getElementById('b'), 'dragend', carried);
+  const no = (e) => e.preventDefault(); d.addEventListener('dragstart', no); fire(d.getElementById('b'), 'dragstart', carried); d.removeEventListener('dragstart', no);
+  check('files: ... a drag that the app called off does not switch it off', fire(d.body, 'dragover', pic()), true);
+  let effect = ''; const late = (e) => { effect = e.defaultPrevented; e.preventDefault(); }; w.addEventListener('dragover', late); fire(d.body, 'dragover', pic()); w.removeEventListener('dragover', late);
+  check('files: ... and a handler added later comes first', effect, false);
+  undo();
   check('files: ... and is undone', fire(d.body, 'dragover', pic()), false);
   const make = w.URL.createObjectURL; let urls = 0; w.URL.createObjectURL = (x) => { urls++; return make.call(w.URL, x); };
   const hush6 = w.console.error; w.console.error = () => {};
@@ -460,7 +484,8 @@ window.partsKit = async function (env) {
   check('live: progress leaves the buttons and the focus', [mine()[0] === first, d.activeElement === first, mine().map((b) => b.getAttribute('aria-label'))], [true, true, ['Pause: Copy', 'Drop: Copy']]);
   first.click(); more.set('p', { state: 'paused' });
   check('live: paused keeps the bar, says so and is not busy', [value(0), d.querySelector('#j progress').value, d.querySelector('#j progress').hidden, d.querySelector('#j .ui-progress-row').getAttribute('aria-busy'), more.running], ['Paused', 0.5, false, 'false', 0]);
-  check('live: ... a changed list is drawn again and the focus stays in the row', [mine().map((b) => b.textContent), d.activeElement === d.querySelector('#j .ui-progress-row__cancel'), did], [['Resume'], true, ['pause p Copy']]);
+  check('live: ... a changed list is drawn again and the focus goes to the button in its place, not to Cancel', [mine().map((b) => b.textContent), d.activeElement === mine()[0], did], [['Resume'], true, ['pause p Copy']]);
+  more.set('q', { label: 'Later', state: 'queued' }); check('live: a state of the app keeps its word for CSS and says that it is not known', [value(1), d.querySelectorAll('#j .ui-progress-row')[1].dataset.state], ['Unknown', 'queued']); more.remove('q');
   more.set('q', { label: 'Scan', state: 'lost' });
   more.clear();
   check('live: a state nobody knows is not done, and clear() leaves it and a paused job', [value(1), d.querySelectorAll('#j .ui-progress-row').length, more.get('q').state], ['Unknown', 2, 'lost']);
