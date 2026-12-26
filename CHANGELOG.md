@@ -30,6 +30,8 @@ Fixes and additions from the first apps and from running the open list in Firefo
   in the preview (option `sounds`).
 - **Several characters on one clock:** `UIComponents.stage.clock()`, given as the option `clock`, plays, pauses and steps
   them together.
+- **A movement as a video:** `bot.film(clip)` records a file that plays (mp4, else webm), with no dependency;
+  `supports().film` says whether the browser can. The movement maker has Save as video.
 - **A chat message** whose wait was cancelled shows the next `wait()` again.
 - **The docs of stage and lips** give the measured lag of the mouth behind the sound (about 55 ms, no offset needed).
 - **The specimen pages** have what a try on a phone needs: a Microphone button on `face.html` and a list without

@@ -1,7 +1,7 @@
 /* GENERATED part ui-motion.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 68e85bd72f629a84 */
+   body sha256: 4a6e7a99bbec27a6 */
 /* ui-motion.js: making a movement for any character of ui-stage.js with sliders and a time line, no code
    (optional part of ThemeForge; needs ui-layers.js and ui-stage.js).
    Directions: docs/parts/motion.md
@@ -23,7 +23,7 @@
 
   const WORDS = {
     name: 'Name', length: 'Length in ms', when: 'Plays by itself', never: 'only when asked', play: 'Play', pause: 'Pause', time: 'Time', undo: 'Undo', redo: 'Redo', add: 'Add a row', addNow: 'Add', start: 'Start from', startNow: 'Use', record: 'Record with the slider',
-    recordHint: 'Hold the slider and move it: the time line runs until you let go.', recordAll: 'Record', recordStop: 'Stop recording', deskHint: 'Move any slider, two at once if you like. The movement repeats until you stop.', mark: 'Mark', sound: 'Sound', noSound: 'none', addKey: 'Add a point here', removeRow: 'Remove the row', removeKey: 'Remove the point', at: 'At ms', value: 'Value', ease: 'How it gets there', letGo: 'let go', yes: 'hidden', no: 'shown',
+    recordHint: 'Hold the slider and move it: the time line runs until you let go.', recordAll: 'Record', recordStop: 'Stop recording', deskHint: 'Move any slider, two at once if you like. The movement repeats until you stop.', video: 'Save as video', filming: 'Recording the video…', mark: 'Mark', sound: 'Sound', noSound: 'none', addKey: 'Add a point here', removeRow: 'Remove the row', removeKey: 'Remove the point', at: 'At ms', value: 'Value', ease: 'How it gets there', letGo: 'let go', yes: 'hidden', no: 'shown',
     eases: { '': 'soft', linear: 'even', snap: 'quick', hold: 'jump' }, kinds: { tracks: 'Move', swap: 'Drawing', hide: 'Hide', order: 'Depth', mask: 'Cut to' }, save: 'Save', copy: 'Copy as text', copied: 'Copied', copyFailed: 'Could not copy', file: 'Save as a file', load: 'Open a file',
     empty: 'Nothing moves yet. Add a row, or start from one of the ready movements.', fine: 'No problems found.', badName: 'Use letters, digits, - and _ for the name.', saved: 'Saved.', point: '{0}, {1} ms, {2}',
     startsOff: '{0} does not start at 0: the character jumps when it begins.', endsOff: '{0} does not end at 0: the character jumps back at the end.', stuck: '{0} is not let go: it springs back at the end.', unknownPart: 'This character has no {0}: that row does nothing here.', noFit: 'This movement needs parts this character does not have.', skipped: 'Left out, because this character has no {0}.', notClip: 'That file is not a movement.', newer: 'That movement needs a newer ThemeForge.'
@@ -152,7 +152,15 @@
     host.append(el);
     const bot = UI.stage(seat, { avatar: e.rig, clock: 'manual', ring: false }); bot.ready.then(() => { if (!over) show(now); });
 
-    const tell = (text) => { said.textContent = text; };
+    const tell = (text) => { said.textContent = text; }, gone = new global.AbortController();
+    if (bot.supports().film) {
+      const video = button(w.video, async () => {
+        halt(); video.disabled = true; tell(w.filming);
+        try { const f = await bot.film(e.clip, { signal: gone.signal }); give(f.blob, e.name + '.' + f.ext); tell(w.saved); } catch (x) { tell(x.message); }
+        video.disabled = false;
+      });
+      foot.insertBefore(video, pick);
+    }
     const place = (ms) => (100 * ms) / e.clip.length + '%';
     function show(ms, dt = 0) {
       const c = e.clip; now = clamp(ms, 0, c.length); scrub.value = now; clock.textContent = Math.round(now) + ' ms'; el.style.setProperty('--ui-motion-now', String(now / c.length));
@@ -278,12 +286,13 @@
     function keys(ev) { if (ev.key === 'Escape' && live) { ev.preventDefault(); ev.stopPropagation(); halt(); return; } if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || /^(text|number)$/.test(ev.target.type || '')) return; const k = ev.key.toLowerCase(); if (k === 'z' || k === 'y') { ev.preventDefault(); halt(); if (k === 'y' || ev.shiftKey) e.redo(); else e.undo(); } }
 
     function save() { try { const rig = e.save(), file = e.file(), problems = e.check(); if (o.onSave) o.onSave({ rig, file, problems }); tell(w.saved); return rig; } catch (x) { tell(x.message); return null; } }
-    function download() { const url = global.URL.createObjectURL(new global.Blob([JSON.stringify(e.file(), null, 1)], { type: 'application/json' })), a = node('a', { href: url, download: e.name + '.clip.json' }); a.click(); global.setTimeout(() => global.URL.revokeObjectURL(url), 9000); }
+    function give(blob, name) { const url = global.URL.createObjectURL(blob), a = node('a', { href: url, download: name }); a.click(); global.setTimeout(() => global.URL.revokeObjectURL(url), 9000); }
+    function download() { give(new global.Blob([JSON.stringify(e.file(), null, 1)], { type: 'application/json' }), e.name + '.clip.json'); }
     async function open(f) {
       try { if (f.size > 2e6) throw new Error(w.notClip); let file; try { file = JSON.parse(await f.text()); } catch (x) { throw new Error(w.notClip); } const got = apply(e.rig, file, w); halt(); picked = null; now = 0; e.hold(true); e.name = file.name; e.from(got.rig.clips[file.name]); e.hold(false); draw(); tell(got.notes.join(' ')); return true; } catch (x) { tell(x.message); return false; }
     }
     off = e.on(draw); draw();
-    return { el, stage: bot, get edit() { return e; }, open, save, play: run, pause: halt, show, destroy() { if (over) return; halt(); over = true; heard.clear(); if (off) off(); bot.destroy(); el.remove(); } };
+    return { el, stage: bot, get edit() { return e; }, open, save, play: run, pause: halt, show, destroy() { if (over) return; halt(); over = true; gone.abort(); heard.clear(); if (off) off(); bot.destroy(); el.remove(); } };
   }
 
   UI.motion = Object.assign(motion, { create: motion, edit, apply, thin, offer, starters: STARTERS, words: WORDS });

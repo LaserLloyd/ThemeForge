@@ -413,6 +413,31 @@ window.partsStage = async function (env) {
     time.play(); const at = time.now; await tick(150); check('clock: with nobody on it, its time stands', time.now, at);
   }
 
+  /* ---- A clip as a video file ---- */
+  {
+    await open('<div id="host" style="width:200px"></div>');
+    s = make({ back: 'meadow' }); await s.ready; await tick(100);
+    const why = (p) => p.then(() => '', (e) => e.name === 'AbortError' ? e.name : e.message);
+    if (real) {
+      const stop = new w.AbortController(); stop.abort(); const shown = s.canvas.toDataURL();
+      check('film: it can, or it says so', s.supports().film, true);
+      check('film: a movement that is none, and a stopped one, are refused', [await why(s.film('juggle')), await why(s.film('nod', { signal: stop.signal }))], ['no such movement', 'AbortError']);
+      const clip = { length: 800, tracks: { 'head.turn': [[0, -1], [800, 1]] } }, f = await s.film(clip, { size: 129, fps: 20 });
+      check('film: a file with its kind and length', [f.blob.size > 1000, f.type === 'video/' + f.ext, ['mp4', 'webm'].includes(f.ext), f.seconds], [true, true, true, .8]);
+      const v = d.createElement('video'); v.muted = true; v.src = w.URL.createObjectURL(f.blob); d.body.append(v);
+      const once = (name) => new Promise((ok) => { v.addEventListener(name, () => ok(true), { once: true }); w.setTimeout(() => ok(false), 5000); });
+      const look = () => { const c = d.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.drawImage(v, 0, 0, 32, 32); return g.getImageData(0, 0, 32, 32).data; };
+      const loaded = await once('loadeddata'), ended = once('ended'); await v.play(); const done = await ended; const seek = async (t) => { const there = once('seeked'); v.currentTime = t; await there; await tick(50); return look(); }; const first = await seek(.05), last = await seek(.75);
+      check('film: it plays to the end, at its size and length, and it moves', [loaded, done, v.videoWidth, Math.abs(v.duration - .8) <= .12, first.some((x, i) => Math.abs(x - last[i]) > 60), first[3]], [true, true, 128, true, true, 255]);
+      check('film: the one on the page is left alone', s.canvas.toDataURL() === shown, true);
+    }
+    const has = async () => { const m = UI.motion(d.getElementById('host'), { rig: S.rigs.person, clip: 'nod' }); await m.stage.ready; const n = [...m.el.querySelectorAll('button')].filter((b) => b.textContent === 'Save as video').length; m.destroy(); return n; };
+    if (real) check('film: the movement maker offers it', await has(), 1);
+    const R = w.MediaRecorder; w.MediaRecorder = undefined;
+    check('film: and not where it cannot', await has(), 0);
+    check('film: without a recorder it says so', [s.supports().film, await why(s.film('nod'))], [false, 'this browser cannot record video']); w.MediaRecorder = R; s.destroy();
+  }
+
   if (real) {
     /* Out of sight the text goes by all the same. */
     await open('<div style="height:3000px"></div><div id="host" style="width:200px"></div>');

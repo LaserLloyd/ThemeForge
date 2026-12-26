@@ -22,7 +22,8 @@ const maker = UIComponents.motion(host, { rig, clip: 'tuckIn', onSave: ({ rig, f
   app plays it for real: `bot.on('mark', ({ name }) => mySounds[name].play())`.
 - Ctrl+Z and Ctrl+Y go back and forward. Below the rows it says what would look wrong: a movement that does not end at 0 jumps.
 - **Files:** a movement is saved as a small `forge-clip` file and opens on another character; rows that character has no part for
-  are left out and named.
+  are left out and named. **Save as video** records the
+  movement as a video file ([stage.film.md](stage.film.md)), where the browser can.
 
 ## The tortoise as the example
 

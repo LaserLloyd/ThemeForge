@@ -350,8 +350,10 @@ declare global {
     scene(where: 'back' | 'front', what: UISceneSource): Promise<boolean>;
     /** Draws one moment of a clip on a character at rest: for an editor or an export. */
     pose(clip: string | object, ms: number, seconds?: number): boolean;
+    /** Records a clip as a video file that plays (mp4, else webm), in real time. `back` 'none' leaves the background out. */
+    film(clip: string | object, options?: { fps?: number; size?: number; back?: string | null; signal?: AbortSignal }): Promise<{ blob: Blob; type: string; ext: 'mp4' | 'webm'; seconds: number }>;
     on(type: 'state' | 'clip' | 'mark' | 'tap' | 'ready' | 'error' | 'blocked', fn: (detail: any) => void): () => void;
-    supports(): { rig: boolean; lips: boolean; channels: string[]; clips: string[]; moods: string[]; states: string[]; canvas: boolean; motion: boolean };
+    supports(): { rig: boolean; lips: boolean; channels: string[]; clips: string[]; moods: string[]; states: string[]; canvas: boolean; film: boolean; motion: boolean };
     step(ms: number): unknown; readonly now: { state: string; idle: string | null; mood: string; mouth: string; time: number; still: boolean }; destroy(): void;
   }
   interface UIStageMaker {

@@ -676,6 +676,34 @@
   }
   const lessMotion = () => doc.documentElement.dataset.motion === 'reduce' || (!!global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
+  /* ---- A canvas as a video file, recorded as it plays ---- */
+
+  const FILMS = [['video/mp4;codecs=avc1.42E028', 'mp4'], ['video/webm;codecs=vp9', 'webm'], ['video/webm;codecs=vp8', 'webm']];
+  const filmType = () => { const R = global.MediaRecorder; return R && global.HTMLCanvasElement.prototype.captureStream ? FILMS.find((f) => R.isTypeSupported(f[0])) || null : null; };
+  const stopped = () => Object.assign(new Error('stopped'), { name: 'AbortError' });
+  /* paint(ms) draws the moment on the canvas. A page that is put away draws nothing, so the recording waits for it. */
+  function tape(canvas, type, fps, length, paint, signal) {
+    return new Promise((ok, no) => {
+      if (signal && signal.aborted) throw stopped();
+      paint(0);
+      const stream = canvas.captureStream(fps), rec = new global.MediaRecorder(stream, { mimeType: type }), got = []; let frame = 0, last = 0, at = 0, why = null;
+      const finish = (e) => { why = why || e || null; global.cancelAnimationFrame(frame); if (rec.state !== 'inactive') rec.stop(); };
+      const abort = () => finish(stopped()), away = () => { last = 0; if (doc.hidden) { if (rec.state === 'recording') rec.pause(); } else if (rec.state === 'paused') rec.resume(); };
+      const next = (now) => {
+        at += last ? min(now - last, 100) : 0; last = now; if (at >= length + 1000 / fps) { finish(); return; }
+        try { paint(min(at, length)); } catch (e) { finish(e); return; } frame = global.requestAnimationFrame(next);
+      };
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) got.push(e.data); };
+      rec.onerror = (e) => finish(e.error || new Error('the video could not be recorded'));
+      rec.onstop = () => {
+        global.cancelAnimationFrame(frame); stream.getTracks().forEach((q) => q.stop()); doc.removeEventListener('visibilitychange', away); if (signal) signal.removeEventListener('abort', abort);
+        if (why || !got.length) no(why || new Error('the video could not be recorded')); else ok(new global.Blob(got, { type: type.split(';')[0] }));
+      };
+      doc.addEventListener('visibilitychange', away); if (signal) signal.addEventListener('abort', abort);
+      rec.start(); away(); frame = global.requestAnimationFrame(next);
+    });
+  }
+
   /* ---- The stage ---- */
 
   async function getRig(avatar, signal) {
@@ -713,7 +741,7 @@
     if (!o.ring) el.dataset.uiRing = 'off';
     host.append(el);
 
-    let doll = null, brain = null, rig = null, over = false, failed = false, faults = 0, led = false, lastSound = -9, clock = 0, seen = true, W = 0, due = 0, load = null, ear = null, micEar = null, talk = false, quiet = 9, cut = false, shownLevel = -1, name = o.name, keep = {}, mouths = null, tapped = null, told = -9, reading = null;
+    let doll = null, art = null, brain = null, rig = null, over = false, failed = false, faults = 0, led = false, lastSound = -9, clock = 0, seen = true, W = 0, due = 0, load = null, ear = null, micEar = null, talk = false, quiet = 9, cut = false, shownLevel = -1, name = o.name, keep = {}, mouths = null, tapped = null, told = -9, reading = null;
     let following = null, held = false, soft = false, flash = 0;                 // a wait followed: it set the state; words may override it; when an error pose ends
     let prompt = null, onTap = null, asked = false, turn = 0, heldFor = 0, sounding = false;     // sound held back: the button; what a tap runs; whether the app said so; the app expects to be heard
     let tier = 0, spent = 0, frames = 0, tierAt = 0, risen = false, still = lessMotion();
@@ -727,7 +755,7 @@
 
     /* Every failure ends here: the still picture with the ring, and one word to the app. */
     function fail(error, where) {
-      if (over) return; doll = null; rig = null; el.dataset.uiStill = ''; delete el.dataset.uiLive; rebuild();
+      if (over) return; doll = null; art = null; rig = null; el.dataset.uiStill = ''; delete el.dataset.uiLive; rebuild();
       if (!failed) { failed = true; emit('error', { error, where }); global.console.warn('stage: ' + where + ': ' + ((error && error.message) || error)); }
     }
 
@@ -737,7 +765,7 @@
       const showStill = (src) => { const url = src && UI.safeUrl(src) ? src : ''; pic.hidden = !url; if (url && pic.getAttribute('src') !== url) pic.src = url; };
       name = o.name || (plain(what) && typeof what.name === 'string' && what.name.slice(0, 80)) || ''; letter.textContent = [...name][0] || '';
       if (o.still || !isRig) showStill(o.still || what); else { pic.hidden = true; pic.removeAttribute('src'); }
-      if (!what) { doll = null; rig = null; el.dataset.uiStill = ''; rebuild(); label(); return false; }
+      if (!what) { doll = null; art = null; rig = null; el.dataset.uiStill = ''; rebuild(); label(); return false; }
       try {
         let got, pictures;
         if (isRig) { got = (await getRig(what, mine.signal)).rig; pictures = await loadPictures(got.images); }
@@ -749,7 +777,7 @@
         if (!ctx) throw new Error('nothing to draw on');
         const next = puppet(got, pictures); size();
         next.draw(ctx, W, make(got, next).out, 0, true);                                       // it has to draw once before it takes the old one's place
-        doll = next; rig = got; name = o.name || got.name; if (!o.still && typeof got.still === 'string') { try { showStill(pictureUrl(got.still, '')); } catch (e) { /* it has a letter */ } }
+        doll = next; art = [got, pictures]; rig = got; name = o.name || got.name; if (!o.still && typeof got.still === 'string') { try { showStill(pictureUrl(got.still, '')); } catch (e) { /* it has a letter */ } }
         rebuild(); delete el.dataset.uiStill; el.dataset.uiLive = ''; el.dataset.uiPixel = got.pixel ? 'on' : ''; far(); label(); paint(0, true); emit('ready', { name: got.name });
         return true;
       } catch (e) { if (mine.signal.aborted) return false; fail(e, 'avatar'); label(); return false; }
@@ -779,9 +807,9 @@
           if (!/\.json([?#]|$)/i.test(what)) { if (!UI.safeUrl(what)) throw new Error('not a picture address'); const i = await loadPicture(what); if (mine.signal.aborted || over) return false; i.alt = ''; return put(i); }
           base = new URL(what, doc.baseURI).href; const res = await global.fetch(base, { signal: mine.signal }); if (!res.ok) throw new Error('the scene could not be loaded (' + res.status + ')'); const text = await res.text(); if (text.length > MAX.text) throw new Error('the package is too large'); raw = JSON.parse(text);
         }
-        const got = checkScene(raw, base), drawn = puppet(got, await loadPictures(got.images)); if (mine.signal.aborted || over) return false;
+        const got = checkScene(raw, base), pictures = await loadPictures(got.images), drawn = puppet(got, pictures); if (mine.signal.aborted || over) return false;
         const c = node('canvas', { class: 'ui-stage__layer' }), g = c.getContext('2d'); if (!g) throw new Error('nothing to draw on');
-        return put(c, { puppet: drawn, canvas: c, ctx: g, loops: got.loops, states: got.states, time: 0, moment: { ch: {}, art: {}, hide: {}, order: {}, mask: {}, mouth: 'closed' } });
+        return put(c, { art: [got, pictures], puppet: drawn, canvas: c, ctx: g, loops: got.loops, states: got.states, time: 0, moment: { ch: {}, art: {}, hide: {}, order: {}, mask: {}, mouth: 'closed' } });
       } catch (e) { if (mine.signal.aborted || over) return false; put(null); emit('error', { error: e, where: 'scene' }); global.console.warn('stage: scene: ' + ((e && e.message) || e)); return false; }
     }
     /* Thirty times a second is plenty for a cloud. With less motion it stands still. */
@@ -963,6 +991,31 @@
       return off;
     }
 
+    const clipOf = (clip) => cleanClip(typeof clip === 'string' && rig ? rig.clips[clip] || CLIPS[clip] : clip);
+    const momentOf = (c, ms) => { const m = { ch: {}, art: {}, hide: {}, order: {}, mask: {}, bare: bare() }; at(c, clamp(num(ms), 0, c.length), m); m.mouth = m.art.mouth || 'closed'; return m; };
+    /* A clip as a video file, from a canvas and puppets of its own: the one on the page is left alone. */
+    async function film(clip, options = {}) {
+      await me.ready;
+      const type = filmType(), c = clipOf(clip);
+      if (!type) throw new Error('this browser cannot record video');
+      if (!c) throw new Error('no such movement');
+      if (!art) throw new Error('there is no character to film');
+      const side = clamp(round(num(options.size, 512)), 64, 1920) & ~1, fps = clamp(num(options.fps, 30), 1, 60);
+      const sheet = () => { const s = doc.createElement('canvas'); s.width = s.height = side; return [s, s.getContext('2d')]; };
+      const [out, g] = sheet(), disc = global.getComputedStyle(el.querySelector('.ui-stage__disc')).backgroundColor;
+      const back = options.back === undefined ? disc || 'black' : options.back;
+      /* One layer of the picture: a puppet of its own on a sheet of its own. */
+      const layer = ([what, pictures], moment) => { const [s, to] = sheet(), p = puppet(what, pictures); let was = 0; return (ms) => { p.draw(to, side, moment(ms), (ms - was) / 1000, true); was = ms; g.drawImage(s, 0, 0); }; };
+      const scenery = (k) => {
+        const s = seats[k].scene; if (!s || !s.art || seats[k].el.hasAttribute('data-ui-off')) return null;
+        return layer(s.art, (ms) => { const m = { ch: { voice: 0 }, art: {}, hide: {}, order: {}, mask: {}, mouth: 'closed' }; Object.keys(s.loops).forEach((n) => { const l = s.loops[n], v = ms / 1000 / l.seconds + l.from; m.ch[n] = l.wave(v - floor(v)); }); return m; });
+      };
+      const layers = [scenery('back'), layer(art, (ms) => momentOf(c, ms)), scenery('front')].filter(Boolean);
+      const paint = (ms) => { g.clearRect(0, 0, side, side); if (back && back !== 'none') { g.fillStyle = 'black'; g.fillRect(0, 0, side, side); g.fillStyle = back; g.fillRect(0, 0, side, side); } layers.forEach((draw) => draw(ms)); };
+      const blob = await tape(out, type[0], fps, c.length, paint, options.signal);
+      return { blob, type: blob.type, ext: type[1], seconds: c.length / 1000 };
+    }
+
     brain = make(null, null); tell('state', { state: 'idle', idle: 'attentive' });
     const me = {
       el,
@@ -980,12 +1033,13 @@
       scene,
       /* One moment of a clip and nothing else, for an editor or an export: the character at rest, with the clip added. */
       pose(clip, ms, seconds = 0) {
-        const c = cleanClip(typeof clip === 'string' && rig ? rig.clips[clip] || CLIPS[clip] : clip); if (!c || !doll || !ctx) return false;
-        const m = { ch: {}, art: {}, hide: {}, order: {}, mask: {}, bare: bare() }; at(c, clamp(num(ms), 0, c.length), m); m.mouth = m.art.mouth || 'closed'; if (!seconds) doll.reset();
+        const c = clipOf(clip); if (!c || !doll || !ctx) return false;
+        const m = momentOf(c, ms); if (!seconds) doll.reset();
         try { doll.draw(ctx, W, m, num(seconds), true); } catch (e) { return false; } posed = [c, ms]; return true;
       },
+      film,
       on(type, fn) { listeners.set(type, (listeners.get(type) || []).concat(fn)); return () => listeners.set(type, (listeners.get(type) || []).filter((f) => f !== fn)); },
-      supports() { return { rig: !!doll, lips: !!doll && doll.lips && el.dataset.uiFar !== '', channels: doll ? doll.channels() : [], clips: Object.keys(CLIPS).concat(rig ? Object.keys(rig.clips) : []), moods: rig && rig.moods ? ['neutral'].concat(rig.moods.filter((m) => m !== 'neutral')) : Object.keys(MOODS), states: STATES.slice(), canvas: !!ctx, motion: !still }; },
+      supports() { return { rig: !!doll, lips: !!doll && doll.lips && el.dataset.uiFar !== '', channels: doll ? doll.channels() : [], clips: Object.keys(CLIPS).concat(rig ? Object.keys(rig.clips) : []), moods: rig && rig.moods ? ['neutral'].concat(rig.moods.filter((m) => m !== 'neutral')) : Object.keys(MOODS), states: STATES.slice(), canvas: !!ctx, film: !!ctx && !!filmType(), motion: !still }; },
       step(ms) { posed = null; let left = num(ms) / 1000; while (left > 1e-6) { const d = min(left, 1 / 60); step(d); left -= d; } const d = hold; hold = 0; paint(d); return brain.out; },
       get now() { return Object.assign({ still: !doll }, brain.now); }, get canvas() { return canvas; }, ready: null,
       destroy() { if (over) return; unprompt(); over = true; reading = null; unfollow(); if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); leave(); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
