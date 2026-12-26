@@ -29,10 +29,21 @@
   };
   const hush = () => { notes.forEach((o) => { try { o.stop(); } catch (e) { /* already over */ } }); notes = []; window.clearTimeout(timer); ends = 0; $('talk').textContent = 'Talk'; };
   function talk() {
-    const text = (lines[mood] || lines.neutral)[turn++ % 2], words = wordsOf(text); press(states, 'By itself'); bot.state('auto');
+    const text = (lines[mood] || lines.neutral)[turn++ % 2], words = wordsOf(text); press(states, 'By itself'); deaf(); bot.state('auto');
     voice(words); bot.say({ words }); $('says').textContent = text; $('talk').textContent = 'Stop'; ends = words[words.length - 1].end + 300; timer = window.setTimeout(hush, ends);
   }
-  const stop = () => { hush(); bot.stop(); };
+
+  /* ---- The microphone: what it does while you talk (it nods when a sentence ends). Nothing is recorded or sent. ---- */
+  let heard = null, asking = false;
+  const deaf = () => { if (!heard) return; bot.mic(null); heard.getTracks().forEach((track) => track.stop()); heard = null; $('mic').setAttribute('aria-pressed', 'false'); };
+  $('mic').addEventListener('click', async () => {
+    if (heard) { deaf(); bot.state('auto'); press(states, 'By itself'); return; }
+    if (asking) return;
+    stop(); asking = true;
+    try { heard = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { $('says').textContent = 'No microphone here. It needs https (or localhost) and your yes.'; return; } finally { asking = false; }
+    bot.mic(heard); bot.state('listening'); press(states, 'Listening'); $('mic').setAttribute('aria-pressed', 'true'); $('says').textContent = 'Listening. Say a sentence, then pause.';
+  });
+  const stop = () => { deaf(); hush(); bot.stop(); };
   $('talk').addEventListener('click', () => (ends ? stop() : talk()));
   bot.on('tap', () => { if (ends) stop(); });
 

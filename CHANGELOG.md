@@ -8,6 +8,8 @@ API: removing or renaming one is a major version.
 
 Fixes from the first apps on 2.4, and small additions. Nothing is renamed or removed.
 
+- **The specimen pages** have what a try on a phone needs: a Microphone button on `face.html` and a list without
+  handles on `kit.html`.
 - **Firefox:** the browser tests' page and the specimen pages run clean there; the page no longer fails on its own
   account (frames kept in view, two checks that expected Chrome's way of saying things).
 - **Sortable lists** move all selected rows together (`selected`) and drop onto a folder, a tab or a bin (`onto`, `onDrop`).

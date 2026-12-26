@@ -162,6 +162,25 @@ def specimen(browser: PipeBrowser, address: str) -> None:
     face.js("document.getElementById('talk').click(); true")
     time.sleep(0.8)
     check("face.html: Talk makes it talk", face.js("[UIComponents.stage(document.getElementById('stage')).now.state, document.getElementById('talk').textContent]"), ["talking", "Stop"])
+    # The microphone button, with a silent stream standing in for the microphone.
+    face.js("window.__made = []; navigator.mediaDevices.getUserMedia = async () => { const s = new AudioContext().createMediaStreamDestination().stream; __made.push(s); return s; }; true")
+    mic = "[UIComponents.stage(document.getElementById('stage')).now.state, (document.getElementById('mic') || {getAttribute: () => null}).getAttribute('aria-pressed'), __made.map((s) => s.getTracks()[0].readyState)]"
+    face.js("document.getElementById('mic')?.click(); true")
+    time.sleep(0.5)
+    check("face.html: the microphone button makes it listen", face.js(mic), ["listening", "true", ["live"]])
+    face.js("document.getElementById('talk').click(); true")
+    time.sleep(0.5)
+    check("face.html: ... and Talk lets the microphone go", face.js(mic), ["talking", "false", ["ended"]])
+    # The list without handles: a finger that rests on a row first can drag it.
+    page.js("document.getElementById('touch-order')?.scrollIntoView({ block: 'center' }); true")
+    time.sleep(0.4)
+    order = "[...document.querySelectorAll('#touch-order > li')].map((li) => li.dataset.id).join()"
+    page.js("""(async () => { const rows = document.querySelectorAll('#touch-order > li'); if (!rows.length) return;
+      const at = (n, type, y) => { const r = n.getBoundingClientRect(); rows[0].dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, clientX: r.left + 20, clientY: r.top + r.height * y })); };
+      at(rows[0], 'pointerdown', .5); await new Promise((ok) => setTimeout(ok, 400));
+      at(rows[2], 'pointermove', .5); at(rows[2], 'pointermove', .9); at(rows[2], 'pointerup', .9); })()""")
+    time.sleep(0.8)
+    check("kit.html: a row without a handle moves after a finger rests on it", page.js(order), "b,c,a")
     page.js("true")
     page.size(1200, 900)
     page.js("document.getElementById('frames').scrollIntoView({ block: 'center' })")

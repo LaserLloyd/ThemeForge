@@ -27,9 +27,28 @@ that name that tag work only from then on. The owner says when.
 
 2. **Look over the last fixes.** `git show 02c1eb1`: `ui-viewer.js` (`update`), `ui-files.js` (`shut`), `ui-lists.js`
    (`target`), `ui-menus.js` (`data`). Done when: someone other than the writer has read them.
-3. **A real phone.** `src/parts/ui-stage.js`, `src/parts/ui-menus.js`, `specimen/face.html`. Never run on one. Done when, on an iPhone and an Android phone:
-   the face starts after one tap, listens, moves its mouth with a voice and stays smooth for five minutes; an open menu
-   stays when the keyboard goes away; a list row can be dragged after a long press. The microphone needs https.
+3. **A real phone.** `src/parts/ui-stage.js`, `src/parts/ui-menus.js`, `specimen/face.html`. Never run on one. About ten
+   minutes for each phone. Done when every "see" below holds on an iPhone and on an Android phone.
+   1. On a computer on the same Wi-Fi, in this repository (needs `openssl` and Python 3.14 or newer), run this and leave
+      it running. It serves the repository to your network, so do it at home.
+      ```
+      openssl req -x509 -newkey rsa:2048 -nodes -days 7 -subj /CN=phone-test -keyout /tmp/phone.key -out /tmp/phone.crt && python3 -m http.server 8443 --tls-cert /tmp/phone.crt --tls-key /tmp/phone.key
+      ```
+   2. On the phone, open `https://ADDRESS:8443/specimen/face.html`, with the computer's address for `ADDRESS`. Accept
+      the warning (iPhone: Show Details, then visit the website; Android: Advanced, then Proceed). Turn silent mode off.
+   3. Tap **Talk**, once. See and hear: the mouth moves with the notes, the words appear, the button says Stop.
+   4. Tap **Microphone** and allow it. Say a sentence of two seconds or more, then pause; try three. See: the button
+      stays pressed and the head nods after a sentence (not after every one). If it only nods after another tap on the
+      page, write that down. If it says "No microphone here" although you allowed it, the phone does not accept this
+      certificate: use one it trusts (`docs/parts/stage.md`, "On a phone").
+   5. Tap **Microphone** off. For five minutes tap **Talk** each time it ends, changing the character now and then. See:
+      no stutter, no freeze, no crackle.
+   6. Open `https://ADDRESS:8443/specimen/kit.html`. Tap the "Find" box under the lists so that the keyboard comes up,
+      then, without closing it, scroll up to "Menus and commands" and tap **Menu**. See: the menu opens and stays by its
+      button while the keyboard goes away (if the keyboard stays, close it with its own key: the menu stays).
+   7. In the list under "No handles here", swipe up quickly: the page scrolls and the order stays. Then rest a finger
+      on a row for a moment until it lifts, and move it to the bottom. See: it follows the finger and stays there.
+   8. Note anything that failed with the phone and its system version. Stop the server with Ctrl+C.
 4. **Safari.** Firefox 153 on Linux (headless, driven by script) ran clean on 2026-12-26: `tests/runtime.html`, every
    `specimen/` page without a console error, and menus, list dragging, the viewer, the frame editor and the face with a
    test sound. Safari has not been run at all: the WebKit build for Linux did not start for want of system libraries.
