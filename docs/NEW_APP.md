@@ -28,7 +28,7 @@ The app runs with Python 3.9 or newer and nothing installed. `--git` makes the r
 1. **Yours and generated never mix.** Nothing under `web/ui-theme/` is edited. A change for every app goes into ThemeForge; a change
    for this app goes into `web/app.css` and `web/app.js`.
 2. **Name what you use.** `parts` in `forgeui.json` lists the parts; what they need comes along. Short lists make small updates.
-3. **Page head from data.** `app.py` builds the tags from `web/ui-theme/app.json`, so a new part is one word in `forgeui.json` and a refresh.
+3. **Page head from data.** `app.py` builds the tags from `forgeui.json`, so a new part is one word in `forgeui.json` and a refresh.
 4. **Only tokens for colour and size.** `var(--surface-2)`, never `#1b2030`. A new theme then works on the day it comes.
 5. **Only what is written down.** Use the classes, options and events in a part's page. Do not reach into its inner elements.
 6. **One commit for an update.** `refresh` runs the commands under `"test"` first and leaves the app as it was when they fail.
@@ -57,14 +57,14 @@ Keep `pinlock.py`, `web/` and `forgeui.json`; replace the request handling. The 
 **every** route, sockets included, and names the few open ones.
 
 ```python
-OPEN = ("/ui/", "/web/", "/api/session", "/api/unlock", "/manifest.webmanifest", "/sw.js")
+OPEN = ("/web/", "/api/session", "/api/unlock", "/manifest.webmanifest", "/sw.js")
 
 @app.middleware("http")
 async def locked(request, call_next):
     path = request.url.path
-    if path != "/" and not path.startswith(OPEN) and not lock.valid(request.cookies.get("session")):
+    if path != "/" and not path.startswith(OPEN) and not lock.valid(request.cookies.get("myapp_session")):
         return JSONResponse({"error": "locked"}, status_code=401)
     return await call_next(request)
 ```
 
-An HTTP middleware does not see WebSockets: check the cookie in each socket route before `accept()`.
+Give the cookie a name of the app's own: browsers share cookies between every port of one computer. An HTTP middleware does not see WebSockets: check the cookie in each socket route before `accept()`.

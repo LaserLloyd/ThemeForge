@@ -16,6 +16,7 @@
   python tools/check_contrast.py --out contrast.tmp.md   (then delete the file)
   python -m unittest discover -s tests
   python tests/run_browser_tests.py
+  python tests/run_pages_in_browser.py
   python tools/lint_colors.py ui-theme src
   ```
   (CI also builds the wheel with `python -m build` and runs `tools/selftest_forgeui.py --wheel`.)

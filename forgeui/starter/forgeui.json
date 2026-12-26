@@ -1,0 +1,14 @@
+{
+  "dest": "web/ui-theme",
+  "version": "@@KIT@@",
+  "adapters": [],
+  "parts": ["menus", "lists", "lock", "live"],
+  "test": ["python -m unittest discover -s tests"],
+  "settings": {
+    "themes": ["glacier", "midnight-gold", "forest", "daylight", "paper", "high-contrast"],
+    "default": "auto",
+    "default_dark": "glacier",
+    "default_light": "daylight",
+    "storage_key": "@@SLUG@@.theme"
+  }
+}

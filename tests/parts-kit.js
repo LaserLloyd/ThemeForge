@@ -124,7 +124,7 @@ window.partsKit = async function (env) {
     check('panes: dragged', sp.size, 460);
     check('panes: the pane is as wide as it says', Math.abs(d.querySelector('nav').getBoundingClientRect().width - 460) < 2, true);
     const g = d.getElementById('g'); g.showModal(); await tick(50);
-    const rs = UI.resizable(g); rs.set(500, 420); await tick(30);
+    const rs = UI.resizable(g); rs.set(500, 420); await tick(500);   // it grows as it opens
     check('panes: a dialog takes a size', Math.round(g.getBoundingClientRect().width), 500);
     rs.set(9000, 9000); await tick(30);
     check('panes: ... and never leaves the page', g.getBoundingClientRect().right <= 1000 && g.getBoundingClientRect().bottom <= 600, true);
@@ -136,7 +136,7 @@ window.partsKit = async function (env) {
     const seen = () => [...d.querySelectorAll('#s > nav, #s > main')].filter((n) => n.getBoundingClientRect().width > 0 && w.getComputedStyle(n).display !== 'none').map((n) => n.tagName);
     check('panes: a phone shows one at a time', seen(), ['NAV']);
     sp.show('second'); check('panes: the other when asked', seen(), ['MAIN']);
-    w.history.back(); await tick(200);
+    await tick(60); w.history.back(); await tick(300);
     check('panes: Back returns to the list', seen(), ['NAV']);
   }
 

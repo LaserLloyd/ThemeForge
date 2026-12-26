@@ -40,6 +40,7 @@ python tools/sync_theme.py build                # regenerate everything
 python tools/sync_theme.py check                # generated files current, docs consistent
 python -m unittest discover -s tests
 python tests/run_browser_tests.py
+python tests/run_pages_in_browser.py       # the kit page and a new app, by mouse and keyboard
 python tools/lint_colors.py ui-theme src
 python -m build                                 # the wheel and sdist into dist/ (not committed)
 python tools/selftest_forgeui.py --wheel dist/themeforge-*.whl   # vendors the examples with the built wheel

@@ -1,0 +1,8 @@
+{
+  "name": "@@NAME@@",
+  "short_name": "@@NAME@@",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "icons": [{ "src": "/web/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

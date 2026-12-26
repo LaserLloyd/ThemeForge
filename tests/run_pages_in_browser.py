@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""Two whole pages in a real browser, with real mouse and keyboard input:
+
+    python tests/run_pages_in_browser.py [--browser PATH]
+
+1. specimen/kit.html at three widths: nothing sticks out, no two controls lie on each other, no text is cut.
+   Then the frame editor by mouse: pull a side, move, copy with Ctrl, a point by double-click, an option off.
+2. A new app from `python -m forgeui new`: the PIN pad, the list, the menu, a reload, the server gone, locked again.
+
+Any script error or anything its Content-Security-Policy refuses fails it. Standard library only; not on Windows.
+"""
+
+from __future__ import annotations
+
+import argparse
+import functools
+import http.server
+import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
+from forgeui import new  # noqa: E402
+from run_browser_tests import PipeBrowser, QuietHandler, find_browser  # noqa: E402
+
+WATCH = """window.__bad = [];
+addEventListener('error', (e) => __bad.push('error: ' + (e.message || (e.target && (e.target.src || e.target.href)))), true);
+addEventListener('unhandledrejection', (e) => __bad.push('promise: ' + (e.reason && e.reason.stack || e.reason)));
+document.addEventListener('securitypolicyviolation', (e) => __bad.push('policy: ' + e.violatedDirective + ' ' + e.blockedURI + ' ' + e.sample));"""
+
+LAYOUT = r"""(() => {
+  const out = [], name = (n) => n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + '.' + [...n.classList].join('.') + ' "' + (n.getAttribute('aria-label') || n.textContent || '').trim().slice(0, 24) + '"';
+  const wide = document.documentElement.scrollWidth - innerWidth;
+  if (wide > 0) out.push('the page is ' + wide + ' px too wide');
+  const shown = (n) => n.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && n.getBoundingClientRect().width > 0;
+  // Where a scrolling or cutting box leaves the element visible.
+  const seen = (n) => { let r = n.getBoundingClientRect(), b = [r.left, r.top, r.right, r.bottom];
+    for (let p = n.parentElement; p; p = p.parentElement) { if (getComputedStyle(p).overflowX !== 'visible') { r = p.getBoundingClientRect(); b = [Math.max(b[0], r.left), Math.max(b[1], r.top), Math.min(b[2], r.right), Math.min(b[3], r.bottom)]; } }
+    return b; };
+  const controls = [...document.querySelectorAll('button, input, select, textarea, a[href], [role="separator"]')].filter((n) => shown(n) && !n.closest('svg'));
+  const boxes = controls.map(seen);
+  controls.forEach((n, i) => {
+    const a = boxes[i];
+    if (a[2] > innerWidth + 1 || a[0] < -1) out.push(name(n) + ' sticks out of the page');
+    for (let j = i + 1; j < controls.length; j++) {
+      const m = controls[j], b = boxes[j];
+      if (n.contains(m) || m.contains(n) || n.closest('label') && n.closest('label') === m.closest('label')) continue;
+      const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+      if (w > 2 && h > 2) out.push(name(n) + ' lies on ' + name(m) + ' by ' + Math.round(w) + 'x' + Math.round(h));
+    }
+  });
+  for (const n of document.querySelectorAll('button, th, td, h1, h2, h3, p, label, li, strong, span')) {
+    const s = getComputedStyle(n);
+    if (shown(n) && s.overflowX === 'hidden' && s.textOverflow !== 'ellipsis' && n.scrollWidth > n.clientWidth + 1 && n.clientWidth > 2) out.push(name(n) + ' is cut');
+  }
+  for (const n of document.querySelectorAll('svg.ui-icon')) if (shown(n)) { const u = n.querySelector('use'); try { if (u && !u.getBBox().width) out.push('an empty icon ' + u.getAttribute('href')); } catch (e) { /* not drawn */ } }
+  return out;
+})()"""
+
+
+class Page:
+    def __init__(self, browser: PipeBrowser, url: str, width: int = 1200, height: int = 900):
+        self.browser, self.held = browser, 0
+        target = browser.call("Target.createTarget", {"url": "about:blank"})["targetId"]
+        self.session = browser.call("Target.attachToTarget", {"targetId": target, "flatten": True})["sessionId"]
+        self.call("Page.enable")
+        self.call("Page.addScriptToEvaluateOnNewDocument", {"source": WATCH})
+        self.size(width, height)
+        self.open(url)
+
+    def call(self, method: str, **params) -> dict:
+        return self.browser.call(method, params, self.session)
+
+    def size(self, width: int, height: int) -> None:
+        self.call("Emulation.setDeviceMetricsOverride", width=width, height=height, deviceScaleFactor=1, mobile=False)
+
+    def open(self, url: str) -> None:
+        self.call("Page.navigate", url=url)
+        self.until("location.href !== 'about:blank' && document.readyState === 'complete'")
+        time.sleep(0.4)
+
+    def js(self, text: str):
+        answer = self.call("Runtime.evaluate", expression=text, returnByValue=True, awaitPromise=True)
+        if "exceptionDetails" in answer:
+            raise RuntimeError(text[:80] + ": " + json.dumps(answer["exceptionDetails"].get("exception", {}).get("description", ""))[:400])
+        return answer["result"].get("value")
+
+    def until(self, text: str, seconds: float = 10) -> bool:
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            try:
+                if self.js("!!(" + text + ")"):
+                    return True
+            except RuntimeError:
+                pass
+            time.sleep(0.05)
+        return False
+
+    def mouse(self, kind: str, x: float, y: float, clicks: int = 0, button: str = "none") -> None:
+        self.call("Input.dispatchMouseEvent", type=kind, x=x, y=y, button=button, clickCount=clicks, modifiers=self.held,
+                  buttons=1 if button == "left" and kind != "mouseReleased" else 0)
+
+    def click(self, at, times: int = 1) -> None:
+        if isinstance(at, str):
+            at = self.js(f"(() => {{ const n = {at}; n.scrollIntoView({{ block: 'center' }}); const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
+        self.mouse("mouseMoved", *at)
+        for n in range(1, times + 1):
+            self.mouse("mousePressed", *at, clicks=n, button="left")
+            self.mouse("mouseReleased", *at, clicks=n, button="left")
+        time.sleep(0.15)
+
+    def drag(self, a, b, keys: int = 0) -> None:
+        self.held = keys
+        self.mouse("mouseMoved", *a)
+        self.mouse("mousePressed", *a, clicks=1, button="left")
+        for k in (0.2, 0.6, 1, 1):
+            self.mouse("mouseMoved", a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, button="left")
+        self.mouse("mouseReleased", *b, clicks=1, button="left")
+        self.held = 0
+        time.sleep(0.15)
+
+    def write(self, text: str) -> None:
+        self.call("Input.insertText", text=text)
+
+    def press(self, key: str, code: int) -> None:
+        for kind in ("keyDown", "keyUp"):
+            self.call("Input.dispatchKeyEvent", type=kind, key=key, code=key, windowsVirtualKeyCode=code,
+                      **({"text": "\r"} if key == "Enter" and kind == "keyDown" else {}))
+        time.sleep(0.1)
+
+
+bad = []
+count = 0
+
+
+def check(name: str, got, want=True) -> None:
+    global count
+    count += 1
+    if got != want:
+        bad.append(name)
+        print(f"  FAIL {name}: got {json.dumps(got, ensure_ascii=False)[:1500]}, want {json.dumps(want)[:300]}")
+
+
+def specimen(browser: PipeBrowser, address: str) -> None:
+    page = Page(browser, address + "/specimen/kit.html?theme=glacier")
+    for width in (1200, 760, 360):
+        page.size(width, 900)
+        time.sleep(0.5)
+        check(f"kit.html, {width} px wide", page.js(LAYOUT), [])
+    page.size(1200, 900)
+    page.js("document.getElementById('frames').scrollIntoView({ block: 'center' })")
+    time.sleep(0.4)
+    ed = "UIComponents.frames(document.getElementById('frames'))"
+    page.js(f"{ed}.load([{{ polygon: [[100,100],[300,100],[300,300],[100,300]] }}]); true")
+    shape = lambda n=0: page.js(f"{ed}.value()[{n}].polygon.map((p) => p.map(Math.round))")  # noqa: E731
+    left, top, k = page.js("(() => { const r = document.querySelector('#frames .ui-frames__shapes').getBoundingClientRect(); return [r.left, r.top, r.width / 900]; })()")
+    at = lambda x, y: (left + x * k, top + y * k)  # noqa: E731
+    near = lambda q, want: len(q) == len(want) and all(abs(a - b) <= 3 for p, w in zip(q, want) for a, b in zip(p, w))  # noqa: E731
+    page.mouse("mouseMoved", *at(300, 200))
+    check("frames: over a side, the pointer says so", page.js("document.querySelector('#frames .ui-frames__shapes').style.cursor"), "ew-resize")
+    page.drag(at(300, 200), at(380, 230))
+    check("frames: a side follows the mouse, and only that side", near(shape(), [[100, 100], [380, 100], [380, 300], [100, 300]]))
+    page.drag(at(200, 200), at(260, 250))
+    check("frames: inside moves it all", near(shape(), [[160, 150], [440, 150], [440, 350], [160, 350]]))
+    page.drag(at(440, 350), at(500, 420))
+    check("frames: a corner goes alone", near(shape(), [[160, 150], [440, 150], [500, 420], [160, 350]]))
+    page.js(f"{ed}.undo(); true")
+    page.drag(at(300, 250), at(700, 300), keys=2)
+    check("frames: Ctrl and a drag leaves the first and makes a second", [page.js(f"{ed}.value().length"), near(shape(), [[160, 150], [440, 150], [440, 350], [160, 350]])], [2, True])
+    page.js(f"{ed}.undo(); true")
+    page.click(at(300, 150), 2)
+    check("frames: a double-click on a side adds a point", len(shape()), 5)
+    page.click("[...document.querySelectorAll('#frames .ui-frames__bar button, #frames button')].find((b) => b.getAttribute('aria-haspopup') === 'menu')")
+    check("frames: Options opens with a tick for each helper", page.js("document.querySelectorAll('.ui-menu [role=\"menuitemcheckbox\"]').length >= 6"))
+    was = page.js(f"{ed}.features.snapFrames")
+    page.click("document.querySelector('.ui-menu [role=\"menuitemcheckbox\"]')")
+    check("frames: one press turns it off, and the list stays", [page.js(f"Object.values({ed}.features).includes(false)"), was, page.js("!!document.querySelector('.ui-menu')")], [True, True, True])
+    page.press("Escape", 27)
+    check("kit.html: no error", page.js("__bad"), [])
+
+
+def starter(browser: PipeBrowser, folder: Path) -> None:
+    app = folder / "app"
+    if new.run(str(app), "Test app", out=lambda _line: None):
+        raise SystemExit("forgeui new failed")
+    subprocess.run([sys.executable, "-c", "import pinlock; pinlock.PinLock('data/lock.json').set_pin('482193')"], cwd=app, check=True)
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    server = subprocess.Popen([sys.executable, "app.py", "--port", str(port)], cwd=app, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(100):
+            try:
+                socket.create_connection(("127.0.0.1", port), 0.1).close()
+                break
+            except OSError:
+                time.sleep(0.1)
+        url = f"http://127.0.0.1:{port}/"
+        page = Page(browser, url, 390, 800)
+        check("app: it starts locked, with nothing behind the pad", [page.until("document.querySelector('.ui-lock')"), page.js("document.getElementById('app').hidden")], [True, True])
+        check("app: the pad on a phone", page.js(LAYOUT), [])
+        page.write("111111")
+        time.sleep(1)
+        check("app: a wrong PIN stays out", page.js("document.getElementById('app').hidden && !!document.querySelector('.ui-lock')"))
+        page.write("482193")
+        check("app: the right one opens it", page.until("!document.getElementById('app').hidden && !document.querySelector('.ui-lock')"))
+        for text in ("Paint the door", "Order timber"):
+            page.click("document.querySelector('#add input')")
+            page.write(text)
+            page.press("Enter", 13)
+        check("app: two things on the list", page.until("document.querySelectorAll('#items li').length === 2"))
+        check("app: the page on a phone", page.js(LAYOUT), [])
+        page.click("document.getElementById('more')")
+        check("app: the menu opens", page.js("!!document.querySelector('.ui-menu')"))
+        page.press("Escape", 27)
+        page.click("document.querySelector('#items [aria-label^=\"Remove\"]')")
+        check("app: removed", page.until("document.querySelectorAll('#items li').length === 1"))
+        page.click("document.querySelector('.ui-toast__action')")
+        check("app: ... and back with Undo", page.until("document.querySelectorAll('#items li').length === 2"))
+        page.open(url)
+        check("app: a reload keeps the list and the session", page.until("document.querySelectorAll('#items li').length === 2 && !document.querySelector('.ui-lock')"))
+        page.js("navigator.serviceWorker.ready.then(() => true)")
+        time.sleep(1)
+        check("app: no error", page.js("__bad"), [])
+        server.terminate()
+        server.wait(10)
+        page.open(url)
+        check("app: without its server it still opens, and says so", page.until("document.querySelector('.ui-link')"))
+        check("app: ... with nothing of the list kept in the browser", page.js("caches.keys().then((all) => Promise.all(all.map((n) => caches.open(n).then((c) => c.keys())))).then((all) => all.flat().filter((r) => r.url.includes('/api/')).length)"), 0)
+        server = subprocess.Popen([sys.executable, "app.py", "--port", str(port)], cwd=app, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        check("app: ... and goes on by itself when it is back", page.until("document.querySelectorAll('#items li').length === 2 && !document.querySelector('.ui-link')", 40))
+        page.click("document.getElementById('more')")
+        page.click("[...document.querySelectorAll('.ui-menu [role=\"menuitem\"]')].pop()")
+        check("app: Lock locks, and the list is gone from the page", [page.until("document.querySelector('.ui-lock')"), page.js("document.querySelectorAll('#items li').length"), page.js("fetch('/api/items').then((a) => a.status)")], [True, 0, 401])
+    finally:
+        server.terminate()
+        server.wait(10)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--browser")
+    args = parser.parse_args()
+    if os.name == "nt":
+        print("not on Windows: the browser is driven over a pipe")
+        return 0
+    files = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
+    threading.Thread(target=files.serve_forever, daemon=True).start()
+    with tempfile.TemporaryDirectory(prefix="tf-pages-", ignore_cleanup_errors=True) as work:
+        browser = PipeBrowser(find_browser(args.browser), work + "/profile")
+        try:
+            for run in (lambda: specimen(browser, f"http://127.0.0.1:{files.server_address[1]}"), lambda: starter(browser, Path(work))):
+                try:
+                    run()
+                except (RuntimeError, TimeoutError, KeyError, TypeError) as exc:
+                    check("ran to its end", repr(exc), "")
+        finally:
+            browser.close()
+            files.shutdown()
+    print(f"whole pages: {count - len(bad)}/{count} passed")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

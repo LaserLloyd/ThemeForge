@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>@@NAME@@</title>
+<!-- app.py puts the tags for the theme and the parts here, from forgeui.json. -->
+<!-- themeforge -->
+<link rel="icon" href="/web/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+<div id="app" hidden>
+  <header class="bar">
+    <h1 class="ui-title">@@NAME@@</h1>
+    <button class="ui-btn ui-btn--ghost ui-btn--icon" type="button" id="more" aria-label="More" aria-haspopup="menu"></button>
+  </header>
+  <main class="page ui-stack">
+    <div class="ui-callout ui-callout--warning" id="no-pin" hidden>No PIN yet. Stop the app and run <code>python app.py --set-pin</code>.</div>
+    <form class="add" id="add">
+      <input class="ui-input" name="text" maxlength="500" required aria-label="Something to do" placeholder="Something to do" autocomplete="off">
+      <button class="ui-btn ui-btn--primary" type="submit">Add</button>
+    </form>
+    <ul class="ui-list" id="items"></ul>
+    <p class="ui-text-secondary" id="empty" hidden>Nothing to do.</p>
+  </main>
+</div>
+<noscript>This app needs JavaScript.</noscript>
+</body>
+</html>

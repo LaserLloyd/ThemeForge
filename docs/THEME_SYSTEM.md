@@ -179,6 +179,7 @@ One folder is the whole contract, so every route ends in "this folder, byte for 
 | Route | For | How |
 |---|---|---|
 | **`themeforge` wheel** (primary) | Python apps (FastAPI, NiceGUI, Flask, Django) and any repo that can run `pip` in dev | `pip install` from a release tag until it is on PyPI (see Procedure); `python -m forgeui vendor` copies the folder into the repo; `forgeui.head_html()` and `forgeui.mount(app)` wire it |
+| **`forgeui new`** | A new app | Writes a small server with a PIN lock, a page made of parts, tests and the copy: [NEW_APP.md](NEW_APP.md) |
 | **`forgeui refresh`** | Someone who keeps several repositories current | Run from a ThemeForge checkout, it writes the copy, a lock file, directions and an offline check into each, runs the app's tests and makes one commit: [UPDATING.md](UPDATING.md#many-repositories-at-once-refresh) |
 | **Release zip** | AI agents, offline machines, CI caches | Every [GitHub release](https://github.com/LaserLloyd/ThemeForge/releases) carries `ThemeForge-<version>.zip` (the bundle, `AGENTS.md`, the docs, tokens and examples); [`releases/latest/download/ThemeForge.zip`](https://github.com/LaserLloyd/ThemeForge/releases/latest/download/ThemeForge.zip) is always the newest. `python -m forgeui vendor --source ThemeForge-2.3.0.zip` vendors from it (it also takes a wheel, a repo archive or an unpacked folder) |
 | **`ui-theme/update.py`** | Apps with no `pip` | `python ui-theme/update.py` fetches the latest release from GitHub |
