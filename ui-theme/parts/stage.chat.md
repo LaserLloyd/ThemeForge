@@ -27,5 +27,7 @@ try {
 failure shows `error` for about 4 s, then it rests, or sooner on a retry. The table is `UIComponents.stage.follows`; `map`
 changes entries (`{ tool: 'thinking', queued: null }`; null leaves it as it is, a function of `{ state, phase }` decides).
 Words from `read` win over thinking, working and queued until the wait's state changes; your own `state()` holds until
-then too. When the wait ends, the character goes back to its own guess and finishes what it is saying. One wait at a time:
+then too. When the wait ends, the character goes back to its own guess and finishes what it is saying; a new state (a tool call
+between two pieces of text) drops what was not said yet. Each new wait needs its own `follow`. A reply that fails after its
+first word has no wait left: `bot.state('error')`, and `bot.state('auto')` when it has been seen. One wait at a time:
 a new `follow`, `off()`, `follow(null)` and `destroy()` let go.

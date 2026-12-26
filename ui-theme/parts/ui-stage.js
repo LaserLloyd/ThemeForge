@@ -1,7 +1,7 @@
 /* GENERATED part ui-stage.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 47dc61b288daddd1 */
+   body sha256: 9400a09dee75a111 */
 /* ui-stage.js: a character in a circle that waits, listens, thinks and talks: from a picture and a
    sound alone, or from a rig drawn in layers (optional part of ThemeForge; needs ui-components.js).
    Directions: docs/parts/stage.md. The rig format: docs/RIGS.md
@@ -226,7 +226,7 @@
      without spaces give a beat for each character. Stops make pauses. */
   const UNSPACED = /[\p{scx=Han}\p{scx=Hira}\p{scx=Kana}\p{scx=Thai}\p{scx=Laoo}\p{scx=Khmr}\p{scx=Mymr}]/u;
   const CUTS = /[、。，．！？；：｡､។။၊]/, LONG = /[.!?…。．！？｡؟۔।॥។။]/, SHORT = /[,;:，、；：､،؛၊]/;
-  /* pacer({ pace, behind }): add(chunk, now, fresh) and end(now) give the new words. Times are ms on the caller's clock;
+  /* pacer({ pace, behind }): add(chunk, now, fresh) and end(now, fresh) give the new words. Times are ms on the caller's clock;
      fresh says that what was planned before is no longer being spoken. */
   function pacer(o = {}) {
     const unit = 1000 / (num(o.pace) > 0 ? o.pace : 2.5), behind = o.behind >= 0 ? o.behind : 3000;
@@ -252,7 +252,7 @@
         }
         return taken();
       },
-      end(now = 0) { half = ''; close(now); return taken(); }
+      end(now = 0, fresh = false) { if (fresh) said = free = min(free, now); half = ''; close(now); return taken(); }
     };
   }
 
@@ -827,7 +827,9 @@
     function lips(reader) { const old = tapped && mouths; tapped = null; mouths = reader && typeof reader.read === 'function' ? reader : null; if (old) { try { old.close(); } catch (e) { /* it is gone either way */ } } }
     /* The page's clock. It draws less often while nothing much moves, and rests when nobody can see it. */
     function onFrame(dt, at) {
-      if (!seen) return; const began = global.performance.now();
+      // Out of sight nothing is drawn, but what is being said goes by: on the way back it does not say old words.
+      if (!seen) { if (talk || flash || brain.reading) { step(dt); hold = 0; } return; }
+      const began = global.performance.now();
       step(dt); if (still && !hold) return;
       const gap = rig && rig.style === 'stepped' ? 1000 / rig.rate : tier > 1 ? 66 : brain.out.calm ? 45 : tier ? 33 : 0;
       if (at < due) return; due = at + gap - 4;
@@ -859,16 +861,16 @@
     function unread() { reading = null; if (brain.reading) { brain.stop(); if (quiet >= FEEL.afterStop) lastSound = -9; } }
     function read(options) {
       unread();
-      const text = pacer(options), mine = reading = {}; let open = true;
+      const text = pacer(options), mine = { open: true }; if (!over) reading = mine;
       const speak = (words, ms) => {
         if (!words.length) return;
-        cut = false; lastSound = clock; if (soft) led = held = soft = false;          // words are a surer sign than a wait that still says thinking
+        cut = false; lastSound = clock; if (soft || flash) { led = held = soft = false; flash = 0; }          // words are a surer sign than a wait that still says thinking, or an error that is over
         if (!led && !talk) { talk = true; brain.state('talking'); }
         brain.feed(words.map((w) => ({ text: w.text, start: w.start - ms, end: w.end - ms })));
       };
       const voice = {
-        add(chunk) { if (reading === mine && open) { const ms = clock * 1000; speak(text.add(String(chunk), ms, !brain.reading), ms); } return voice; },
-        end() { if (reading === mine && open) { open = false; const ms = clock * 1000; speak(text.end(ms), ms); } return voice; },
+        add(chunk) { if (reading === mine && mine.open && chunk !== null && chunk !== undefined) { const ms = clock * 1000; speak(text.add(String(chunk), ms, !brain.reading), ms); } return voice; },
+        end() { if (reading === mine && mine.open) { mine.open = false; const ms = clock * 1000; speak(text.end(ms, !brain.reading), ms); } return voice; },
         stop() { if (reading !== mine) return; unread(); if (talk && quiet >= FEEL.afterStop) { talk = false; brain.state('idle'); } }        // a sound that goes on keeps it talking
       };
       return voice;
@@ -876,28 +878,32 @@
 
     /* The state a followed wait asks for holds like one the app sets. */
     function lead(s) { posed = null; cut = false; led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; }
-    /* Back to its own guess, without cutting off what is still being said or heard. */
-    function handBack() {
+    /* Back to its own guess, without cutting off what is still being said or heard. soon: the first words are on their way. */
+    function handBack(soon) {
       led = held = soft = false; flash = 0; posed = null;
-      talk = brain.saying || clock - lastSound < FEEL.voiceLost; if (talk) lastSound = clock;
+      talk = !!soon || brain.saying || clock - lastSound < FEEL.voiceLost; if (talk) lastSound = clock;
       brain.state(talk ? 'talking' : 'idle'); if (still) settle();
     }
     let unfollow = () => {};
     function follow(wait, map) {
+      if (over) return () => {};
       const had = following; unfollow(); if (!wait) { if (had && held) handBack(); return () => {}; }
       const mine = following = {}; let last = null;
       const off = () => { if (following !== mine) return; unfollow(); if (held) handBack(); };
       const change = (e) => {
         const failed = e.phase === 'failed', key = failed ? 'failed' : e.state; if (following !== mine || key === last) return; last = key;       // that it takes long changes nothing
         let to = map && own(map, key) ? map[key] : own(FOLLOWS, key) ? FOLLOWS[key] : 'working'; if (typeof to === 'function') to = to(e);
-        flash = 0; soft = false; if (to === null || to === undefined) return;
+        if (to === null || to === undefined) { if (flash) handBack(); return; }                    // the failure is over all the same
+        flash = 0; soft = false;
         if (to === 'auto') { handBack(); return; }
         lead(to); held = true; soft = to === 'thinking' || to === 'working' || key === 'queued';
         if (failed) flash = clock + FEEL.failed;
       };
-      const offs = [wait.on('state', change), wait.on('end', () => { if (following !== mine) return; unfollow(); if (!flash) handBack(); })];       // a failure keeps its short time
-      unfollow = () => { offs.forEach((f) => f()); following = null; unfollow = () => {}; };
-      change({ state: wait.state, phase: wait.phase });
+      const offs = []; unfollow = () => { offs.forEach((f) => f()); following = null; unfollow = () => {}; };
+      offs.push(wait.on('state', change));
+      // A failure keeps its short time. A wait that is over already says so at once, and then there is nothing to follow.
+      offs.push(wait.on('end', () => { if (following !== mine) return; unfollow(); if (!flash && (last !== null || held)) handBack(reading && reading.open); }));
+      if (following === mine) change({ state: wait.state, phase: wait.phase });
       return off;
     }
 

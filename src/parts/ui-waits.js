@@ -100,8 +100,8 @@
         if (el.animate && !still() && shown !== 'quiet' && Math.abs(to - from) > 4) el.animate([{ height: from + 'px', overflow: 'clip', opacity: .4 }, { height: to + 'px', overflow: 'clip', opacity: 1 }], { duration: 180, easing: 'ease-out' });
         return content;
       },
-      /* on('state' | 'end', fn): told of each change of state or phase, and once that it is over. Returns what stops it. */
-      on(type, fn) { if (over || !hears[type]) return () => {}; hears[type].push(fn); return () => { const i = hears[type].indexOf(fn); if (i >= 0) hears[type].splice(i, 1); }; },
+      /* on('state' | 'end', fn): told of each change of state or phase, and once that it is over, at once when it is already. Returns what stops it. */
+      on(type, fn) { if (over && type === 'end') fn({}); if (over || !hears[type]) return () => {}; hears[type].push(fn); return () => { const i = hears[type].indexOf(fn); if (i >= 0) hears[type].splice(i, 1); }; },
       destroy: end
     };
     if (!STATES[o.state]) o.state = 'working';

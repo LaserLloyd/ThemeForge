@@ -295,13 +295,13 @@
         /* The waiting line that shows now, or null: for something that follows it, such as a character. */
         get waiting() { return waiting && waiting.el.parentNode ? waiting : null; },
         /* wait(state or options): what it is doing before the first word . */
-        wait(w) { const q = typeof w === 'string' ? { state: w } : w || { state: 'thinking' }; begin(); if (waiting) waiting.set(q); else waiting = UI.wait(slot, q); return me; },
+        wait(w) { const q = typeof w === 'string' ? { state: w } : w || { state: 'thinking' }; begin(); if (me.waiting) waiting.set(q); else waiting = UI.wait(slot, q); return me; },
         append(piece) { begin(); stopWait(); if (thought && thought.el.hasAttribute('data-ui-live')) think('', true); v().text += piece; soon(); return me; },
         think(piece) { begin(); stopWait(); think(piece, false); return me; },
         step(s) { if (waiting) waiting.beat(); step(s); return me; },
         sources(list) { v().sources = list; sources(list); return me; },
         done(m) { if (m) v().meta = Object.assign({}, v().meta, m); finish(); return me; },
-        fail(message, retry) { finish(); clearError(); el.dataset.uiState = 'failed'; el.append(node('div', { class: 'ui-callout ui-callout--danger ui-chat__error', role: 'alert' }, node('span', { text: message || t('waitFailed', el) }), retry && node('button', { class: 'ui-btn ui-btn--sm', type: 'button', text: t('viewerRetry', el), on: { click: () => { clearError(); retry(me); } } }))); return me; },
+        fail(message, retry) { if (waiting) waiting.fail(message); finish(); clearError(); el.dataset.uiState = 'failed'; el.append(node('div', { class: 'ui-callout ui-callout--danger ui-chat__error', role: 'alert' }, node('span', { text: message || t('waitFailed', el) }), retry && node('button', { class: 'ui-btn ui-btn--sm', type: 'button', text: t('viewerRetry', el), on: { click: () => { clearError(); retry(me); } } }))); return me; },
         /* again(): a new, empty version of this reply to write into; the older ones stay to look at. */
         again() { clearError(); versions.push({ text: '', steps: [] }); at = versions.length - 1; paint(); begin(); return me; },
         version(n) { if (n === undefined) return at; if (open || !versions[n]) return me; at = n; paint(); if (o.onVersion) o.onVersion(me, n); const b = foot.querySelector('.ui-chat__versions button:not(:disabled)'); if (b) b.focus(); return me; },

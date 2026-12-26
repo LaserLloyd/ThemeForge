@@ -285,7 +285,7 @@ window.partsStage = async function (env) {
     a.fail(); a.done(); const kept = s.now.state; run(4500); check('follow: ended just after failing, the error keeps its time', [kept, s.now.state], ['error', 'idle']);
     a = wt('thinking'); s.follow(a); let voice = s.read(); voice.add('Here it comes, slowly, '); const talks = s.now.state; const moved = run(500);
     check('follow: words win over thinking', [talks, moved > 1], ['talking', true]); a.set({ state: 'tool' }); check('follow: ... until the wait changes', s.now.state, 'working');
-    voice = s.read(); voice.add('and here is the rest of it '); a.done(); const on = s.now.state; check('follow: the end does not cut off what is being said', [on, run(600) > 1], ['talking', true]); run(8000); check('follow: ... and then it rests', s.now.state, 'idle');
+    voice = s.read(); voice.add('and here is the rest of it '); a.done(); const on = s.now.state; check('follow: the end does not cut off what is being said', [on, run(600) > 1], ['talking', true]); voice.end(); run(8000); check('follow: ... and then it rests', s.now.state, 'idle');
     a = wt('tool'); s.follow(a); a.done(); check('follow: an end with nothing to say rests at once', s.now.state, 'idle');
     a = wt('thinking'); s.follow(a); s.state('listening'); voice = s.read(); voice.add('hello there '); const mine = s.now.state; a.set({ state: 'tool' }); check('follow: the app’s own state holds until the wait changes', [mine, s.now.state], ['listening', 'working']); voice.stop(); a.destroy();
     a = wt('thinking'); const b = wt('tool'); off = s.follow(a); s.follow(b); a.set({ state: 'listening' }); const one = s.now.state; off(); const late = s.now.state; s.follow(b)(); const freed = s.now.state; b.set({ state: 'drafting' });
@@ -297,7 +297,24 @@ window.partsStage = async function (env) {
     s = make(); await s.ready; const chat = UI.chat(d.getElementById('c')), reply = chat.add().wait('thinking'); s.follow(reply.waiting); voice = s.read(); const seen = [s.now.state]; run(1000);
     for (const piece of ['Hel', 'lo, this is the ', 'answer you asked ', 'for. ']) { voice.add(piece); reply.append(piece); run(100); seen.push(s.now.state); }
     voice.end(); reply.done(); seen.push(s.now.state); run(9000); seen.push(s.now.state);
-    check('follow: a chat reply, thinking, talking, resting', seen, ['thinking', 'idle', 'talking', 'talking', 'talking', 'talking', 'idle']); s.destroy(); chat.destroy();
+    check('follow: a chat reply, thinking, talking, resting, and nothing between', seen, ['thinking', 'talking', 'talking', 'talking', 'talking', 'talking', 'idle']);
+    const lost = chat.add().wait('thinking'); s.follow(lost.waiting); lost.fail('No answer'); const sad = s.now.state; run(4500); check('follow: a chat reply that fails shows it for a moment', [sad, s.now.state], ['error', 'idle']);
+    lost.wait({ state: 'thinking', cancel: true, onCancel() {} }); lost.waiting.el.querySelector('.ui-btn--ghost').click(); lost.wait('tool'); check('chat: a wait that was cancelled makes room for the next', lost.waiting && lost.waiting.state, 'tool');
+    a = wt('thinking'); a.done(); s.follow(a); check('follow: a wait that is over is not followed', s.now.state, 'idle');
+    a = wt('thinking'); s.follow(a, { queued: null, tool: null }); a.fail(); a.set({ state: 'queued' }); check('follow: null does not freeze a failure', s.now.state, 'idle');
+    a.set({ state: 'thinking' }); a.set({ state: 'tool' }); s.read().add('now it '); check('follow: ... nor hold back words', s.now.state, 'talking'); a.done(); s.stop();
+    a = wt('thinking'); s.follow(a); a.fail(); a.done(); s.read().add('a new reply '); check('follow: words end a failure', s.now.state, 'talking'); s.stop();
+    a = wt('drafting'); s.follow(a); voice = s.read(); voice.add('one two three four five six seven eight'); a.set({ state: 'tool' }); a.done(); voice.end(); check('read: after a cut the last word does not wait for what was dropped', run(300) > 1, true); s.stop();
+    voice = s.read(); voice.add(undefined); voice.add(null); voice.end(); check('read: nothing is no word', s.now.state, 'idle');
+    const said = []; s.on('state', (e) => said.push(e.state)); s.destroy(); a = wt('thinking'); s.follow(a); s.read().add('hello there '); check('follow, read: nothing after destroy', said, []); a.destroy(); chat.destroy();
+  }
+
+  if (real) {
+    /* Out of sight the text goes by all the same. */
+    await open('<div style="height:3000px"></div><div id="host" style="width:200px"></div>');
+    s = make({ clock: 'page' }); await s.ready; await tick(200); const from = s.now.time; await tick(200); const rests = s.now.time - from;
+    s.read().add('some words nobody sees '); await tick(400); check('read: out of sight its time goes on', [rests, s.now.time - from > .1], [0, true]); s.destroy();
+    await open('<div id="host" style="width:200px"></div>');
   }
 
   /* ---- The frog stays on its grid ---- */

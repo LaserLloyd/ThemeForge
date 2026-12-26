@@ -28,7 +28,7 @@ States: `working` `thinking` `drafting` `searching` `reading` `loading` `model` 
 | `waiting(host, fn or promise, options)` | the whole of it: resolves with the result. A function that failed or stalled can be run again with Retry; Cancel aborts `signal` and rejects with an `AbortError` |
 
 `wait.on('state', ({ state, phase }) => {})` is told of each change of either, `wait.on('end', fn)` once when it is over
-(done, destroyed or cancelled). Both return a function that stops it. A [character](stage.md) follows a wait with
+(done, destroyed or cancelled), at once if it is already. Both return a function that stops it. A [character](stage.md) follows a wait with
 `bot.follow(wait)`.
 
 **Built in, do not write again:** colours of the theme, a still picture when the person asked for less motion, words spoken once and not every second, one timer that sleeps between changes.
