@@ -16,6 +16,8 @@ That is the whole of level 0, and it will not change (`UIComponents.stage.contra
 
 `speaking`, `hearing`, `transcribing`, `connecting`, `paused`, `offline` and their like are understood. A word it does not know means waiting.
 
+**In a text chat** with no sound it can still think, talk and rest: [stage.chat.md](stage.chat.md).
+
 **The mouth** takes the best thing it has: `say` with timings (`words: [{ text, start, end }]` in ms, or `visemes: [[ms, 'aa']]` in the Oculus names, VRM vowels or Azure numbers), then `viseme`, then the sounds the part [lips](lips.md) hears, then loudness. `say(plan, () => audio.currentTime * 1000)` ties it to your player.
 
 | | |

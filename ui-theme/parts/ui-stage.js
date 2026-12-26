@@ -1,7 +1,7 @@
 /* GENERATED part ui-stage.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: f619305cfd7f7384 */
+   body sha256: 6fdf55f895148ce5 */
 /* ui-stage.js: a character in a circle that waits, listens, thinks and talks: from a picture and a
    sound alone, or from a rig drawn in layers (optional part of ThemeForge; needs ui-components.js).
    Directions: docs/parts/stage.md. The rig format: docs/RIGS.md
@@ -213,11 +213,45 @@
     const out = [];
     if (Array.isArray(given.visemes) && given.visemes.length) given.visemes.forEach((v) => { const at = Array.isArray(v) ? v : [v.at !== undefined ? v.at : v.start, v.viseme !== undefined ? v.viseme : v.id]; if (num(at[0], -1) >= 0) out.push([at[0], shapeOf(at[1])]); });
     else (Array.isArray(given.words) ? given.words : []).forEach((w) => {
-      const a = num(w.start), b = max(num(w.end, a), a), letters = String(w.text || '').toLowerCase().normalize('NFD').replace(/[^\p{L}]/gu, '');
-      const seq = []; [...letters].forEach((c, i) => { const s = own(LETTERS, c) ? shapeOf(LETTERS[c]) : c < '\u0250' ? 'small' : i % 2 ? 'small' : 'open'; if (seq[seq.length - 1] !== s) seq.push(s); });
+      const a = num(w.start), b = max(num(w.end, a), a), letters = String(w.text || '').toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '');
+      const seq = []; [...letters].forEach((c, i) => { const s = own(LETTERS, c) ? shapeOf(LETTERS[c]) : c < '\u0250' && !(c >= '0' && c <= '9') ? 'small' : i % 2 ? 'small' : 'open'; if (seq[seq.length - 1] !== s) seq.push(s); });
       seq.forEach((s, i) => out.push([a + ((b - a) * i) / seq.length, s])); out.push([b, 'closed']);
     });
     return out.sort((x, y) => x[0] - y[0]);
+  }
+
+  /* Text as it arrives, cut anywhere, to words with times for plan(). A word counts once something ends it; the scripts written
+     without spaces give a beat for each character. Stops make pauses. */
+  const UNSPACED = /[\p{scx=Han}\p{scx=Hira}\p{scx=Kana}\p{scx=Thai}\p{scx=Laoo}\p{scx=Khmr}\p{scx=Mymr}]/u;
+  const CUTS = /[、。，．！？；：｡､។။၊]/, LONG = /[.!?…。．！？｡؟۔।॥។။]/, SHORT = /[,;:，、；：､،؛၊]/;
+  /* pacer({ pace, behind }): add(chunk, now, fresh) and end(now) give the new words. Times are ms on the caller's clock;
+     fresh says that what was planned before is no longer being spoken. */
+  function pacer(o = {}) {
+    const unit = 1000 / (num(o.pace) > 0 ? o.pace : 2.5), behind = o.behind >= 0 ? o.behind : 3000;
+    let word = '', half = '', said = 0, free = 0, out = [];
+    const pause = (beats) => { free = max(free, said + beats * unit); };
+    // What would start too late is left out, so a fast stream is skimmed and the mouth does not trail far behind.
+    const put = (text, now, beats, open) => { const start = max(now, free); if (start - now > behind) return; const long = min(1200, beats * unit); out.push({ text, start, end: start + long * open }); said = free = start + long; };
+    const close = (now) => {
+      if (!word) return; const w = word, n = (w.match(/[\p{L}\p{N}]/gu) || []).length, after = w.match(/[^\p{L}\p{N}\p{M}]*$/u)[0]; word = '';
+      if (n) put(w, now, clamp(n / 5, .6, 3), .85);
+      if (LONG.test(after)) pause(1.25); else if (SHORT.test(after)) pause(.6);
+    };
+    const taken = () => { const got = out; out = []; return got; };
+    return {
+      add(chunk, now = 0, fresh = false) {
+        if (fresh) said = free = min(free, now);
+        let text = half + chunk; half = /[\ud800-\udbff]$/.test(text) ? text.slice(-1) : ''; if (half) text = text.slice(0, -1);
+        for (const c of text) {
+          if (/\s/.test(c)) { close(now); if (c === '\n') pause(1.25); }
+          else if (CUTS.test(c)) { close(now); word = c; close(now); }
+          else if (UNSPACED.test(c) && /[\p{L}\p{N}]/u.test(c)) { close(now); put(c, now, .5, .55); }
+          else { word += c; if (word.length > 200) word = word.slice(0, 40) + word.slice(-8); }      // no word lasts longer for being longer
+        }
+        return taken();
+      },
+      end(now = 0) { half = ''; close(now); return taken(); }
+    };
   }
 
   /* ---- The mind: what it does, as numbers. No page and no drawing in here, so tests run it alone. ---- */
@@ -346,6 +380,7 @@
         if (at !== script.seen) { script.seen = at; script.stuck = 0; } else script.stuck += dt;                       // the player waits, so the mouth does
         shape = at < 0 || script.stuck > .3 ? 'closed' : latest(script.keys, at + 15) || 'closed';
         const end = script.keys[script.keys.length - 1][0]; if (at > end + 200) script = null;
+        else if (script.read) { const k = script.keys; let n = 0; while (n + 1 < k.length && k[n + 1][0] <= at) n++; if (n > 16) k.splice(0, n); }      // a long reply keeps only what is to come
         if (shape !== 'closed') { if (quiet > .1 || (shape === 'open' && rnd() < .06)) beat(.35 + rnd() * .3); quiet = 0; voice = max(voice, .6); }
       } else if (live && now - liveAt < FEEL.voiceLost) { shape = live; if (loud - slow > .25) beat(.4 + rnd() * .3); }
       else if (loud > (open ? .1 : .18)) {
@@ -433,13 +468,20 @@
       level(v) { level = clamp(num(+v)); levelAt = now; if (level > .02) active = now; }, hear(v) { mic = max(mic, clamp(num(+v))); active = now; },
       viseme(v) { if (plain(v)) { let best = 'sil', most = .1; Object.keys(v).forEach((k) => { if (num(v[k]) > most) { most = v[k]; best = k; } }); v = best; } live = shapeOf(v); liveAt = now; if (live !== 'closed') active = now; },
       say(given, clock) { const keys = plan(given || {}); if (!keys.length) return false; script = { keys, at: now, from: num(given.from), seen: -1, stuck: 0 }; scriptClock = typeof clock === 'function' ? clock : null; return true; },
+      /* More words of a text that is still coming in, their times counted from now: the plan goes on, the word being spoken too. */
+      feed(words) {
+        const keys = plan({ words }); if (!keys.length) return;
+        if (!script || !script.read) { script = { keys: [], at: now, from: 0, seen: -1, stuck: 0, read: true }; scriptClock = null; }
+        const from = (now - script.at) * 1000 + script.from; keys.forEach((k) => script.keys.push([k[0] + from, k[1]]));
+      },
+      get reading() { return !!script && !!script.read; },
       look(x, y) { look = x === null || x === undefined ? null : [clamp(num(x), -1, 1), clamp(num(y), -1, 1)]; if (look) active = now; },
       idle(name) { if (IDLE.indexOf(name) >= 0) { active = now - (name === 'asleep' ? 1e6 : name === 'drowsy' ? 220 * (1.6 - clamp(who.sleepiness)) : name === 'bored' ? 90 * (1.6 - clamp(who.sleepiness)) : 0); setIdle(name); } },
       /* There is more to say: also in a pause, and while a player is still loading. */
       get speaks() { return !!script && state === 'talking' && script.stuck < 30; },
       /* What was going on, for the mind of the next character. */
-      get talk() { return { much, live: live && now - liveAt < FEEL.voiceLost ? live : null, script: script && { keys: script.keys, from: (now - script.at) * 1000 + script.from, clock: scriptClock } }; },
-      take(t) { much = t.much; if (t.live) { live = t.live; liveAt = now; } if (t.script) { script = { keys: t.script.keys, at: now, from: t.script.from, seen: -1, stuck: 0 }; scriptClock = t.script.clock; } },
+      get talk() { return { much, live: live && now - liveAt < FEEL.voiceLost ? live : null, script: script && { keys: script.keys, from: (now - script.at) * 1000 + script.from, clock: scriptClock, read: script.read } }; },
+      take(t) { much = t.much; if (t.live) { live = t.live; liveAt = now; } if (t.script) { script = { keys: t.script.keys, at: now, from: t.script.from, seen: -1, stuck: 0, read: t.script.read }; scriptClock = t.script.clock; } },
       get now() { return { state, idle: state === 'idle' ? idle : null, mood, mouth: out.mouth, time: now }; }
     };
   }
@@ -653,7 +695,7 @@
     if (!o.ring) el.dataset.uiRing = 'off';
     host.append(el);
 
-    let doll = null, brain = null, rig = null, over = false, failed = false, faults = 0, led = false, lastSound = -9, clock = 0, seen = true, W = 0, due = 0, load = null, ear = null, micEar = null, talk = false, quiet = 9, cut = false, shownLevel = -1, name = o.name, keep = {}, mouths = null, tapped = null, told = -9;
+    let doll = null, brain = null, rig = null, over = false, failed = false, faults = 0, led = false, lastSound = -9, clock = 0, seen = true, W = 0, due = 0, load = null, ear = null, micEar = null, talk = false, quiet = 9, cut = false, shownLevel = -1, name = o.name, keep = {}, mouths = null, tapped = null, told = -9, reading = null;
     let tier = 0, spent = 0, frames = 0, tierAt = 0, risen = false, still = lessMotion();
     let ctx = null; try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
 
@@ -809,19 +851,38 @@
     el.addEventListener('click', tap);
     const words = () => label(); doc.addEventListener('ui-strings', words);
 
+    /* The text being read aloud, silently, is over: cut off by a say, a stop or the next one. */
+    function unread() { reading = null; if (brain.reading) brain.stop(); }
+    function read(options) {
+      unread();
+      const text = pacer(options), mine = reading = {}; let open = true;
+      const speak = (words, ms) => {
+        if (!words.length) return;
+        cut = false; lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); }
+        brain.feed(words.map((w) => ({ text: w.text, start: w.start - ms, end: w.end - ms })));
+      };
+      const voice = {
+        add(chunk) { if (reading === mine && open) { const ms = clock * 1000; speak(text.add(String(chunk), ms, !brain.reading), ms); } return voice; },
+        end() { if (reading === mine && open) { open = false; const ms = clock * 1000; speak(text.end(ms), ms); } return voice; },
+        stop() { if (reading !== mine) return; unread(); if (talk && quiet >= FEEL.afterStop) { talk = false; brain.state('idle'); } }        // a sound that goes on keeps it talking
+      };
+      return voice;
+    }
+
     brain = make(null, null); tell('state', { state: 'idle', idle: 'attentive' });
     const me = {
       el,
       state(s) { posed = null; cut = false; if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; },
       mood(m, amount) { keep.mood = m; const got = brain.mood(m, amount); el.dataset.uiMood = got; if (still) settle(); return got; },
       level(v) { cut = false; heard(clamp(num(+v))); return me; }, hear(v) { brain.hear(v); return me; }, viseme(v) { if (shapeOf(v) !== 'closed') cut = false; lastSound = told = clock; if (!led && !talk && shapeOf(v) !== 'closed') { talk = true; brain.state('talking'); } brain.viseme(v); return me; },
-      say(given, time) { cut = false; lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } return brain.say(given, time || (ear && ear.time && ear.time()) || undefined); },
-      stop() { if (ear && (talk || quiet < FEEL.afterStop)) { cut = true; quiet = 0; } brain.stop(); if (talk) { talk = false; brain.state('idle'); } return me; },
+      say(given, time) { unread(); cut = false; lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } return brain.say(given, time || (ear && ear.time && ear.time()) || undefined); },
+      stop() { if (ear && (talk || quiet < FEEL.afterStop)) { cut = true; quiet = 0; } reading = null; brain.stop(); if (talk) { talk = false; brain.state('idle'); } return me; },
       look(x, y) { keep.look = x === null || x === undefined ? null : [x, y]; brain.look(x, y); return me; }, play: (c, more) => brain.play(c, more), poke() { brain.poke(); return me; }, idle(n) { brain.idle(n); return me; },
       avatar(what) { me.ready = avatar(what); return me.ready; },
       audio(src) { if (ear) ear.end(); cut = false; quiet = 9; try { ear = listen(src); } catch (e) { ear = null; emit('error', { error: e, where: 'audio' }); } return !!ear; },
       mic(src) { if (micEar) micEar.end(); try { micEar = listen(src); } catch (e) { micEar = null; } return !!micEar; },
       lips(reader) { lips(reader); return me; },
+      read,
       scene,
       /* One moment of a clip and nothing else, for an editor or an export: the character at rest, with the clip added. */
       pose(clip, ms, seconds = 0) {
@@ -833,7 +894,7 @@
       supports() { return { rig: !!doll, lips: !!doll && doll.lips && el.dataset.uiFar !== '', channels: doll ? doll.channels() : [], clips: Object.keys(CLIPS).concat(rig ? Object.keys(rig.clips) : []), moods: rig && rig.moods ? ['neutral'].concat(rig.moods.filter((m) => m !== 'neutral')) : Object.keys(MOODS), states: STATES.slice(), canvas: !!ctx, motion: !still }; },
       step(ms) { posed = null; let left = num(ms) / 1000; while (left > 1e-6) { const d = min(left, 1 / 60); step(d); left -= d; } const d = hold; hold = 0; paint(d); return brain.out; },
       get now() { return Object.assign({ still: !doll }, brain.now); }, get canvas() { return canvas; }, ready: null,
-      destroy() { if (over) return; over = true; if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
+      destroy() { if (over) return; over = true; reading = null; if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
     };
     homes.set(host, me);
     if (o.audio) me.audio(o.audio);
@@ -853,6 +914,6 @@
   }
 
   UI.stage = Object.assign(stage, { create: stage, contract: 1, check, open, rigs: {}, scenes: {}, checkScene, states: STATES, moods: Object.keys(MOODS), visemes: Object.keys(VISEMES), feel: FEEL });
-  UI.stage.sums = { cleanClip, mind, puppet, plan, snap, keyed, shapeOf, MIGRATE, SHAPES, listen };
+  UI.stage.sums = { cleanClip, mind, puppet, plan, pacer, snap, keyed, shapeOf, MIGRATE, SHAPES, listen };
   UI.part('stage', /*@version*/'2.4.2', true);
 })(typeof window !== 'undefined' ? window : globalThis);

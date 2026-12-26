@@ -8,6 +8,8 @@ API: removing or renaming one is a major version.
 
 Fixes and additions from the first apps and from running the open list in Firefox and WebKit; nothing is renamed or removed.
 
+- **A character talks without sound:** `bot.read()` gives a voice that is fed a reply piece by piece as it arrives and
+  moves the mouth at a reading pace. A number given to `say` as a word now opens the mouth too.
 - **The specimen pages** have what a try on a phone needs: a Microphone button on `face.html` and a list without
   handles on `kit.html`.
 - **A chat** keeps following a new reply in WebKit (Safari's engine), which could put the thread back where it was over

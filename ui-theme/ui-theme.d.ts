@@ -327,10 +327,13 @@ declare global {
   interface UILipsReader { open(node: AudioNode): void; read(seconds: number): string | number | Record<string, number> | null; close(): void }
   interface UILips extends UILipsReader { readonly on: boolean; readonly why: string; ready?: Promise<boolean> }
   interface UISpeech { words?: Array<{ text: string; start: number; end: number }>; visemes?: Array<[number, string | number]>; from?: number }
+  interface UIStageVoice { add(chunk: string): UIStageVoice; end(): UIStageVoice; stop(): void }
   interface UIStage {
     readonly el: HTMLElement; readonly canvas: HTMLCanvasElement; readonly ready: Promise<boolean>;
     state(state: UIStageState | 'auto' | (string & {})): string; mood(mood: string, amount?: number): string;
     level(v: number): UIStage; hear(v: number): UIStage; viseme(v: string | number | Record<string, number>): UIStage; say(speech: UISpeech, time?: () => number): boolean; stop(): UIStage;
+    /** Talks a text without sound while it arrives in pieces. `pace` is words a second (2.5), `behind` how many ms may wait to be spoken (3000; Infinity speaks all). */
+    read(options?: { pace?: number; behind?: number }): UIStageVoice;
     look(x: number | null, y?: number): UIStage; play(clip: string | object, options?: { mirror?: boolean }): boolean; poke(): UIStage; idle(name: string): UIStage;
     avatar(next: UIRig | string | null): Promise<boolean>; audio(source: UIStageSound | null): boolean; mic(source: UIStageSound | null): boolean; lips(reader: UILipsReader | null): UIStage;
     /** A ready scene by its name, a scene package, a picture address, or an element of your own such as a video. Null takes it away. */

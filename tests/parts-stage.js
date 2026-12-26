@@ -228,6 +228,50 @@ window.partsStage = async function (env) {
     check('parts without a stylesheet: loading them warns of none missing', said.filter((x) => /ThemeForge/.test(x)), []);
   }
 
+  /* ---- Talking without sound: text as it arrives ---- */
+  {
+    const P = S.sums.pacer, texts = (l) => l.map((x) => x.text), all = (chunks, o) => { const p = P(o); return chunks.flatMap((c) => p.add(c, 0)).concat(p.end(0)); };
+    const p = P(); check('read: a word cut in two waits for its end', [p.add('Hel', 0), texts(p.add('lo   ', 0)), p.add('  wor', 0), texts(p.add('ld', 0)), texts(p.end(0))], [[], ['Hello'], [], [], ['world']]);
+    const table = [
+      ['Japanese needs no space', ['こんにちは。元気'], ['こ', 'ん', 'に', 'ち', 'は', '元', '気']],
+      ['a pair cut in half', ['\ud842', '\udfb7野家'], ['𠮷', '野', '家']],
+      ['Thai marks are no beat of their own', ['กี่'], ['ก']],
+      ['Hangul waits for its space', ['안녕 하세', '요'], ['안녕', '하세요']],
+      ['numbers are words', ['1,234 and 5.5'], ['1,234', 'and', '5.5']],
+      ['marks and emoji are not', ['** — > # 🎉 👩‍👩‍👧 ...'], []],
+      ['Latin inside Japanese', ['GPUを使う'], ['GPU', 'を', '使', 'う']]];
+    check('read: what makes a word', table.map(([n, c]) => [n, texts(all(c, { behind: Infinity }))]), table.map(([n, , want]) => [n, want]));
+    const gaps = (t) => { const l = all([t], { behind: Infinity }); return l.slice(1).map((x, i) => Math.round(x.start - l[i].start)); };
+    check('read: longer words take longer, stops pause, a line end too', gaps('one two, three. four\nfive! six؟ seven、eight'), [240, 480, 900, 820, 820, 740, 640]);
+    check('read: a Japanese full stop pauses', gaps('あ。い、う'), [700, 440]);
+    const url = all(['https://example.org/a/very/long/path/that/goes/on/and/on?with=a&query=' + 'x'.repeat(900) + ' next'], { behind: Infinity });
+    check('read: a URL does not hold it up', [url.length, url[1].start], [2, 1200]);
+    const fast = 'word '.repeat(100), capped = all([fast]), slow = P();
+    check('read: a fast stream is skimmed', [capped.length, capped.at(-1).start <= 3000, all([fast], { behind: Infinity }).length, all([fast], { behind: 1000 }).length], [10, true, 100, 4]);
+    check('read: a slow one is spoken as it comes, at the pace asked for', [slow.add('one ', 0)[0].start, slow.add('two ', 5000)[0].start, P({ pace: 5 }).add('words ', 0)[0].end], [0, 5000, 170]);
+    check('read: a number opens the mouth', S.sums.plan({ words: all(['2026']) }).some((k) => k[1] !== 'closed'), true);
+    const m = S.sums.mind({ seed: 3 }); m.state('talking'); m.feed([{ text: 'hello', start: 0, end: 340 }]); m.step(.1); const before = JSON.stringify(m.talk.script.keys); m.feed([{ text: 'you', start: 300, end: 600 }]);
+    check('read: more words leave the one being spoken alone', [JSON.stringify(m.talk.script.keys.slice(0, JSON.parse(before).length)) === before, m.talk.script.keys.at(-1)[0]], [true, 700]);
+    for (let i = 0; i < 600; i++) { m.feed([{ text: 'word', start: 100, end: 180 }]); m.step(.1); }
+    check('read: what was spoken is thrown away', m.talk.script.keys.length < 60, true);
+
+    s = make(); await s.ready; let voice = s.read(); const run = (ms) => { const mouths = new Set(); for (let t = 0; t < ms; t += 16) { s.step(16); mouths.add(s.now.mouth); } return mouths.size; };
+    voice.add('Hel'); run(100); const before1 = s.now.state; voice.add('lo there my friend, how are '); const moved = run(600);
+    check('read: it talks while the text comes', [before1, s.now.state, moved > 2], ['idle', 'talking', true]);
+    voice.add('you'); voice.end(); voice.add(' and more '); run(6000); check('read: after the end it says the rest and goes idle', [s.now.state, s.now.mouth === 'closed' || s.now.mouth === 'smile'], ['idle', true]);
+    voice = s.read(); voice.add('one '); run(3000); const gap = s.now.state; voice.add('two '); check('read: a gap lets it rest, the next piece starts it again', [gap, s.now.state], ['idle', 'talking']);
+    voice.add('three four five six seven eight '); run(100); voice.stop(); voice.add('nine ten '); voice.end(); run(100); check('read: stop ends it at once', [s.now.state, run(1500)], ['idle', 1]);
+    const long = 'one two three four five six ';
+    voice = s.read(); voice.add(long); s.stop(); voice.add(long); run(100); check('read: the stage’s stop ends it too', [s.now.state, run(800)], ['idle', 1]);
+    voice = s.read(); voice.add(long); s.say({ visemes: [[0, 'O'], [800, 'O']] }); voice.add(long); voice.stop(); run(300); check('read: a say takes over, and the old voice leaves it alone', s.now.mouth, 'round');
+    s.stop(); voice = s.read(); voice.add(long); const next = s.read(); voice.add(long); run(100); check('read: the next read ends the one before', run(500), 1); next.add('yes '); check('read: ... and speaks itself', run(400) > 1, true);
+    s.state('thinking'); voice = s.read(); voice.add(long); const said = run(600); check('read: a state the app set stays', [s.now.state, said > 1], ['thinking', true]); s.state('auto');
+    voice = s.read(); voice.add(long + long); run(200); await s.avatar(S.rigs.frog); voice.add(long); check('read: another character carries on', [s.now.state, run(600) > 1], ['talking', true]);
+    s.destroy(); voice.add(long); voice.end(); voice.stop();
+    d.documentElement.dataset.motion = 'reduce'; s = make(); await s.ready; voice = s.read(); voice.add(long); const calm = run(600), pose = s.now.state; voice.end(); run(8000);
+    check('read: with less motion a still talking pose, then idle', [calm, pose, s.now.state], [1, 'talking', 'idle']); s.destroy(); delete d.documentElement.dataset.motion;
+  }
+
   /* ---- The frog stays on its grid ---- */
   s = make({ avatar: S.rigs.frog, size: 192 }); await s.ready; s.state('talking');
   if (real) {
