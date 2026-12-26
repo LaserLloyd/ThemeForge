@@ -1,7 +1,7 @@
 /* GENERATED part ui-files.js: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: a1fdc5f3016916e8 */
+   body sha256: 85c1766656cd57ba */
 /* ui-files.js: files dropped, pasted or chosen, and the row of what waits to be sent
    (optional part of ThemeForge; needs ui-components.js). Directions: docs/parts/files.md
 
@@ -81,7 +81,9 @@
     };
     const paste = (e) => { const files = [...((e.clipboardData && e.clipboardData.files) || [])]; if (!files.length) return;
       // A document or a table puts a picture of itself beside its text: then the text is what was meant.
-      const words = e.clipboardData.getData && e.clipboardData.getData('text/plain'); if (words && words.trim() && files.every((f) => /^image\//.test(f.type))) return;
+      const words = e.clipboardData.getData && e.clipboardData.getData('text/plain'); // (a copied file can bring its own name as text)
+      const names = words ? words.trim().split(/\s*[\r\n]+\s*/).every((x) => files.some((f) => f.name === x)) : true;
+      if (words && words.trim() && !names && files.every((f) => /^image\//.test(f.type))) return;
       e.preventDefault(); take(files); };
     const picked = () => { const files = [...input.files]; input.value = ''; take(files); };
     const choose = () => input.click();

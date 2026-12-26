@@ -1,7 +1,7 @@
 /* GENERATED part ui-motion.css: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 138763edc2352d7c */
+   body sha256: 572688c58d6ed42d */
 /* ui-motion.css: the time line of the movement maker (optional part of ThemeForge).
    Directions: docs/parts/motion.md */
 
@@ -12,7 +12,9 @@
 .ui-motion__about { display: grid; gap: var(--space-2); flex: 1 1 200px; min-inline-size: 0; }
 .ui-motion__field { display: grid; gap: var(--space-1); min-inline-size: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .ui-motion__bar, .ui-motion__key { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2); }
-.ui-motion__bar > .ui-select { inline-size: auto; max-inline-size: 12rem; }
+.ui-motion:focus { outline: none; }
+.ui-motion__pair { display: inline-flex; align-items: center; gap: var(--space-1); }
+.ui-motion__pair > .ui-select { inline-size: auto; max-inline-size: 12rem; }
 .ui-motion__key { gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); }
 .ui-motion__key > .ui-motion__field { flex: 0 1 11rem; }
 .ui-motion__value, .ui-motion__time { inline-size: 100%; min-block-size: 24px; margin: 0; accent-color: var(--accent); touch-action: none; }

@@ -306,7 +306,7 @@ declare global {
     /** Part board: things to arrange by hand. */
     board?(host: HTMLElement, options: UIBoardOptions): UIBoard;
     /** Part motion: a movement for any character, made with sliders and a time line. */
-    motion: UIMotionPart;
+    motion?: UIMotionPart;
     /** Part stage: a character in a circle that listens, thinks and talks. */
     stage?: UIStageMaker;
     /** Part lips: mouth shapes read from the voice itself. */
@@ -357,7 +357,7 @@ declare global {
   type UIMotionKey = [ms: number, value: number | string | boolean | null, ease?: 'linear' | 'snap' | 'hold'];
   interface UIMotionFile { format: 'forge-clip'; version: 1; name: string; needs: { channels: string[]; tags: string[] }; clip: Record<string, any> }
   interface UIMotionEdit {
-    name: string; readonly clip: Record<string, any>; readonly rig: UIRig; readonly offer: { channels: string[]; tags: string[]; drawings(tag: string): string[] }; readonly can: { undo: boolean; redo: boolean };
+    name: string; readonly clip: Record<string, any>; readonly rig: UIRig; readonly clips: string[]; readonly offer: { channels: string[]; tags: string[]; drawings(tag: string): string[] }; readonly can: { undo: boolean; redo: boolean };
     rows(): { kind: UIMotionKind; key: string; keys: UIMotionKey[] }[]; value(kind: UIMotionKind, key: string, ms: number): any;
     set(kind: UIMotionKind, key: string, ms: number, value: any, ease?: '' | 'linear' | 'snap' | 'hold'): number; move(kind: UIMotionKind, key: string, index: number, ms: number, value?: any): number; remove(kind: UIMotionKind, key: string, index?: number): UIMotionEdit;
     record(channel: string, points: [number, number][]): UIMotionEdit; about(more: { length?: number; layer?: string; priority?: number; interrupt?: boolean; trigger?: { state: string[] } }): UIMotionEdit; from(what: string | object): boolean;
@@ -366,7 +366,7 @@ declare global {
   interface UIMotion { el: HTMLElement; stage: UIStage; readonly edit: UIMotionEdit; open(file: Blob): Promise<boolean>; save(): UIRig | null; play(): void; pause(): void; show(ms: number): void; destroy(): void }
   interface UIMotionPart {
     (host: HTMLElement, options: { rig: UIRig; clip?: string; loop?: boolean; words?: Record<string, any>; onSave?: (made: { rig: UIRig; file: UIMotionFile; problems: { kind: string; key: string; text: string }[] }) => void }): UIMotion;
-    edit(rig: UIRig, name?: string): UIMotionEdit; apply(rig: UIRig, file: UIMotionFile): { rig: UIRig; notes: string[] }; thin(points: [number, number][], most?: number): [number, number][]; starters: Record<string, object>; words: Record<string, any>;
+    edit(rig: UIRig, name?: string): UIMotionEdit; apply(rig: UIRig, file: UIMotionFile): { rig: UIRig; notes: string[] }; thin(points: [number, number][], most?: number): [number, number][]; offer(rig: UIRig): UIMotionEdit['offer']; starters: Record<string, object>; words: Record<string, any>;
   }
 
   type UIMakerBox = [number, number, number, number];

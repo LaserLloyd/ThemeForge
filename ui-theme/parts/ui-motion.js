@@ -1,7 +1,7 @@
 /* GENERATED part ui-motion.js: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 6732339533c0324c */
+   body sha256: 15b9ffe86c797677 */
 /* ui-motion.js: making a movement for any character of ui-stage.js with sliders and a time line, no code
    (optional part of ThemeForge; needs ui-layers.js and ui-stage.js).
    Directions: docs/parts/motion.md
@@ -22,7 +22,7 @@
   const fill = (s, ...v) => s.replace(/\{(\d)\}/g, (m, i) => v[i]);
 
   const WORDS = {
-    name: 'Name', length: 'Length in ms', when: 'Plays by itself', never: 'only when asked', play: 'Play', pause: 'Pause', time: 'Time', undo: 'Undo', redo: 'Redo', add: 'Add a row', start: 'Start from', record: 'Record with the slider',
+    name: 'Name', length: 'Length in ms', when: 'Plays by itself', never: 'only when asked', play: 'Play', pause: 'Pause', time: 'Time', undo: 'Undo', redo: 'Redo', add: 'Add a row', addNow: 'Add', start: 'Start from', startNow: 'Use', record: 'Record with the slider',
     recordHint: 'Hold the slider and move it: the time line runs until you let go.', addKey: 'Add a point here', removeRow: 'Remove the row', removeKey: 'Remove the point', at: 'At ms', value: 'Value', ease: 'How it gets there', letGo: 'let go', yes: 'hidden', no: 'shown',
     eases: { '': 'soft', linear: 'even', snap: 'quick', hold: 'jump' }, kinds: { tracks: 'Move', swap: 'Drawing', hide: 'Hide', order: 'Depth', mask: 'Cut to' }, save: 'Save', copy: 'Copy as text', copied: 'Copied', copyFailed: 'Could not copy', file: 'Save as a file', load: 'Open a file',
     empty: 'Nothing moves yet. Add a row, or start from one of the ready movements.', fine: 'No problems found.', badName: 'Use letters, digits, - and _ for the name.', saved: 'Saved.', point: '{0}, {1} ms, {2}',
@@ -54,12 +54,19 @@
     return far <= most ? [a, b] : thin(points.slice(0, where + 1), most).slice(0, -1).concat(thin(points.slice(where), most));
   }
 
+  /* No row longer than what the screen and a phone can take: it is thinned until it fits, so the end stays. */
+  function fit(clip) {
+    if (clip) Object.keys(clip.tracks).forEach((k) => { let l = clip.tracks[k]; for (let m = .02; l.length > MOST.keys && m < 2; m *= 1.6) l = thin(l, m); clip.tracks[k] = l.slice(0, MOST.keys); });
+    if (clip) { ['swap', 'hide', 'order', 'mask'].forEach((kind) => Object.keys(clip[kind]).forEach((k) => { const l = clip[kind][k]; if (l.length > MOST.keys) clip[kind][k] = l.slice(0, MOST.keys - 1).concat(l.slice(-1)); })); clip.marks = clip.marks.slice(0, MOST.keys); }
+    return clip;
+  }
+
   const needs = (clip) => ({ channels: Object.keys(clip.tracks), tags: uniq(['swap', 'hide', 'order', 'mask'].flatMap((k) => Object.keys(clip[k]))) });
 
   /* apply(rig, file): the character with the movement in it, and what had to be left out. */
   function apply(given, file, words = WORDS) {
     if (!file || file.format !== 'forge-clip') throw new Error(words.notClip); if (!(file.version >= 1)) throw new Error(words.notClip); if (file.version > 1) throw new Error(words.newer);
-    const clip = cleanClip(file.clip); if (!clip || !NAME.test(file.name) || BAD.includes(file.name)) throw new Error(words.notClip);
+    const clip = fit(cleanClip(file.clip)); if (!clip || !NAME.test(file.name) || BAD.includes(file.name)) throw new Error(words.notClip);
     const { rig } = UI.stage.check(given), can = offer(rig), notes = []; let kept = 0;
     KINDS.forEach((kind) => Object.keys(clip[kind]).forEach((k) => { if ((kind === 'tracks' ? can.channels : can.tags).includes(k)) kept++; else { delete clip[kind][k]; notes.push(fill(words.skipped, k)); } }));
     if (!kept) throw new Error(words.noFit);
@@ -68,12 +75,13 @@
 
   /* ---- The movement as data, without a screen ---- */
   function edit(given, name = 'mine', words = WORDS) {
-    const rig = UI.stage.check(given).rig, can = offer(rig), blank = { length: 1200, layer: 'gesture' }, listeners = [];
+    let rig = UI.stage.check(given).rig; const can = offer(rig), blank = { length: 1200, layer: 'gesture' }, listeners = [];
     if (!NAME.test(name) || BAD.includes(name)) throw new Error(words.badName);
-    let clip = cleanClip(own(rig.clips, name) ? copy(rig.clips[name]) : own(STARTERS, name) ? copy(STARTERS[name]) : blank), past = [], ahead = [], held = false;
+    let clip = fit(cleanClip(own(rig.clips, name) ? copy(rig.clips[name]) : own(STARTERS, name) ? copy(STARTERS[name]) : blank)), past = [], ahead = [], held = false;
     const tell = () => listeners.forEach((f) => { try { f(me); } catch (e) { global.console.error(e); } });
     /* Every change goes through here. While something is held (a drag, a recording) it is one step back, not a hundred. */
-    const change = (fn) => { const before = JSON.stringify(clip), r = fn(); if (JSON.stringify(clip) === before) return r; if (held !== true) { past.push(before); if (past.length > MOST.undo) past.shift(); if (held === 'first') held = true; } ahead = []; tell(); return r; };
+    const snap = () => JSON.stringify([clip, name]);
+    const change = (fn) => { const before = snap(), r = fn(); if (snap() === before) return r; if (held !== true) { past.push(before); if (past.length > MOST.undo) past.shift(); if (held === 'first') held = true; } ahead = []; tell(); return r; };
     const list = (kind, key) => (kind === 'marks' ? clip.marks : KINDS.includes(kind) && own(clip[kind], key) ? clip[kind][key] : []);
     const time = (ms) => Math.round(clamp(Number(ms) || 0, 0, clip.length));
     const worth = (kind, v) => {
@@ -81,10 +89,10 @@
       if (kind === 'hide') return !!v; if (kind === 'marks') return String(v).slice(0, 60);
       if (v === null || v === '') return null; if (kind === 'order') { if (!Number.isFinite(+v)) throw new Error('a depth is a number'); return +v; } return String(v);
     };
-    const step = (from, to) => { if (!from.length) return false; to.push(JSON.stringify(clip)); clip = JSON.parse(from.pop()); held = false; tell(); return true; };
+    const step = (from, to) => { if (!from.length) return false; to.push(snap()); [clip, name] = JSON.parse(from.pop()); held = false; tell(); return true; };
     const me = {
-      get name() { return name; }, set name(n) { if (!NAME.test(n) || BAD.includes(n)) throw new Error(words.badName); name = n; },
-      get clip() { return copy(clip); }, get rig() { return copy(rig); }, offer: can,
+      get name() { return name; }, set name(n) { if (!NAME.test(n) || BAD.includes(n)) throw new Error(words.badName); change(() => { name = n; }); },
+      get clip() { return copy(clip); }, get rig() { return copy(rig); }, get clips() { return Object.keys(rig.clips); }, offer: can,
       rows() { return KINDS.flatMap((kind) => Object.keys(clip[kind]).map((key) => ({ kind, key, keys: copy(clip[kind][key]) }))).concat(clip.marks.length ? [{ kind: 'marks', key: '', keys: copy(clip.marks) }] : []); },
       /* Put a point: one at the same moment is replaced. Gives back its place in the row. */
       set(kind, key, ms, value, ease) {
@@ -96,11 +104,11 @@
       /* Without a place it takes the row away. */
       remove(kind, key, i) { change(() => { const l = i === undefined ? [] : list(kind, key).filter((x, n) => n !== i); if (kind === 'marks') clip.marks = l; else if (KINDS.includes(kind)) { if (l.length) clip[kind][key] = l; else delete clip[kind][key]; } }); return me; },
       /* What a hand drew between two moments takes the place of what was there. */
-      record(key, points) { if (!good(key) || points.length < 2) return me; const p = thin(points.map(([ms, v]) => [time(ms), worth('tracks', v)]).filter((x, i, l) => !i || x[0] > l[i - 1][0])), a = p[0][0], b = p[p.length - 1][0]; change(() => { clip.tracks[key] = list('tracks', key).filter((x) => x[0] < a || x[0] > b).concat(p.map((x) => [x[0], x[1], 'linear'])).sort((x, y) => x[0] - y[0]).slice(0, MOST.keys); }); return me; },
+      record(key, points) { if (!good(key) || points.length < 2) return me; const p = thin(points.map(([ms, v]) => [time(ms), worth('tracks', v)]).filter((x, i, l) => !i || x[0] > l[i - 1][0])), a = p[0][0], b = p[p.length - 1][0]; change(() => { clip.tracks[key] = list('tracks', key).filter((x) => x[0] < a || x[0] > b).concat(p.map((x) => [x[0], x[1], 'linear'])).sort((x, y) => x[0] - y[0]); fit(clip); }); return me; },
       value(kind, key, ms) { const l = list(kind, key); return kind === 'tracks' ? (l.length ? Number(keyed(l, ms)) || 0 : 0) : l.reduce((v, x) => (x[0] <= ms ? x[1] : v), null); },
       /* length (what lies after it moves to the end), layer, priority, interrupt, trigger. */
       about(more) { change(() => { const n = cleanClip(Object.assign(copy(clip), more)); if (!n) throw new Error('a movement needs a length'); const cut = (l) => { const seen = new Map(); l.forEach((x) => { const y = x.slice(); y[0] = Math.min(y[0], n.length); seen.set(y[0], y); }); return [...seen.values()]; }; KINDS.forEach((k) => Object.keys(n[k]).forEach((x) => { n[k][x] = cut(n[k][x]); })); n.marks = cut(n.marks); clip = n; }); return me; },
-      from(what) { const c = cleanClip(typeof what === 'string' ? copy((own(rig.clips, what) && rig.clips[what]) || STARTERS[what] || null) : what); if (!c) return false; change(() => { clip = c; }); return true; },
+      from(what) { const c = fit(cleanClip(typeof what === 'string' ? copy((own(rig.clips, what) && rig.clips[what]) || STARTERS[what] || null) : what)); if (!c) return false; change(() => { clip = c; }); return true; },
       hold(on) { held = on ? 'first' : false; return me; }, undo: () => step(past, ahead), redo: () => step(ahead, past), get can() { return { undo: past.length > 0, redo: ahead.length > 0 }; },
       /* What would look wrong, in words, each with its row. */
       check() {
@@ -114,7 +122,8 @@
         return out;
       },
       file() { return { format: 'forge-clip', version: 1, name, needs: needs(clip), clip: copy(clip) }; },
-      save() { const r = copy(rig); r.clips[name] = copy(clip); return UI.stage.check(r).rig; },
+      /* The character with this movement in it; it stays in there for the next one. */
+      save() { const r = copy(rig); r.clips[name] = copy(clip); rig = UI.stage.check(r).rig; return copy(rig); },
       on(fn) { listeners.push(fn); return () => { const i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); }; }
     };
     return me;
@@ -124,7 +133,7 @@
   let count = 0;
   function motion(host, options = {}) {
     const o = Object.assign({ clip: 'mine' }, options), w = Object.assign({}, WORDS, o.words), id = 'ui-motion-' + (++count);
-    let e = edit(o.rig, o.clip, w), now = 0, running = false, raf = 0, before = 0, picked = null, take = null, over = false, off = null;
+    const e = edit(o.rig, o.clip, w); let now = 0, running = false, raf = 0, before = 0, picked = null, take = null, over = false, off = null;
     const button = (text, click, more = {}) => node('button', Object.assign({ class: 'ui-btn ui-btn--sm', type: 'button', on: { click } }, more), text);
     const labelled = (text, control) => node('label', { class: 'ui-motion__field' }, node('span', {}, text), control);
     const select = (list, value, change, more = {}) => { const s = node('select', Object.assign({ class: 'ui-select' }, more), ...list.map((x) => (x.group ? node('optgroup', { label: x.group }, ...x.items.map((y) => node('option', { value: y[0] }, y[1]))) : node('option', { value: x[0] }, x[1])))); s.value = value; s.addEventListener('change', () => change(s.value)); return s; };
@@ -132,10 +141,12 @@
 
     const seat = node('div', { class: 'ui-motion__stage' }), bar = node('div', { class: 'ui-motion__bar' }), about = node('div', { class: 'ui-motion__about' }), rows = node('div', { class: 'ui-motion__rows', role: 'group', 'aria-label': w.time }), key = node('div', { class: 'ui-motion__key' }), notes = node('ul', { class: 'ui-motion__notes' }), said = node('p', { class: 'ui-motion__said', role: 'status' });
     const play = button(w.play, () => (running ? halt() : run()), { class: 'ui-btn ui-btn--primary ui-btn--sm' }), undo = button(w.undo, () => e.undo()), redo = button(w.redo, () => e.redo());
+    /* A choice and its button: with the arrow keys a list changes at every step. */
+    const choose = (list, value, label, go, fn, name) => { const s = select(list, value, () => {}, { 'aria-label': label, id: id + '-' + name }); return node('span', { class: 'ui-motion__pair' }, s, button(go, () => { if (s.value !== value) fn(s.value); }, { id: id + '-' + name + '-go' })); };
     const scrub = node('input', { type: 'range', class: 'ui-motion__time', min: 0, step: 10, 'aria-label': w.time, on: { input: () => { halt(); show(+scrub.value); } } }), clock = node('output', { class: 'ui-motion__clock' });
     const pick = node('input', { type: 'file', accept: '.json,application/json', hidden: true, on: { change: async () => { const f = pick.files[0]; pick.value = ''; if (f) await open(f); } } });
     const foot = node('div', { class: 'ui-motion__bar' }, button(w.save, save, { class: 'ui-btn ui-btn--primary ui-btn--sm' }), button(w.copy, async () => tell((await UI.copy(JSON.stringify(e.file(), null, 1))) ? w.copied : w.copyFailed)), button(w.file, download), button(w.load, () => pick.click()), pick);
-    const el = node('div', { class: 'ui-motion', on: { keydown: keys } }, node('div', { class: 'ui-motion__top' }, seat, about), bar, node('div', { class: 'ui-motion__ruler' }, clock, scrub), rows, key, notes, foot, said);
+    const el = node('div', { class: 'ui-motion', tabindex: -1, on: { keydown: keys } }, node('div', { class: 'ui-motion__top' }, seat, about), bar, node('div', { class: 'ui-motion__ruler' }, clock, scrub), rows, key, notes, foot, said);
     host.append(el);
     const bot = UI.stage(seat, { avatar: e.rig, clock: 'manual', ring: false }); bot.ready.then(() => { if (!over) show(now); });
 
@@ -157,22 +168,24 @@
     function addRow(v) { const at = v.indexOf(':'), kind = v.slice(0, at), k = v.slice(at + 1); if (!k) return; e.hold(true); if (kind === 'tracks') { e.set(kind, k, 0, 0); e.set(kind, k, e.clip.length, 0); } else e.set(kind, k, now, kind === 'hide' ? true : kind === 'swap' ? e.offer.drawings(k)[0] || null : kind === 'order' ? 0 : null); e.hold(false); picked = { kind, key: k, i: 0 }; draw(); }
 
     function draw() {
-      if (over) return; const clip = e.clip, list = e.rows(), can = e.can, had = doc.activeElement && el.contains(doc.activeElement) ? doc.activeElement.id : '';
+      if (over) return; const clip = e.clip, list = e.rows(), can = e.can, had = el.contains(doc.activeElement) ? doc.activeElement : null;
       scrub.max = clip.length; undo.disabled = !can.undo; redo.disabled = !can.redo;
       const used = new Set(list.map((r) => r.kind + ':' + r.key)), free = (kind, names) => names.filter((k) => !used.has(kind + ':' + k)).map((k) => [kind + ':' + k, k]);
       const groups = [['tracks', e.offer.channels], ['swap', e.offer.tags.filter((k) => e.offer.drawings(k).length > 1)], ['hide', e.offer.tags], ['order', e.offer.tags], ['mask', e.offer.tags]].map(([kind, names]) => ({ group: w.kinds[kind], items: free(kind, names) })).filter((g) => g.items.length);
-      const starts = Object.keys(STARTERS).concat(Object.keys(e.rig.clips).filter((k) => !own(STARTERS, k)));
-      bar.replaceChildren(play, undo, redo, select([[':', w.add]].concat(groups), ':', addRow, { 'aria-label': w.add, id: id + '-add' }), select([['', w.start]].concat(starts.map((k) => [k, k])), '', (k) => { if (k) e.from(k); }, { 'aria-label': w.start, id: id + '-start' }));
-      const states = ((clip.trigger && clip.trigger.state) || []), all = uniq(['', ...['neutral', 'curious', 'eager', 'bored', 'drowsy', 'relaxed'], ...states]);
+      const starts = Object.keys(STARTERS).concat(e.clips.filter((k) => !own(STARTERS, k)));
+      bar.replaceChildren(play, undo, redo, choose([[':', w.add]].concat(groups), ':', w.add, w.addNow, addRow, 'add'), choose([['', w.start]].concat(starts.map((k) => [k, k])), '', w.start, w.startNow, (k) => e.from(k), 'start'));
+      const states = [].concat((clip.trigger && clip.trigger.state) || []).filter((s) => typeof s === 'string'), all = uniq(['', ...['neutral', 'curious', 'eager', 'bored', 'drowsy', 'relaxed'], ...states]);
       about.replaceChildren(labelled(w.name, input('text', e.name, (v) => { try { e.name = v.trim(); tell(''); } catch (x) { tell(x.message); } }, { id: id + '-name', maxlength: 60 })), labelled(w.length, input('number', clip.length, (v) => { if (+v >= 100) e.about({ length: +v }); else draw(); }, { id: id + '-length', min: 100, max: MOST.length, step: 100 })), labelled(w.when, select(all.map((s) => [s, s || w.never]), states[0] || '', (v) => e.about({ trigger: v ? { state: uniq([v, ...states.slice(1)]) } : undefined }), { id: id + '-when' })));
       if (picked && !list.some((r) => r.kind === picked.kind && r.key === picked.key && r.keys[picked.i])) picked = null;
       rows.replaceChildren(...(list.length ? list.map(row) : [node('p', { class: 'ui-motion__none' }, w.empty)]));
       panel(); const bad = e.check(); notes.replaceChildren(...bad.map((b) => node('li', {}, b.text)));
-      if (had) { const f = doc.getElementById(had); if (f) f.focus(); } show(now);
+      // What had the focus was drawn again, or is gone: then the maker keeps it, so that Ctrl+Z goes on working.
+      if (had && (had.disabled || doc.activeElement !== had)) { const f = had.id && doc.getElementById(had.id); (f && !f.disabled ? f : el).focus({ preventScroll: true }); }
+      show(now);
     }
     function row(r, n) {
       const lane = node('div', { class: 'ui-motion__lane', dir: 'ltr', on: { dblclick: (ev) => { if (ev.target === lane) add(r, where(lane, ev.clientX)); } } }, node('span', { class: 'ui-motion__now' }), ...r.keys.map((k, i) => dot(r, n, k, i, () => lane)));
-      return node('div', { class: 'ui-motion__row' }, node('span', { class: 'ui-motion__name', title: rowName(r) }, rowName(r)), lane, button('+', () => add(r, now), { class: 'ui-btn ui-btn--ghost ui-btn--icon ui-btn--sm', title: w.addKey, 'aria-label': w.addKey + ': ' + rowName(r), id: id + '-plus-' + n }), button('×', () => e.remove(r.kind, r.key), { class: 'ui-btn ui-btn--ghost ui-btn--icon ui-btn--sm', title: w.removeRow, 'aria-label': w.removeRow + ': ' + rowName(r) }));
+      return node('div', { class: 'ui-motion__row' }, node('span', { class: 'ui-motion__name', title: rowName(r) }, rowName(r)), lane, button('+', () => add(r, now), { class: 'ui-btn ui-btn--ghost ui-btn--icon ui-btn--sm', title: w.addKey, 'aria-label': w.addKey + ': ' + rowName(r), id: id + '-plus-' + n }), button('×', () => e.remove(r.kind, r.key), { class: 'ui-btn ui-btn--ghost ui-btn--icon ui-btn--sm', title: w.removeRow, 'aria-label': w.removeRow + ': ' + rowName(r), id: id + '-less-' + n }));
     }
     const where = (lane, x) => { const b = lane.getBoundingClientRect(); return b.width ? Math.round((clamp((x - b.left) / b.width, 0, 1) * e.clip.length) / 10) * 10 : 0; };
     function add(r, ms) { const v = e.value(r.kind, r.key, ms); halt(); const i = e.set(r.kind, r.key, ms, r.kind === 'marks' && !v ? 'mark' : v); picked = { kind: r.kind, key: r.key, i }; now = ms; draw(); }
@@ -183,7 +196,9 @@
       b.style.left = place(k[0]);
       const choose = () => { picked = { kind: r.kind, key: r.key, i }; halt(); now = k[0]; draw(); const f = doc.getElementById(b.id); if (f) f.focus(); };
       let dragged = false, to = 0; b.addEventListener('click', () => { if (dragged) dragged = false; else choose(); });
-      b.addEventListener('contextmenu', (ev) => { ev.preventDefault(); e.remove(r.kind, r.key, i); });
+      // The right button takes a point away. A finger that rests asks for the same menu, and that one means to drag.
+      let hand = 'mouse'; b.addEventListener('pointerdown', (ev) => { hand = ev.pointerType || 'mouse'; });
+      b.addEventListener('contextmenu', (ev) => { ev.preventDefault(); if (hand === 'mouse') e.remove(r.kind, r.key, i); });
       b.addEventListener('keydown', (ev) => {
         const side = { ArrowLeft: -1, ArrowRight: 1 }[ev.key], up = { ArrowUp: 1, ArrowDown: -1 }[ev.key]; if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); e.remove(r.kind, r.key, i); return; } if (!side && !(up && r.kind === 'tracks')) return;
         ev.preventDefault(); const at = side ? k[0] + side * (ev.shiftKey ? 100 : 10) : k[0]; if (side && r.keys.some((x, j) => j !== i && x[0] === clamp(at, 0, e.clip.length))) return;
@@ -212,9 +227,8 @@
     function save() { try { const rig = e.save(), file = e.file(), problems = e.check(); if (o.onSave) o.onSave({ rig, file, problems }); tell(w.saved); return rig; } catch (x) { tell(x.message); return null; } }
     function download() { const url = global.URL.createObjectURL(new global.Blob([JSON.stringify(e.file(), null, 1)], { type: 'application/json' })), a = node('a', { href: url, download: e.name + '.clip.json' }); a.click(); global.setTimeout(() => global.URL.revokeObjectURL(url), 9000); }
     async function open(f) {
-      try { if (f.size > 2e6) throw new Error(w.notClip); let file; try { file = JSON.parse(await f.text()); } catch (x) { throw new Error(w.notClip); } const got = apply(e.rig, file, w); start(got.rig, file.name); tell(got.notes.join(' ')); return true; } catch (x) { tell(x.message); return false; }
+      try { if (f.size > 2e6) throw new Error(w.notClip); let file; try { file = JSON.parse(await f.text()); } catch (x) { throw new Error(w.notClip); } const got = apply(e.rig, file, w); halt(); picked = null; now = 0; e.hold(true); e.name = file.name; e.from(got.rig.clips[file.name]); e.hold(false); draw(); tell(got.notes.join(' ')); return true; } catch (x) { tell(x.message); return false; }
     }
-    function start(rig, name) { halt(); if (off) off(); e = edit(rig, name, w); picked = null; now = 0; off = e.on(draw); draw(); }
     off = e.on(draw); draw();
     return { el, stage: bot, get edit() { return e; }, open, save, play: run, pause: halt, show, destroy() { if (over) return; halt(); over = true; if (off) off(); bot.destroy(); el.remove(); } };
   }

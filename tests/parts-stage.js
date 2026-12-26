@@ -101,6 +101,10 @@ window.partsStage = async function (env) {
     press('Delete'); check('motion: Delete takes it away, undo brings it back', [dots().length, m.edit.undo(), dots().length], [n - 1, true, n]);
     m.save(); check('motion: Save gives the character and the file', [!!saved.rig.clips.tuckIn, saved.file.name, saved.problems.length], [true, 'tuckIn', 0]);
     check('motion: a file that is none is said', [await m.open(new w.Blob(['{}'])), m.el.querySelector('.ui-motion__said').textContent !== ''], [false, true]);
+    m.edit.name = 'second'; m.save(); check('motion: a second one keeps the first', [!!saved.rig.clips.tuckIn, !!saved.rig.clips.second], [true, true]);
+    check('motion: an opened file is one step back', [await m.open(new w.Blob([JSON.stringify({ format: 'forge-clip', version: 1, name: 'third', clip: { length: 500, trigger: { state: 5 }, tracks: { lids: [[0, 0], [250, 1], [500, 0]] } } })])), m.edit.name, m.edit.undo(), m.edit.name], [true, 'third', true, 'second']);
+    dots()[1].focus(); press('Delete'); m.el.querySelector('[id$="-less-0"]').focus(); m.el.querySelector('[id$="-less-0"]').click(); const n2 = m.edit.rows().length; d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true })); check('motion: Ctrl+Z works after a row is gone', m.edit.rows().length, n2 + 1);
+    { const l = M.edit(S.rigs.person, 'long'); l.about({ length: 60000 }); l.record('lids', Array.from({ length: 3000 }, (_, i) => [i * 20, i % 2 ? .4 + (i % 7) / 20 : 0])); const k = l.clip.tracks.lids; check('motion: a long recording keeps its end', [k.length <= 400, k[k.length - 1][0]], [true, 59980]); }
     m.destroy(); check('motion: gone without a trace', host.children.length, 0);
   }
   check('stage: thirteen characters in all', Object.keys(S.rigs).length, 13);

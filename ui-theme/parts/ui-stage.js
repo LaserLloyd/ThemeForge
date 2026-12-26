@@ -1,7 +1,7 @@
 /* GENERATED part ui-stage.js: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 000d034ab5c4a77f */
+   body sha256: 0841a65904d72499 */
 /* ui-stage.js: a character in a circle that waits, listens, thinks and talks: from a picture and a
    sound alone, or from a rig drawn in layers (optional part of ThemeForge; needs ui-components.js).
    Directions: docs/parts/stage.md. The rig format: docs/RIGS.md
@@ -733,10 +733,14 @@
       });
     }
 
+    /* A scene is behind the character and to be seen: then its own backdrop stays out of the picture. */
+    const bare = () => !!seats.back.el.firstChild && !seats.back.el.hasAttribute('data-ui-off');
+    let posed = null;
+    function again() { if (!posed) { paint(0, true); return; } if (W) paintScenes(0, true); me.pose(posed[0], posed[1]); }
     function paint(dt, force) {
       if (W) paintScenes(dt, force);
       if (!doll || !ctx) return;
-      try { const m = brain.out; m.bare = !!seats.back.el.firstChild; if (el.dataset.uiFar === '') m.mouth = 'closed'; doll.draw(ctx, W, m, dt, force); faults = 0; }
+      try { const m = brain.out; m.bare = bare(); if (el.dataset.uiFar === '') m.mouth = 'closed'; doll.draw(ctx, W, m, dt, force); faults = 0; }
       catch (e) { if (++faults >= 3) fail(e, 'drawing'); }
     }
 
@@ -791,13 +795,13 @@
     }
 
     const see = global.IntersectionObserver ? new global.IntersectionObserver((l) => { seen = l[l.length - 1].isIntersecting; }) : null; if (see) see.observe(el);
-    const fit = global.ResizeObserver ? new global.ResizeObserver(() => { size(); paint(0, true); }) : null; if (fit) fit.observe(el);
+    const fit = global.ResizeObserver ? new global.ResizeObserver(() => { size(); again(); }) : null; if (fit) fit.observe(el);
     const calm = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
     const change = () => { const s = lessMotion(); if (s !== still) { still = s; rebuild(); if (still) settle(); else paint(0, true); } };
     if (calm && calm.addEventListener) calm.addEventListener('change', change);
     const attr = new global.MutationObserver(change); attr.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
     /* A lost canvas comes back by itself, unless somebody prevents it; what was painted before is gone with it. */
-    const back = () => { if (doll) doll.reset(true); paint(0, true); };
+    const back = () => { if (doll) doll.reset(true); again(); };
     canvas.addEventListener('contextrestored', back);
     /* A press is told to the app and changes nothing about where it goes: the button around it still works. */
     const tap = (e) => { emit('tap', { event: e }); brain.poke(); brain.play('notice'); };
@@ -807,7 +811,7 @@
     brain = make(null, null); tell('state', { state: 'idle', idle: 'attentive' });
     const me = {
       el,
-      state(s) { if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; },
+      state(s) { posed = null; if (s === 'auto') { led = false; talk = false; return brain.state('idle'); } led = true; talk = false; const got = brain.state(s); if (still) settle(); return got; },
       mood(m, amount) { keep.mood = m; const got = brain.mood(m, amount); el.dataset.uiMood = got; if (still) settle(); return got; },
       level(v) { heard(clamp(num(+v))); return me; }, hear(v) { brain.hear(v); return me; }, viseme(v) { lastSound = told = clock; if (!led && !talk && shapeOf(v) !== 'closed') { talk = true; brain.state('talking'); } brain.viseme(v); return me; },
       say(given, time) { lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } return brain.say(given, time || (ear && ear.time && ear.time()) || undefined); },
@@ -821,12 +825,12 @@
       /* One moment of a clip and nothing else, for an editor or an export: the character at rest, with the clip added. */
       pose(clip, ms, seconds = 0) {
         const c = cleanClip(typeof clip === 'string' && rig ? rig.clips[clip] || CLIPS[clip] : clip); if (!c || !doll || !ctx) return false;
-        const m = { ch: {}, art: {}, hide: {}, order: {}, mask: {}, bare: !!seats.back.el.firstChild }; at(c, clamp(num(ms), 0, c.length), m); m.mouth = m.art.mouth || 'closed'; if (!seconds) doll.reset();
-        try { doll.draw(ctx, W, m, num(seconds), true); } catch (e) { return false; } return true;
+        const m = { ch: {}, art: {}, hide: {}, order: {}, mask: {}, bare: bare() }; at(c, clamp(num(ms), 0, c.length), m); m.mouth = m.art.mouth || 'closed'; if (!seconds) doll.reset();
+        try { doll.draw(ctx, W, m, num(seconds), true); } catch (e) { return false; } posed = [c, ms]; return true;
       },
       on(type, fn) { listeners.set(type, (listeners.get(type) || []).concat(fn)); return () => listeners.set(type, (listeners.get(type) || []).filter((f) => f !== fn)); },
       supports() { return { rig: !!doll, lips: !!doll && doll.lips && el.dataset.uiFar !== '', channels: doll ? doll.channels() : [], clips: Object.keys(CLIPS).concat(rig ? Object.keys(rig.clips) : []), moods: rig && rig.moods ? ['neutral'].concat(rig.moods.filter((m) => m !== 'neutral')) : Object.keys(MOODS), states: STATES.slice(), canvas: !!ctx, motion: !still }; },
-      step(ms) { let left = num(ms) / 1000; while (left > 1e-6) { const d = min(left, 1 / 60); step(d); left -= d; } const d = hold; hold = 0; paint(d); return brain.out; },
+      step(ms) { posed = null; let left = num(ms) / 1000; while (left > 1e-6) { const d = min(left, 1 / 60); step(d); left -= d; } const d = hold; hold = 0; paint(d); return brain.out; },
       get now() { return Object.assign({ still: !doll }, brain.now); }, get canvas() { return canvas; }, ready: null,
       destroy() { if (over) return; over = true; if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); Object.keys(seats).forEach((k) => { if (seats[k].load) seats[k].load.abort(); seats[k].scene = null; seats[k].el.replaceChildren(); }); cast.delete(onFrame); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
     };

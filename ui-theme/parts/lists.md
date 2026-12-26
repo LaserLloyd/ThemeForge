@@ -38,4 +38,4 @@ A `th` with `data-sort` can be sorted: empty for words, `number`, `date`; `data-
 
 **Do not** save on every move: `onChange` comes once, after the drop.
 
-Buttons and links inside a row work without a handle too: a drag starts beside them.
+Buttons and links inside a row work without a handle too: a drag starts beside them. A row that is one whole link, label or button has no beside: give it a `handle`.
