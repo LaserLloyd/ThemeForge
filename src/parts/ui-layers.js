@@ -108,6 +108,8 @@
     };
     const move = (e) => {
       if (!s || e.pointerId !== s.id) return;
+      // Not followed yet, so a button let go elsewhere was never heard: this is a mouse passing by.
+      if (s.late && !s.moved && e.pointerType === 'mouse' && !e.buttons) { s = null; return; }
       const ms = Math.max(1, e.timeStamp - s.at);
       s.vx = 0.7 * ((e.clientX - s.lx) / ms) + 0.3 * s.vx;
       s.vy = 0.7 * ((e.clientY - s.ly) / ms) + 0.3 * s.vy;

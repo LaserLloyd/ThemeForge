@@ -35,10 +35,11 @@
 
   /* Do things in the place of `el` stand beside each other? By how its parent lays them out, for when there is only one to look at. */
   function runsAcross(el) {
-    const box = el.parentElement, s = global.getComputedStyle(box), upright = /^(vertical|sideways)/.test(s.writingMode), wide = el.getBoundingClientRect().width > box.clientWidth * .6;
-    let line = /^inline/.test(global.getComputedStyle(el).display) || global.getComputedStyle(el).float !== 'none';       // along the line of the text
+    const box = el.parentElement, s = global.getComputedStyle(box), upright = /^(vertical|sideways)/.test(s.writingMode), own = global.getComputedStyle(el);
+    const wide = box.clientWidth > 0 && el.getBoundingClientRect().width > box.clientWidth * .6, tracks = (x) => (x === 'none' ? 1 : x.replace(/\[[^\]]*\]/g, ' ').trim().split(/\s+/).length);
+    let line = own.display === 'table-cell' || ((/^inline/.test(own.display) || own.float !== 'none') && (upright || !wide));       // along the line of the text, unless it fills it
     if (/flex/.test(s.display)) line = /^row/.test(s.flexDirection) && !(s.flexWrap !== 'nowrap' && !upright && wide);
-    else if (/grid/.test(s.display)) line = /^column/.test(s.gridAutoFlow) || (s.gridTemplateColumns.replace(/\[[^\]]*\]/g, ' ').trim().split(/\s+/).length > 1 && !wide);
+    else if (/grid/.test(s.display)) line = /column/.test(s.gridAutoFlow) ? tracks(s.gridTemplateRows) < 2 : tracks(s.gridTemplateColumns) > 1 && !wide;
     return line !== upright;
   }
 
@@ -231,7 +232,7 @@
         // A button or a link inside a row keeps its press: following the pointer would take the click away from it.
         // So it does where the handle is the row itself, unless there is nothing beside it to drag by.
         const own = (!grip || grip === el) && e.target.closest('button, a[href], summary, label, [role="button"]'); if (own && own !== el && el.contains(own) && !(grip && fills(own, el))) return false;
-        from = el; whole = !!own && own !== el;
+        from = el; whole = !!own;
         if (e.pointerType === 'touch' && !grip) {
           // Without a handle a finger rests first, so that a swipe still scrolls the list.
           ripe = false; global.clearTimeout(rest);

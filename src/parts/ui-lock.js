@@ -32,7 +32,9 @@
     const whoWords = who && (typeof o.userField === 'string' ? o.userField : t('lockUser'));
     // With userOptional an empty name is an answer too: it is sent as '', and verify decides.
     const named = () => !who || !!o.userOptional || !!who.value.trim();
-    const first = () => (!who || who.value.trim() ? field : who);
+    const given = () => !who || !!who.value.trim();
+    // Where the name may stay empty the focus starts on the secret: digits typed at once must not show in the name.
+    const first = () => (named() ? field : who);
     // save: false asks password managers to leave the secret alone. Browsers offer to save any
     // password field whatever it says, so where CSS can mask a text field, it is one. The mask is set
     // here, on the field itself: it must hold even without the part's stylesheet.
@@ -77,8 +79,8 @@
       if (field.value && !wait) say('');
       complete();
     }
-    // A PIN of a known length sends itself, once it is known whose it is.
-    const complete = () => { if (pin && o.length && field.value.length === o.length && named()) send(); };
+    // A PIN of a known length sends itself, once it is known whose it is; without a name it waits for the button.
+    const complete = () => { if (pin && o.length && field.value.length === o.length && given()) send(); };
     const say = (words, at = field) => { note.textContent = words; [field, who].forEach((i) => { if (i) i.setAttribute('aria-invalid', words && i === at ? 'true' : 'false'); }); };
     const setBusy = (now) => { busy = now; go.setAttribute('aria-busy', String(now)); form.toggleAttribute('data-ui-busy', now); };
     function hold(seconds) {

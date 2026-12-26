@@ -976,10 +976,10 @@
       const was = Object.assign({}, it, { details: it.details.map(([label, value]) => ({ label, value })) });
       Object.assign(it, cleanItem(Object.assign(was, more, { src: it.src, video: it.video })));
       // The video on screen takes a new loop as it plays: the element is not made again.
-      // One that has run to its end stands still; told to repeat, it begins again. (Asked first: with loop on, no video has ended.)
+      // One that has run to its end stands still; told to repeat, it begins again. (Before loop is set: with it on no video has ended, and WebKit waits a second.)
       if (nav.current() === it && current && current.tagName === 'VIDEO') {
-        const over = current.ended && !current.loop; current.loop = it.loop;
-        if (over && it.loop) { const p = current.play(); if (p) p.catch(() => {}); }
+        if ('loop' in more && it.loop && !current.loop && current.ended) { const p = current.play(); if (p) p.catch(() => {}); }
+        current.loop = it.loop;
       }
       if (nav.current() === it) { dl.setAttribute('href', it.href); dl.setAttribute('download', it.name); renderSheet(); }
       return true;

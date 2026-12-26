@@ -5,7 +5,7 @@ window.partsKit = async function (env) {
   const { check, tick, load, real } = env;
   const at = (n) => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   let w, d, UI;
-  const point = (node, type, x, y, more = {}) => node.dispatchEvent(new w.PointerEvent(type, Object.assign({ bubbles: true, composed: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, clientX: x, clientY: y }, more)));
+  const point = (node, type, x, y, more = {}) => node.dispatchEvent(new w.PointerEvent(type, Object.assign({ bubbles: true, composed: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: x, clientY: y }, more)));
   const drag = (node, from, to, more) => { point(node, 'pointerdown', from[0], from[1], more); point(node, 'pointermove', (from[0] + to[0]) / 2, (from[1] + to[1]) / 2, more); point(node, 'pointermove', to[0], to[1], more); point(node, 'pointerup', to[0], to[1], more); };
   const key = (node, k, more = {}) => node.dispatchEvent(new w.KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true, composed: true, cancelable: true }, more)));
   const type = (field, value) => { field.value = value; field.dispatchEvent(new w.Event('input', { bubbles: true })); };
@@ -77,9 +77,12 @@ window.partsKit = async function (env) {
   check('lock: a name that is there leaves the focus to the secret', [d.activeElement === F(), L().querySelector('.ui-lock__user').value, L().querySelector('.ui-lock__label').textContent, F().type], [true, 'ann', 'User name', 'password']);
   type(F(), 'x1'); L().querySelector('.ui-lock__go').click(); await tick(20);
   asked = []; const alone = UI.lock({ kind: 'password', userField: true, userOptional: true, verify: (secret, more) => { asked.push([secret, more.user]); return false; } }), maybe = L().querySelector('.ui-lock__user');
-  const begins = d.activeElement === maybe; L().querySelector('form').requestSubmit(); const goes = d.activeElement === F(); type(F(), 'key'); L().querySelector('.ui-lock__go').click(); await tick(20);
+  const begins = d.activeElement === F(); maybe.focus(); L().querySelector('form').requestSubmit(); const goes = d.activeElement === F(); type(F(), 'key'); L().querySelector('.ui-lock__go').click(); await tick(20);
   type(F(), 'key'); type(maybe, 'ann'); L().querySelector('.ui-lock__go').click(); await tick(20);
   check('lock: a name that may stay empty: verify gets it empty and decides', [begins, goes, asked], [true, true, [['key', ''], ['key', 'ann']]]); alone.unlock(); asked = [];
+  const both = UI.lock({ length: 4, userField: true, userOptional: true, verify: (secret, more) => { asked.push([secret, more.user]); return false; } }); type(F(), '1234'); await tick(20); const early = asked.length;
+  L().querySelector('.ui-lock__go').click(); await tick(20); type(L().querySelector('.ui-lock__user'), 'ann'); type(F(), '4321'); await tick(20);
+  check('lock: ... a PIN of a known length waits for the button without a name, and goes by itself with one', [early, asked], [0, [['1234', ''], ['4321', 'ann']]]); both.unlock(); asked = [];
   answer(200, { ok: true });
   await UI.lock.server('/api/unlock', { userField: 'login' })('1', { remember: false, user: 'ann' });
   check('lock: the server is sent the name', asked[2], { pin: '1', login: 'ann', remember: false });
@@ -89,7 +92,7 @@ window.partsKit = async function (env) {
   check('lock: locks once', locked, 1);
   auto.start(); auto.now(); check('lock: ... and again once it is started again', locked, 2);
   const slow = UI.lock({ length: 4, userField: true, user: 'ann', verify: () => ({ ok: false, retryAfter: 1 }) }); type(F(), '1234'); await tick(20);
-  const other = L().querySelector('.ui-lock__user'); other.focus(); await tick(1300); check('lock: when the wait is over the focus stays where a name is being typed', [d.activeElement === other, F().disabled], [true, false]); slow.unlock();
+  const other = L().querySelector('.ui-lock__user'); other.focus(); for (let i = 0; i < 40 && F().disabled; i++) await tick(100); check('lock: when the wait is over the focus stays where a name is being typed', [d.activeElement === other, F().disabled], [true, false]); slow.unlock();
   if (real) {
     const page = d.createElement('div'); d.body.append(page);
     UI.lock({ mount: page, kind: 'password', verify: () => true });
@@ -298,7 +301,7 @@ window.partsKit = async function (env) {
 
   if (real) {
     /* One other item: the marker stands beside it in a row and lies under it in a column. */
-    const ways = [['display:flex', '80px', 1], ['display:flex', '62%', 1], ['display:flex;flex-direction:column', '80px', 0], ['display:flex;flex-wrap:wrap', '100%', 0], ['display:grid;grid-template-columns:repeat(3,80px)', '80px', 1], ['display:grid', '80px', 0], ['display:grid;grid-auto-flow:column;grid-auto-columns:80px', '80px', 1], ['', '100%', 0], ['', '80px;display:inline-block', 1], ['writing-mode:vertical-rl', '80px', 1], ['writing-mode:vertical-rl;display:flex', '80px', 0]];
+    const ways = [['display:flex', '80px', 1], ['display:flex', '62%', 1], ['display:flex;flex-direction:column', '80px', 0], ['display:flex;flex-wrap:wrap', '100%', 0], ['display:grid;grid-template-columns:repeat(3,80px)', '80px', 1], ['display:grid', '80px', 0], ['display:grid;grid-auto-flow:column;grid-auto-columns:80px', '80px', 1], ['', '100%', 0], ['', '80px;display:inline-block', 1], ['', '100%;display:inline-block', 0], ['', '100%;float:left', 0], ['display:table-row', '80px;display:table-cell', 1], ['display:grid;grid-auto-flow:column;grid-template-rows:30px 30px;grid-auto-columns:80px', '80px', 0], ['writing-mode:vertical-rl', '80px', 1], ['writing-mode:vertical-rl;display:flex', '80px', 0]];
     await open(ways.map(([box, item], n) => '<div id="r' + n + '" style="width:300px;height:100px;' + box + '"><div data-id="a" style="box-sizing:border-box;height:30px;flex:none;width:' + item + '">a</div><div data-id="b" style="box-sizing:border-box;height:30px;flex:none;width:' + item + '">b</div></div>').join(''), ['layers', 'lists'], { height: 1300 });
     const drawn = [];
     for (let n = 0; n < ways.length; n++) {
@@ -311,6 +314,8 @@ window.partsKit = async function (env) {
     const ol = UI.sortable(d.getElementById('o'), { handle: 'li' }), link = (n) => d.querySelector('[data-id="' + n + '"] a');
     drag(link('a'), at(link('a')), [at(link('b'))[0], at(link('b'))[1] + 14]); const pulled = ol.order(); link('a').focus(); key(link('a'), 'ArrowUp');
     check('lists: a row that is one whole link sorts by a handle that is the row, dragged and by the arrows', [pulled, ol.order()], [['b', 'a'], ['a', 'b']]);
+    point(link('a'), 'pointerdown', ...at(link('a'))); point(link('b'), 'pointermove', at(link('b'))[0], at(link('b'))[1] + 14, { buttons: 0 }); point(link('b'), 'pointermove', at(link('b'))[0], at(link('b'))[1] + 15, { buttons: 0 }); const ghosts = d.querySelectorAll('[data-ui-held]').length; point(link('b'), 'pointerup', ...at(link('b')));
+    check('lists: ... a button let go outside leaves nothing on the pointer', [ghosts, ol.order()], [0, ['a', 'b']]);
     const list = d.getElementById('o'); let caught = 0; list.setPointerCapture = () => { caught++; }; const mid = at(link('a'));
     point(link('a'), 'pointerdown', ...mid); const early = caught, own = new w.Event('dragstart', { bubbles: true, cancelable: true }); link('a').dispatchEvent(own); point(link('a'), 'pointermove', mid[0], mid[1] + 20); const later = caught; point(link('a'), 'pointerup', mid[0], mid[1] + 20);
     check('lists: ... a press on it stays a click until it moves, and the browser does not drag the link itself', [early, own.defaultPrevented, later], [0, true, 1]);
@@ -752,8 +757,9 @@ window.partsKit = async function (env) {
     const loops = [first.loop];
     for (const more of [{ details: [{ label: 'State', value: 'ready' }] }, { loop: true }, { name: 'z.mp4' }, { loop: false }]) { once.update(0, more); loops.push(film().loop); }
     check('viewer: loop false plays once, and an update changes the video on screen, not replaces it', [loops, film() === first], [[false, false, true, true, false], true]);
+    const it0 = (loop) => { atEnd2 = false; once.update(0, { loop }); atEnd2 = true; };       // what the list says, with no video at its end
     let plays = 0, atEnd2 = true; first.loop = false; Object.defineProperty(first, 'ended', { configurable: true, get: () => atEnd2 }); first.play = () => { plays++; return Promise.resolve(); };
-    once.update(0, { name: 'w.mp4' }); const rests = plays; once.update(0, { loop: true }); once.update(0, { loop: true }); const begun = plays; atEnd2 = false; once.update(0, { loop: false }); once.update(0, { loop: true });
+    once.update(0, { name: 'w.mp4' }); it0(true); first.loop = false; once.update(0, { name: 'v.mp4' }); const rests = plays; it0(false); first.loop = false; once.update(0, { loop: true }); once.update(0, { loop: true }); const begun = plays; atEnd2 = false; once.update(0, { loop: false }); once.update(0, { loop: true });
     check('viewer: a video that has ended begins again when loop turns on, and only then', [rests, begun, plays], [0, 1, 1]); once.update(0, { loop: false });
     once.update(1, { loop: false }); check('viewer: news for another video leaves the one on screen', film().loop, false); once.close();
     const both = UI.viewer({ items: ['y.mp4'] }); check('viewer: a video repeats unless told not to', both.querySelector('video').loop, true); both.close();
