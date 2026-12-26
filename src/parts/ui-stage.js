@@ -553,12 +553,12 @@
     const a = ctx.createAnalyser(); a.fftSize = 1024; a.smoothingTimeConstant = 0; const data = new Float32Array(a.fftSize);
     return { in: a, read() { a.getFloatTimeDomainData(data); let s = 0; for (let i = 0; i < data.length; i++) s += data[i] * data[i]; return min(1, Math.sqrt(s / data.length) * 3.2); } };
   }
-  /* listen(source): { read() → 0 to 1, or null when it cannot hear it; time() in ms; end() }.
+  /* listen(source): { read() → 0 to 1, or null when it cannot hear it; node() → the sound itself, where there is one; time() in ms; end() }.
      It only listens in: the app's own sound is never re-routed, so it cannot go quiet because of us. */
   function listen(src) {
     if (!src) return null;
     if (typeof src === 'function') return { read: () => clamp(num(+src())), end() {} };
-    if (typeof src.connect === 'function' && src.context) { const m = meter(src.context); src.connect(m.in); return { read: m.read, end() { try { src.disconnect(m.in); } catch (e) { /* gone already */ } } }; }
+    if (typeof src.connect === 'function' && src.context) { const m = meter(src.context); src.connect(m.in); return { read: () => (src.context.state === 'suspended' ? 0 : m.read()), node: () => m.in, end() { try { src.disconnect(m.in); } catch (e) { /* gone already */ } } }; }
     const stream = typeof src.getAudioTracks === 'function';
     if (!stream && typeof src.play !== 'function') return null;
     let m = null, from = null, own = null, track = null, dead = false, tries = 0, begun = 0, known = false;
@@ -589,6 +589,7 @@
         const v = m.read(); if (v > .002) known = true; if (known) return v;
         if (!begun) begun = num(src.currentTime) + .001; return num(src.currentTime) - begun > 1.5 ? murmur() : v;                       // never a sound in it: the browser keeps it to itself
       },
+      node: () => (m ? m.in : null),
       /* The element's own time is the clock of a plan. A stream, or an element still at the end of the last sound, counts from now. */
       time: stream ? null : () => { let from0 = src.ended || src.srcObject || src.duration === Infinity ? num(src.currentTime) : 0; return () => { const at = num(src.currentTime); if (at < from0) from0 = 0; return (at - from0) * 1000; }; },
       end() { if (dead) return; dead = true; if (!stream && src.removeEventListener) { src.removeEventListener('emptied', again); src.removeEventListener('pause', idle); } drop(); }
@@ -634,7 +635,7 @@
     if (!o.ring) el.dataset.uiRing = 'off';
     host.append(el);
 
-    let doll = null, brain = null, rig = null, over = false, failed = false, faults = 0, led = false, lastSound = -9, clock = 0, seen = true, W = 0, due = 0, load = null, ear = null, micEar = null, talk = false, shownLevel = -1, name = o.name, keep = {};
+    let doll = null, brain = null, rig = null, over = false, failed = false, faults = 0, led = false, lastSound = -9, clock = 0, seen = true, W = 0, due = 0, load = null, ear = null, micEar = null, talk = false, shownLevel = -1, name = o.name, keep = {}, mouths = null, tapped = null;
     let tier = 0, spent = 0, frames = 0, tierAt = 0, risen = false, still = lessMotion();
     let ctx = null; try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
 
@@ -696,6 +697,7 @@
       try { if (ear) v = ear.read(); } catch (e) { ear = null; global.console.warn('stage: the sound cannot be heard: ' + e.message); }
       try { if (micEar) brain.hear(micEar.read()); } catch (e) { micEar = null; global.console.warn('stage: the microphone cannot be heard: ' + e.message); }
       if (v !== null) heard(v);
+      if (mouths) readLips(dt, v);
       if (talk && !led && clock - lastSound > FEEL.leaveTalking) { talk = false; brain.state('idle'); }
       brain.step(dt);
       if (talk && brain.speaks) lastSound = clock;
@@ -706,6 +708,17 @@
       if (v > .03) { lastSound = clock; if (!led && !talk) { talk = true; brain.state('talking'); } }
       brain.level(v);
     }
+    /* Mouth shapes read from the sound itself, by a reader such as the part lips: { open(node), read(seconds) → a viseme or
+       nothing, close() }. It is only asked when a mouth can show it. Without an answer, or after a fault, loudness goes on. */
+    function readLips(dt, v) {
+      try {
+        const n = ear && ear.node && doll && doll.lips && !still && el.dataset.uiFar === undefined ? ear.node() : null;
+        if (n !== tapped) { if (tapped) { tapped = null; mouths.close(); } if (n) { tapped = n; mouths.open(n); } }
+        if (!tapped || brain.now.state !== 'talking') return;
+        const got = mouths.read(dt); if (v <= .03) brain.viseme('sil'); else if (got) brain.viseme(got);
+      } catch (e) { mouths = tapped = null; global.console.warn('stage: mouth shapes from the sound stopped, loudness goes on: ' + ((e && e.message) || e)); }
+    }
+    function lips(reader) { const old = tapped && mouths; tapped = null; mouths = reader && typeof reader.read === 'function' ? reader : null; if (old) { try { old.close(); } catch (e) { /* it is gone either way */ } } }
     /* The page's clock. It draws less often while nothing much moves, and rests when nobody can see it. */
     function onFrame(dt, at) {
       if (!seen) return; const began = global.performance.now();
@@ -748,14 +761,16 @@
       avatar(what) { me.ready = avatar(what); return me.ready; },
       audio(src) { if (ear) ear.end(); try { ear = listen(src); } catch (e) { ear = null; emit('error', { error: e, where: 'audio' }); } return !!ear; },
       mic(src) { if (micEar) micEar.end(); try { micEar = listen(src); } catch (e) { micEar = null; } return !!micEar; },
+      lips(reader) { lips(reader); return me; },
       on(type, fn) { listeners.set(type, (listeners.get(type) || []).concat(fn)); return () => listeners.set(type, (listeners.get(type) || []).filter((f) => f !== fn)); },
       supports() { return { rig: !!doll, lips: !!doll && doll.lips && el.dataset.uiFar !== '', channels: doll ? doll.channels() : [], clips: Object.keys(CLIPS).concat(rig ? Object.keys(rig.clips) : []), moods: rig && rig.moods ? ['neutral'].concat(rig.moods.filter((m) => m !== 'neutral')) : Object.keys(MOODS), states: STATES.slice(), canvas: !!ctx, motion: !still }; },
       step(ms) { let left = num(ms) / 1000; while (left > 1e-6) { const d = min(left, 1 / 60); step(d); left -= d; } const d = hold; hold = 0; paint(d); return brain.out; },
       get now() { return Object.assign({ still: !doll }, brain.now); }, get canvas() { return canvas; }, ready: null,
-      destroy() { if (over) return; over = true; if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); cast.delete(onFrame); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
+      destroy() { if (over) return; over = true; if (homes.get(host) === me) homes.delete(host); if (load) load.abort(); cast.delete(onFrame); if (see) see.disconnect(); if (fit) fit.disconnect(); if (calm && calm.removeEventListener) calm.removeEventListener('change', change); attr.disconnect(); doc.removeEventListener('ui-strings', words); lips(null); if (ear) ear.end(); if (micEar) micEar.end(); el.remove(); }
     };
     homes.set(host, me);
     if (o.audio) me.audio(o.audio);
+    if (o.lips) lips(o.lips);
     if (o.clock !== 'manual') { cast.add(onFrame); wake(); }
     me.avatar(o.avatar);
     return me;

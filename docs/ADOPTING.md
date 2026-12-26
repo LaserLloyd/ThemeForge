@@ -41,6 +41,7 @@ the app holds a copy of the files it uses.
 | typing dots, spinners with words, "loading model" lines | `waits` | what the server reports: each phase becomes one `set` |
 | a chat with a model: streaming, scrolling, regenerate, tool chips | `chat` | the stream, the stored messages; your own Markdown can stay (`markdown`) |
 | a pulsing circle or picture for a voice bot | `stage`, `rigs` | the player and the states you have; the button around it stays |
+| a talking character whose voice has no word timings | `lips` | your player; copy `vendor/headaudio/` once and pass the stage the voice's Web Audio node |
 | a still bot picture that should talk | `maker`, `stage` | your upload, your keys and your image service; the maker calls them through two functions |
 | a set-up wizard, API key fields | `forms` | the checks on the server |
 | a page layout people arrange | `board` | the stored items |

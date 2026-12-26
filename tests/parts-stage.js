@@ -11,7 +11,7 @@ window.partsStage = async function (env) {
     win.HTMLCanvasElement.prototype.getContext = function () { return this.g = this.g || new Proxy({ log: [] }, { get: (o, k) => (k in o ? o[k] : (...a) => { if (win.breakDrawing && k === 'fill') throw new Error('broken'); o.log.push([k, a]); }), set: (o, k, v) => { o[k] = v; return true; } }); };
     win.Image = class { set src(v) { win.setTimeout(() => (/bad/.test(v) ? this.onerror() : this.onload())); this.naturalWidth = this.naturalHeight = 100; } };
   };
-  const open = async (body, before) => { if (w && env.done) env.done(w); w = await load(body, { parts: ['stage', 'rigs'], css: ['stage'], before: (win) => { canvas(win); win.console.warn = () => {}; if (before) before(win); } }); d = w.document; UI = w.UIComponents; S = UI.stage; };
+  const open = async (body, before) => { if (w && env.done) env.done(w); w = await load(body, { parts: ['stage', 'rigs', 'lips'], css: ['stage'], before: (win) => { canvas(win); win.console.warn = () => {}; if (before) before(win); } }); d = w.document; UI = w.UIComponents; S = UI.stage; };
   const make = (o = {}) => S(d.getElementById('host'), Object.assign({ clock: 'manual', seed: 7, avatar: S.rigs.person }, o));
   const tiny = (more = {}) => Object.assign({ format: 'forge-rig', version: 1, size: [100, 100], palette: { k: 'black' }, parts: [{ id: 'head', art: { draw: [{ path: 'M10 10L90 10L50 90Z', fill: 'k' }] } }] }, more);
   const throws = (fn) => { try { fn(); return ''; } catch (e) { return e.message; } };
@@ -110,6 +110,48 @@ window.partsStage = async function (env) {
   check('stage: a mood the package does not allow is neutral', [M({ moods: ['happy'] }).mood('angry'), M({ moods: ['happy'] }).mood('happy')], ['neutral', 'happy']);
   const quietOne = M({ still: true, seed: 2 }), a0 = JSON.stringify(quietOne.step(.1).ch); for (let i = 0; i < 400; i++) quietOne.step(.1); check('stage: with less motion it keeps one pose', JSON.stringify(quietOne.step(.1).ch) === a0, true);
   let blinks = 0, shut = false; const bl = M({ seed: 5, personality: { sleep: false } }); for (let i = 0; i < 60 * 60; i++) { const v = bl.step(dt).ch.lids; if (v > .95 && !shut) { blinks++; shut = true; } else if (v < .5) shut = false; } check('stage: it blinks 10 to 35 times a minute', [blinks, blinks >= 10 && blinks <= 35][1], true);
+
+  /* ---- Mouth shapes from the sound itself ---- */
+  const wire = () => { const n = { context: { state: 'running', currentTime: 0 }, out: new Set(), connect(x) { n.out.add(x); }, disconnect(x) { if (x) n.out.delete(x); else n.out.clear(); } }; return n; };
+  const lane = (value) => { const src = wire(), a = { fftSize: 0, getFloatTimeDomainData(b) { b.fill(lane.loud); } }; src.context.createAnalyser = () => Object.assign(a, { context: src.context, connect() {}, disconnect() {} }); lane.loud = value; return src; };
+  const log = []; let answer = 'round'; const reader = { open(n) { log.push(n.context ? 'open' : 'none'); }, read() { log.push('read'); if (answer === 'throw') throw new Error('gone'); return answer; }, close() { log.push('close'); } };
+  s = make({ audio: lane(.3), lips: reader }); await s.ready; s.step(300); check('stage: a reader is given the sound and its shape is used', [log[0], s.now.mouth], ['open', 'round']);
+  answer = null; s.step(600); check('stage: when the reader does not know, loudness goes on', s.now.mouth !== 'closed', true);
+  answer = 'aa'; s.step(100); lane.loud = 0; s.step(400); check('stage: silence closes the mouth, whatever the reader says last', s.now.mouth, 'closed');
+  lane.loud = .3; answer = 'U'; s.state('thinking'); s.step(300); check('stage: a reader does not move the mouth while it thinks', s.now.state === 'thinking' && s.now.mouth !== 'round', true);
+  s.state('auto'); answer = 'E'; s.say({ visemes: [[0, 'O']] }, () => 40); s.step(200); check('stage: timings come before the reader', s.now.mouth, 'round'); s.stop();
+  answer = 'throw'; s.step(300); const reads = log.length; answer = 'U'; s.step(600); check('stage: a reader that throws is let go and it talks on', [log.length === reads, s.now.state], [true, 'talking']);
+  log.length = 0; answer = 'aa'; s.lips(reader); s.step(50); s.audio(null); s.step(50); check('stage: the reader is told when the sound is gone', [log[0], log[log.length - 1]], ['open', 'close']);
+  s.audio(lane(.3)); s.step(50); s.destroy(); check('stage: and when the character is', log[log.length - 1], 'close');
+  log.length = 0; s = make({ avatar: pic, audio: lane(.3), lips: reader }); await s.ready; s.step(200); check('stage: a picture without lips asks no reader', log, []); s.destroy();
+  const held = lane(.3); s = make({ audio: held }); await s.ready; s.step(300); held.context.state = 'suspended'; s.step(400); check('stage: a sound that is held keeps no mouth open', s.now.mouth, 'closed'); s.destroy();
+
+  /* The part lips, with a library made up for it. */
+  const L = UI.lips; check('lips: it does not start without the address', /from/.test(throws(() => L())), true);
+  const heads = []; let loads = 0, adds = 0, models = 0, fails = '';
+  class Head { constructor(ctx) { this.context = ctx; this.visemeActive = -1; this.say = ''; heads.push(this); } async loadModel(u) { models++; if (fails === 'model') throw new Error(u); } update() { if (this.say && this.onvalue) { this.onvalue('viseme_' + this.say, .65); this.onvalue('viseme_sil', .1); } } }
+  const loadWas = L.load; L.load = async (u) => { loads++; if (fails === 'load') throw new Error('no file ' + u); return { HeadAudio: Head }; };
+  const nodeWas = w.AudioWorkletNode; w.AudioWorkletNode = w.AudioWorkletNode || class {};
+  const voice = (more) => { const n = wire(); n.context.audioWorklet = { addModule: async () => { adds++; } }; return Object.assign(n, more); };
+  const one = voice(); let lip = L({ from: '/lib/headaudio' }); lip.open(one); check('lips: ready, connected and on', [await lip.ready, lip.on, one.out.size, loads, adds, models], [true, true, 1, 1, 1, 1]);
+  heads[0].say = 'O'; const o1 = lip.read(.016); heads[0].say = ''; const o2 = lip.read(.016); lip.read(.2); check('lips: a shape, then a short pause, then it does not know', [o1, o2, lip.read(.016)], ['O', 'sil', null]);
+  lip.close(); check('lips: let go it is disconnected', [lip.on, one.out.size, lip.read(.016)], [false, 0, null]);
+  lip.open(one); await lip.ready; check('lips: the next sound uses the same listener', [heads.length, loads, adds], [1, 1, 1]);
+  lip.open(one); lip.close(); await tick(5); check('lips: closed while it was getting ready it stays off', [lip.on, one.out.size], [false, 0]);
+  lip.open(one); await lip.ready; heads[0].onprocessorerror(); check('lips: a listener that stops is told and let go', [lip.on, lip.why !== '', one.out.size], [false, true, 0]);
+  lip = L({ from: '/lib/headaudio' }); const plainNode = wire(); lip.open(plainNode); check('lips: without https it says so and stays off', [await lip.ready, /https/.test(lip.why), lip.read(.016)], [false, true, null]);
+  fails = 'load'; loads = 0; lip = L({ from: '/other/' }); lip.open(one); await lip.ready; const bad1 = loads; lip.open(one); await lip.ready; lip.open(one); await lip.ready; check('lips: a file that is missing is tried twice, no more', [bad1, loads, lip.on], [1, 2, false]);
+  fails = 'load'; loads = 0; lip = L({ from: '/third/' }); lip.open(one); await lip.ready; fails = ''; lip.open(one); check('lips: a file that comes the second time is used', await lip.ready, true); lip.close();
+  const clockWas = w.performance.now; let nowMs = 1000; w.performance.now = () => nowMs; const pace = (rate, sec) => { for (let i = 0; i < sec * 20; i++) { nowMs += 50; one.context.currentTime += .05 * rate; lip.read(.05); } };
+  lip = L({ from: '/third/' }); lip.open(one); await lip.ready; pace(1, 6); const fine = lip.on; pace(.7, 6); check('lips: audio that falls behind turns it off, audio in time does not', [fine, lip.on, /slow/.test(lip.why)], [true, false, true]);
+  w.performance.now = clockWas; L.load = loadWas; if (nodeWas) w.AudioWorkletNode = nodeWas; else delete w.AudioWorkletNode;
+  if (real) {
+    /* The library itself, in this browser: a made-up "ah" goes in, a name the stage knows comes out. */
+    const rate = 48000, ctx = new w.OfflineAudioContext(1, rate * 1.5, rate), buf = ctx.createBuffer(1, rate * 1.5, rate), data = buf.getChannelData(0); for (let i = 0; i < data.length; i += 369) data[i] = 1;
+    const src = ctx.createBufferSource(); src.buffer = buf; let end = src; [[750, 9], [1200, 13], [2500, 20]].forEach(([f, q]) => { const b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = f; b.Q.value = q; b.gain.value = 24; end.connect(b); end = b; }); const g = ctx.createGain(); g.gain.value = .5; end.connect(g);
+    lip = L({ from: new URL('../vendor/headaudio/', location.href).href }); lip.open(g); const up = await lip.ready; src.start(); await ctx.startRendering(); let got = null; for (let i = 0; i < 40 && !got; i++) { await tick(50); const x = lip.read(.016); if (x && x !== 'sil') got = x; }
+    check('lips: the real library loads, listens and answers' + ` (${got}, ${lip.why})`, [up, S.visemes.includes(got)], [true, true]); lip.close();
+  }
 
   /* ---- The frog stays on its grid ---- */
   s = make({ avatar: S.rigs.frog, size: 192 }); await s.ready; s.state('talking');

@@ -150,3 +150,6 @@ icons were drawn for ThemeForge, so no third-party license comes with them. Rele
 were MIT, and 1.3.0 and 1.4.0 carried Lucide icons under ISC; update to drop both. The font stacks
 name Inter, JetBrains Mono, Space Grotesk and Archivo; none are bundled, and every stack falls back
 to system fonts.
+
+One library by someone else is in the repository, outside the bundle: `vendor/headaudio/`, MIT, for the optional part
+[lips](parts/lips.md). An app that ships that folder ships its `LICENSE` with it.

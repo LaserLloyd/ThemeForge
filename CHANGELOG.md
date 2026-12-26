@@ -17,6 +17,9 @@ A minor change: nothing is renamed or removed.
   Mark the eyes and the mouth and it talks, without any service. Lend it a vision model and an image model and it
   finds the face and has better parts drawn; it names the cost first, checks every drawing, and keeps the picture
   where one fails. [docs/AVATARS.md](docs/AVATARS.md) is for people, for apps and for AI agents.
+- **Lips that follow the sounds**: the part *lips* reads the mouth shape from the voice itself, for speech without
+  word timings. It uses HeadAudio (MIT, by Mika Suominen), copied unchanged into the folder `vendor/headaudio/`; the
+  bundle stays free of it. Where it cannot run, the mouth follows loudness.
 
 ## 2.3.0
 

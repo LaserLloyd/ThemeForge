@@ -5,8 +5,8 @@
     python tools/release_zip.py --notes          print this version's CHANGELOG section (the release notes)
 
 The zip holds one folder, ThemeForge-<version>/, with AGENTS.md (the procedure: start
-there), README.md, CHANGELOG.md, LICENSE, the ui-theme/ bundle, docs/, tokens/ and
-examples/. Only files git tracks go in, so it is the tagged tree and nothing local, and no
+there), README.md, CHANGELOG.md, LICENSE, the ui-theme/ bundle, docs/, tokens/,
+examples/ and vendor/. Only files git tracks go in, so it is the tagged tree and nothing local, and no
 screenshots (PNG): they are most of the bytes and no install needs them. The
 same bytes are written twice: under the versioned name, and as ThemeForge.zip, which
 https://github.com/LaserLloyd/ThemeForge/releases/latest/download/ThemeForge.zip always
@@ -28,7 +28,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-INCLUDE = ("AGENTS.md", "README.md", "CHANGELOG.md", "LICENSE", "ui-theme/", "docs/", "tokens/", "examples/")
+INCLUDE = ("AGENTS.md", "README.md", "CHANGELOG.md", "LICENSE", "ui-theme/", "docs/", "tokens/", "examples/", "vendor/")
 STAMP = (2026, 1, 1, 0, 0, 0)
 
 

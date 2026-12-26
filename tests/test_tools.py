@@ -1221,6 +1221,23 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(script.headers.get("cache-control"), "no-cache")
 
 
+class VendorFolderTests(unittest.TestCase):
+    def test_other_peoples_files_are_unchanged_and_carry_their_license(self) -> None:
+        for source in (ROOT / "vendor").glob("*/SOURCE.json"):
+            told = json.loads(source.read_text(encoding="utf-8"))
+            have = {p.name for p in source.parent.iterdir()} - {"SOURCE.json"}
+            self.assertEqual(have, set(told["files"]))
+            self.assertIn("LICENSE", have)
+            for name, facts in told["files"].items():
+                self.assertEqual(hashlib.sha256((source.parent / name).read_bytes()).hexdigest(), facts["sha256"], name)
+
+    def test_the_part_asks_for_files_that_are_there(self) -> None:
+        named = re.findall(r"'([\w.-]+\.(?:mjs|bin))'", (ROOT / "src" / "parts" / "ui-lips.js").read_text(encoding="utf-8"))
+        self.assertEqual(len(named), 3)
+        for name in named:
+            self.assertTrue((ROOT / "vendor" / "headaudio" / name).is_file(), name)
+
+
 class PreviewImageTests(unittest.TestCase):
     def test_the_preview_redirect_does_not_name_the_container_port(self) -> None:
         """`/` must redirect with a relative Location (/specimen/), so the redirect keeps working

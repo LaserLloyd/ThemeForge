@@ -15,3 +15,7 @@
 *.pdf binary
 *.gz binary
 *.zip binary
+
+# Other people's files stay byte for byte (their checksums are in SOURCE.json).
+vendor/headaudio/* -text
+vendor/headaudio/SOURCE.json text eol=lf

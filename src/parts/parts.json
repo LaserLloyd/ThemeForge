@@ -17,5 +17,6 @@
   "frames": { "needs": ["menus"], "use": "a frame editor on a picture: panels, crops, regions" },
   "stage": { "needs": [], "use": "a character in a circle that listens, thinks and talks, from a picture or a rig" },
   "rigs": { "needs": ["stage"], "use": "two ready characters for the stage: a person and a pixel frog" },
+  "lips": { "needs": ["stage"], "use": "mouth shapes read from the voice itself, for speech without word timings" },
   "maker": { "needs": ["stage"], "use": "make such a character from one picture, with or without an image service" }
 }

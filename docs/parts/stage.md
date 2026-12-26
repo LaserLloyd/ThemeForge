@@ -16,14 +16,14 @@ That is the whole of level 0, and it will not change (`UIComponents.stage.contra
 
 `speaking`, `hearing`, `transcribing`, `connecting`, `paused`, `offline` and their like are understood. A word it does not know means waiting.
 
-**The mouth** takes the best thing it has: `say` with timings (`words: [{ text, start, end }]` in ms, or `visemes: [[ms, 'aa']]` in the Oculus names, VRM vowels or Azure numbers), then `viseme`, then loudness. `say(plan, () => audio.currentTime * 1000)` ties it to your player.
+**The mouth** takes the best thing it has: `say` with timings (`words: [{ text, start, end }]` in ms, or `visemes: [[ms, 'aa']]` in the Oculus names, VRM vowels or Azure numbers), then `viseme`, then the sounds the part [lips](lips.md) hears, then loudness. `say(plan, () => audio.currentTime * 1000)` ties it to your player.
 
 | | |
 |---|---|
 | options | `name`, `still` (picture to fall back on), `ring: false`, `seed`, `personality: { energy, curiosity, sleepiness, sleep: false }`, `clock: 'manual'` with `step(ms)` for tests and export |
 | `on(type, fn)` | `state` `clip` `mark` `tap` `ready` `error`; returns a function that stops it |
 | `supports()` | what this character and browser can do: `lips`, `channels`, `clips`, `moods` |
-| also | `stage(host)` without options gives back the one that is there; `avatar(next)` and its promise `ready`, `audio(next)`, `mic(stream)`, `idle('asleep')`, `now`, `destroy()` |
+| also | `stage(host)` without options gives back the one that is there; `avatar(next)` and its promise `ready`, `audio(next)`, `lips(reader)`, `mic(stream)`, `idle('asleep')`, `now`, `destroy()` |
 | `stage.check(rig)` | `{ rig, notes }`: a clean copy, or an error that says why not. `stage.open(file)` for one a person chose |
 | CSS | `--ui-stage-size` (160px). `--ui-stage-level` is the voice |
 
