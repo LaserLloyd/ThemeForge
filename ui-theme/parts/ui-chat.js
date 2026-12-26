@@ -1,7 +1,7 @@
 /* GENERATED part ui-chat.js: ThemeForge 2.4.1, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 867b4ffd9829281a */
+   body sha256: 197df284500767e7 */
 /* ui-chat.js: a conversation with a model: replies that grow while they are written, following the
    end, thinking to fold away, tools to allow, versions of a reply (optional part of ThemeForge; needs
    ui-components.js and ui-waits.js).
@@ -176,14 +176,16 @@
   /* followEnd(scroller, { jump }): keeps the newest in view until the person scrolls up, and again once they
      are back. Growing content, a picture that loads and a keyboard that opens are all noticed by themselves. */
   function followEnd(scroller, options = {}) {
-    let on = true, last = scroller.scrollTop, fresh = 0, mine = false;
+    let on = true, last = scroller.scrollTop, fresh = 0, mine = false, jumped = null;
+    // Where the last jump to the end started, and when. WebKit can put a box that has only just begun to scroll back there.
+    const clock = () => global.performance.now();
     const near = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < (options.near || 48);
     const count = node('span', { class: 'ui-count ui-count--accent', hidden: true });
     const jump = options.jump === false ? null : node('button', { class: 'ui-jump ui-chat__jump', type: 'button', hidden: true, on: { click: () => me.toEnd(true) } }, UI.icon('arrow-down'), count);
     if (jump) scroller.after(jump);
     const show = () => { if (!jump) return; jump.hidden = on || near(); count.hidden = !fresh; count.textContent = fresh ? UI.formatNumber(fresh) : ''; jump.setAttribute('aria-label', fresh ? t('chatNew', scroller, { count: fresh }) : t('logEnd', scroller)); };
-    const stick = () => { if (on) { mine = true; scroller.scrollTop = scroller.scrollHeight; last = scroller.scrollTop; } show(); };
-    const moved = () => { const top = scroller.scrollTop; if (mine && Math.abs(top - last) < 2) { mine = false; return; } mine = false; const left = scroller.scrollHeight - top - scroller.clientHeight; if (top < last - 1 && left > 2) on = false; else if (left <= 2 || (top > last && near())) { on = true; fresh = 0; } last = top; show(); if (options.onFollow) options.onFollow(on); };
+    const stick = () => { if (on) { const from = scroller.scrollTop; mine = true; scroller.scrollTop = scroller.scrollHeight; last = scroller.scrollTop; if (last - from > 2) jumped = { from, at: clock() }; } show(); };
+    const moved = () => { const top = scroller.scrollTop; if (mine && Math.abs(top - last) < 2) { mine = false; return; } mine = false; if (on && jumped && Math.abs(top - jumped.from) < 1 && clock() - jumped.at < 100) { jumped = null; stick(); return; } const left = scroller.scrollHeight - top - scroller.clientHeight; if (top < last - 1 && left > 2) on = false; else if (left <= 2 || (top > last && near())) { on = true; fresh = 0; } last = top; show(); if (options.onFollow) options.onFollow(on); };
     // A wheel or a finger that goes up lets go at once, even while words pour in.
     // Not when it is a box inside the thread that scrolls.
     const within = (e) => { for (let n = e.target; n && n !== scroller; n = n.parentElement) if (n.scrollTop > 0) return true; return false; };

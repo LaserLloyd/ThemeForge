@@ -311,7 +311,7 @@ window.partsFrames = async function (env) {
   {
     const seen = [];
     fire('pointerdown', [300, 170]);
-    for (let x = 302; x < 324; x += 2) { fire('pointermove', [x, 170]); await tick(40); seen.push(Math.round(shape()[1][0]) - x); }
+    for (let x = 302; x < 324; x += 2) { fire('pointermove', [x, 170]); await new Promise((r) => w.requestAnimationFrame(r)); seen.push(Math.round(shape()[1][0]) - x); }
     fire('pointerup', [322, 170]);
     check('frames: the gap in hand does not hold on to itself', seen.slice(1).filter(Boolean), []);
   }

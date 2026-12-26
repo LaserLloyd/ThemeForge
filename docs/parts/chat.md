@@ -27,7 +27,7 @@ send.onclick = () => { ask(textarea.value); textarea.value = ''; kept.clear(); }
 | the chat | `add(message)`, `messages`, `get(id)`, `cut(message)` removes what follows, `clear()`, `end.toEnd()`, `destroy()` |
 | `add({ id, role, text, versions, meta })` | `role` `user` `assistant` `note`. Versions: a list of texts, the last one shows |
 | a message | `append` `think` `step` `sources` `wait(state)` `done(meta)` `fail(message, retry)` `again()` `version(n)` `edit()` `remove()`, `text`, `versions`, `open` |
-| `followEnd(scroller)` | the following alone, for a thread you draw yourself: `toEnd()`, `grew(count)`, `following`, `destroy()` |
+| `followEnd(scroller)` | the following alone, for a thread you draw yourself: `toEnd()`, `grew(count)`, `following`, `destroy()`. A box the browser puts back right after a jump to the end (WebKit can) is not taken for the reader going up |
 | `markdown(element, options)` | the text alone: `set(text, open)`; `open` while more is coming |
 
 **Built in, do not write again:** following the end until someone scrolls up, and a button back with the number of new messages; half a code block, table or bold word drawn well while it grows; redrawing only the last piece; versions of an answer; copy, answer again, edit; tokens per second and how full the context is; a reply read out once, when it is whole.

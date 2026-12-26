@@ -10,8 +10,10 @@ Fixes from the first apps on 2.4, and small additions. Nothing is renamed or rem
 
 - **The specimen pages** have what a try on a phone needs: a Microphone button on `face.html` and a list without
   handles on `kit.html`.
-- **Firefox:** the browser tests' page and the specimen pages run clean there; the page no longer fails on its own
-  account (frames kept in view, two checks that expected Chrome's way of saying things).
+- **A chat** keeps following a new reply in WebKit (Safari's engine), which could put the thread back where it was over
+  the jump to the end; the chat took that for the reader scrolling up.
+- **Firefox and WebKit:** the browser tests' page and the specimen pages run clean there; the page no longer fails on its
+  own account (frames kept in view, checks that expected Chrome's way of saying and timing things).
 - **Sortable lists** move all selected rows together (`selected`) and drop onto a folder, a tab or a bin (`onto`, `onDrop`).
 - **The frame editor** changes the app's own fields as a step that Undo knows (`data`).
 - **The viewer** takes news for an item while it is open (`update`).

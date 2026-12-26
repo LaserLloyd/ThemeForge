@@ -49,12 +49,12 @@ that name that tag work only from then on. The owner says when.
    7. In the list under "No handles here", swipe up quickly: the page scrolls and the order stays. Then rest a finger
       on a row for a moment until it lifts, and move it to the bottom. See: it follows the finger and stays there.
    8. Note anything that failed with the phone and its system version. Stop the server with Ctrl+C.
-4. **Safari.** Firefox 153 on Linux (headless, driven by script) ran clean on 2026-12-26: `tests/runtime.html`, every
-   `specimen/` page without a console error, and menus, list dragging, the viewer, the frame editor and the face with a
-   test sound. Safari has not been run at all: the WebKit build for Linux did not start for want of system libraries.
+4. **A real Safari.** On 2026-12-26 the WebKit engine (26.5, the Linux build in Playwright's container image), not
+   Safari itself, ran clean, as did Firefox 153: `tests/runtime.html`, every `specimen/` page without a console error,
+   and menus, list dragging, the viewer, the frame editor and the face with a test sound, all headless and by script.
    Done when, in Safari on a Mac or an iPhone, the `specimen/` pages open without an error in the console and those five
-   work by hand. Look first at `:modal`, popovers, `AudioWorklet` and `ClipboardItem`. Not tried in either Firefox or
-   Safari: a real microphone, sound you can hear, and a finger on a touch screen.
+   work by hand. Only a real one shows: sound you can hear and that it starts after a tap, a real microphone, fingers
+   on the screen, the iPhone's keyboard, and copying a picture from the viewer.
 
 ## Later: never tried for real
 
@@ -73,3 +73,6 @@ that name that tag work only from then on. The owner says when.
 12. **Movement maker records one slider at a time, and marks play no sound.** `src/parts/ui-motion.js` (`take`). Done when: two sliders record in one take, and a mark can name a sound that plays in the preview.
 13. **Several characters in one scene, and export to video.** `src/parts/ui-stage.js`. `stage.pose(clip, ms)` draws one moment, so an
     export can step through it. Done when: two characters share one clock, and a clip saves as a file that plays.
+14. **Frame editor: a click on empty ground takes the keys away.** `src/parts/ui-frames.js`. The focus goes to the page,
+    so N, Ctrl+Z and the other keys do nothing until a frame is pressed again (seen in Chromium and Firefox). Done when:
+    after a click on empty ground N still adds a frame.

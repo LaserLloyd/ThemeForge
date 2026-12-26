@@ -341,6 +341,14 @@ window.partsKit = async function (env) {
     ch.querySelector('.ui-jump').click(); await tick(900); long.append(para); await tick(120);
     check('chat: back at the end, following again', [atEnd(), chat.end.following, ch.querySelector('.ui-jump').hidden], [true, true, true]);
     ch.style.height = '';
+    // WebKit can put a box that has only just begun to scroll back where it was, over the jump to the end. No person did that.
+    const box = d.body.appendChild(d.createElement('div')), tail = () => box.scrollHeight - box.scrollTop - box.clientHeight < 3;
+    box.style.cssText = 'height:100px;overflow:auto'; box.innerHTML = '<div style="height:80px"></div>';
+    const fe = UI.followEnd(box, { jump: false }); await tick(60);
+    box.firstChild.style.height = '900px'; fe.grew(); box.scrollTop = 0; await tick(60);
+    check('chat: a jump to the end that the browser undoes is made again', [fe.following, tail()], [true, true]);
+    await tick(200); box.scrollTop = 0; await tick(60);
+    check('chat: ... and going up later still lets go', [fe.following, box.scrollTop], [false, 0]); fe.destroy(); box.remove();
   }
   chat.destroy(); check('chat: leaves nothing behind', [ch.children.length, ch.className], [0, '']);
   }

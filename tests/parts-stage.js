@@ -201,7 +201,10 @@ window.partsStage = async function (env) {
     /* The library itself, in this browser: a made-up "ah" goes in, a name the stage knows comes out. */
     const rate = 48000, ctx = new w.OfflineAudioContext(1, rate * 6, rate), buf = ctx.createBuffer(1, rate * 6, rate), data = buf.getChannelData(0); for (let i = 0; i < data.length; i += 369) data[i] = 1;
     const src = ctx.createBufferSource(); src.buffer = buf; let end = src; [[750, 9], [1200, 13], [2500, 20]].forEach(([f, q]) => { const b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = f; b.Q.value = q; b.gain.value = 24; end.connect(b); end = b; }); const g = ctx.createGain(); g.gain.value = .5; end.connect(g);
-    lip = L({ from: new URL('../vendor/headaudio/', location.href).href }); lip.open(g); const up = await lip.ready; src.start(); await ctx.startRendering(); let got = null; for (let i = 0; i < 120 && !got; i++) { await tick(50); const x = lip.read(.016); if (x && x !== 'sil') got = x; }
+    lip = L({ from: new URL('../vendor/headaudio/', location.href).href }); lip.open(g); const up = await lip.ready;
+    // WebKit hands nothing over from a sound that is only worked out unless the working out stops now and then. Firefox cannot stop it, and needs not.
+    if (ctx.suspend) for (let at = .5; at < 6; at += .5) ctx.suspend(at).then(() => tick(50)).then(() => ctx.resume());
+    src.start(); await ctx.startRendering(); let got = null; for (let i = 0; i < 120 && !got; i++) { await tick(50); const x = lip.read(.016); if (x && x !== 'sil') got = x; }
     check('lips: the real library loads, listens and answers' + ` (${got}, ${lip.why})`, [up, S.visemes.includes(got)], [true, true]); lip.close();
   }
 

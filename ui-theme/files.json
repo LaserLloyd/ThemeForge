@@ -1,7 +1,7 @@
 {
   "name": "ThemeForge",
   "version": "2.4.1",
-  "hash": "e5cdca8703b1",
+  "hash": "2f65c548a288",
   "repo": "LaserLloyd/ThemeForge",
   "parts": {
     "core": {
@@ -131,7 +131,7 @@
   },
   "files": {
     "README.md": "51634678a097f92d68d75c4e6b7fc16caaae0ea38eed2ce106ef90c2e7babb50",
-    "VERSION": "c1bc25d3ab8e87cd3007d7dbaaba0a2819868869a494964763395801c7e1cccc",
+    "VERSION": "57596bc7e4768053dc4ab3aa2f8ef19c5ca90794c07d580f6b6a7dce396e8d84",
     "adapters/quasar.css": "b6b7cd2e7f864943d4d3c50b2d1d053a046225571acc001ff9a5e6ac9487d432",
     "adapters/quasar.js": "889705cb8ec01e3409ed7327b6704360cd4ca49fde28767767cd7277c2074a38",
     "adapters/tailwind-v3.preset.js": "e59a482f6cd85d6c9747a715adb1ef5996ee08f9f1604766537087a6b10c3840",
@@ -149,7 +149,7 @@
     "locales/zh.json": "4132b80af0b17f6d25e7e1fa4d86bdf11e235073a95a91a2343d0784bb632cbd",
     "parts/animals.md": "2b3bd34011668f84dd76fdc4f2fd9da10cfae4d83e35da9adf44bbc908526c64",
     "parts/board.md": "7fec8be5edf98229da8a65b1509b5642234b5c6a8a395642013bef0c6775932b",
-    "parts/chat.md": "9a157fe4f27a5dfcb8b26cbfed2e7416ff57b55eb78e067c8f2871ce10775475",
+    "parts/chat.md": "971b155b8a350436412c42498e163a6ddd7e5dd2609816c75e7e251d23f809c6",
     "parts/core.md": "349fa70466533d6a4ed670b7c17fbc3f44b1d5c404b2500a08b2e513f90ce6b6",
     "parts/files.md": "0cf665c5c5a36e774b898421a9d8f8068813f033a5408673519fd9f667f6d8e0",
     "parts/forms.md": "998dc58835b79fb6917b08da923b86d3ca5d84daa18b55f2604741b3842a8303",
@@ -172,7 +172,7 @@
     "parts/ui-board.css": "f60da410023aec39ad40380e74c01a7948f62fa81d6949b1e5e603224dcb5f78",
     "parts/ui-board.js": "f0431fbe7a334bdc8ecd1d550a76ebfdd69c8cb9e80f4fd5771ebb98ad53b68b",
     "parts/ui-chat.css": "a7075c2f698b886750ba08f00632a6eecf44188991dd8acf410a4a2c5e6820ba",
-    "parts/ui-chat.js": "9e24de6034e105628e8296cb84988e0aae997b87c01925a09c3ad49339793c0f",
+    "parts/ui-chat.js": "0ccdeaaff1360fe70f256f4c560d27500c9986722b1703fd7f92f95a9d82c09b",
     "parts/ui-files.css": "24f739896c0840cc2b772dd5652768c2c766c3b6db418a8819158c48ea1631d7",
     "parts/ui-files.js": "d13f6c6587532fa21152bf0933e24c9dc9b6c2eb226b132cdf007d61e3a3d1d2",
     "parts/ui-forms.css": "ff37442cb5cf7fecb2d386fd04821f0a6425e34ad67251ebf28782dc556cb94f",
