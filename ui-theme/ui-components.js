@@ -1,7 +1,7 @@
 /* GENERATED component helpers: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 8b9edf4e494b90cb */
+   body sha256: 216396f81d7d5c78 */
 /* ============================================================================
    ui-components.js — behaviour for the component layer (optional) · ThemeForge
    ----------------------------------------------------------------------------
@@ -217,6 +217,8 @@
     jobDone: 'Done',
     jobFailed: 'Failed',
     jobCancelled: 'Cancelled',
+    jobPaused: 'Paused',
+    jobUnknown: 'Unknown',
     linkLost: 'Connection lost. Trying again.',
     linkOffline: 'You are offline.',
     linkNow: 'Try now',

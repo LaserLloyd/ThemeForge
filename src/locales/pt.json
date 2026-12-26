@@ -131,6 +131,8 @@
   "jobDone": "Concluído",
   "jobFailed": "Falhou",
   "jobCancelled": "Cancelado",
+  "jobPaused": "Pausado",
+  "jobUnknown": "Desconhecido",
   "linkLost": "Conexão perdida. Tentando de novo.",
   "linkOffline": "Você está offline.",
   "linkNow": "Tentar agora",

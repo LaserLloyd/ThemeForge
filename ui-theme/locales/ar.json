@@ -131,6 +131,8 @@
   "jobDone": "تم",
   "jobFailed": "فشل",
   "jobCancelled": "أُلغي",
+  "jobPaused": "متوقف مؤقتًا",
+  "jobUnknown": "غير معروف",
   "linkLost": "انقطع الاتصال. جارٍ إعادة المحاولة.",
   "linkOffline": "أنت غير متصل.",
   "linkNow": "حاول الآن",

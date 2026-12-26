@@ -131,6 +131,8 @@
   "jobDone": "完成",
   "jobFailed": "失败",
   "jobCancelled": "已取消",
+  "jobPaused": "已暂停",
+  "jobUnknown": "未知",
   "linkLost": "连接已断开。正在重试。",
   "linkOffline": "您已离线。",
   "linkNow": "立即重试",

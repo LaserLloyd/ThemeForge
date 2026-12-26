@@ -382,6 +382,22 @@ window.partsKit = async function (env) {
   const act = () => d.querySelector('#j button');
   act().click(); jobs.set('a', { state: 'failed', detail: 'no room' }); act().click(); jobs.set('a', { state: 'done' }); act().click();
   check('live: a job is stopped, tried again, and put away', [stopped, d.querySelectorAll('#j progress').length], [['a', 'again a'], 0]);
+  /* jobs: paused, unknown, and the app's own buttons */
+  const did = [];
+  const more = UI.jobs(d.getElementById('j'), { onCancel: (id) => did.push('cancel ' + id), actions: (id, job) => (job.state === 'paused' ? [{ id: 'resume', label: 'Resume' }] : [{ id: 'pause', label: 'Pause' }, { id: 'drop', label: 'Drop', icon: 'x', danger: true }]), onAction: (action, id, job) => did.push([action, id, job.label].join(' ')) });
+  const value = (n) => d.querySelectorAll('#j .ui-progress-row__value')[n].textContent;
+  const mine = () => [...d.querySelectorAll('#j .ui-progress-row__actions button')];
+  more.set('p', { label: 'Copy', value: 0.25 });
+  const first = mine()[0]; first.focus(); more.set('p', { value: 0.5 });
+  check('live: progress leaves the buttons and the focus', [mine()[0] === first, d.activeElement === first, mine().map((b) => b.getAttribute('aria-label'))], [true, true, ['Pause: Copy', 'Drop: Copy']]);
+  first.click(); more.set('p', { state: 'paused' });
+  check('live: paused keeps the bar, says so and is not busy', [value(0), d.querySelector('#j progress').value, d.querySelector('#j progress').hidden, d.querySelector('#j .ui-progress-row').getAttribute('aria-busy'), more.running], ['Paused', 0.5, false, 'false', 0]);
+  check('live: ... a changed list is drawn again and the focus stays in the row', [mine().map((b) => b.textContent), d.activeElement === d.querySelector('#j .ui-progress-row__cancel'), did], [['Resume'], true, ['pause p Copy']]);
+  more.set('q', { label: 'Scan', state: 'lost' });
+  more.clear();
+  check('live: a state nobody knows is not done, and clear() leaves it and a paused job', [value(1), d.querySelectorAll('#j .ui-progress-row').length, more.get('q').state], ['Unknown', 2, 'lost']);
+  d.querySelector('#j .ui-progress-row__cancel').click();
+  check('live: a paused job is cancelled, not put away', [did[1], !!more.get('p')], ['cancel p', true]);
   let n = 0;
   check('live: tried until it works', [await UI.retry(async () => { if (++n < 3) throw new Error('x'); return n; }, { pause: () => 1 }), await UI.retry(() => Promise.reject(new Error('gone')), { when: () => false }).catch((e) => e.message)], [3, 'gone']);
   let states = [], good = false;

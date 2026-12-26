@@ -91,7 +91,7 @@ declare global {
     | 'pickerSearch' | 'pickerAdd' | 'filesDrop' | 'filesBig' | 'filesMany' | 'filesType' | 'filesFolder'
     | 'filesFailed' | 'filesNotSent' | 'filesRetry' | 'filesRemove' | 'logLabel' | 'logFind' | 'logLevel'
     | 'logAll' | 'logInfo' | 'logWarnings' | 'logErrors' | 'logNew' | 'logEnd' | 'jobDone' | 'jobFailed'
-    | 'jobCancelled' | 'linkLost' | 'linkOffline' | 'linkNow' | 'linkBack' | 'secretShow' | 'stepsNext'
+    | 'jobCancelled' | 'jobPaused' | 'jobUnknown' | 'linkLost' | 'linkOffline' | 'linkNow' | 'linkBack' | 'secretShow' | 'stepsNext'
     | 'stepsFinish' | 'stepsAt' | 'boardLabel' | 'boardItem' | 'boardPicked' | 'boardAdd' | 'boardCopy'
     | 'boardFront' | 'boardBack' | 'boardLock' | 'boardUnlock' | 'boardRemove' | 'boardGone' | 'framesLabel'
     | 'framesTools' | 'framesFrame' | 'framesSide' | 'framesCorner' | 'framesNew' | 'framesDraw'
@@ -282,7 +282,7 @@ declare global {
     /** Part live: a log that follows its end until the person scrolls up. */
     logView?(host: HTMLElement, options?: { max?: number; label?: string; wrap?: boolean; levels?: boolean }): { add(text: string | { text: string; level?: string }[], level?: 'debug' | 'info' | 'warning' | 'error'): void; clear(): void; text(): string; readonly following: boolean; flush(): void; destroy(): void };
     /** Part live: running work with its progress. */
-    jobs?(host: HTMLElement, options?: { onCancel?: (id: string) => void; onRetry?: (id: string) => void }): { set(id: string, job: UIJob): void; get(id: string): UIJob | null; remove(id: string): void; clear(): void; readonly running: number };
+    jobs?(host: HTMLElement, options?: { onCancel?: (id: string) => void; onRetry?: (id: string) => void; actions?: UIJobAction[] | ((id: string, job: UIJob) => UIJobAction[]); onAction?: (actionId: string, jobId: string, job: UIJob) => void }): { set(id: string, job: UIJob): void; get(id: string): UIJob | null; remove(id: string): void; clear(): void; readonly running: number };
     /** Part live: again after 1, 2, 4 and up to 30 seconds. */
     retry?<T>(run: () => Promise<T>, options?: { tries?: number; signal?: AbortSignal; when?: (error: unknown) => boolean; pause?: (n: number) => number }): Promise<T>;
     /** Part live: what to do and say when the connection drops. connect resolves true when it stands. */
@@ -445,7 +445,8 @@ declare global {
     status?: 'live' | 'idle' | 'success' | 'warning' | 'danger' | 'info'; statusText?: string; className?: string; data?: any; fixed?: boolean; [more: string]: any;
   }
   interface UIAttachment { id: number; there?: boolean; file: File; state: 'waiting' | 'sending' | 'done' | 'failed'; result?: any }
-  interface UIJob { label?: string; value?: number | null; detail?: string; state?: 'running' | 'done' | 'failed' | 'cancelled' }
+  interface UIJob { label?: string; value?: number | null; detail?: string; state?: 'running' | 'paused' | 'done' | 'failed' | 'cancelled' | 'unknown' }
+  interface UIJobAction { id: string; label: string; icon?: UIIconName; danger?: boolean }
 
   interface UIBoardItem { id: string; type: string; x: number; y: number; w: number; h: number; title?: string; data?: any; locked?: boolean }
   interface UIBoardType { label: string; icon?: UIIconName; width?: number; height?: number; minWidth?: number; minHeight?: number; data?: unknown | (() => unknown); render: (item: UIBoardItem, body: HTMLElement) => Node | void }

@@ -8,6 +8,8 @@ API: removing or renaming one is a major version.
 
 Fixes and additions from the first apps and from running the open list in Firefox and WebKit; nothing is renamed or removed.
 
+- **Jobs** have the states `paused` (the bar stays, `clear()` leaves it) and `unknown`; a state they do not know showed
+  as "Done" and now shows as unknown. `actions` and `onAction` put the app's own buttons on a row.
 - **A character talks without sound:** `bot.read()` gives a voice that is fed a reply piece by piece as it arrives and
   moves the mouth at a reading pace. A number given to `say` as a word now opens the mouth too.
 - **A character follows a waiting line:** `bot.follow(wait)` thinks, works, talks and shows a failure as the wait says.

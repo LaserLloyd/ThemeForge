@@ -131,6 +131,8 @@
   "jobDone": "完了",
   "jobFailed": "失敗",
   "jobCancelled": "中止",
+  "jobPaused": "一時停止",
+  "jobUnknown": "不明",
   "linkLost": "接続が切れました。再接続しています。",
   "linkOffline": "オフラインです。",
   "linkNow": "今すぐ試す",
