@@ -3,7 +3,7 @@
 What the part [stage](parts/stage.md) plays, and what a person or an AI
 agent can write by hand. It is one JSON file. The engine knows no animals and no body parts: it moves
 **channels**, and the package says what each channel does to which part. Examples: `src/rigs/person.json`
-(shapes) and `src/rigs/frog.json` (pixels).
+(shapes) and `src/rigs/frog.json` (pixels); eleven more in `src/animals/`.
 
 ## The file
 
@@ -17,7 +17,7 @@ agent can write by hand. It is one JSON file. The engine knows no animals and no
 | `pixel` | `true`: whole-number scaling, whole-cell moves, no turning or stretching |
 | `backdrop`, `palette` | a colour behind everything; colours by name (one letter each for `rows`) |
 | `images` | pictures by name: `data:` PNG, JPEG or WebP, or files beside the package. Never SVG, never another site |
-| `template` | which layout it follows: `flat-front-face`, `wide-mouth` |
+| `template` | which layout it follows: `flat-front-face`, `wide-mouth`, `round-animal`, `screen-face` |
 | `features` | `eyes`, `brows`, `mouth`: `present`, `covered` or `none`. For tools; the engine goes by the parts that are there |
 | `moods` | the moods allowed. Leave `angry` out for a character that should never look it |
 | `personality` | `energy`, `curiosity`, `sleepiness` from 0 to 1, `sleep: false` to stay awake |

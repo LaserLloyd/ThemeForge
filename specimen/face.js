@@ -3,6 +3,7 @@
   'use strict';
   const UI = window.UIComponents, $ = (id) => document.getElementById(id);
   const cast = { Person: UI.stage.rigs.person, Frog: UI.stage.rigs.frog };
+  ['duck', 'cat', 'dog', 'robot', 'owl', 'penguin', 'tortoise', 'bee', 'fruitbat', 'octopus', 'lobster'].forEach((k) => { cast[UI.stage.rigs[k].name] = UI.stage.rigs[k]; });
   const bot = UI.stage($('stage'), { avatar: cast.Person });
   const lines = {
     neutral: ['Hello. I wait here until you talk to me, and I look around while I do.', 'I can think, work and listen too. Try the buttons below.'],

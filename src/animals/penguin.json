@@ -1,0 +1,47 @@
+{ "format": "forge-rig", "version": 1, "name": "Penguin", "author": "ThemeForge", "license": "MIT-0", "origin": "Made cell by cell from the penguin of DisPatch Chat's Animal Friends pack (MIT-0), whose picture was made with MiniMax image-01.",
+ "template": "wide-mouth",
+ "size": [ 64, 64 ], "focus": { "x": 32, "y": 24, "w": 46, "face": 28 }, "style": "stepped", "rate": 12, "pixel": true, "backdrop": "sky",
+ "palette": { "a": "#fdfef6", "b": "#fefdf8", "c": "#f2edd2", "d": "#fcfcf7", "e": "#c6c7c1", "f": "#fbc13e", "g": "#8f9291", "h": "#db6019", "i": "#666b76", "j": "#3f3844", "l": "#292c36", "n": "#1e202e", "o": "#111825", "q": "#0c131f", "r": "#0d0a0c", "k": "#141a16", "w": "#ffffff", "m": "#5c1f2d", "p": "#e27d88", "sky": "#1d3b52" },
+ "features": { "eyes": "present", "brows": "none", "mouth": "present" }, "moods": [ "happy", "relaxed", "sad", "surprised" ], "personality": { "energy": 0.6, "curiosity": 0.6, "sleepiness": 0.5 },
+ "parts": [
+  
+  {"id": "body", "tags": [ "body" ], "z": 10, "moves": { "body.rise": { "y": -0.7 } }, "art": { "rows": [ "............hhhhhlqqojdbbdaeoooqi........", "...........qrjqqqqqooooeeeoooooqi........", "..........oqqqqqqqqooooooooooqqql........", "..........nnnqqqqooooooooooooqqqnj.......", ".........nnnoeeeejooooooooooqqqqqq.......", ".........noieeeeeeeeejooooooqqqqon.......", ".........nieedaabbdbeegoooooqqqqlj.......", "........niddadadadaaaaaeooooqqqqjj.......", "........jaadaaaadbdaaaacjooooqqnjjj......", "........dadddaaaadaddaaddoooqqqjjjj......", ".......jadddadaaaddadddadeqoqqqjjjj......", ".......aaaddbaaddbdadaddaeeqoqqjjjj......", "......daaddbadddbbbddaaaaeeeoqqqjjj......", "......baaaaaadbbbbbdaadadaeeqqqqjjj......", "......ddaaddbbbbbbbddaadaaaeqqqqjjjj.....", ".....dadddabbbbbbbbbbdaaddaeeqqqqjjj.....", ".....aaddddbbdbbbbbbbdbaaadeeoqqqjjj.....", ".....dbdaadbbdbbbbbbbdaadaaeeeqqqojj.....", "....cdddbddbbbbbbbbbbdbddaaeeeqqqqjj.....", "....cddaadbbbbbbbbbbbdbdadaaeeqqqqqj.....", "...ncdaddbbbbbbbbbbbbdbdadaaeeqqqqqlj....", "...ncddaabbbbbbbbbbbbbbdaadceeqqqqqqj....", "...ncdbddbbbbbbbbbbbbbbddaaeeeqqqqqqq....", "..jncdbddbbbbbbbbbbbbadadbceeeqqqqqqn....", "..lnedbddbbbbbbbbbbbbdaadaeeeeqqqqqqn....", "..lnndddddabbbbbbbbbaaddaeeeeeqqqqqqj....", "..lnnidbddddbbbbbbdadddaaeeeeeqqqqqlj....", "...inndaaaadadbaaaadaddbceeeeoqqqqqjo....", "...lnnicecaaaaaaddaddaadeeeeeqqqqqql.....", "...lnnnbeecbaddaadaadadeeeeeqqqqqqjn.....", "....innndeeeadaadabbeeeeeeeeqqqqqojn.....", ".....inniceeeeeeeeeeeeeeeeeoqqqqqj.......", "......inogeeeeeeeeeeeeeeeeoqqqqqolln.....", "......ghhheeeeeeeeeeeeeeehhhlqqlloooinjjn", "..rgghfffhhheeeeeeeeeeefhhhhhhllqqqqnnnni", ".ccfffcfffhhhhheeeeeeffffffhhhqqqqqqqqqo.", "ffffffcfffhhhhhhqqqjffccffffhhqqqqqqqqno.", "hhhfccfffhhhhhljnqqffccffffchhjnlllllno..", "rrrhffffhhhhr...qqqffffffhfffhjr.........", "....fffhhhl........ffffffhffffhj.........", "....hhj............fffhhhhhhffhj.........", "...................hhh......jhh.........." ], "at": [ 13, 22 ] } },
+  
+  {"id": "head", "tags": [ "head" ], "z": 20, "moves": { "head.nod": { "y": 1.2 }, "head.tilt": { "x": 0.8 }, "head.turn": { "x": 0.8 }, "body.rise": { "y": -0.7 } }, "art": { "rows": [ ".............iiiig.........", "........iiiiinnnnnni.......", "......jiijjjjjjjnnnnni.....", "......ijjjjjjjjjnnnnnni....", "....jgejjjjjjjnnnnnnnnnnj..", "...lieegjjjjjnnnnnnnnnnnj..", "...jiggijjjnnnnnnnnnnnnnio.", "...jjjjjjjlnnnnnnnnnnnnnoi.", "...jjjjjlnnnnnnnndwwwwnooi.", "..inljlnnnnnnnnnawwwwwwooi.", ".gennnnnnnnnnnnjwwwwwwwwoni", "ibennnnllnnnnnnjwwwwwwwwooi", "innnfcffffjjnnnjwwwwwwwwooi", "irnfffffffffjnnnwwwwwwwwooi", "infccffffffhfhnqwwwwwwwwooi", ".ccccffffffhhhhqwwwwwwwwooi", ".fccfffffhhhhhhnwwwwwwwwooi", ".fhhhhhhhhhhhhhllwwwwwwgooi", ".hhhhhjjjjhhhhheecwwwweoooi", "..hhhhhhhhhhhjqdbbbabdioooi", "...nrhhhhhhlqqojdbbdaeoooqi" ], "at": [ 19, 2 ] } },
+  
+  {"id": "wingL", "tags": [ "wings" ], "z": 12, "moves": { "wings": { "y": -1 }, "body.rise": { "y": -0.7 } }, "art": { "rows": [ ".............lqq", "............ijo.", "...........jinn.", "..........jinn..", ".........iinnn..", "........ilinnn..", ".......ininnn...", "......onjnnnj...", ".....jgninnnd...", ".....innnnnj....", ".....injnnna....", "....inninnd.....", "....injnnnb.....", "....jnjnnnd.....", "....jjnnnd......", "..lijjlnna......", "..ljjlnncd......", ".ljjjlnnc.......", "jijjjlnnc.......", "ijjjjlnn........", "ijjjjlnn........", "ijjjqnnn........", "jnoln.j.........", "nlln..l.........", "......l........." ], "at": [ 9, 23 ] } },
+  
+  {"id": "wingR", "tags": [ "wings" ], "z": 12, "moves": { "wings": { "y": -1 }, "body.rise": { "y": -0.7 } }, "art": { "rows": [ "ll...........", ".jjj.........", ".qnii........", ".nnni........", ".jnnni.......", ".jnnnni......", "..jnnnni.....", "..jjnnni.....", "..jjnnni.....", "..jjjnnni....", "..jjjnnni....", "..jjjnnnni...", "...jjnnnni...", "...jjnnnni...", "...jjjnnnni..", "...jjjnnnni..", "...jjjjnnnnj.", "...jjjjlnnnj.", "....jjilnnni.", "....jjginnni.", "....qljggnnni", "....nqliggnni", "....n.nnjgini", "....j..jjjjji", ".......onlooi", "..........jol" ], "at": [ 45, 24 ] } },
+  
+  {"id": "pupilR", "slot": "eyes", "tags": [ "iris" ], "parent": "head", "z": 31, "moves": { "eyes.x": { "x": 0.95 }, "eyes.y": { "y": 0.95 } }, "art": { "rows": [ ".kkk.", "kwwkk", "kwwkk", "kkkkk", "kkkkk", ".kkk." ], "at": [ 36, 13 ] } },
+  
+  {"id": "lidR", "tags": [ "lids" ], "parent": "head", "z": 32, "swap": { "by": "lids", "at": [
+     [ 0.3, "half" ],
+     [ 0.72, "shut" ] ] }, "arts": { "rest": { "rows": [ "........" ], "at": [ 35, 10 ] }, "half": { "rows": [ "..nnnn..", ".nnnnnn.", "nnnnnnnn", "nnnnnnnn", "nnnnnnnn", "iiiiiiii" ], "at": [ 35, 10 ] }, "shut": { "rows": [ "..nnnn..", ".nnnnnn.", "nnnnnnnn", "nnnnnnnn", "nnnnnnnn", "nnnnnnnn", "iiiiiiii", "nnnnnnnn", "nnnnnnnn", ".nnnnnn.", "..nnnn.." ], "at": [ 35, 10 ] } } },
+  
+  {"id": "mouth", "slot": "mouth", "tags": [ "mouth" ], "parent": "head", "z": 33, "width": 11, "swap": { "by": "mouth" }, "arts": { "closed": { "rows": [ "." ], "at": [ 32, 31 ] }, "small": { "rows": [ "mmmmmmmmmmmmm", "hhhhhhhhhhhhh", ".hhhhhhhhhhh.", "....hhhh....." ], "at": [ 20, 19 ] }, "open": { "rows": [ "mmmmmmmmmmmmm", "mmppppppppmmm", ".mmppppppmmm.", ".hhhhhhhhhhh.", "..hhhhhhhhh..", ".....hhhh...." ], "at": [ 20, 19 ] }, "wide": { "rows": [ "mmmmmmmmmmmmm", ".mppppppppmm.", ".hhhhhhhhhhh.", "...hhhhhhh..." ], "at": [ 20, 19 ] }, "round": { "rows": [ "hmmmmmmmmmmmh", ".mppppppmmmm.", "..hhhhhhhhh..", "....hhhhh...." ], "at": [ 20, 19 ] } } } ],
+ "extras": [
+  { "channel": "wings", "kind": "flick", "every": [ 6, 15 ] } ],
+ "clips": { "waddle": { "length": 1600, "trigger": { "state": [ "eager", "curious" ] }, "tracks": { "body.lean": [
+     [ 0, 0 ],
+     [ 200, 1 ],
+     [ 600, 1 ],
+     [ 800, -1 ],
+     [ 1200, -1 ],
+     [ 1600, 0 ] ], "head.tilt": [
+     [ 0, 0 ],
+     [ 200, 1 ],
+     [ 600, 1 ],
+     [ 800, -1 ],
+     [ 1200, -1 ],
+     [ 1600, 0 ] ], "wings": [
+     [ 0, 0 ],
+     [ 200, 1 ],
+     [ 400, -0.5 ],
+     [ 600, 1 ],
+     [ 800, -0.5 ],
+     [ 1000, 1 ],
+     [ 1200, -0.5 ],
+     [ 1400, 1 ],
+     [ 1600, 0 ] ] } } }
+}

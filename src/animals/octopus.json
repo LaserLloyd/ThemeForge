@@ -1,0 +1,43 @@
+{ "format": "forge-rig", "version": 1, "name": "Octopus", "author": "ThemeForge", "license": "MIT-0", "origin": "Made cell by cell from the octopus of DisPatch Chat's Animal Friends pack (MIT-0), whose picture was made with MiniMax image-01.",
+ "template": "flat-front-face",
+ "size": [ 64, 64 ], "focus": { "x": 32, "y": 33, "w": 48, "face": 22 }, "style": "stepped", "rate": 12, "pixel": true, "backdrop": "sky",
+ "palette": { "a": "#e6e2dd", "b": "#4ac1bd", "c": "#fd84c1", "e": "#d66bb7", "f": "#b162b2", "g": "#9f5fb1", "h": "#3c869c", "i": "#8252a4", "j": "#634b9c", "l": "#4e428d", "n": "#733065", "o": "#344373", "q": "#3a153f", "r": "#1f0b2a", "k": "#141a16", "w": "#ffffff", "m": "#5c1f2d", "p": "#e27d88", "sky": "#0f2f4a" },
+ "features": { "eyes": "present", "brows": "none", "mouth": "present" }, "moods": [ "happy", "relaxed", "sad", "surprised" ], "personality": { "energy": 0.6, "curiosity": 0.6, "sleepiness": 0.5 },
+ "parts": [
+  
+  {"id": "body", "tags": [ "body" ], "z": 10, "moves": { "body.rise": { "y": -0.7 } }, "art": { "rows": [ "....gqr..........................", "....jrr..........................", "....jrr..........................", "....jjr....................ri....", "....jjj...................fij....", "....ljj...................jjl....", "....ooillllljjjjjjjjlliggggee....", "....ailllljjiiljjjjgggccafggg....", "....clllligggggjojfcijieccjgg....", "....clllgggfeffiojfclllbllllj....", "....cflccficaacgojgclljajgcno....", "....geecejjgfccgojillljbogfec....", "bhljjggggjlblfcg.ollljjbljgggfjhb", "rhhjjjjijjoaoljl.ollljhhojjjijlha", ".hbjljjjljohbjho..ollbb.hollihbbr", "..hblhbjhh..hhh.....oo...ohhhbb..", "....hhbb...................rr...." ], "at": [ 16, 30 ] } },
+  
+  {"id": "head", "tags": [ "head" ], "z": 20, "moves": { "head.nod": { "y": 1.2 }, "head.tilt": { "x": 0.8 }, "head.turn": { "x": 0.8 }, "body.rise": { "y": -0.7 } }, "art": { "rows": [ ".........rrrrrrr.....", ".......rqqqqqqqrrr...", ".....rjcccaaaanqqrr..", "....igccccccacaanqr..", "...iggacccccaaccanqr.", "..lcfccccccaccaaccqr.", ".qjgccgccccccaccccaq.", ".jjigggcccccccacccce.", ".jjgggggccccccccccccr", "qjjigggggfccccccccccq", "ljjjggggggggggggggfcq", "ljjjjggggggggggggggcq", "ljjqjjgggggggggggngcq", "rjjjwwwjjgggggjwwwgc.", "rljwwwwwjjjjjjwwwwwe.", "rqjwwwwwjjjjjjwwwwwr.", "rrlwwwwwjjjjjjwwwww..", "jlfcwwwjjjjjjjjwwwjff", "jlleejjjjjjjjjjjcjgej", "illllljjjjjjjjlligggg" ], "at": [ 22, 17 ] } },
+  
+  {"id": "armsL", "tags": [ "arms" ], "z": 12, "moves": { "arms.wave": { "y": -1.2 }, "body.rise": { "y": -0.7 } }, "art": { "rows": [ "......icer", "......qjcc", ".......bic", ".rq...ohlg", "ccaar.allj", "llccc.hblj", ".obcc.hllj", ".rbgc.hblj", ".ajiccacjl", ".bhfojecco", ".bhifebica", "..hbiibjec", "..hllbljgc", "...hhbhjjc", "....objijg", ".....bhljj" ], "at": [ 11, 27 ] } },
+  
+  {"id": "armsR", "tags": [ "arms" ], "z": 12, "moves": { "arms.wave": { "y": 1.2 }, "body.rise": { "y": -0.7 } }, "art": { "rows": [ ".qce......", "naeo......", "cfb.......", "gibh...qr.", "ijja.qaccn", "ijebrccejj", "ijlhnccb..", "jjlhncfa..", "lllrcejbb.", "eeeccgehb.", "gfffgglho.", "ggggiibh..", "jijccaar..", "ooceeecc..", "ccfjhbhj..", "gfjhbo...." ], "at": [ 44, 27 ] } },
+  
+  {"id": "pupilL", "slot": "eyes", "tags": [ "iris" ], "parent": "head", "z": 31, "moves": { "eyes.x": { "x": 0.95 }, "eyes.y": { "y": 0.95 } }, "art": { "rows": [ "wkk", "kkk", "kkk" ], "at": [ 26, 31 ] } },
+  
+  {"id": "lidL", "tags": [ "lids" ], "parent": "head", "z": 32, "swap": { "by": "lids", "at": [
+     [ 0.3, "half" ],
+     [ 0.72, "shut" ] ] }, "arts": { "rest": { "rows": [ "....." ], "at": [ 25, 30 ] }, "half": { "rows": [ ".jjj.", "jjjjj", "qqqqq" ], "at": [ 25, 30 ] }, "shut": { "rows": [ ".jjj.", "jjjjj", "jjjjj", "qqqqq", ".jjj." ], "at": [ 25, 30 ] } } },
+  
+  {"id": "pupilR", "slot": "eyes", "tags": [ "iris" ], "parent": "head", "z": 31, "moves": { "eyes.x": { "x": 0.95 }, "eyes.y": { "y": 0.95 } }, "art": { "rows": [ "wkk", "kkk", "kkk" ], "at": [ 37, 31 ] } },
+  
+  {"id": "lidR", "tags": [ "lids" ], "parent": "head", "z": 32, "swap": { "by": "lids", "at": [
+     [ 0.3, "half" ],
+     [ 0.72, "shut" ] ] }, "arts": { "rest": { "rows": [ "....." ], "at": [ 36, 30 ] }, "half": { "rows": [ ".jjj.", "jjjjj", "qqqqq" ], "at": [ 36, 30 ] }, "shut": { "rows": [ ".jjj.", "jjjjj", "jjjjj", "qqqqq", ".jjj." ], "at": [ 36, 30 ] } } },
+  
+  {"id": "mouth", "slot": "mouth", "tags": [ "mouth" ], "parent": "head", "z": 33, "width": 4, "swap": { "by": "mouth" }, "arts": { "closed": { "rows": [ "qqqq" ], "at": [ 31, 35 ] }, "smile": { "rows": [ "q....q", ".qqqq." ], "at": [ 30, 34 ] }, "frown": { "rows": [ ".qqqq.", "q....q" ], "at": [ 30, 35 ] }, "small": { "rows": [ "qmmq", ".qq." ], "at": [ 31, 35 ] }, "open": { "rows": [ ".qqqq.", "qmmmmq", "qmppmq", ".qqqq." ], "at": [ 30, 34 ] }, "wide": { "rows": [ ".qqqqqq.", "qmmmmmmq", ".qqqqqq." ], "at": [ 29, 34 ] }, "round": { "rows": [ ".qq.", "qmmq", "qmmq", ".qq." ], "at": [ 31, 34 ] } } } ],
+ "extras": [
+  { "channel": "arms.wave", "kind": "sway", "every": [ 3, 7 ] } ],
+ "clips": { "ripple": { "length": 2000, "trigger": { "state": [ "neutral", "eager", "bored" ] }, "tracks": { "arms.wave": [
+     [ 0, 0 ],
+     [ 200, 1 ],
+     [ 400, -0.5 ],
+     [ 600, 1 ],
+     [ 800, -0.5 ],
+     [ 1000, 1 ],
+     [ 1200, -0.5 ],
+     [ 1400, 1 ],
+     [ 1600, -0.5 ],
+     [ 1800, 1 ],
+     [ 2000, 0 ] ] } } }
+}

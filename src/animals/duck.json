@@ -1,0 +1,127 @@
+{ "format": "forge-rig", "version": 1, "name": "Duck", "author": "ThemeForge", "license": "MIT-0", "origin": "Drawn for ThemeForge as shapes; no picture model was used.",
+ "template": "wide-mouth",
+ "size": [ 400, 400 ], "focus": { "x": 200, "y": 200, "w": 320, "face": 180 }, "style": "smooth", "backdrop": "back",
+ "palette": { "back": "#9fd0de", "back2": "#bfe2ea", "white": "#fffdf8", "line": "#2f2030", "lash": "#2f2030", "iris": "#6b4632", "mouth": "#6a2030", "tongue": "#e0707a", "fur": "#f6cf4e", "fur2": "#fbe08a", "inner": "#e9b93a", "lid": "#eec13f", "brow": "#a87416", "beak": "#ef8a35", "beak2": "#d56f22", "lip": "#a94f14", "blush": "#f0836f" },
+ "features": { "eyes": "present", "brows": "present", "mouth": "present" }, "moods": [ "happy", "relaxed", "sad", "surprised" ], "personality": { "energy": 0.6, "curiosity": 0.6, "sleepiness": 0.5 },
+ "parts": [
+  
+  {"id": "glow", "tags": [ "background" ], "z": 0, "art": { "draw": [
+     { "path": "M50 190A150 150 0 1 0 350 190A150 150 0 1 0 50 190Z", "fill": "back2" } ] } },
+  
+  {"id": "body", "tags": [ "body" ], "z": 10, "pivot": [ 200, 420 ], "moves": { "body.lean": { "x": 9, "rotate": 1.6 }, "body.rise": { "y": -6, "scaleY": 0.012 }, "body.turn": { "x": 4, "skewX": -1.2 }, "breath": { "scaleY": 0.009 } }, "art": { "draw": [
+     { "path": "M62 430C66 352 120 322 164 306Q170 296 170 262H230Q230 296 236 306C280 322 334 352 338 430Z", "fill": "fur" },
+     { "path": "M130 430C130 372 160 340 200 340C240 340 270 372 270 430Z", "fill": "fur2" } ] } },
+  
+  {"id": "head", "tags": [ "head" ], "parent": "body", "z": 20, "pivot": [ 200, 285 ], "moves": { "head.tilt": { "rotate": 6 }, "head.turn": { "x": 6 }, "head.nod": { "y": 7 }, "body.turn": { "x": 2 } }, "art": { "draw": [
+     { "path": "M112 190C112 126 150 88 200 88C250 88 288 126 288 190C288 250 252 288 200 288C148 288 112 250 112 190Z", "fill": "fur" },
+     { "path": "M128 226A14 9 0 1 0 156 226A14 9 0 1 0 128 226Z", "fill": "blush", "opacity": 0.35 },
+     { "path": "M244 226A14 9 0 1 0 272 226A14 9 0 1 0 244 226Z", "fill": "blush", "opacity": 0.35 } ] } },
+  
+  {"id": "eyeL", "slot": "eyes", "tags": [ "eyes" ], "parent": "head", "z": 30, "moves": { "head.turn": { "x": 6 }, "head.nod": { "y": 4 } }, "art": { "draw": [
+     { "path": "M142 178A18 20.160000000000004 0 1 0 178 178A18 20.160000000000004 0 1 0 142 178Z", "fill": "white" } ] } },
+  
+  {"id": "irisL", "tags": [ "iris" ], "parent": "eyeL", "mask": "eyeL", "z": 31, "moves": { "eyes.x": { "x": 6.4799999999999995 }, "eyes.y": { "y": 5.94 } }, "art": { "draw": [
+     { "path": "M147.04 179A12.959999999999999 14.4 0 1 0 172.96 179A12.959999999999999 14.4 0 1 0 147.04 179Z", "fill": "iris" },
+     { "path": "M151.72 180A8.280000000000001 9.72 0 1 0 168.28 180A8.280000000000001 9.72 0 1 0 151.72 180Z", "fill": "line" },
+     { "path": "M151.35999999999999 173.32A3.96 4.32 0 1 0 159.28 173.32A3.96 4.32 0 1 0 151.35999999999999 173.32Z", "fill": "white" },
+     { "path": "M163.42000000000002 185.2A1.98 1.98 0 1 0 167.38 185.2A1.98 1.98 0 1 0 163.42000000000002 185.2Z", "fill": "white", "opacity": 0.7 } ] } },
+  
+  {"id": "lidL", "tags": [ "lids" ], "parent": "eyeL", "mask": "eyeL", "z": 32, "moves": { "lids": { "y": 45 } }, "art": { "draw": [
+     { "path": "M133 106H187V157.48Q160 151 133 157.48Z", "fill": "lid" } ] } },
+  
+  {"id": "lashL", "tags": [ "lashes" ], "parent": "eyeL", "z": 33, "moves": { "lids": { "y": 6.3 } }, "swap": { "by": "lids", "at": [
+     [ 0.3, "half" ],
+     [ 0.86, "shut" ] ] }, "arts": { "rest": { "draw": [
+      { "path": "M142 172.6Q145.6 157.12 160 157.12Q174.4 157.12 178 172.6", "stroke": "lash", "width": 4 } ] }, "half": { "draw": [
+      { "path": "M142 172.6Q160 163.6 178 172.6", "stroke": "lash", "width": 4 } ] }, "shut": { "draw": [
+      { "path": "M142 178Q160 190.96 178 178", "stroke": "lash", "width": 4 } ] } } },
+  
+  {"id": "browL", "slot": "brows", "tags": [ "brows" ], "parent": "head", "z": 46, "pivot": [ 160, 142 ], "moves": { "head.turn": { "x": 6.5 }, "head.nod": { "y": 4 }, "brows.lift": { "y": -9 }, "brows.tilt": { "rotate": 15 } }, "art": { "draw": [
+     { "path": "M147.4 147.7Q160 138.4 172.6 144.7", "stroke": "brow", "width": 5.5 } ] } },
+  
+  {"id": "eyeR", "slot": "eyes", "tags": [ "eyes" ], "parent": "head", "z": 30, "moves": { "head.turn": { "x": 6 }, "head.nod": { "y": 4 } }, "art": { "draw": [
+     { "path": "M222 178A18 20.160000000000004 0 1 0 258 178A18 20.160000000000004 0 1 0 222 178Z", "fill": "white" } ] } },
+  
+  {"id": "irisR", "tags": [ "iris" ], "parent": "eyeR", "mask": "eyeR", "z": 31, "moves": { "eyes.x": { "x": 6.4799999999999995 }, "eyes.y": { "y": 5.94 } }, "art": { "draw": [
+     { "path": "M227.04 179A12.959999999999999 14.4 0 1 0 252.96 179A12.959999999999999 14.4 0 1 0 227.04 179Z", "fill": "iris" },
+     { "path": "M231.72 180A8.280000000000001 9.72 0 1 0 248.28 180A8.280000000000001 9.72 0 1 0 231.72 180Z", "fill": "line" },
+     { "path": "M231.35999999999999 173.32A3.96 4.32 0 1 0 239.28 173.32A3.96 4.32 0 1 0 231.35999999999999 173.32Z", "fill": "white" },
+     { "path": "M243.42000000000002 185.2A1.98 1.98 0 1 0 247.38 185.2A1.98 1.98 0 1 0 243.42000000000002 185.2Z", "fill": "white", "opacity": 0.7 } ] } },
+  
+  {"id": "lidR", "tags": [ "lids" ], "parent": "eyeR", "mask": "eyeR", "z": 32, "moves": { "lids": { "y": 45 } }, "art": { "draw": [
+     { "path": "M213 106H267V157.48Q240 151 213 157.48Z", "fill": "lid" } ] } },
+  
+  {"id": "lashR", "tags": [ "lashes" ], "parent": "eyeR", "z": 33, "moves": { "lids": { "y": 6.3 } }, "swap": { "by": "lids", "at": [
+     [ 0.3, "half" ],
+     [ 0.86, "shut" ] ] }, "arts": { "rest": { "draw": [
+      { "path": "M222 172.6Q225.6 157.12 240 157.12Q254.4 157.12 258 172.6", "stroke": "lash", "width": 4 } ] }, "half": { "draw": [
+      { "path": "M222 172.6Q240 163.6 258 172.6", "stroke": "lash", "width": 4 } ] }, "shut": { "draw": [
+      { "path": "M222 178Q240 190.96 258 178", "stroke": "lash", "width": 4 } ] } } },
+  
+  {"id": "browR", "slot": "brows", "tags": [ "brows" ], "parent": "head", "z": 46, "pivot": [ 240, 142 ], "moves": { "head.turn": { "x": 6.5 }, "head.nod": { "y": 4 }, "brows.lift": { "y": -9 }, "brows.tilt": { "rotate": -15 } }, "art": { "draw": [
+     { "path": "M227.4 144.7Q240 138.4 252.6 147.7", "stroke": "brow", "width": 5.5 } ] } },
+  
+  {"id": "mouth", "slot": "mouth", "tags": [ "mouth" ], "parent": "head", "z": 41, "width": 64, "swap": { "by": "mouth" }, "moves": { "head.turn": { "x": 9 }, "head.nod": { "y": 6.3 } }, "arts": { "closed": { "draw": [
+      { "path": "M164 236Q200 246 236 236Q228 256 200 258Q172 256 164 236Z", "fill": "beak2" },
+      { "path": "M150 222Q200 190 250 222Q256 236 236 238Q200 230 164 238Q144 236 150 222Z", "fill": "beak" },
+      { "path": "M184 214l5 -2M216 214l-5 -2", "stroke": "beak2", "width": 3 } ] }, "smile": { "draw": [
+      { "path": "M164 236Q200 246 236 236Q228 256 200 258Q172 256 164 236Z", "fill": "beak2" },
+      { "path": "M150 222Q200 190 250 222Q256 236 236 238Q200 230 164 238Q144 236 150 222Z", "fill": "beak" },
+      { "path": "M184 214l5 -2M216 214l-5 -2", "stroke": "beak2", "width": 3 },
+      { "path": "M148 228q-6 -3 -7 -9M252 228q6 -3 7 -9", "stroke": "beak2", "width": 4 } ] }, "frown": { "draw": [
+      { "path": "M164 236Q200 246 236 236Q228 256 200 258Q172 256 164 236Z", "fill": "beak2" },
+      { "path": "M150 222Q200 190 250 222Q256 236 236 238Q200 230 164 238Q144 236 150 222Z", "fill": "beak" },
+      { "path": "M184 214l5 -2M216 214l-5 -2", "stroke": "beak2", "width": 3 },
+      { "path": "M148 234q-6 2 -8 8M252 234q6 2 8 8", "stroke": "beak2", "width": 4 } ] }, "small": { "draw": [
+      { "path": "M164 234Q200 226 236 234Q234 247 200 251Q166 247 164 234Z", "fill": "mouth" },
+      { "path": "M182 240.9Q200 232.2 218 240.9Q212 249 200 249Q188 249 182 240.9Z", "fill": "tongue" },
+      { "path": "M164 243Q200 253 236 243Q228 263 200 265Q172 263 164 243Z", "fill": "beak2" },
+      { "path": "M150 222Q200 190 250 222Q256 236 236 238Q200 230 164 238Q144 236 150 222Z", "fill": "beak" },
+      { "path": "M184 214l5 -2M216 214l-5 -2", "stroke": "beak2", "width": 3 } ] }, "open": { "draw": [
+      { "path": "M164 234Q200 226 236 234Q234 264 200 268Q166 264 164 234Z", "fill": "mouth" },
+      { "path": "M182 252.8Q200 242.4 218 252.8Q212 266 200 266Q188 266 182 252.8Z", "fill": "tongue" },
+      { "path": "M164 260Q200 270 236 260Q228 280 200 282Q172 280 164 260Z", "fill": "beak2" },
+      { "path": "M150 222Q200 190 250 222Q256 236 236 238Q200 230 164 238Q144 236 150 222Z", "fill": "beak" },
+      { "path": "M184 214l5 -2M216 214l-5 -2", "stroke": "beak2", "width": 3 } ] }, "wide": { "draw": [
+      { "path": "M164 234Q200 226 236 234Q234 255 200 259Q166 255 164 234Z", "fill": "mouth" },
+      { "path": "M182 246.5Q200 237 218 246.5Q212 257 200 257Q188 257 182 246.5Z", "fill": "tongue" },
+      { "path": "M164 251Q200 261 236 251Q228 271 200 273Q172 271 164 251Z", "fill": "beak2" },
+      { "path": "M150 222Q200 190 250 222Q256 236 236 238Q200 230 164 238Q144 236 150 222Z", "fill": "beak" },
+      { "path": "M184 214l5 -2M216 214l-5 -2", "stroke": "beak2", "width": 3 } ] }, "round": { "draw": [
+      { "path": "M164 234Q200 226 236 234Q234 258 200 262Q166 258 164 234Z", "fill": "mouth" },
+      { "path": "M182 248.6Q200 238.8 218 248.6Q212 260 200 260Q188 260 182 248.6Z", "fill": "tongue" },
+      { "path": "M164 254Q200 264 236 254Q228 274 200 276Q172 274 164 254Z", "fill": "beak2" },
+      { "path": "M150 222Q200 190 250 222Q256 236 236 238Q200 230 164 238Q144 236 150 222Z", "fill": "beak" },
+      { "path": "M184 214l5 -2M216 214l-5 -2", "stroke": "beak2", "width": 3 } ] } } },
+  
+  {"id": "tuft", "tags": [ "hair" ], "parent": "head", "z": 19, "pivot": [ 200, 94 ], "lag": { "hz": 2.2, "damp": 0.25, "turn": 1.1, "shift": 1, "most": 12 }, "art": { "draw": [
+     { "path": "M190 98C176 74 178 58 190 50C190 64 196 70 200 78C202 62 212 50 226 48C216 62 216 80 210 98Z", "fill": "fur" } ] } },
+  
+  {"id": "wingL", "tags": [ "wings" ], "parent": "body", "z": 12, "pivot": [ 104, 348 ], "moves": { "wings": { "rotate": 18 } }, "art": { "draw": [
+     { "path": "M108 340C74 352 58 390 62 424C92 420 122 394 126 356Z", "fill": "inner" } ] } },
+  
+  {"id": "wingR", "tags": [ "wings" ], "parent": "body", "z": 12, "pivot": [ 296, 348 ], "moves": { "wings": { "rotate": -18 } }, "art": { "draw": [
+     { "path": "M292 340C326 352 342 390 338 424C308 420 278 394 274 356Z", "fill": "inner" } ] } } ],
+ "extras": [
+  { "channel": "wings", "kind": "flick", "every": [ 6, 16 ] } ],
+ "clips": { "quack": { "length": 900, "trigger": { "state": [ "eager", "neutral", "curious" ] }, "tracks": { "head.nod": [
+     [ 0, 0 ],
+     [ 120, -0.5 ],
+     [ 300, 0.3 ],
+     [ 450, -0.4 ],
+     [ 900, 0 ] ], "wings": [
+     [ 0, 0 ],
+     [ 150, 1 ],
+     [ 300, -0.5 ],
+     [ 450, 1 ],
+     [ 600, -0.5 ],
+     [ 750, 1 ],
+     [ 900, 0 ] ] }, "swap": { "mouth": [
+     [ 100, "open" ],
+     [ 260, "closed" ],
+     [ 400, "open" ],
+     [ 560,
+      null ] ] }, "marks": [
+    [ 100, "quack" ],
+    [ 400, "quack" ] ] } }
+}

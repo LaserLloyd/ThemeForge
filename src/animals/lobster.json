@@ -1,0 +1,44 @@
+{ "format": "forge-rig", "version": 1, "name": "Lobster", "author": "ThemeForge", "license": "MIT-0", "origin": "Made cell by cell from the lobster of DisPatch Chat's Animal Friends pack (MIT-0), whose picture was made with MiniMax image-01.",
+ "template": "flat-front-face",
+ "size": [ 64, 64 ], "focus": { "x": 33, "y": 28, "w": 52, "face": 24 }, "style": "stepped", "rate": 12, "pixel": true, "backdrop": "sky",
+ "palette": { "a": "#fbf5b7", "b": "#fc8a3f", "c": "#e2ac86", "d": "#fe774d", "e": "#fb7b4e", "f": "#f16954", "g": "#fd5a56", "h": "#fa5a54", "i": "#bd5749", "j": "#ed5547", "l": "#e73f37", "n": "#d02748", "o": "#8f403a", "q": "#3d1816", "k": "#141a16", "w": "#ffffff", "m": "#5c1f2d", "p": "#e27d88", "sky": "#0f4a5c" },
+ "features": { "eyes": "present", "brows": "none", "mouth": "present" }, "moods": [ "happy", "relaxed", "sad", "surprised" ], "personality": { "energy": 0.6, "curiosity": 0.6, "sleepiness": 0.5 },
+ "parts": [
+  
+  {"id": "body", "tags": [ "body" ], "z": 10, "moves": { "body.rise": { "y": -0.7 } }, "art": { "rows": [ "...........................if...", "...........................hh...", "...........................hg...", "...........................hg...", "...........................hg...", "...........................hg...", "...........................hg...", "...........................hh...", "................................", "................................", "..........................aaq...", "......qbb................eqq....", ".......oie......................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "..........................hhh...", "..........................hhg...", "......ghhd...............hgde...", "......ehgd...............hedd...", "......ddde...............deed...", "lllleedddd...............deedlll", "qqqqllllld...............llllqqq", "...onnnnnddddddddddddddjnnnnnq..", "...nnnnnnddddddddddddddjnnnnnq..", ".........deddddddddddddo........", ".........ddddddddddddddo........", "...nnnnnnddddddddddddddjnnnnnq..", "..qnn....ddddddddddddddo....nn..", "..nnnqoooeeddddddddddddiooo.nnn.", "..nq.nnnnnnnnnnnnnnnnnnnnnn..nn.", ".....nn..eeddddddddddddo..nn....", "...nnnn..deddddddddddddo..nnn...", ".........eeddddddddddddo........", ".........edddddddddddddo........", ".........edddddedddddddo........", ".........nnnnnnnnnnnnnno........", ".........deddddddddddddo........", ".........ndddddddddddddo........", ".........nndddddddddddno........", ".....qiiinnneddddddddnnniii.....", ".....edddnnlnnllllnnllnldde.....", ".....eeefnldlljdddllednnede.....", ".....lljlleelldddedleellljl.....", ".....llllldellddddjleeellll.....", ".........lfj..ljfji..ffo........", ".........lll..lllli..llo........" ], "at": [ 16, 9 ] } },
+  
+  {"id": "head", "tags": [ "head" ], "z": 20, "moves": { "head.nod": { "y": 1.2 }, "head.tilt": { "x": 0.8 }, "head.turn": { "x": 0.8 }, "body.rise": { "y": -0.7 } }, "art": { "rows": [ "...............be", "eoq.........qbbii", "ebbb.......bbbo..", "..obb.....bbo....", "...bb.....bb.....", "...bb.....bb.....", ".wwwededdddeewww.", "wwwwwdddddddwwwww", "wwwwwdddddddwwwww", "wwwwwdddddddwwwww", "ewwweedddefddwww.", "ddddddddddedddfgh", "ddddddddddedddfhh", "ededddedddddddded", "deeddddddddddeded", "ddddddddddddddjll", "ddddddddddddddjnn" ], "at": [ 25, 20 ] } },
+  
+  {"id": "clawL", "tags": [ "claws" ], "z": 12, "moves": { "claws": { "y": -1 }, "body.rise": { "y": -0.7 } }, "art": { "rows": [ ".....jhhq..........", ".....hggq..........", "..qgghfgq...hgh....", "..qgggggq...hgh....", ".hhgggggq..hggghh..", ".gggggggq..gghgag..", "oggggdghq..ggggah..", "hgggdeggq..gggghh..", "ggggddggq..hghggg..", "ggddedgghnnhggggg..", "ggedddgghnngggggh..", "geeedegggnnaaahhh..", "gededdgggnfaaaa....", "gedeedggghggghaaa..", "oeeeedgggggggggqcaa", ".eeeeegggggggg...qq", ".eeeeehgggghhf.....", "..qlleghhgg........", "..qllljeggg........", "....llllhgggggh....", "....llllldddggh....", "....llllldddggh....", ".....lllldedggg....", ".....lllleeeggh....", "......qllfddedehhhj", "......qllfeeeddgggg", ".........ildddeddgg", ".........illlleddde", "............lledddd", "............lllleed" ], "at": [ 4, 5 ] } },
+  
+  {"id": "clawR", "tags": [ "claws" ], "z": 12, "moves": { "claws": { "y": 1 }, "body.rise": { "y": -0.7 } }, "art": { "rows": [ "........hhhq.....", "........hggq.....", ".qgg....hfgghh...", ".qgg....hggggh...", "fhghho..hgggghhi.", "hcgghi..hhhggggf.", "gcghgi..hghfhgggo", "ghgggi..hggdegggg", "gggghi..hgheehggh", "gghggjnhggheedggh", "gggghjnggggeedggh", "hhhaacnggggdedeeh", ".qaaacnggggdeeeeg", "aaahhggggghddeedh", "qehhgggggghddddeo", "...hgggggghedeee.", "...hghgggghdedee.", ".....igggghjll...", ".....ighgellll...", "..hghgggellll....", "..hgddddlllll....", ".qggddddlllll....", ".qggddedlllq.....", ".qggeeeelllq.....", "hhdddeelll.......", "gdeddedlll.......", "edddejlq.........", "ddellll..........", "ddel.............", "dlll............." ], "at": [ 44, 5 ] } },
+  
+  {"id": "pupilL", "slot": "eyes", "tags": [ "iris" ], "parent": "head", "z": 31, "moves": { "eyes.x": { "x": 0.95 }, "eyes.y": { "y": 0.95 } }, "art": { "rows": [ "wkk", "kkk", "kkk" ], "at": [ 26, 27 ] } },
+  
+  {"id": "lidL", "tags": [ "lids" ], "parent": "head", "z": 32, "swap": { "by": "lids", "at": [
+     [ 0.3, "half" ],
+     [ 0.72, "shut" ] ] }, "arts": { "rest": { "rows": [ "....." ], "at": [ 25, 26 ] }, "half": { "rows": [ ".ddd.", "ddddd", "ooooo" ], "at": [ 25, 26 ] }, "shut": { "rows": [ ".ddd.", "ddddd", "ddddd", "ooooo", ".ddd." ], "at": [ 25, 26 ] } } },
+  
+  {"id": "pupilR", "slot": "eyes", "tags": [ "iris" ], "parent": "head", "z": 31, "moves": { "eyes.x": { "x": 0.95 }, "eyes.y": { "y": 0.95 } }, "art": { "rows": [ "wkk", "kkk", "kkk" ], "at": [ 38, 27 ] } },
+  
+  {"id": "lidR", "tags": [ "lids" ], "parent": "head", "z": 32, "swap": { "by": "lids", "at": [
+     [ 0.3, "half" ],
+     [ 0.72, "shut" ] ] }, "arts": { "rest": { "rows": [ "....." ], "at": [ 37, 26 ] }, "half": { "rows": [ ".ddd.", "ddddd", "ooooo" ], "at": [ 37, 26 ] }, "shut": { "rows": [ ".ddd.", "ddddd", "ddddd", "ooooo", ".ddd." ], "at": [ 37, 26 ] } } },
+  
+  {"id": "mouth", "slot": "mouth", "tags": [ "mouth" ], "parent": "head", "z": 33, "width": 6, "swap": { "by": "mouth" }, "arts": { "closed": { "rows": [ "ooooooo" ], "at": [ 30, 33 ] }, "smile": { "rows": [ "o.......o", ".ooooooo." ], "at": [ 29, 32 ] }, "frown": { "rows": [ ".ooooooo.", "o.......o" ], "at": [ 29, 33 ] }, "small": { "rows": [ "ommmmmo", ".ooooo." ], "at": [ 30, 33 ] }, "open": { "rows": [ ".ooooooo.", "ommmmmmmo", "ompppppmo", ".ooooooo." ], "at": [ 29, 32 ] }, "wide": { "rows": [ ".ooooooooo.", "ommmmmmmmmo", ".ooooooooo." ], "at": [ 28, 32 ] }, "round": { "rows": [ ".oo.", "ommo", "ommo", ".oo." ], "at": [ 31.5, 32 ] } } } ],
+ "extras": [
+  { "channel": "claws", "kind": "flick", "every": [ 4, 11 ] } ],
+ "clips": { "clack": { "length": 1200, "trigger": { "state": [ "eager", "bored" ] }, "tracks": { "claws": [
+     [ 0, 0 ],
+     [ 150, 1 ],
+     [ 300, -0.5 ],
+     [ 450, 1 ],
+     [ 600, -0.5 ],
+     [ 750, 1 ],
+     [ 900, -0.5 ],
+     [ 1050, 1 ],
+     [ 1200, 0 ] ] }, "marks": [
+    [ 150, "clack" ],
+    [ 450, "clack" ],
+    [ 750, "clack" ] ] } }
+}

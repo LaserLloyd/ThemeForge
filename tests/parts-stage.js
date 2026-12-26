@@ -11,7 +11,7 @@ window.partsStage = async function (env) {
     win.HTMLCanvasElement.prototype.getContext = function () { return this.g = this.g || new Proxy({ log: [] }, { get: (o, k) => (k in o ? o[k] : (...a) => { if (win.breakDrawing && k === 'fill') throw new Error('broken'); o.log.push([k, a]); }), set: (o, k, v) => { o[k] = v; return true; } }); };
     win.Image = class { set src(v) { win.setTimeout(() => (/bad/.test(v) ? this.onerror() : this.onload())); this.naturalWidth = this.naturalHeight = 100; } };
   };
-  const open = async (body, before) => { if (w && env.done) env.done(w); w = await load(body, { parts: ['stage', 'rigs', 'lips'], css: ['stage'], before: (win) => { canvas(win); win.console.warn = () => {}; if (before) before(win); } }); d = w.document; UI = w.UIComponents; S = UI.stage; };
+  const open = async (body, before) => { if (w && env.done) env.done(w); w = await load(body, { parts: ['stage', 'rigs', 'animals', 'lips'], css: ['stage'], before: (win) => { canvas(win); win.console.warn = () => {}; if (before) before(win); } }); d = w.document; UI = w.UIComponents; S = UI.stage; };
   const make = (o = {}) => S(d.getElementById('host'), Object.assign({ clock: 'manual', seed: 7, avatar: S.rigs.person }, o));
   const tiny = (more = {}) => Object.assign({ format: 'forge-rig', version: 1, size: [100, 100], palette: { k: 'black' }, parts: [{ id: 'head', art: { draw: [{ path: 'M10 10L90 10L50 90Z', fill: 'k' }] } }] }, more);
   const throws = (fn) => { try { fn(); return ''; } catch (e) { return e.message; } };
@@ -67,7 +67,14 @@ window.partsStage = async function (env) {
   /* The first package ever written. It has to open in every later version: add a migration, do not change this. */
   const first = { format: 'forge-rig', version: 1, size: [10, 10], palette: { a: 'red' }, parts: [{ id: 'head', tags: ['head'], moves: { 'head.nod': { y: 1 } }, art: { rows: ['aa', 'aa'], at: [4, 4] } }, { id: 'mouth', parent: 'head', swap: { by: 'mouth' }, arts: { closed: { rows: ['a'] }, open: { rows: ['a', 'a'] } } }] };
   s = make({ avatar: first }); check('stage: a package of version 1 opens', [await s.ready, s.supports().lips], [true, true]); s.destroy();
-  check('stage: the two ready ones have nothing to put right', Object.keys(S.rigs).map((k) => [k, S.check(S.rigs[k]).notes]), [['frog', []], ['person', []]]);
+  check('stage: the two ready ones have nothing to put right', Object.keys(S.rigs).map((k) => [k, S.check(S.rigs[k]).notes]).filter(([, n]) => n.length), []);
+  check('stage: thirteen characters in all', Object.keys(S.rigs).length, 13);
+  for (const k of Object.keys(S.rigs)) {
+    const one = make({ avatar: S.rigs[k] }), seen = new Set(), errs = []; one.on('error', (e) => errs.push(e)); await one.ready; one.step(500);
+    for (const v of ['aa', 'O', 'E', 'PP', 'sil']) { for (let i = 0; i < 6; i++) { one.viseme(v); one.step(50); } seen.add(one.now.mouth); }
+    one.state('auto'); one.step(3000); const plays = Object.keys(S.rigs[k].clips).every((c) => one.play(c) !== false); one.step(6000);
+    check('stage: ' + k + ' talks, plays its own movements and rests', [seen.size > 2, plays, errs.length], [true, true, 0]); one.destroy();
+  }
   s = make(); await s.ready; const quick = [s.avatar(tiny({ name: 'one' })), s.avatar(tiny({ name: 'two' }))]; await Promise.all(quick); s.step(16);
   check('stage: of two in a hurry the last one stays', [await quick[0], await quick[1], s.el.getAttribute('aria-label')], [false, true, 'two']); s.destroy();
   if (!real) {

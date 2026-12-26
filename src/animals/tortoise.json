@@ -1,0 +1,83 @@
+{ "format": "forge-rig", "version": 1, "name": "Tortoise", "author": "ThemeForge", "license": "MIT-0", "origin": "Made cell by cell from the tortoise of DisPatch Chat's Animal Friends pack (MIT-0), whose picture was made with MiniMax image-01.",
+ "template": "wide-mouth",
+ "size": [ 64, 64 ], "focus": { "x": 33, "y": 33, "w": 54, "face": 32 }, "style": "stepped", "rate": 12, "pixel": true, "backdrop": "sky",
+ "palette": { "a": "#e6d094", "b": "#97774d", "c": "#677431", "d": "#5c6c28", "e": "#795130", "f": "#526125", "g": "#435020", "h": "#6c4b34", "i": "#583118", "j": "#383f1c", "l": "#2f3519", "n": "#272b17", "o": "#1d2012", "q": "#331b0f", "r": "#180c06", "k": "#141a16", "w": "#ffffff", "m": "#5c1f2d", "p": "#e27d88", "sky": "#2c4038" },
+ "features": { "eyes": "present", "brows": "none", "mouth": "present" }, "moods": [ "happy", "relaxed", "sad", "surprised" ], "personality": { "energy": 0.25, "curiosity": 0.45, "sleepiness": 0.8 },
+ "parts": [
+  
+  {"id": "body", "tags": [ "body" ], "z": 10, "moves": { "body.rise": { "y": -0.7 } }, "art": { "rows": [ "..........................gqqiqqqqqr.......................", "...........................jjjiiiiii.......................", "..............................liiiiiiii....................", "...............................liiieirrr...................", "................................jiiirrriiqq................", ".................................jorrieiiqq................", "...................................riieeeeq................", "...................................rqieeeeeqq..............", "...................................nqiiiieeqq..............", "...................................nrqiiiiiiiqrr...........", "...................................nrriiiiiiiqrr...........", ".............................r.....nrrqiiiiiiqqqqr.........", "............................rqd....nrrqiiiiiiqqqqqr........", ".............................b.....nrrqiiiiiiqqqqrr........", "...................................nrrrieeeeiqqqqqr........", "...................................nrrrieeeiqqqqqqr........", "...................................nnrrqiiiqqqqqqqrr.......", "...................................nnrrrqqqqqqqqqqrr.......", "...................................nnrrrrqqqqqqqqqqrr......", "...................................nheerrrrrqqqqqqqrr......", "...................................nhbabrrrrrrrqqrqqrr.....", "..................................njhbaaaaarrrrrrrrrrr.....", ".................................nhhhbaaaaabbrrrrrrrrr.....", "......ggg........................nhhhbbaaaaaaaarrrrrrr.....", ".....aaaagggggggggggggggjjjnnnnnjhhhhebbaabbaaaaaaaabbh....", ".....aabbjgjgggggggggggjjnnnnnnhnnnnnnnebbbbbbbaaaaabbhh...", ".....hhhedglljnnnnnnnnnnnnnnnnhhnjjjnnnnjbbbbbbbbbbbbbhhh..", "....nglllaalllnnnnnnnnnnnnnnneehjggggjllnbbbbbbbbbbbbhhhh..", "....gggggaaabbbbhhhhhhhhhhhhhebggffggggllhhheeeebbbbhhhhh..", "...oggggglbaaababbbeehhebbbbaaaggdddddgllnhhhhhhhhhhhhhhh..", "..cgfddgglnaaaaaaaaaabaaaaaaaajgddddddgllnnhhhhhhhhhhhhh...", "..dddddgglnaaaaaaaaaaeaaaaaaaajgdddddddjjnnhhjjjjjjjhhhr...", ".ffdddddgjnbbbbaabbbabaaaaaaacggfdbddddjjnnhhnooooooooor...", "nffdbddgglnbbbbbbbbbbbbaaaaabggfdddcdggglnnnnnnooooooooo...", "lfddcbdggjjnnhhbbbbbeeebeeeeeggfddbbdfggllnnnnnnnnnnnooooo.", "ggdddddfjjnnno..onlleehheeeeeggddcdddcfgllnnnnnnnnnnnnnnnn.", "gdddcddfjjnnnn..nnnnnnnnn....ggdddddbddglnnnnnnnnnnnnnnnnnn", "gdddddfgjjnnnn.nnnnnnnnnn....ggdddddddlglnn...nnnnnnnnnnnnn", "gggggggjjjnnno...............ggddggggggglnn...nnnnnnnnnnnnn", "ggggggjjjnnnnr...............gggdgggjgjjjnn....oooooooooo..", ".............................gggggggjjnnnnn................", ".............................gggggggnnnnnnn................" ], "at": [ 5, 17 ] } },
+  
+  {"id": "head", "tags": [ "head" ], "z": 20, "moves": { "head.nod": { "y": 1.2 }, "head.tilt": { "x": 0.8 }, "head.turn": { "x": 0.8 }, "body.rise": { "y": -0.7 }, "tuck": { "x": 15, "y": 5 } }, "art": { "rows": [ "...........dffgggggg............", ".........jdddddddddgggg........r", ".......cddddddddddgggjgjjj......", "....ffggdddddddddggfdgggggl.....", "..fgfbcgfdddddddgfdddfjggggl....", ".ggjggfbggdddddjcdffglgddgggj...", "dddddgfbfgdddddjcdfjgfddddfggjor", "ddddfjfddgdddddgdjlggddddddfgjor", "ddddggjcggddddfggljjjfddddddgglr", "ddddggjggjdddddgjwwwwwggddddggnn", "djwwwwwjjjdddddgwwwwwwwoggddggnn", "dwwwwwwwrddddddwwwwwwwwwrrddggnn", "dwwwwwwwrddddddwwwwwwwwwrrddggnn", "dwwwwwwwrddddddgwwwwwwwrr.ddggln", "ddwwwwwiiddddddgawwwwwiiibddggln", "ddccccbccdddddddddddddddddddggln", "ddddddddddddddddddddddddddddggln", "gddddddddddddddddddddddddbbddgnn", "gdddddddddbaddddddddddddbbbddgnn", "bbdddddddddddddddddddddbfddddgnn", "cbadddddddddddddddddddddcdddjjnn", "gddddddddddddddddddddddddddjjlnn", "gfdddddddddddddddddddddddfjjlnnj", "..gggdddddddddddddddddddjnllnn..", "..ggggddddddddddddddddgjjnnnnn..", ".....gggggggggggggggjjjnnnnnj..." ], "at": [ 9, 16 ] } },
+  
+  {"id": "pupilL", "slot": "eyes", "tags": [ "iris" ], "parent": "head", "z": 31, "moves": { "eyes.x": { "x": 0.95 }, "eyes.y": { "y": 0.95 } }, "art": { "rows": [ "wkk", "kkk", "kkk" ], "at": [ 13, 27 ] } },
+  
+  {"id": "lidL", "tags": [ "lids" ], "parent": "head", "z": 32, "swap": { "by": "lids", "at": [
+     [ 0.3, "half" ],
+     [ 0.72, "shut" ] ] }, "arts": { "rest": { "rows": [ "......." ], "at": [ 10, 26 ] }, "half": { "rows": [ ".ggggg.", "ggggggg", "nnnnnnn" ], "at": [ 10, 26 ] }, "shut": { "rows": [ ".ggggg.", "ggggggg", "ggggggg", "nnnnnnn", ".ggggg." ], "at": [ 10, 26 ] } } },
+  
+  {"id": "pupilR", "slot": "eyes", "tags": [ "iris" ], "parent": "head", "z": 31, "moves": { "eyes.x": { "x": 0.95 }, "eyes.y": { "y": 0.95 } }, "art": { "rows": [ "wwkk", "wkkk", "kkkk", ".kk." ], "at": [ 28, 26 ] } },
+  
+  {"id": "lidR", "tags": [ "lids" ], "parent": "head", "z": 32, "swap": { "by": "lids", "at": [
+     [ 0.3, "half" ],
+     [ 0.72, "shut" ] ] }, "arts": { "rest": { "rows": [ "........." ], "at": [ 24, 25 ] }, "half": { "rows": [ "..ggggg..", ".ggggggg.", "nnnnnnnnn" ], "at": [ 24, 25 ] }, "shut": { "rows": [ "..ggggg..", ".ggggggg.", "ggggggggg", "nnnnnnnnn", ".ggggggg.", "..ggggg.." ], "at": [ 24, 25 ] } } },
+  
+  {"id": "mouth", "slot": "mouth", "tags": [ "mouth" ], "parent": "head", "z": 33, "width": 12, "swap": { "by": "mouth" }, "arts": { "closed": { "rows": [ "llllllllllll" ], "at": [ 17, 37 ] }, "smile": { "rows": [ "l............l", ".llllllllllll." ], "at": [ 16, 36 ] }, "frown": { "rows": [ ".llllllllllll.", "l............l" ], "at": [ 16, 37 ] }, "small": { "rows": [ "lmmmmmmmmmml", ".llllllllll." ], "at": [ 17, 37 ] }, "open": { "rows": [ ".llllllllllll.", "lmmmmmmmmmmmml", "lmppppppppppml", ".llllllllllll." ], "at": [ 16, 36 ] }, "wide": { "rows": [ ".llllllllllllll.", "lmmmmmmmmmmmmmml", ".llllllllllllll." ], "at": [ 15, 36 ] }, "round": { "rows": [ ".ll.", "lmml", "lmml", ".ll." ], "at": [ 21, 36 ] } } },
+  
+  {"id": "hollow", "tags": [ "hollow" ], "z": 9, "opacity": 0, "moves": { "peek": { "opacity": 1 } }, "art": { "rows": [ "...qqqqqqqqqq...", "..qrrrrrrrrrrq..", ".qrrrrrrrrrrrrq.", ".qrrrrrrrrrrrrq.", ".qrrrrrrrrrrrrq.", ".qrrrrrrrrrrrrq.", ".qrrrrrrrrrrrrq.", "..qrrrrrrrrrrq..", "...qqqqqqqqqq..." ], "at": [ 25, 27 ] } },
+  
+  {"id": "peekers", "tags": [ "peekers" ], "parent": "hollow", "z": 22, "opacity": 0, "moves": { "peek": { "opacity": 1 }, "eyes.x": { "x": 0.9 } }, "swap": { "by": "peek.blink", "at": [
+     [ 0.5, "shut" ] ] }, "arts": { "rest": { "rows": [ "www..www", "wkw..wkw", "www..www" ], "at": [ 28, 30 ] }, "shut": { "rows": [ "www..www" ], "at": [ 28, 31 ] } } } ],
+ "extras": [],
+ "clips": { "tuckIn": { "length": 5200, "layer": "gesture", "interrupt": true, "trigger": { "state": [ "bored", "drowsy" ] }, "tracks": { "lids": [
+     [ 0, 0 ],
+     [ 300, 0.5 ],
+     [ 600, 1 ],
+     [ 4300, 1 ],
+     [ 4800, 0 ] ], "tuck": [
+     [ 0, 0 ],
+     [ 250, -0.06 ],
+     [ 900, 1 ],
+     [ 4200, 1 ],
+     [ 4900, 0 ] ], "peek": [
+     [ 0, 0 ],
+     [ 850, 0 ],
+     [ 1100, 1 ],
+     [ 4100, 1 ],
+     [ 4300, 0 ] ], "peek.blink": [
+     [ 0, 0, "hold" ],
+     [ 2400, 1, "hold" ],
+     [ 2550, 0, "hold" ],
+     [ 3300, 1, "hold" ],
+     [ 3450, 0, "hold" ] ], "eyes.x": [
+     [ 0, 0 ],
+     [ 1600, 0 ],
+     [ 1800, -1 ],
+     [ 2200, -1 ],
+     [ 2700, 1 ],
+     [ 3200, 1 ],
+     [ 3500, 0 ] ] }, "order": { "head": [
+     [ 300, 8 ],
+     [ 4700,
+      null ] ], "eyes": [
+     [ 300, 8 ],
+     [ 4700,
+      null ] ] }, "hide": { "head": [
+     [ 900,
+      true ],
+     [ 4200,
+      false ] ], "mouth": [
+     [ 300,
+      true ],
+     [ 4700,
+      false ] ], "iris": [
+     [ 300,
+      true ],
+     [ 4700,
+      false ] ], "lids": [
+     [ 300,
+      true ],
+     [ 4700,
+      false ] ] }, "marks": [
+    [ 900, "hidden" ],
+    [ 4200, "back" ] ] } }
+}

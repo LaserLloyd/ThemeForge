@@ -1,0 +1,107 @@
+{ "format": "forge-rig", "version": 1, "name": "Cat", "author": "ThemeForge", "license": "MIT-0", "origin": "Drawn for ThemeForge as shapes; no picture model was used.",
+ "template": "round-animal",
+ "size": [ 400, 400 ], "focus": { "x": 200, "y": 200, "w": 320, "face": 180 }, "style": "smooth", "backdrop": "back",
+ "palette": { "back": "#bfdcd6", "back2": "#d5e9e4", "white": "#fffdf8", "line": "#2f2030", "lash": "#2f2030", "iris": "#8fbf5a", "mouth": "#6a2030", "tongue": "#e0707a", "fur": "#8d93a8", "pale": "#eceaf0", "inner": "#e7a3ab", "lid": "#7d8399", "brow": "#5d6278", "nose": "#d8707c", "lip": "#4b4358", "belly": "#eceaf0" },
+ "features": { "eyes": "present", "brows": "present", "mouth": "present" }, "moods": [ "happy", "relaxed", "sad", "surprised" ], "personality": { "energy": 0.6, "curiosity": 0.6, "sleepiness": 0.5 },
+ "parts": [
+  
+  {"id": "glow", "tags": [ "background" ], "z": 0, "art": { "draw": [
+     { "path": "M50 190A150 150 0 1 0 350 190A150 150 0 1 0 50 190Z", "fill": "back2" } ] } },
+  
+  {"id": "body", "tags": [ "body" ], "z": 10, "pivot": [ 200, 420 ], "moves": { "body.lean": { "x": 9, "rotate": 1.6 }, "body.rise": { "y": -6, "scaleY": 0.012 }, "body.turn": { "x": 4, "skewX": -1.2 }, "breath": { "scaleY": 0.009 } }, "art": { "draw": [
+     { "path": "M62 430C66 352 120 322 164 306Q170 296 170 262H230Q230 296 236 306C280 322 334 352 338 430Z", "fill": "fur" },
+     { "path": "M130 430C130 372 160 340 200 340C240 340 270 372 270 430Z", "fill": "belly" } ] } },
+  
+  {"id": "head", "tags": [ "head" ], "parent": "body", "z": 20, "pivot": [ 200, 285 ], "moves": { "head.tilt": { "rotate": 6 }, "head.turn": { "x": 6 }, "head.nod": { "y": 7 }, "body.turn": { "x": 2 } }, "art": { "draw": [
+     { "path": "M104 196C104 132 146 96 200 96C254 96 296 132 296 196C296 252 254 290 200 290C146 290 104 252 104 196Z", "fill": "fur" },
+     { "path": "M200 104V132M180 108l4 22M220 108l-4 22", "stroke": "brow", "width": 6 } ] } },
+  
+  {"id": "eyeL", "slot": "eyes", "tags": [ "eyes" ], "parent": "head", "z": 30, "moves": { "head.turn": { "x": 6 }, "head.nod": { "y": 4 } }, "art": { "draw": [
+     { "path": "M136 190A20 22.400000000000002 0 1 0 176 190A20 22.400000000000002 0 1 0 136 190Z", "fill": "white" } ] } },
+  
+  {"id": "irisL", "tags": [ "iris" ], "parent": "eyeL", "mask": "eyeL", "z": 31, "moves": { "eyes.x": { "x": 7.199999999999999 }, "eyes.y": { "y": 6.6000000000000005 } }, "art": { "draw": [
+     { "path": "M141.6 191A14.399999999999999 16 0 1 0 170.4 191A14.399999999999999 16 0 1 0 141.6 191Z", "fill": "iris" },
+     { "path": "M146.8 192A9.200000000000001 10.8 0 1 0 165.2 192A9.200000000000001 10.8 0 1 0 146.8 192Z", "fill": "line" },
+     { "path": "M146.4 184.8A4.4 4.8 0 1 0 155.20000000000002 184.8A4.4 4.8 0 1 0 146.4 184.8Z", "fill": "white" },
+     { "path": "M159.8 198A2.2 2.2 0 1 0 164.2 198A2.2 2.2 0 1 0 159.8 198Z", "fill": "white", "opacity": 0.7 } ] } },
+  
+  {"id": "lidL", "tags": [ "lids" ], "parent": "eyeL", "mask": "eyeL", "z": 32, "moves": { "lids": { "y": 50 } }, "art": { "draw": [
+     { "path": "M126 110H186V167.2Q156 160 126 167.2Z", "fill": "lid" } ] } },
+  
+  {"id": "lashL", "tags": [ "lashes" ], "parent": "eyeL", "z": 33, "moves": { "lids": { "y": 7 } }, "swap": { "by": "lids", "at": [
+     [ 0.3, "half" ],
+     [ 0.86, "shut" ] ] }, "arts": { "rest": { "draw": [
+      { "path": "M136 184Q140 166.8 156 166.8Q172 166.8 176 184", "stroke": "lash", "width": 4 } ] }, "half": { "draw": [
+      { "path": "M136 184Q156 174 176 184", "stroke": "lash", "width": 4 } ] }, "shut": { "draw": [
+      { "path": "M136 190Q156 204.4 176 190", "stroke": "lash", "width": 4 } ] } } },
+  
+  {"id": "browL", "slot": "brows", "tags": [ "brows" ], "parent": "head", "z": 46, "pivot": [ 156, 150 ], "moves": { "head.turn": { "x": 6.5 }, "head.nod": { "y": 4 }, "brows.lift": { "y": -9 }, "brows.tilt": { "rotate": 15 } }, "art": { "draw": [
+     { "path": "M142 156Q156 146 170 153", "stroke": "brow", "width": 5.5 } ] } },
+  
+  {"id": "eyeR", "slot": "eyes", "tags": [ "eyes" ], "parent": "head", "z": 30, "moves": { "head.turn": { "x": 6 }, "head.nod": { "y": 4 } }, "art": { "draw": [
+     { "path": "M224 190A20 22.400000000000002 0 1 0 264 190A20 22.400000000000002 0 1 0 224 190Z", "fill": "white" } ] } },
+  
+  {"id": "irisR", "tags": [ "iris" ], "parent": "eyeR", "mask": "eyeR", "z": 31, "moves": { "eyes.x": { "x": 7.199999999999999 }, "eyes.y": { "y": 6.6000000000000005 } }, "art": { "draw": [
+     { "path": "M229.6 191A14.399999999999999 16 0 1 0 258.4 191A14.399999999999999 16 0 1 0 229.6 191Z", "fill": "iris" },
+     { "path": "M234.8 192A9.200000000000001 10.8 0 1 0 253.2 192A9.200000000000001 10.8 0 1 0 234.8 192Z", "fill": "line" },
+     { "path": "M234.4 184.8A4.4 4.8 0 1 0 243.20000000000002 184.8A4.4 4.8 0 1 0 234.4 184.8Z", "fill": "white" },
+     { "path": "M247.8 198A2.2 2.2 0 1 0 252.2 198A2.2 2.2 0 1 0 247.8 198Z", "fill": "white", "opacity": 0.7 } ] } },
+  
+  {"id": "lidR", "tags": [ "lids" ], "parent": "eyeR", "mask": "eyeR", "z": 32, "moves": { "lids": { "y": 50 } }, "art": { "draw": [
+     { "path": "M214 110H274V167.2Q244 160 214 167.2Z", "fill": "lid" } ] } },
+  
+  {"id": "lashR", "tags": [ "lashes" ], "parent": "eyeR", "z": 33, "moves": { "lids": { "y": 7 } }, "swap": { "by": "lids", "at": [
+     [ 0.3, "half" ],
+     [ 0.86, "shut" ] ] }, "arts": { "rest": { "draw": [
+      { "path": "M224 184Q228 166.8 244 166.8Q260 166.8 264 184", "stroke": "lash", "width": 4 } ] }, "half": { "draw": [
+      { "path": "M224 184Q244 174 264 184", "stroke": "lash", "width": 4 } ] }, "shut": { "draw": [
+      { "path": "M224 190Q244 204.4 264 190", "stroke": "lash", "width": 4 } ] } } },
+  
+  {"id": "browR", "slot": "brows", "tags": [ "brows" ], "parent": "head", "z": 46, "pivot": [ 244, 150 ], "moves": { "head.turn": { "x": 6.5 }, "head.nod": { "y": 4 }, "brows.lift": { "y": -9 }, "brows.tilt": { "rotate": -15 } }, "art": { "draw": [
+     { "path": "M230 153Q244 146 258 156", "stroke": "brow", "width": 5.5 } ] } },
+  
+  {"id": "mouth", "slot": "mouth", "tags": [ "mouth" ], "parent": "head", "z": 41, "width": 30, "swap": { "by": "mouth" }, "moves": { "head.turn": { "x": 8 }, "head.nod": { "y": 5.6 } }, "arts": { "closed": { "draw": [
+      { "path": "M187.1 248.7Q200 253 212.9 248.7", "stroke": "lip", "width": 4 } ] }, "smile": { "draw": [
+      { "path": "M182.8 245.7Q200 259.5 217.2 245.7", "stroke": "lip", "width": 4 } ] }, "frown": { "draw": [
+      { "path": "M187.1 253Q200 245.7 212.9 253", "stroke": "lip", "width": 4 } ] }, "small": { "draw": [
+      { "path": "M188 247.4Q200 244.4 212 247.4Q209.5 256.9 200 256.9Q190.5 256.9 188 247.4Z", "fill": "mouth" },
+      { "path": "M193.1 254.7Q200 250.4 206.9 254.7Q204.3 256.9 200 256.9Q195.7 256.9 193.1 254.7Z", "fill": "tongue" } ] }, "open": { "draw": [
+      { "path": "M182.8 244Q200 240.1 217.2 244Q216.3 267.2 200 267.2Q183.7 267.2 182.8 244Z", "fill": "mouth" },
+      { "path": "M189.3 261.2Q200 252.2 210.8 261.2Q206.4 267.2 200 267.2Q193.6 267.2 189.3 261.2Z", "fill": "tongue" } ] }, "wide": { "draw": [
+      { "path": "M179.4 244Q200 241.4 220.6 244Q217.2 260.3 200 260.3Q182.8 260.3 179.4 244Z", "fill": "mouth" },
+      { "path": "M189.7 257.7Q200 252.6 210.3 257.7Q206 260.3 200 260.3Q194 260.3 189.7 257.7Z", "fill": "tongue" } ] }, "round": { "draw": [
+      { "path": "M190.97 251.72A9.03 10.75 0 1 0 209.03 251.72A9.03 10.75 0 1 0 190.97 251.72Z", "fill": "mouth" },
+      { "path": "M190.97 251.72A9.03 10.75 0 1 0 209.03 251.72A9.03 10.75 0 1 0 190.97 251.72Z", "stroke": "lip", "width": 2.6 } ] }, "teeth": { "draw": [
+      { "path": "M184.5 246.6Q200 243.6 215.5 246.6Q212.9 255.2 200 255.2Q187.1 255.2 184.5 246.6Z", "fill": "white" },
+      { "path": "M184.5 246.6Q200 243.6 215.5 246.6Q212.9 255.2 200 255.2Q187.1 255.2 184.5 246.6Z", "stroke": "lip", "width": 2.6 } ] } } },
+  
+  {"id": "earL", "tags": [ "ears" ], "parent": "head", "z": 19, "pivot": [ 140, 130 ], "moves": { "ears.twitch": { "rotate": -9 }, "head.turn": { "x": -2 } }, "lag": { "hz": 3.2, "damp": 0.5, "turn": 0.2, "shift": 0.1, "most": 3 }, "art": { "draw": [
+     { "path": "M112 170C102 128 104 86 116 62C140 74 162 92 176 112Z", "fill": "fur" },
+     { "path": "M122 150C116 122 118 98 122 84C136 92 150 104 160 116Z", "fill": "inner" } ] } },
+  
+  {"id": "earR", "tags": [ "ears" ], "parent": "head", "z": 19, "pivot": [ 260, 130 ], "moves": { "ears.twitch": { "rotate": 9 }, "head.turn": { "x": -2 } }, "lag": { "hz": 3.2, "damp": 0.5, "turn": 0.2, "shift": 0.1, "most": 3 }, "art": { "draw": [
+     { "path": "M288 170C298 128 296 86 284 62C260 74 238 92 224 112Z", "fill": "fur" },
+     { "path": "M278 150C284 122 282 98 278 84C264 92 250 104 240 116Z", "fill": "inner" } ] } },
+  
+  {"id": "muzzle", "tags": [ "nose" ], "parent": "head", "z": 36, "moves": { "head.turn": { "x": 8 }, "head.nod": { "y": 5.6 } }, "art": { "draw": [
+     { "path": "M154 238A46 34 0 1 0 246 238A46 34 0 1 0 154 238Z", "fill": "pale" },
+     { "path": "M190 218Q200 213 210 218Q207 228 200 230Q193 228 190 218Z", "fill": "nose" } ] } },
+  
+  {"id": "whiskers", "tags": [ "whiskers" ], "parent": "head", "z": 37, "moves": { "head.turn": { "x": 9 }, "head.nod": { "y": 6.3 } }, "lag": { "hz": 3, "damp": 0.35, "turn": 0.3, "shift": 0.4, "most": 3 }, "art": { "draw": [
+     { "path": "M150 236L96 226M150 246L98 252M250 236L304 226M250 246L302 252", "stroke": "line", "width": 2.4, "opacity": 0.7 } ] } },
+  
+  {"id": "tail", "tags": [ "tail" ], "parent": "body", "z": 8, "pivot": [ 312, 410 ], "moves": { "tail.sway": { "rotate": 12 } }, "lag": { "hz": 2, "damp": 0.25, "turn": 0.9, "shift": 0.8, "most": 14 }, "art": { "draw": [
+     { "path": "M306 418C356 402 366 356 350 316C344 300 352 288 362 290", "stroke": "fur", "width": 22 } ] } } ],
+ "extras": [
+  { "channel": "ears.twitch", "kind": "flick", "every": [ 4, 12 ] },
+  { "channel": "tail.sway", "kind": "sway", "every": [ 2, 6 ] } ],
+ "clips": { "slowBlink": { "length": 2200, "trigger": { "state": [ "relaxed", "neutral", "bored" ] }, "tracks": { "lids": [
+     [ 0, 0 ],
+     [ 500, 1 ],
+     [ 1200, 1 ],
+     [ 1900, 0 ] ], "head.tilt": [
+     [ 0, 0 ],
+     [ 600, 0.4 ],
+     [ 1500, 0.4 ],
+     [ 2200, 0 ] ] } } }
+}

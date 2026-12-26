@@ -1,6 +1,6 @@
 # stage
 
-A character in a circle that waits, listens, thinks and talks. Files: `ui-stage.js`, `ui-stage.css`. Needs: core. Ready characters: [rigs](rigs.md).
+A character in a circle that waits, listens, thinks and talks. Files: `ui-stage.js`, `ui-stage.css`. Needs: core. Ready characters: [rigs](rigs.md), [animals](animals.md).
 
 ```js
 const bot = UIComponents.stage(host, { avatar: rigOrPicture, audio: audioElement });

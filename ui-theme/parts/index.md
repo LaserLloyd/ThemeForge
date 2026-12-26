@@ -22,5 +22,6 @@ An app names the ones it uses under `parts` in its `forgeui.json`; what a part n
 | frames | a frame editor on a picture: panels, crops, regions | menus |
 | stage | a character in a circle that listens, thinks and talks, from a picture or a rig | core |
 | rigs | two ready characters for the stage: a person and a pixel frog | stage |
+| animals | eleven more characters for the stage: owl, penguin, tortoise, bee, bat, octopus, lobster, duck, cat, dog, robot | stage |
 | lips | mouth shapes read from the voice itself, for speech without word timings | stage |
 | maker | make such a character from one picture, with or without an image service | stage |

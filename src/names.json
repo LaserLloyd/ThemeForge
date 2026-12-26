@@ -32,7 +32,7 @@
   "2.4.0": {
     "attribute": ["data-ui-kind", "data-ui-pixel", "data-ui-ring"],
     "class": ["ui-maker", "ui-maker__bill", "ui-maker__box", "ui-maker__check", "ui-maker__field", "ui-maker__grip", "ui-maker__hint", "ui-maker__note", "ui-maker__pick", "ui-maker__picture", "ui-maker__row", "ui-maker__side", "ui-maker__slots", "ui-maker__stage", "ui-maker__tag", "ui-maker__work", "ui-stage", "ui-stage__canvas", "ui-stage__disc", "ui-stage__letter", "ui-stage__ring", "ui-stage__still"],
-    "file": ["parts/lips.md", "parts/maker.md", "parts/rigs.md", "parts/stage.md", "parts/ui-lips.js", "parts/ui-maker.css", "parts/ui-maker.js", "parts/ui-rigs.js", "parts/ui-stage.css", "parts/ui-stage.js"],
+    "file": ["parts/animals.md", "parts/lips.md", "parts/maker.md", "parts/rigs.md", "parts/stage.md", "parts/ui-animals.js", "parts/ui-lips.js", "parts/ui-maker.css", "parts/ui-maker.js", "parts/ui-rigs.js", "parts/ui-stage.css", "parts/ui-stage.js"],
     "script": ["UIComponents.lips", "UIComponents.maker", "UIComponents.stage"],
     "token": ["--ui-file-maker", "--ui-file-stage", "--ui-stage-level", "--ui-stage-ring", "--ui-stage-size"]
   }
