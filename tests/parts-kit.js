@@ -743,6 +743,7 @@ window.partsKit = async function (env) {
     check('menu: stays by its button when that moves', seen3, seen3.map(() => 0));
     d.getElementById('roll').scrollTop = 300; await settled(); check('menu: goes when its button is scrolled out of sight', off(), 'closed');
     d.getElementById('roll').scrollTop = 0; await settled(); UI.menu([{ label: 'One' }], { at: mb }); mb.remove(); w.dispatchEvent(new w.Event('resize')); check('menu: goes when its button is gone', off(), 'closed');
+    const mb2 = d.createElement('button'); mb2.textContent = 'Again'; d.getElementById('roll').prepend(mb2); UI.menu([{ label: 'One' }], { at: mb2 }); await settled(); mb2.remove(); d.dispatchEvent(new w.Event('scroll')); check('menu: ... also at a scroll after the row was drawn again', d.querySelectorAll('.ui-menu--made').length, 0);
     frame.style.width = was; go.remove(); d.body.style.cssText = ''; await settled(); d.querySelectorAll('.ui-menu--made').forEach((n) => n.remove());
   }
   const have = UI.attachments(d.getElementById('t'), { send() { throw new Error('not again'); } });

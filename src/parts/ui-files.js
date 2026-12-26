@@ -210,7 +210,7 @@
     const link = (e) => {
       if (!links || e.defaultPrevented || !e.dataTransfer || ![...e.dataTransfer.types].includes('text/uri-list')) return false;
       const at = e.composedPath().find((n) => n.nodeType === 1); if (!at || at.closest('input, textarea') || at.isContentEditable) return false;        // a field takes the address as text
-      return links === true || (typeof links === 'string' ? !!at.closest(links) : links.contains(at));
+      return links === true || e.composedPath().some((n) => (typeof links === 'string' ? n.nodeType === 1 && n.matches(links) : n === links));
     };
     const stop = (e) => {
       if (link(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'none'; return; }

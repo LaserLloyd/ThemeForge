@@ -668,7 +668,7 @@
     else frame = global.requestAnimationFrame(beatAll);
   }
   const wake = () => { if (beating) return; if (later) { global.clearTimeout(later); later = 0; if (cast.size) { frame = global.requestAnimationFrame(beatAll); return; } } if (!frame && cast.size && !doc.hidden) { before = 0; frame = global.requestAnimationFrame(beatAll); } };
-  doc.addEventListener('visibilitychange', wake);
+  doc.addEventListener('visibilitychange', () => { if (doc.hidden) before = 0; else wake(); });        // the time a tab was hidden is not made up for
   /* stage.clock(): one time for several characters, which the app can stop and step. While it plays it is one member of the
      page's clock, so they are drawn in the same frame, and a hidden page rests it like any other. */
   const clocks = new WeakMap();
@@ -927,32 +927,34 @@
     }
     function lips(reader) { const old = tapped && mouths; tapped = null; mouths = reader && typeof reader.read === 'function' ? reader : null; if (old) { try { old.close(); } catch (e) { /* it is gone either way */ } } }
     /* Behind a dialog that takes the page, or under something in full screen. A character inside a dialog is asked by what lies on it. */
+    const holds = (box) => { for (let n = el; n;) { if (box.contains(n)) return true; const root = n.getRootNode(); n = root && root.host; } return false; };        // also from inside a shadow root
     function isCovered() {
-      const full = doc.fullscreenElement; if (full && !full.contains(el)) return true;
+      const full = doc.fullscreenElement; if (full && !holds(full)) return true; if (brain.now.state === 'talking') return false;           // a mouth that stops beside running sound looks broken
       const modal = (x) => { try { return x.matches(':modal'); } catch (e) { return false; } }, all = [...doc.querySelectorAll('dialog[open]')].filter(modal);
-      if (!all.some((x) => !x.contains(el))) return false;
-      if (!all.some((x) => x.contains(el))) return true;
-      const b = el.getBoundingClientRect(), hit = doc.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2), on = hit && hit.closest('dialog'); return !!on && !on.contains(el);
+      if (!all.some((x) => !holds(x))) return false;
+      if (!all.some(holds)) return true;
+      const b = el.getBoundingClientRect(), hit = doc.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2), on = hit && hit.closest('dialog'); return !!on && !holds(on);
     }
     /* Nothing is drawn, but what is being said goes by. */
     function pass(seconds) { for (let left = seconds; left > 1e-3; left -= .5) step(min(left, .5)); hold = 0; }
     const goesOn = () => talk || !!flash || brain.reading;
+    let passed = false;                  // words came in while no drawing did, and took their time with them
     /* A hidden tab gets no drawings at all: on the way back, and when words come in meanwhile, the time that is gone is gone, so that no old words are said. */
-    function catchUp() {
+    function catchUp(rest) {
       const t = global.performance.now(), gone = t - lived; lived = t;
-      if (gone < 1500 || join || o.clock === 'manual' || !goesOn()) return false;
+      if ((gone < 1500 && !rest) || join || o.clock === 'manual' || !goesOn()) return false;
       pass(min(gone / 1000, 60)); return true;
     }
     /* fps: a number, or one for each state ({ idle: 8 }). */
     const rate = () => clamp(num(plain(o.fps) ? o.fps[brain.now.state] : o.fps), 0, 240);
     /* The page's clock. It draws less often while nothing much moves, and rests when nobody can see it. */
     function onFrame(dt, at) {
-      owed += dt; const cap = rate() ? 1000 / rate() : 0;
+      const cap = rate() ? 1000 / rate() : 0; owed = min(owed + dt, max(.5, cap / 700));             // never more than a moment is made up for
       if (at < turnAt - 9) return turnAt - at;
-      if (catchUp()) owed = 0;
+      if (catchUp(passed)) owed = 0; passed = false;
       dt = owed; owed = 0; turnAt = at + max(0, cap - 4);
       if (at >= lookAt) { lookAt = at + 250; covered = isCovered(); }
-      if (!seen || covered) { if (goesOn()) pass(dt); turnAt = at + 150; return 150; }
+      if (!seen || covered) { if (goesOn() || ear) pass(dt); turnAt = at + 150; return 150; }
       draws(dt, at, cap); return max(0, turnAt - at);
     }
     function draws(dt, at, cap) {
@@ -997,8 +999,8 @@
         brain.feed(words.map((w) => ({ text: w.text, start: w.start - ms, end: w.end - ms })));
       };
       const voice = {
-        add(chunk) { if (reading === mine && mine.open && chunk !== null && chunk !== undefined) { catchUp(); const ms = clock * 1000; speak(text.add(String(chunk), ms, !brain.reading), ms); } return voice; },
-        end() { if (reading === mine && mine.open) { catchUp(); mine.open = false; const ms = clock * 1000; speak(text.end(ms, !brain.reading), ms); } return voice; },
+        add(chunk) { if (reading === mine && mine.open && chunk !== null && chunk !== undefined) { passed = catchUp() || passed; const ms = clock * 1000; speak(text.add(String(chunk), ms, !brain.reading), ms); } return voice; },
+        end() { if (reading === mine && mine.open) { passed = catchUp() || passed; mine.open = false; const ms = clock * 1000; speak(text.end(ms, !brain.reading), ms); } return voice; },
         stop() { if (reading !== mine) return; unread(); if (talk && quiet >= FEEL.afterStop) { talk = false; brain.state('idle'); } }        // a sound that goes on keeps it talking
       };
       return voice;

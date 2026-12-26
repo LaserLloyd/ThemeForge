@@ -1,7 +1,7 @@
 /* GENERATED part ui-files.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 684f9fd3997ab47e */
+   body sha256: 9c3ae2fd4bce7d53 */
 /* ui-files.js: files dropped, pasted or chosen, and the row of what waits to be sent
    (optional part of ThemeForge; needs ui-components.js). Directions: docs/parts/files.md
 
@@ -214,7 +214,7 @@
     const link = (e) => {
       if (!links || e.defaultPrevented || !e.dataTransfer || ![...e.dataTransfer.types].includes('text/uri-list')) return false;
       const at = e.composedPath().find((n) => n.nodeType === 1); if (!at || at.closest('input, textarea') || at.isContentEditable) return false;        // a field takes the address as text
-      return links === true || (typeof links === 'string' ? !!at.closest(links) : links.contains(at));
+      return links === true || e.composedPath().some((n) => (typeof links === 'string' ? n.nodeType === 1 && n.matches(links) : n === links));
     };
     const stop = (e) => {
       if (link(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'none'; return; }

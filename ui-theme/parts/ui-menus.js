@@ -1,7 +1,7 @@
 /* GENERATED part ui-menus.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 1d57f238b9dd1bde */
+   body sha256: fb9e72f9ec666102 */
 /* ui-menus.js: menus made from a list, right-click menus, a searchable command palette and
    keyboard shortcuts (optional part of ThemeForge; needs ui-components.js).
    Directions: docs/parts/menus.md
@@ -90,9 +90,10 @@
   /* Is any of it on the screen? Not when it was scrolled out of the window or out of a box that scrolls. */
   function onScreen(el) {
     const b = el.getBoundingClientRect(); let l = Math.max(0, b.left), t = Math.max(0, b.top), r = Math.min(global.innerWidth, b.right), u = Math.min(global.innerHeight, b.bottom);
+    let free = false;                    // placed by a box further out: what lies between does not cut it off
     for (let n = el; n && n !== doc.body && n !== doc.documentElement; n = n.parentElement) {
-      const s = global.getComputedStyle(n);
-      if (n !== el && /auto|scroll|hidden|clip/.test(s.overflowX + s.overflowY)) { const c = n.getBoundingClientRect(); l = Math.max(l, c.left); t = Math.max(t, c.top); r = Math.min(r, c.right); u = Math.min(u, c.bottom); }
+      const s = global.getComputedStyle(n), out = free; if (s.position === 'absolute') free = true; else if (s.position !== 'static') free = false;
+      if (n !== el && !(out && s.position === 'static') && /auto|scroll|hidden|clip/.test(s.overflowX + s.overflowY)) { const c = n.getBoundingClientRect(); l = Math.max(l, c.left); t = Math.max(t, c.top); r = Math.min(r, c.right); u = Math.min(u, c.bottom); }
       if (s.position === 'fixed') break;
     }
     return r > l && u > t;
@@ -133,9 +134,9 @@
     const focusOn = (i) => { const el = pop.children[i]; if (el && el.focus) el.focus(); };
     const outside = (e) => { if (!pop.contains(e.target)) close(); };
     // Something on the page scrolled. A menu at the pointer goes, unless it was the last of a scroll that was still running
-    // as it opened; one with a button follows it (below).
+    // as it opened; one with a button follows it (below), and goes when there is none any more.
     const opened = Date.now();
-    const slid = (e) => { if (!anchor && !pop.contains(e.target) && Date.now() - opened >= 350) close(); };
+    const slid = (e) => { if (!pop.contains(e.target) && (anchor ? !anchor.isConnected || !anchor.getClientRects().length : Date.now() - opened >= 350)) close(); };
     // Another size, as when a phone puts its keyboard away or is turned: the menu only goes when its button is gone.
     const sized = () => {
       if (anchor && (!anchor.isConnected || (anchor.checkVisibility && !anchor.checkVisibility()))) { close(); return; }

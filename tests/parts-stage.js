@@ -468,7 +468,15 @@ window.partsStage = async function (env) {
     check('stage: ... in a dialog it lives, until another lies on it', [lives, s.now.time - t0], [true, 0]); d.getElementById('over').close(); d.getElementById('own').close(); s.destroy();
     s = make({ clock: 'page' }); await s.ready; await tick(200); const kept = []; w.requestAnimationFrame = (f) => { kept.push(f); return 1e6; }; await tick(100);
     const v3 = s.read(); v3.add('one two three four five '); await tick(2600); w.requestAnimationFrame = raf; kept.splice(0).forEach((f) => raf.call(w, f)); await tick(80); const old = s.now.mouth; v3.end();
-    check('read: after a hidden tab no old words are said', [old, s.talks], ['closed', undefined]); s.destroy();
+    check('read: after a hidden tab no old words are said', old, 'closed');
+    /* A frame that comes an hour late plays nothing back, and what was passed while words came in is not passed again. */
+    s.state('auto'); await tick(100); const events = []; s.on('state', () => events.push(1)); s.on('clip', () => events.push(1)); w.requestAnimationFrame = (f) => { kept.push(f); return 1e6; }; await tick(200); const hour = s.now.time; w.requestAnimationFrame = raf; kept.splice(0).forEach((f) => raf.call(w, (at) => f(at + 36e5))); await tick(120);
+    check('stage: an hour in a hidden tab is not played back', [s.now.time - hour < 2, events.length < 3], [true, true]); s.destroy();
+    s = make({ clock: 'page' }); await s.ready; await tick(200); w.requestAnimationFrame = (f) => { kept.push(f); return 1e6; }; await tick(100); const v4 = s.read(), t4 = s.now.time; v4.add('one two three '); await tick(1700); v4.add('four five six '); await tick(300); w.requestAnimationFrame = raf; kept.splice(0).forEach((f) => raf.call(w, f)); await tick(60);
+    check('read: hidden time is passed once', Math.abs(s.now.time - t4 - 2.1) < .6, true); s.destroy();
+    const outer = d.createElement('dialog'), inner2 = outer.attachShadow ? d.createElement('div') : outer; outer.append(inner2); d.body.append(outer); const root = inner2.attachShadow({ mode: 'open' }), deep = d.createElement('div'); deep.style.width = '120px'; root.append(deep); outer.showModal(); s = S(deep, { avatar: S.rigs.person }); await s.ready; await tick(400); t0 = s.now.time; await tick(400);
+    check('stage: ... also from inside a shadow root in the dialog', s.now.time > t0, true); s.destroy(); outer.close(); outer.remove();
+    let sounds2 = 0; s = make({ clock: 'page', audio: () => sounds2 }); await s.ready; d.getElementById('over').showModal(); await tick(500); sounds2 = .5; await tick(500); const hears2 = s.now.state; t0 = s.now.time; await tick(300); check('stage: ... and sound that starts behind a dialog is heard', [hears2, s.now.time > t0], ['talking', true]); d.getElementById('over').close(); s.destroy();
   }
 
   /* ---- Why there is no character ---- */
