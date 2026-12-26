@@ -18,7 +18,7 @@ That is the whole of level 0, and it will not change (`UIComponents.stage.contra
 
 **In a text chat** with no sound it can still think, talk and rest: [stage.chat.md](stage.chat.md).
 
-**The mouth** takes the best thing it has: `say` with timings (`words: [{ text, start, end }]` in ms, or `visemes: [[ms, 'aa']]` in the Oculus names, VRM vowels or Azure numbers), then `viseme`, then the sounds the part [lips](lips.md) hears, then loudness. `say(plan, () => audio.currentTime * 1000)` ties it to your player.
+**The mouth** takes the best thing it has: `say` with timings (`words: [{ text, start, end }]` in ms, or `visemes: [[ms, 'aa']]` in the Oculus names, VRM vowels or Azure numbers), then `viseme`, then the sounds the part [lips](lips.md) hears, then loudness. `say(plan, () => audio.currentTime * 1000)` ties it to your player. With lips, three synthetic English voices in Chromium had the mouth about 55 ms behind the sound's node and closed in silences: set no offset. Closed lips on p, b and m are seldom right.
 
 | | |
 |---|---|

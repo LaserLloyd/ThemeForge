@@ -12,6 +12,7 @@ Fixes and additions from the first apps and from running the open list in Firefo
   moves the mouth at a reading pace. A number given to `say` as a word now opens the mouth too.
 - **A character follows a waiting line:** `bot.follow(wait)` thinks, works, talks and shows a failure as the wait says.
   A wait has `on('state')` and `on('end')`, and a chat message `waiting`.
+- **The docs of stage and lips** give the measured lag of the mouth behind the sound (about 55 ms, no offset needed).
 - **The specimen pages** have what a try on a phone needs: a Microphone button on `face.html` and a list without
   handles on `kit.html`.
 - **A chat** keeps following a new reply in WebKit (Safari's engine), which could put the thread back where it was over

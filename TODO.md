@@ -58,8 +58,8 @@ that name that tag work only from then on. The owner says when.
 
 ## Later: never tried for real
 
-6. **Lips from real voices.** `vendor/headaudio`, `src/parts/ui-stage.js`. Tried with test sounds only. Done when: two or three
-   voices from a speech engine look right, and the manual offset is noted in `docs/parts/stage.md` if one is needed.
+6. **Lips from real voices: one look.** Measured with synthetic voices ([docs/parts/lips.md](docs/parts/lips.md)). Done
+   when: a person has watched it once with sound on real speakers.
 
 ## Later: not built
 
