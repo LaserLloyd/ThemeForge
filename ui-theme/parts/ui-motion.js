@@ -1,7 +1,7 @@
 /* GENERATED part ui-motion.js: ThemeForge 2.4.2, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 4f0e48001ae3f141 */
+   body sha256: fa22fde78b306dc7 */
 /* ui-motion.js: making a movement for any character of ui-stage.js with sliders and a time line, no code
    (optional part of ThemeForge; needs ui-layers.js and ui-stage.js).
    Directions: docs/parts/motion.md
@@ -177,7 +177,7 @@
     function tick(at) {
       if (!running || over) return; const dt = before ? Math.min(100, at - before) : 0, end = e.clip.length; before = at; let next = now + dt;
       if (take) take.points.push([Math.min(next, end), +take.from.value]);
-      if (live) live.forEach((s) => s.points && s.points.push([Math.min(next, end), +s.input.value]));
+      if (live) live.forEach((s) => { const p = s.points, at = Math.min(next, end); if (p && at > p[p.length - 1][0]) p.push([at, +s.input.value]); });
       ring(Math.min(next, end));
       if (next >= end) {
         if (take) { show(end, dt / 1000); halt(true); return; }
@@ -206,7 +206,8 @@
     /* One take for any number of sliders. Each records while a finger or the mouse holds it, or, moved by keys, until the focus
        leaves it; the rest of its row, and the rows nobody touched, stay as they are. The whole take is one step back. */
     const keep = (s) => { const p = s.points; if (!p) return; if (p.length < 2) p.push([p[0][0] + 10, p[0][1]]); e.record(s.key, p); };
-    const lift = (s) => { keep(s); s.points = null; };
+    // Where the hand let go counts, also when the page was too slow to draw a moment of the movement.
+    const lift = (s) => { const p = s.points, l = p && p[p.length - 1], v = +s.input.value; if (l && l[1] !== v) p.push([Math.max(now, l[0] + 10), v]); keep(s); s.points = null; };
     function startDesk() {
       halt(); const keys = Object.keys(e.clip.tracks); if (!keys.length || over) return;
       live = new Map(); e.hold(true); record.textContent = w.recordStop; record.setAttribute('aria-pressed', 'true');

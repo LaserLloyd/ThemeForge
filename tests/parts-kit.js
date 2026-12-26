@@ -60,7 +60,7 @@ window.partsKit = async function (env) {
   asked = [];
   const two = UI.lock({ length: 4, userField: 'Who', openLabel: 'Enter the app', save: false, verify: async (secret, more) => { asked.push([secret, more.user]); return false; } });
   const who = L().querySelector('.ui-lock__user');
-  check('lock: an empty user name takes the focus, and the button says what the app says', [d.activeElement === who, L().querySelector('label[for="' + who.id + '"]').textContent, who.autocomplete, L().querySelector('.ui-lock__go').textContent], [true, 'Who', 'username', 'Enter the app']);
+  check('lock: an empty user name takes the focus, and the button says what the app says', [d.activeElement === who, L().querySelector('label[for="' + who.id + '"]').textContent, who.getAttribute('autocomplete'), L().querySelector('.ui-lock__go').textContent], [true, 'Who', 'username', 'Enter the app']);
   type(F(), '1234'); await tick(20);
   check('lock: a full PIN waits for the name', [asked.length, F().value], [0, '1234']);
   who.focus(); key(who, '7'); L().querySelector('.ui-lock__go').click(); await tick(20);
@@ -419,7 +419,7 @@ window.partsKit = async function (env) {
   await open('<div id="z" style="width:600px;height:200px"><span id="in">x</span></div><button id="b">choose</button><input type="file" id="f"><div id="p" contenteditable="true"></div><div id="t"></div>', ['files']);
   const dt = (...files) => { const x = new w.DataTransfer(); files.forEach((f) => x.items.add(f)); return x; };
   const fire = (on, what, data) => { const e = new w.DragEvent(what, { bubbles: true, cancelable: true, composed: true, dataTransfer: data }); on.dispatchEvent(e); return e.defaultPrevented; };
-  const paste = (on, data) => on.dispatchEvent(new w.ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }));
+  const paste = (on, data) => { const e = new w.Event('paste', { bubbles: true, cancelable: true }); e.clipboardData = data; return on.dispatchEvent(e); };       // Firefox makes no paste event with files
   const got6 = [], refused6 = [];
   const z = d.getElementById('z');
   const dz = UI.dropZone(z, { paste: d.getElementById('p'), targets: [{ id: 'attach', label: 'Attach' }, { id: 'read', label: 'Read text', accept: 'image/*' }], onFiles: (f, to) => got6.push([to, f[0].name]), onRefused: (l) => refused6.push(l[0].why) });

@@ -56,6 +56,9 @@ that name that tag work only from then on. The owner says when.
 
 6. **Lips from real voices: one look.** Measured with synthetic voices ([docs/parts/lips.md](docs/parts/lips.md)). Done
    when: a person has watched it once with sound on real speakers.
-
-## Later: not built
-
+7. **New in 2.4.2, seen by scripts only.** Done when a person has done each once:
+   1. An iPhone and an Android phone hold a character's sound back: its button "Turn on sound" shows, and one tap starts the
+      sound ([docs/parts/stage.sound.md](docs/parts/stage.sound.md)).
+   2. "Save as video" in the movement maker gives a file that plays, in Safari too, or the button is not there.
+   3. A lock with `save: false`: a browser and a password manager do not offer to save the PIN, and a screen reader can use it.
+   4. A file dragged from the desktop: onto each of two `targets`, and beside them with `dropGuard()` on; the page stays.

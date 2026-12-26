@@ -128,14 +128,17 @@ window.partsStage = async function (env) {
     m.edit.about({ length: 600 }); for (const k of ['head.nod', 'head.turn', 'lids']) { m.edit.set('tracks', k, 0, .2); m.edit.set('tracks', k, 600, .2); }
     const rec = () => m.el.querySelector('[id$="-record"]'), slider = (n) => m.el.querySelectorAll('.ui-motion__desk input')[n], before = JSON.stringify(m.edit.clip);
     const move = (n, v) => { slider(n).value = v; slider(n).dispatchEvent(new w.Event('input', { bubbles: true })); }, touch = (n, type) => slider(n).dispatchEvent(new w.PointerEvent(type, { bubbles: true, pointerType: 'touch' }));
+    // By the time line and not the clock: some engines draw only a few times a second in a test.
+    const past = async (ms) => { for (let i = 0; i < 200 && +m.el.querySelector('.ui-motion__time').value < ms; i++) await tick(10); };
     rec().click();
     check('record: the rows take no hand while they are not drawn', [m.el.querySelector('.ui-motion__rows').inert, m.el.querySelector('.ui-motion__key').inert], [true, true]);
     check('record: a slider for each moving row, and it says it is on', [m.el.querySelectorAll('.ui-motion__desk input').length, rec().getAttribute('aria-pressed')], [3, 'true']);
-    touch(0, 'pointerdown'); touch(1, 'pointerdown'); move(0, 1); move(1, -1); await tick(150); touch(0, 'pointerup'); touch(1, 'pointerup');
-    slider(0).focus(); await tick(30); move(0, -.5); await tick(100); slider(1).focus(); await tick(700); rec().click();
+    touch(0, 'pointerdown'); touch(1, 'pointerdown'); move(0, 1); move(1, -1); await past(100); touch(0, 'pointerup'); touch(1, 'pointerup');
+    slider(0).focus(); await past(250); move(0, -.5); await tick(100); slider(1).focus(); await tick(700); rec().click();
     const t = m.edit.clip.tracks, has = (k, v) => t[k].some((p) => p[1] === v);
     check('record: two at once and one after the other are recorded, the untouched row stays', [has('head.nod', 1), has('head.turn', -1), has('head.nod', -.5), t.lids], [true, true, true, [[0, .2], [600, .2]]]);
     check('record: off again, and the whole take is one step back', [m.el.querySelector('.ui-motion__desk').hidden, rec().getAttribute('aria-pressed'), m.edit.undo(), JSON.stringify(m.edit.clip) === before], [true, 'false', true, true]);
+    rec().click(); touch(0, 'pointerdown'); move(0, .75); touch(0, 'pointerup'); rec().click(); const quick = m.edit.clip.tracks['head.nod'].some((p) => p[1] === .75); m.edit.undo(); check('record: a movement shorter than a drawing is kept', quick, true);
     rec().click(); rec().dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     check('record: Escape ends it, and a take that touched nothing is no step', [rec().getAttribute('aria-pressed'), JSON.stringify(m.edit.clip) === before], ['false', true]);
     const add = m.el.querySelector('[id$="-add"]'); m.show(200); add.value = 'marks:'; m.el.querySelector('[id$="-add-go"]').click();
@@ -420,7 +423,9 @@ window.partsStage = async function (env) {
     await open('<div id="host" style="width:200px"></div>');
     s = make({ back: 'meadow' }); await s.ready; await tick(100);
     const why = (p) => p.then(() => '', (e) => e.name === 'AbortError' ? e.name : e.message);
-    if (real) {
+    // The WebKit build for Linux records nothing; there it has to say so.
+    const can = real && !!w.MediaRecorder;
+    if (can) {
       const stop = new w.AbortController(); stop.abort(); const shown = s.canvas.toDataURL();
       check('film: it can, or it says so', s.supports().film, true);
       check('film: a movement that is none, and a stopped one, are refused', [await why(s.film('juggle')), await why(s.film('nod', { signal: stop.signal }))], ['no such movement', 'AbortError']);
@@ -436,7 +441,7 @@ window.partsStage = async function (env) {
       check('film: destroy ends it', await Promise.race([never, tick(2000).then(() => 'still recording')]), 'AbortError');
     }
     const has = async () => { const m = UI.motion(d.getElementById('host'), { rig: S.rigs.person, clip: 'nod' }); await m.stage.ready; const n = [...m.el.querySelectorAll('button')].filter((b) => b.textContent === 'Save as video').length; m.destroy(); return n; };
-    if (real) check('film: the movement maker offers it', await has(), 1);
+    if (can) check('film: the movement maker offers it', await has(), 1);
     const R = w.MediaRecorder; w.MediaRecorder = undefined;
     check('film: and not where it cannot', await has(), 0);
     check('film: without a recorder it says so', [s.supports().film, await why(s.film('nod'))], [false, 'this browser cannot record video']); w.MediaRecorder = R; s.destroy();
