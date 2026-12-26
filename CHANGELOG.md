@@ -4,6 +4,12 @@ Versions follow [Semantic Versioning](https://semver.org/). A release is a git t
 `ui-theme/VERSION` and `UITheme.version` carry the same number. Token names are the public
 API: removing or renaming one is a major version.
 
+## Not released yet
+
+- **Sortable lists** move all selected rows together (`selected`) and drop onto a folder, a tab or a bin (`onto`, `onDrop`).
+- **The frame editor** changes the app's own fields as a step that Undo knows (`data`).
+- **The viewer** takes news for an item while it is open (`update`).
+
 ## 2.4.0
 
 A minor change: nothing is renamed or removed.

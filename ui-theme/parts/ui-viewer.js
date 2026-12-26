@@ -1,7 +1,7 @@
 /* GENERATED part ui-viewer.js: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 309a7ec3e572c26a */
+   body sha256: ce3e1e2ef7ca4bcc */
 /* ui-viewer.js: the picture viewer (optional part of ThemeForge; needs ui-components.js,
    ui-layers.js and ui-viewer.css). Directions: docs/parts/viewer.md
 
@@ -942,6 +942,14 @@
     // The controls show on open. A touch screen has no hover to bring them back, so there they
     // stay until a tap on the picture hides them; with a mouse they fade after a moment.
     if (media('(hover: none)')) chrome.pin(); else chrome.open();
+    /* News for one item while the viewer is open, such as a status that came late: update(place or src, { details, ... }). */
+    lb.update = (which, more) => {
+      const it = typeof which === 'number' ? nav.items[which] : nav.items.find((x) => x.src === which);
+      if (!it || !more) return false;
+      Object.assign(it, more, { src: it.src });
+      if (nav.current() === it) renderSheet();
+      return true;
+    };
     return lb;
   }
 

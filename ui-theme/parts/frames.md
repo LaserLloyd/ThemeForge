@@ -60,3 +60,5 @@ Returns `value()`, `load(frames)`, `selected`, `select(i)`, `tool`, `setTool(nam
 Replacing an editor of your own: `docs/ADOPTING.md` in ThemeForge has the five steps. The records stay as they are.
 
 `reading: 'rtl'` says that the panels are read from the right: after a cut, the piece that is read first keeps the frame's id and data.
+
+`data(index, { note: 'x' })` changes your own fields of a frame as one step that Undo knows; `undefined` takes a field away.

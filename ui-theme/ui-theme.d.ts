@@ -231,7 +231,7 @@ declare global {
       refresh(): void;
     };
     /** Part viewer. */
-    viewer?(options: { items: (string | UIViewerItem)[]; index?: number; actions?: UIViewerAction[] | ((data: any, item: UIViewerItem) => UIViewerAction[]); onAction?: (id: string, data: unknown, item: UIViewerItem) => void }): HTMLDialogElement | null;
+    viewer?(options: { items: (string | UIViewerItem)[]; index?: number; actions?: UIViewerAction[] | ((data: any, item: UIViewerItem) => UIViewerAction[]); onAction?: (id: string, data: unknown, item: UIViewerItem) => void }): (HTMLDialogElement & { update(which: number | string, more: Partial<UIViewerItem>): boolean }) | null;
     /** For parts of your own: an element from a tag, attributes (`class`, `text`, `on`), and children; text is never read as HTML. */
     node?(tag: string, attributes?: Record<string, unknown> | null, ...children: unknown[]): HTMLElement;
     /** Whether an address may go into a link or a picture (no javascript: and the like). */
@@ -269,7 +269,7 @@ declare global {
     /** Part lock: runs onLock when nobody did anything in any tab for that long. */
     autoLock?(options: { minutes: number; onLock: () => void; busy?: () => boolean; name?: string }): { start(): void; stop(): void; touch(): void; now(): void };
     /** Part lists: a list people put in order by dragging or with keys. */
-    sortable?(list: HTMLElement, options?: { items?: string; handle?: string; group?: string; id?: (element: Element) => string; name?: (element: Element) => string; filter?: (element: Element, list: Element) => boolean; onChange?: (change: { item: Element; id: string; from: Element; to: Element; oldIndex: number; index: number; order: string[] }) => void }): { order(): string[]; move(item: Element | string, index: number): void; destroy(): void };
+    sortable?(list: HTMLElement, options?: { items?: string; handle?: string; group?: string; id?: (element: Element) => string; name?: (element: Element) => string; filter?: (element: Element, list: Element) => boolean; selected?: (element: Element) => Iterable<Element>; onto?: string; onDrop?: (drop: { item: Element; id: string; items: Element[]; ids: string[]; from: Element; target: Element }) => void; onChange?: (change: { item: Element; id: string; items: Element[]; ids: string[]; from: Element; to: Element; oldIndex: number; index: number; order: string[] }) => void }): { order(): string[]; move(item: Element | string, index: number): void; destroy(): void };
     /** Part lists: a table that sorts, filters and hides columns. */
     table?(table: HTMLTableElement, options?: { filter?: string | HTMLInputElement; name?: string }): { sort(column: string | number, way?: 'asc' | 'desc'): void; update(): number; show(column: string, on: boolean): void; columns(): UIMenuItem[]; destroy(): void };
     /** Part picker: the bar to choose a character, a voice, a model or an account with. */
@@ -463,7 +463,7 @@ declare global {
     readonly selected: number[]; select(places: number | number[] | null): void; setTool(name: 'draw' | 'lasso' | 'cut' | 'find' | null): void;
     add(polygon: UIPoint[], data?: Record<string, unknown>): number | null; square(): number | null; remove(): boolean; merge(): boolean; even(width?: number): boolean; straighten(): boolean; duplicate(): boolean;
     readonly features: Record<UIFrameFeature, boolean>; setFeature(name: UIFrameFeature, on: boolean): void; split(from: UIPoint, to: UIPoint): boolean; halve(way?: 'across' | 'down'): boolean;
-    move(from: number, to: number): boolean; order(way?: 'ltr' | 'rtl' | 'vertical'): boolean; suggest(boxes: UIFramesOptions['suggestions']): void;
+    move(from: number, to: number): boolean; data(index: number, more: Record<string, unknown>): boolean; order(way?: 'ltr' | 'rtl' | 'vertical'): boolean; suggest(boxes: UIFramesOptions['suggestions']): void;
     undo(): boolean; redo(): boolean; zoomTo(zoom: number, around?: { clientX: number; clientY: number }): void; key(event: KeyboardEvent): boolean;
     crop(place: number, type?: string, quality?: number): Promise<Blob>; destroy(): void;
   }

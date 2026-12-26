@@ -32,7 +32,7 @@
     return best;
   }
 
-  /* sortable(list, { items, handle, group, id, name, filter, onChange }): drag with a mouse at
+  /* sortable(list, { items, handle, group, id, name, filter, selected, onto, onDrop, onChange }): drag with a mouse at
      once, with a finger from the handle or after a short rest; Alt and the arrows move the item
      that has the focus, and a handle moves with the arrows alone. */
   function sortable(list, options = {}) {
@@ -43,25 +43,35 @@
     const name = (el) => (o.name ? o.name(el) : el.dataset.name || el.getAttribute('aria-label') || el.textContent.trim()).slice(0, 80);
     const itemOf = (n) => { const own = items(); while (n && n !== list) { if (own.includes(n)) return n; n = n.parentElement; } return null; };
     const marker = node('div', { class: 'ui-sort__marker', 'data-ui-marker': true, 'aria-hidden': 'true' });
-    let held = null, ghost = null, over = null, at = 0, pageX = 0, pageY = 0, frame = 0, rest = 0, ripe = false, box = null;
+    let held = null, band = [], aim = null, ghost = null, over = null, at = 0, pageX = 0, pageY = 0, frame = 0, rest = 0, ripe = false, box = null;
     const others = () => [...all].filter((l) => l.group && l.group === o.group && l.list.isConnected);
 
-    function tell(el, from, fromIndex, to) {
+    /* What moves with this one: all that the app has selected, when this one is among them, in the order of the list. */
+    const along = (el) => { const l = o.selected ? [...(o.selected(el) || [])] : []; return l.includes(el) ? items().filter((n) => l.includes(n)) : [el]; };
+    function tell(el, from, fromIndex, to, all = [el]) {
       const target = lists.get(to);
-      const info = { item: el, id: id(el), from, to, oldIndex: fromIndex, index: target.items().indexOf(el), order: target.order() };
+      const info = { item: el, id: id(el), from, to, oldIndex: fromIndex, index: target.items().indexOf(el), order: target.order(), items: all, ids: all.map(id) };
       if (from !== to && lists.get(from).options.onChange) lists.get(from).options.onChange(Object.assign({}, info, { order: lists.get(from).order() }));
       if (target.options.onChange) target.options.onChange(info);
       to.dispatchEvent(new CustomEvent('ui-sort', { bubbles: true, detail: info }));
     }
-    function put(el, to, index) {
-      const from = el.parentNode === to ? to : list, was = lists.get(from).items().indexOf(el);
-      const rest2 = lists.get(to).items().filter((n) => n !== el);
-      if (from === to && was === index) return false;
-      if (rest2[index]) rest2[index].before(el); else if (rest2.length) rest2[rest2.length - 1].after(el); else to.append(el);
-      tell(el, from, was, to);
+    function put(el, to, index, all = [el]) {
+      const from = el.parentNode === to ? to : list, before = lists.get(from).items(), was = before.indexOf(el);
+      const rest2 = lists.get(to).items().filter((n) => !all.includes(n));
+      if (from === to && all.length === 1 && was === index) return false;
+      if (rest2[index]) rest2[index].before(...all); else if (rest2.length) rest2[rest2.length - 1].after(...all); else to.append(...all);
+      if (from === to && lists.get(to).items().every((n, i) => n === before[i])) return false;
+      tell(el, from, was, to, all);
       return true;
     }
 
+    /* The folder, tab or bin under the pointer. One that is a row itself takes things in its middle; at its edges they go beside it. */
+    const target = () => {
+      const el = o.onto && o.onDrop && doc.elementFromPoint(pageX, pageY), n = el && el.closest(o.onto); if (!n || band.some((x) => x.contains(n))) return null;
+      if (itemOf(n) === n) { const r = n.getBoundingClientRect(), y = (pageY - r.top) / (r.height || 1); if (y < .25 || y > .75) return null; }
+      return !o.filter || band.every((x) => o.filter(x, n)) ? n : null;
+    };
+    const mark = (n) => { if (aim === n) return; if (aim) aim.removeAttribute('data-ui-onto'); aim = n; if (n) n.setAttribute('data-ui-onto', ''); };
     const show = () => {
       frame = 0;
       if (!held) return;
@@ -74,9 +84,10 @@
       }
       const h = global.innerHeight, by = pageY < 48 ? -12 : pageY > h - 48 ? 12 : 0;
       if (by) { global.scrollBy(0, by); again(); }
+      mark(target()); if (aim) { over = null; marker.remove(); return; }
       over = [self].concat(others()).find((l) => { const r = l.list.getBoundingClientRect(); return pageX >= r.left - 24 && pageX <= r.right + 24 && pageY >= r.top - 24 && pageY <= r.bottom + 24; }) || null;
-      if (!over || (o.filter && !o.filter(held, over.list))) { over = null; marker.remove(); return; }
-      const rows = over.items().filter((n) => n !== held), boxes = rows.map((n) => n.getBoundingClientRect());
+      if (!over || (o.filter && !band.every((x) => o.filter(x, over.list)))) { over = null; marker.remove(); return; }
+      const rows = over.items().filter((n) => !band.includes(n)), boxes = rows.map((n) => n.getBoundingClientRect());
       at = slot(boxes, pageX, pageY, isRtl(over.list));
       const near = boxes[Math.min(at, boxes.length - 1)], area = over.list.getBoundingClientRect();
       const across = boxes.length > 1 && !boxes.every((b) => Math.abs(b.left - boxes[0].left) < 4);
@@ -90,12 +101,14 @@
     const again = () => { if (!frame) frame = global.requestAnimationFrame(show); };
     const drop = (go) => {
       global.cancelAnimationFrame(frame); frame = 0;
-      const el = held, to = over;
-      held = null; over = null;
+      const el = held, to = over, all = band, into = aim;
+      mark(null); held = null; over = null; band = [];
       if (ghost) ghost.remove();
       ghost = null; marker.remove();
-      if (el) el.removeAttribute('data-ui-held');
-      if (go && el && to) put(el, to.list, at);
+      all.forEach((n) => n.removeAttribute('data-ui-held')); if (el) el.removeAttribute('data-ui-held');
+      // Into a folder: what that means is up to the app, which also takes the rows away.
+      if (go && el && into) o.onDrop({ item: el, id: id(el), items: all, ids: all.map(id), from: list, target: into });
+      else if (go && el && to) put(el, to.list, at, all);
     };
     let from = null;
     const stop = UI.drag(list, {
@@ -118,14 +131,15 @@
       start: (d) => {
         global.clearTimeout(rest);
         if (!ripe) { from.removeAttribute('data-ui-held'); return false; }
-        held = from; box = held.getBoundingClientRect();
+        held = from; band = along(held); box = held.getBoundingClientRect();
         ghost = held.cloneNode(true);
         ghost.removeAttribute('id'); ghost.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
         ghost.classList.add('ui-sort__ghost'); ghost.setAttribute('aria-hidden', 'true'); ghost.inert = true;
         ghost.style.width = box.width + 'px'; ghost.style.height = box.height + 'px';
         ghost.style.left = box.left - (d.x - d.dx) + 'px'; ghost.style.top = box.top - (d.y - d.dy) + 'px';
         (held.closest('dialog[open]') || doc.body).append(ghost);
-        held.setAttribute('data-ui-held', '');
+        if (band.length > 1) ghost.setAttribute('data-ui-count', band.length);
+        band.forEach((n) => n.setAttribute('data-ui-held', ''));
         return true;
       },
       move: (d) => { pageX = d.x; pageY = d.y; again(); },
@@ -137,7 +151,7 @@
     const key = (e) => {
       const grip = o.handle && e.target.closest(o.handle), el = itemOf(e.target);
       if (!el || !(e.altKey || grip) || e.ctrlKey || e.metaKey) return;
-      const now = items(), i = now.indexOf(el), rtl = isRtl(list);
+      const all = along(el), now = items().filter((n) => n === el || !all.includes(n)), i = now.indexOf(el), rtl = isRtl(list);
       const by = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[e.key];
       let to = e.key === 'Home' ? 0 : e.key === 'End' ? now.length - 1 : by ? i + by : -1, where = list;
       if (to < 0 && !by && e.key !== 'Home') return;
@@ -150,8 +164,8 @@
         to = Math.min(i, lists.get(where).items().length);
       } else if (to < 0 || to >= now.length) return;
       const focus = doc.activeElement;
-      if (o.filter && !o.filter(el, where)) return;
-      put(el, where, to);
+      if (o.filter && !all.every((n) => o.filter(n, where))) return;
+      put(el, where, to, all);
       if (el.contains(focus)) focus.focus();
       const l = lists.get(where).items();
       UI.announce(t('sortMoved', list, { name: name(el), n: l.indexOf(el) + 1, total: l.length }), list);

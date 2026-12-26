@@ -23,8 +23,10 @@ UIComponents.table(table, { filter: searchField });
 | `group` | lists with the same group exchange items | none |
 | `id(el)` | what stands for an item in `order` | `data-id` |
 | `name(el)` | how it is spoken | its text |
-| `filter(el, list)` | false: not into that list | |
-| `onChange({ item, id, from, to, oldIndex, index, order })` | after a drop | |
+| `filter(el, list)` | false: not into that list, or not onto that target | |
+| `selected(el)` | the rows your app has selected; dragging one of them takes all | |
+| `onto`, `onDrop({ item, id, items, ids, from, target })` | selector of folders, tabs or a bin that take what is dropped on them, inside the list or elsewhere on the page; a row that is one takes things in its middle | |
+| `onChange({ item, id, items, ids, from, to, oldIndex, index, order })` | after a drop | |
 
 `sortable()` returns `{ order, move(id or element, index), destroy() }`. `table()` returns `{ sort(column, way), update(), show(column, on), columns() }`; call `update()` after you add rows.
 
@@ -39,3 +41,5 @@ A `th` with `data-sort` can be sorted: empty for words, `number`, `date`; `data-
 **Do not** save on every move: `onChange` comes once, after the drop.
 
 Buttons and links inside a row work without a handle too: a drag starts beside them. A row that is one whole link, label or button has no beside: give it a `handle`.
+
+`onDrop` only tells you: move the data, then take the rows away. Give the same move a place in a menu too, because the keyboard cannot drop onto a target.

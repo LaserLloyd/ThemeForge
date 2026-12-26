@@ -399,5 +399,23 @@ window.partsKit = async function (env) {
   const got = []; UI.dropZone(d.getElementById('z'), { paste: d, onFiles: (f) => got.push(f.length) });
   const pasted = (text) => { const e = new w.Event('paste', { bubbles: true, cancelable: true }); e.clipboardData = { files: [new w.File(['x'], 'p.png', { type: 'image/png' })], getData: () => text }; d.body.dispatchEvent(e); return e.defaultPrevented; };
   check('files: a picture beside text is left alone', [pasted('words from a document'), pasted('')], [false, true]);
+
+  /* ---- Several rows at once, folders, news for the viewer ---- */
+  await open('<ul id="m" style="width:300px;padding:0"><li data-id="a" tabindex="0">a</li><li data-id="b" tabindex="0">b</li><li data-id="c" tabindex="0">c</li><li data-id="e" tabindex="0">e</li></ul><div id="bin" class="bin" style="height:60px;width:200px;margin-top:40px">Bin</div>', ['layers', 'lists', 'viewer', 'frames'], { width: 900 });
+  {
+    const by = (x) => d.querySelector('#m [data-id="' + x + '"]'); let chosen = [], last = null, dropped = null;
+    const many = UI.sortable(d.getElementById('m'), { selected: () => chosen, onChange: (x) => { last = x; }, onto: '.bin', onDrop: (x) => { dropped = x; } });
+    chosen = [by('c'), by('a')]; key(by('a'), 'ArrowDown', { altKey: true });
+    check('lists: selected rows move together, in their order', [many.order(), last.ids, last.id], [['b', 'a', 'c', 'e'], ['a', 'c'], 'a']);
+    key(by('e'), 'ArrowUp', { altKey: true }); check('lists: one that is not selected moves alone', [many.order(), last.ids], [['b', 'a', 'e', 'c'], ['e']]);
+    if (real) {
+      drag(by('a'), at(by('a')), at(d.getElementById('bin')));
+      check('lists: dropped onto a target', [dropped && dropped.ids, dropped && dropped.target.id, many.order().length, d.querySelectorAll('[data-ui-onto], [data-ui-held], .ui-sort__ghost').length], [['a', 'c'], 'bin', 4, 0]);
+    }
+    const fr = UI.frames(d.body.appendChild(d.createElement('div')), { size: [800, 600], frames: [{ polygon: [[0, 0], [90, 0], [90, 90], [0, 90]], note: 'x' }] });
+    check('frames: own fields are a step', [fr.data(0, { note: 'y', polygon: [] }), fr.value()[0].note, fr.data(0, { note: 'y' }), fr.undo(), fr.value()[0].note], [true, 'y', false, true, 'x']); fr.destroy();
+    const v = UI.viewer({ items: [{ src: 'x.png', name: 'x' }] });
+    check('viewer: news for an open item', [v.update(0, { details: [{ label: 'State', value: 'ready' }] }), v.update('no.png', {})], [true, false]); v.close();
+  }
   if (env.done) env.done(w);
 };

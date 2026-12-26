@@ -1,7 +1,7 @@
 /* GENERATED part ui-frames.js: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 676d7e80661cceae */
+   body sha256: 140489b0667cfe12 */
 /* ui-frames.js: frames on a picture. Mark the panels of a page, the parts of a picture or the
    areas of a scan, and put them right quickly (optional part of ThemeForge; needs
    ui-components.js and ui-menus.js). Directions: docs/parts/frames.md
@@ -1148,6 +1148,8 @@
       get features() { return Object.assign({}, on); }, setFeature: feature,
       split: (a, b) => slice(a, b), halve: (way) => halve(way === 'down' || way === 1 ? 1 : 0),
       move(from, to) { return commit(() => { const f = list[from]; if (!f) return false; list = list.filter((x) => x !== f); list.splice(clamp(to, 0, list.length), 0, f); return true; }, 'order'); },
+      /* The app's own fields of one frame; undefined takes one away. A step like any other, so Undo knows it. */
+      data(i, more) { return commit(() => { const f = list[i]; if (!f) return false; const d = Object.assign({}, f.data); Object.keys(more || {}).forEach((k) => { if (OWN.includes(k) || k === '__proto__') return; if (more[k] === undefined) delete d[k]; else d[k] = more[k]; }); if (JSON.stringify(d) === JSON.stringify(f.data)) return false; list = list.map((x) => (x === f ? Object.assign({}, f, { data: d }) : x)); }, 'data'); },
       order: (way) => commit(() => { const o2 = readingOrder(polys(), way || 'ltr'); list = o2.map((i) => list[i]); }, 'order'),
       suggest(boxes) { o.suggestions = boxes || []; draw(); },
       undo: () => step(past, next), redo: () => step(next, past), zoomTo, key,
