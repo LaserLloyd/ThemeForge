@@ -40,13 +40,15 @@
       role: item.checked === undefined ? 'menuitem' : 'menuitemcheckbox',
       'aria-checked': item.checked === undefined ? null : String(!!item.checked),
       'aria-disabled': off ? 'true' : null, 'aria-haspopup': item.items ? 'menu' : null,
-      type: link ? null : 'button', href: link ? item.href : null, tabindex: -1, 'data-ui-keep-open': item.items || item.stay ? '' : null
+      type: link ? null : 'button', href: link ? item.href : null, download: link && item.download ? (item.download === true ? '' : item.download) : null, title: item.title || null, tabindex: -1, 'data-ui-keep-open': item.items || item.stay ? '' : null
     },
-    item.icon && UI.icon(item.icon),
+    // An icon by its name, or the app's own small picture.
+    item.icon && (typeof item.icon === 'string' ? UI.icon(item.icon) : item.icon.nodeType ? item.icon.cloneNode(true) : null),
     node('span', { class: 'ui-menu__text' }, item.label, item.hint && node('span', { class: 'ui-menu__hint', text: item.hint })),
     item.badge !== undefined && item.badge !== null && item.badge !== '' && node('span', { class: 'ui-badge ui-menu__badge', text: String(item.badge) }),
     item.keys && node('kbd', { class: 'ui-kbd ui-menu__keys', text: show(item.keys) }),
     item.items && UI.icon('chevron-right', { className: 'ui-menu__more' }));
+    if (item.data) Object.keys(item.data).forEach((k) => { el.dataset[k] = String(item.data[k]); });
     el.addEventListener('click', (e) => {
       if (off) { e.preventDefault(); return; }
       if (item.items) { drill(item); return; }
@@ -112,11 +114,16 @@
     const outside = (e) => { if (!pop.contains(e.target)) close(); };
     // Something on the page scrolled: the menu only goes when its button moved away from it, or, at the pointer, when it was
     // not the last of a scroll that was still running as it opened.
-    const home = anchor && anchor.getBoundingClientRect(), opened = Date.now();
+    let home = anchor && anchor.getBoundingClientRect(); const opened = Date.now();
     const slid = (e) => {
       if (pop.contains(e.target)) return;
       if (anchor) { const b = anchor.getBoundingClientRect(); if (Math.abs(b.top - home.top) < 3 && Math.abs(b.left - home.left) < 3) return; } else if (Date.now() - opened < 350) return;
       close();
+    };
+    // Another size, as when a phone puts its keyboard away: the menu goes along with its button, and only goes when that is gone.
+    const sized = () => {
+      if (anchor && (!anchor.isConnected || (anchor.checkVisibility && !anchor.checkVisibility()))) { close(); return; }
+      place(pop, at); home = anchor && anchor.getBoundingClientRect();
     };
     // A menu at the pointer opens while the button or the finger is still down, on some systems. The browser would
     // take the release for a press outside and close it, so there only a new press outside closes it.
@@ -130,7 +137,7 @@
       else { again = null; if (!anchor) outside(e); }
     };
     const esc = (e) => { if (!anchor && e.key === 'Escape' && !pop.contains(e.target)) { e.preventDefault(); e.stopPropagation(); close(); } };
-    const stopListening = () => { global.removeEventListener('resize', close); doc.removeEventListener('scroll', slid, true); doc.removeEventListener('pointerdown', press, true); doc.removeEventListener('keydown', esc, true); };
+    const stopListening = () => { global.removeEventListener('resize', sized); doc.removeEventListener('scroll', slid, true); doc.removeEventListener('pointerdown', press, true); doc.removeEventListener('keydown', esc, true); };
     fill(items);
     pop.addEventListener('keydown', (e) => {
       const rtl = global.getComputedStyle(pop).direction === 'rtl';
@@ -148,7 +155,7 @@
     // Core focuses the first item when the browser says the menu is open; this is for the ones that never say.
     const first = [...pop.children].find((n) => n.matches('.ui-menu__item'));
     if (first) first.focus({ preventScroll: true });
-    global.addEventListener('resize', close);
+    global.addEventListener('resize', sized);
     doc.addEventListener('scroll', slid, true);
     doc.addEventListener('pointerdown', press, true); doc.addEventListener('keydown', esc, true);
     return me;

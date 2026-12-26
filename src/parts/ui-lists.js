@@ -32,7 +32,7 @@
     return best;
   }
 
-  /* sortable(list, { items, handle, group, id, name, filter, selected, onto, onDrop, onChange }): drag with a mouse at
+  /* sortable(list, { items, handle, group, id, name, filter, selected, image, onto, onDrop, onChange }): drag with a mouse at
      once, with a finger from the handle or after a short rest; Alt and the arrows move the item
      that has the focus, and a handle moves with the arrows alone. */
   function sortable(list, options = {}) {
@@ -49,9 +49,10 @@
     /* What moves with this one: all that the app has selected, when this one is among them, in the order of the list. */
     const along = (el) => { const l = o.selected ? [...(o.selected(el) || [])] : []; return l.includes(el) ? items().filter((n) => l.includes(n)) : [el]; };
     function tell(el, from, fromIndex, to, all = [el]) {
-      const target = lists.get(to);
+      // Both are looked up first: the app may take its lists down when it hears of the change.
+      const target = lists.get(to), source = lists.get(from);
       const info = { item: el, id: id(el), from, to, oldIndex: fromIndex, index: target.items().indexOf(el), order: target.order(), items: all, ids: all.map(id) };
-      if (from !== to && lists.get(from).options.onChange) lists.get(from).options.onChange(Object.assign({}, info, { order: lists.get(from).order() }));
+      if (from !== to && source.options.onChange) source.options.onChange(Object.assign({}, info, { order: source.order() }));
       if (target.options.onChange) target.options.onChange(info);
       to.dispatchEvent(new CustomEvent('ui-sort', { bubbles: true, detail: info }));
     }
@@ -132,11 +133,11 @@
         global.clearTimeout(rest);
         if (!ripe) { from.removeAttribute('data-ui-held'); return false; }
         held = from; band = along(held); box = held.getBoundingClientRect();
-        ghost = held.cloneNode(true);
+        const own = o.image && o.image(held, band); ghost = own && own.nodeType === 1 ? own.cloneNode(true) : held.cloneNode(true);
         ghost.removeAttribute('id'); ghost.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
         ghost.classList.add('ui-sort__ghost'); ghost.setAttribute('aria-hidden', 'true'); ghost.inert = true;
-        ghost.style.width = box.width + 'px'; ghost.style.height = box.height + 'px';
-        ghost.style.left = box.left - (d.x - d.dx) + 'px'; ghost.style.top = box.top - (d.y - d.dy) + 'px';
+        if (!own) { ghost.style.width = box.width + 'px'; ghost.style.height = box.height + 'px'; }
+        ghost.style.left = own ? '12px' : box.left - (d.x - d.dx) + 'px'; ghost.style.top = own ? '12px' : box.top - (d.y - d.dy) + 'px';
         (held.closest('dialog[open]') || doc.body).append(ghost);
         if (band.length > 1) ghost.setAttribute('data-ui-count', band.length);
         band.forEach((n) => n.setAttribute('data-ui-held', ''));
@@ -165,9 +166,9 @@
       } else if (to < 0 || to >= now.length) return;
       const focus = doc.activeElement;
       if (o.filter && !all.every((n) => o.filter(n, where))) return;
-      put(el, where, to, all);
+      const there = lists.get(where); put(el, where, to, all);
       if (el.contains(focus)) focus.focus();
-      const l = lists.get(where).items();
+      const l = there.items();
       UI.announce(t('sortMoved', list, { name: name(el), n: l.indexOf(el) + 1, total: l.length }), list);
     };
     list.addEventListener('keydown', key);
@@ -176,7 +177,7 @@
     doc.addEventListener('keydown', esc, true);
     list.setAttribute('data-ui-sortable', o.handle ? 'handle' : '');
     const self = {
-      list, group: o.group, options: o, items, order: () => items().map(id),
+      list, group: o.group, options: o, items, order: () => items().map(id), get dragging() { return !!held; },
       move: (el, index) => { const it = el && el.nodeType ? el : items().find((x) => id(x) === String(el)); if (it) put(it, list, index); },
       destroy() { drop(false); stop(); lists.delete(list); all.delete(self); list.removeAttribute('data-ui-sortable'); list.removeEventListener('keydown', key); list.removeEventListener('pointerup', lift); list.removeEventListener('pointercancel', lift); list.removeEventListener('touchmove', block); doc.removeEventListener('keydown', esc, true); }
     };

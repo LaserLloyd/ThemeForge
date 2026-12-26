@@ -139,7 +139,7 @@ together is a quiet destructive action, for a Delete in every row of a list.
 <span class="ui-emoji--color">🎉</span>                             <!-- keeps its colours -->
 ```
 
-117 outline icons in `icons.svg`, drawn in `currentColor` with the theme's `--icon-stroke`.
+118 outline icons in `icons.svg`, drawn in `currentColor` with the theme's `--icon-stroke`.
 Icons that point along the line of text (arrows, chevrons, send, reply) mirror on a right-to-left
 page; `.ui-icon--no-mirror` keeps one as drawn. For CSS that cannot hold an `<svg>` (a
 pseudo-element), `ui-icon-masks.css` (optional) defines every icon as `--ui-mask-<name>`:

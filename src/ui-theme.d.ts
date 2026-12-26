@@ -269,13 +269,13 @@ declare global {
     /** Part lock: runs onLock when nobody did anything in any tab for that long. */
     autoLock?(options: { minutes: number; onLock: () => void; busy?: () => boolean; name?: string }): { start(): void; stop(): void; touch(): void; now(): void };
     /** Part lists: a list people put in order by dragging or with keys. */
-    sortable?(list: HTMLElement, options?: { items?: string; handle?: string; group?: string; id?: (element: Element) => string; name?: (element: Element) => string; filter?: (element: Element, list: Element) => boolean; selected?: (element: Element) => Iterable<Element>; onto?: string; onDrop?: (drop: { item: Element; id: string; items: Element[]; ids: string[]; from: Element; target: Element }) => void; onChange?: (change: { item: Element; id: string; items: Element[]; ids: string[]; from: Element; to: Element; oldIndex: number; index: number; order: string[] }) => void }): { order(): string[]; move(item: Element | string, index: number): void; destroy(): void };
+    sortable?(list: HTMLElement, options?: { items?: string; handle?: string; group?: string; id?: (element: Element) => string; name?: (element: Element) => string; filter?: (element: Element, list: Element) => boolean; selected?: (element: Element) => Iterable<Element>; image?: (element: Element, all: Element[]) => Element | null; onto?: string; onDrop?: (drop: { item: Element; id: string; items: Element[]; ids: string[]; from: Element; target: Element }) => void; onChange?: (change: { item: Element; id: string; items: Element[]; ids: string[]; from: Element; to: Element; oldIndex: number; index: number; order: string[] }) => void }): { order(): string[]; readonly dragging: boolean; move(item: Element | string, index: number): void; destroy(): void };
     /** Part lists: a table that sorts, filters and hides columns. */
     table?(table: HTMLTableElement, options?: { filter?: string | HTMLInputElement; name?: string }): { sort(column: string | number, way?: 'asc' | 'desc'): void; update(): number; show(column: string, on: boolean): void; columns(): UIMenuItem[]; destroy(): void };
     /** Part picker: the bar to choose a character, a voice, a model or an account with. */
     picker?(host: HTMLElement, options: { items: UIPickerItem[]; value?: string | number; label?: string; name?: string; size?: 'sm' | 'md' | 'lg'; order?: boolean | 'keep'; search?: boolean | 'auto'; recent?: number; addLabel?: string; add?: () => void; menu?: (item: UIPickerItem) => UIMenuList; onPick?: (item: UIPickerItem, before: string | number | undefined) => void; onOrder?: (ids: (string | number)[]) => void }): { value: string | number; items: UIPickerItem[]; update(id: string | number, change: Partial<UIPickerItem>): void; next(by?: number): void; search(): Promise<void>; destroy(): void };
     /** Part files: files dropped, pasted or chosen. */
-    dropZone?(zone: HTMLElement, options?: { accept?: string; multiple?: boolean; maxSize?: number; maxFiles?: number; page?: boolean; paste?: boolean | Element; button?: Element; onFiles?: (files: File[]) => void; onRefused?: (list: { file: File; why: 'type' | 'size' | 'many' }[]) => void }): { choose(): void; take(files: Iterable<File>): void; destroy(): void };
+    dropZone?(zone: HTMLElement, options?: { accept?: string; strict?: boolean; multiple?: boolean; maxSize?: number; maxFiles?: number; page?: boolean; paste?: boolean | Element; button?: Element; onFiles?: (files: File[]) => void; onRefused?: (list: { file: File; why: 'type' | 'size' | 'many' }[]) => void }): { choose(): void; take(files: Iterable<File>): void; disabled: boolean; destroy(): void };
     /** Part files: what waits to be sent. */
     attachments?(tray: HTMLElement, options?: { maxFiles?: number; send?: (file: File, on: { progress(part: number): void; signal: AbortSignal }) => unknown; onChange?: (items: UIAttachment[]) => void }): { add(files: Iterable<File>): void; have(files: Iterable<{ name: string; size?: number; type?: string; url?: string; result?: unknown }>): void; remove(id: number): void; clear(): void; destroy(): void; readonly items: UIAttachment[]; readonly busy: boolean };
     fileSize?(bytes: number): string;
@@ -416,7 +416,7 @@ declare global {
     cut(message: UIChatMessage): void; clear(): void; destroy(): void;
   }
   interface UIMenuItem {
-    label: string; icon?: UIIconName; hint?: string; badge?: string | number; keys?: string; href?: string; danger?: boolean; disabled?: boolean;
+    label: string; icon?: UIIconName | Element; hint?: string; badge?: string | number; keys?: string; href?: string; download?: boolean | string; title?: string; data?: Record<string, string | number>; danger?: boolean; disabled?: boolean;
     /** With stay the menu stays open, and run gets the new state of checked. */
     checked?: boolean; stay?: boolean; items?: UIMenuList; run?: (value: any) => void;
   }

@@ -71,7 +71,7 @@ MAX_BYTES = 64 * 1024 * 1024
 KNOWN_NAMES = ("ThemeForge", "ForgeUI", "unifyingTheme", "ui-theme")
 LOCK_NAME = "forgeui.lock.json"
 MANIFEST_KEYS = {"dest", "version", "adapters", "files", "extra_files", "settings", "comment", "$comment",
-                 "parts", "project", "test", "hold"}
+                 "parts", "project", "test", "hold", "name"}
 SETTINGS_KEYS = {"themes", "default", "default_dark", "default_light", "storage_key"}
 
 
@@ -129,6 +129,7 @@ class Manifest:
     project: List[str] = field(default_factory=list)
     test: List[str] = field(default_factory=list)
     hold: Optional[dict] = None
+    name: Optional[str] = None      # what the app is called in its docs
     has_dest: bool = True
 
     @property
@@ -150,7 +151,10 @@ def load_manifest(path: Path) -> Manifest:
     unknown = sorted(set(data) - MANIFEST_KEYS)
     if unknown:
         raise VendorError(f"{path.name}: unknown key(s) {unknown}; allowed: dest, version, adapters, "
-                          "files, parts, extra_files, settings, project, test, hold")
+                          "files, parts, extra_files, settings, project, test, hold, name")
+    name = data.get("name")
+    if name is not None and not (isinstance(name, str) and re.fullmatch(r"[^\x00-\x1f#<>`]{1,80}", name.strip())):
+        raise VendorError(f"{path.name}: name must be a short text, what the app is called")
     lists = {}
     for key in ("parts", "project", "test"):
         value = data.get(key)
@@ -208,7 +212,7 @@ def load_manifest(path: Path) -> Manifest:
     settings = data.get("settings") or {}
     if not isinstance(settings, dict) or set(settings) - SETTINGS_KEYS:
         raise VendorError(f"{path.name}: settings may hold only {sorted(SETTINGS_KEYS)}")
-    return Manifest(path=path.resolve(), dest=dest, version=version, adapters=adapters, files=only, extra_files=extras,
+    return Manifest(path=path.resolve(), name=name.strip() if name else None, dest=dest, version=version, adapters=adapters, files=only, extra_files=extras,
                     settings=settings, parts=lists["parts"], project=lists["project"] or [], test=lists["test"] or [],
                     hold=hold, has_dest=has_dest)
 

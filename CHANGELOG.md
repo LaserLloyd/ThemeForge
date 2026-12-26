@@ -9,6 +9,10 @@ API: removing or renaming one is a major version.
 - **Sortable lists** move all selected rows together (`selected`) and drop onto a folder, a tab or a bin (`onto`, `onDrop`).
 - **The frame editor** changes the app's own fields as a step that Undo knows (`data`).
 - **The viewer** takes news for an item while it is open (`update`).
+- **Menus** stay when the window changes its size, and a line takes `title`, `data`, `download` and an icon of your own.
+- **Lists** can be taken down inside `onChange`; `dragging` says whether a drag is running, `image` gives the picture that goes along.
+- **Drop zones** wait while a dialog is open over them, can be switched off (`disabled`), and `strict: false` lets every dropped file through.
+- **A refresh** calls the app what `name` in `forgeui.json` says. Icon `star`.
 
 ## 2.4.0
 

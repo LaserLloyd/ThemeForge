@@ -959,6 +959,17 @@
         "bookmark_add"
       ]
     },
+    "star": {
+      "group": "areas",
+      "label": "Favorite",
+      "use": "favorite, rating, important",
+      "emoji": [],
+      "material": [
+        "star",
+        "star_border",
+        "grade"
+      ]
+    },
     "git-branch": {
       "group": "areas",
       "label": "Branch",

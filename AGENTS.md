@@ -16,7 +16,7 @@ and the versioning policy are in `docs/THEME_SYSTEM.md`.
 spacing, radii, shadows, motion); an element base layer (body text, links, focus ring,
 scrollbars); text tiers and a markdown style; component classes (buttons, form fields,
 switches, cards, badges, callouts, tabs, tables, dialogs, menus, toasts, an app shell, a settings page with search and a save bar);
-themed `confirm()`/`alert()`/`prompt()`; 117 outline icons that follow the theme, with a map
+themed `confirm()`/`alert()`/`prompt()`; 118 outline icons that follow the theme, with a map
 from the emoji and Material Icons names apps use for them; adapters for NiceGUI/Quasar and Tailwind.
 **What you do not get:** fonts (stacks fall back to system fonts; see
 `docs/INTEGRATIONS.md` to load them), illustrations or a large icon library, or framework
@@ -251,7 +251,7 @@ reset-to-default button, `.ui-progress-row` with a cancel slot, and `.ui-empty__
 it shows comes from a string table that follows `<html lang>` in eight languages; change words with
 `UIComponents.setStrings`, or the language with `loadLocale('ja')`; see `docs/COMPONENTS.md`.
 
-Icons: never an emoji in a button, tab, menu, nav item or status line. Use one of the 117 icons
+Icons: never an emoji in a button, tab, menu, nav item or status line. Use one of the 118 icons
 in `icons.svg` (names, and the emoji and Material Icons names each replaces: `docs/ICONS.md`, or
 `ui-theme/icons.json`). NiceGUI/Quasar: `icon=forgeui.quasar_icon('trash')` (it also takes the
 Material name the app uses now, e.g. `'delete_forever'`).

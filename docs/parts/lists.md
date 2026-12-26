@@ -25,10 +25,11 @@ UIComponents.table(table, { filter: searchField });
 | `name(el)` | how it is spoken | its text |
 | `filter(el, list)` | false: not into that list, or not onto that target | |
 | `selected(el)` | the rows your app has selected; dragging one of them takes all | |
+| `image(el, all)` | an element that goes with the pointer in place of a copy of the row | the row |
 | `onto`, `onDrop({ item, id, items, ids, from, target })` | selector of folders, tabs or a bin that take what is dropped on them, inside the list or elsewhere on the page; a row that is one takes things in its middle | |
 | `onChange({ item, id, items, ids, from, to, oldIndex, index, order })` | after a drop | |
 
-`sortable()` returns `{ order, move(id or element, index), destroy() }`. `table()` returns `{ sort(column, way), update(), show(column, on), columns() }`; call `update()` after you add rows.
+`sortable()` returns `{ order, dragging, move(id or element, index), destroy() }`. `table()` returns `{ sort(column, way), update(), show(column, on), columns() }`; call `update()` after you add rows.
 
 Without script: `data-ui-sortable="handle"` drags by `.ui-sort__handle`, `data-group` joins lists, and `data-filter="#field"` on a table names its search field.
 

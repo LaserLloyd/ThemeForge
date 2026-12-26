@@ -1,6 +1,6 @@
 # ThemeForge
 
-A CSS theme system for web apps: thirteen themes, a theme picker, design tokens, ready-made components and 117 icons, in one folder you copy into your app.
+A CSS theme system for web apps: thirteen themes, a theme picker, design tokens, ready-made components and 118 icons, in one folder you copy into your app.
 
 <p align="center">
   <img src="docs/images/specimen-glacier.png" width="900" alt="ThemeForge specimen board in the Glacier theme: switches, checkboxes, buttons, form fields and surface tokens">
@@ -31,7 +31,7 @@ A CSS theme system for web apps: thirteen themes, a theme picker, design tokens,
 **One verified copy per app.** `python -m forgeui vendor` writes the folder from a `forgeui.json` manifest and `vendor --check` exits 1 on drift, so CI can fail when a copy is edited or stale. Apps without pip use `update.py`, which checks every file against a checksum list; `update.py --verify` checks a copy without the network. With several apps, `python -m forgeui refresh` updates them all from one checkout and keeps an update only where the app's own tests pass: [updating](docs/UPDATING.md#many-repositories-at-once-refresh).
 
 **Additionally:**
-- 117 outline icons in one sprite that follow the theme colours: [icons](docs/ICONS.md)
+- 118 outline icons in one sprite that follow the theme colours: [icons](docs/ICONS.md)
 - Themed `confirm()`, `alert()`, `prompt()` and toasts that speak the page's language, eight of them built in: [components](docs/COMPONENTS.md)
 - Every theme as W3C design tokens for design tools: [`tokens/`](tokens/)
 - TypeScript declarations for `window.UITheme` and `window.UIComponents`

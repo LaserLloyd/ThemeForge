@@ -38,17 +38,20 @@
 
   /* dropZone(zone, { accept, multiple, maxSize, maxFiles, paste, page, button, onFiles, onRefused })
      page: true takes files dropped anywhere on the page; paste: true (or an element) takes
-     pictures from the clipboard. Returns { choose, destroy }. */
+     pictures from the clipboard; strict: false lets accept count only for the button that chooses.
+     Returns { choose, take, disabled, destroy }. */
   function dropZone(zone, options = {}) {
     if (zones.has(zone)) return zones.get(zone);
-    const o = Object.assign({ accept: zone.dataset.accept || '', maxSize: +zone.dataset.maxSize || 0, multiple: true }, options);
+    const o = Object.assign({ accept: zone.dataset.accept || '', maxSize: +zone.dataset.maxSize || 0, multiple: true, strict: true }, options);
     const input = node('input', { type: 'file', hidden: true, accept: o.accept || null, multiple: o.multiple !== false, tabindex: -1 });
     zone.append(input);
     zone.classList.add('ui-drop');
-    let depth = 0;
+    let depth = 0, off = false;
+    /* Switched off by the app, or behind an open dialog: then a file dropped here goes nowhere, and does not open in place of the page. */
+    const shut = () => off || [...doc.querySelectorAll('dialog[open]')].some((x) => x.matches(':modal') && !x.contains(zone));
     const target = o.page ? global : zone;
     function take(list) {
-      const { files, refused } = sift([...list], o);
+      const { files, refused } = sift([...list], o.strict === false ? Object.assign({}, o, { accept: '' }) : o);
       if (refused.length) {
         if (o.onRefused) o.onRefused(refused);
         else {
@@ -62,11 +65,12 @@
     }
     const has = (e) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
     const clear = () => { depth = 0; zone.removeAttribute('data-ui-over'); };
-    const enter = (e) => { if (!has(e)) return; e.preventDefault(); depth++; zone.setAttribute('data-ui-over', ''); if (!zone.hasAttribute('data-ui-drop-label')) zone.setAttribute('data-ui-drop-label', t('filesDrop', zone)); };
-    const over = (e) => { if (!has(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; };
+    const enter = (e) => { if (!has(e) || shut()) return; e.preventDefault(); depth++; zone.setAttribute('data-ui-over', ''); if (!zone.hasAttribute('data-ui-drop-label')) zone.setAttribute('data-ui-drop-label', t('filesDrop', zone)); };
+    const over = (e) => { if (!has(e)) return; if (shut()) { if (!e.defaultPrevented) { e.preventDefault(); e.dataTransfer.dropEffect = 'none'; } return; } e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; };
     const leave = (e) => { if (has(e) && --depth <= 0) clear(); };
     const drop = (e) => {
       if (!has(e)) return;
+      if (shut()) { e.preventDefault(); clear(); return; }
       e.preventDefault(); clear();
       // A folder comes along as a file that cannot be read.
       const entries = [...(e.dataTransfer.items || [])].filter((i) => i.kind === 'file');
@@ -75,7 +79,7 @@
       if (folder.some(Boolean)) UI.toast(t('filesFolder', zone), { kind: 'warning' });
       take(files.filter((_f, i) => !folder[i]));
     };
-    const paste = (e) => { const files = [...((e.clipboardData && e.clipboardData.files) || [])]; if (!files.length) return;
+    const paste = (e) => { const files = [...((e.clipboardData && e.clipboardData.files) || [])]; if (!files.length || shut()) return;
       // A document or a table puts a picture of itself beside its text: then the text is what was meant.
       const words = e.clipboardData.getData && e.clipboardData.getData('text/plain'); // (a copied file can bring its own name as text)
       const names = words ? words.trim().split(/\s*[\r\n]+\s*/).every((x) => files.some((f) => f.name === x)) : true;
@@ -91,7 +95,7 @@
     global.addEventListener('dragend', clear);
     if (pasteOn) pasteOn.addEventListener('paste', paste);
     input.addEventListener('change', picked);
-    const me = { choose, take, destroy() {
+    const me = { choose, take, get disabled() { return off; }, set disabled(v) { off = !!v; if (off) clear(); }, destroy() {
       on.forEach(([type, fn]) => target.removeEventListener(type, fn)); global.removeEventListener('dragend', clear);
       if (pasteOn) pasteOn.removeEventListener('paste', paste);
       if (button) button.removeEventListener('click', choose);

@@ -2,7 +2,7 @@
 
 ThemeForge is a drop-in CSS theme system for web apps: thirteen colour themes (dark, OLED
 black, light and a high-contrast pair, with automatic dark mode), a theme picker, design tokens,
-a base element layer, ready-made components and 117 outline icons that take the theme's colours.
+a base element layer, ready-made components and 118 outline icons that take the theme's colours.
 Plain CSS and a small script in one folder, `ui-theme/`. No build step, any framework.
 
 This package, the `themeforge` distribution, carries that folder as package data, plus the

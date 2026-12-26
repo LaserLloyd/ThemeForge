@@ -20,12 +20,13 @@ UIComponents.dropZone(document.querySelector('#ask'), { accept: 'image/*,.pdf', 
 |---|---|---|
 | `accept` | as on `<input type="file">` | everything |
 | `maxSize` `maxFiles` `multiple` | bytes, a number, more than one | none none true |
-| `page` | a file dropped anywhere on the page counts | off |
+| `strict` | false: `accept` counts only for the button that chooses, dropped and pasted files all come through | true |
+| `page` | a file dropped anywhere on the page counts; not while a dialog is open over it | off |
 | `paste` | true, or the element whose paste brings files | off |
 | `button` | opens the file dialog | `[data-ui-choose]` inside |
 | `onFiles(files)` `onRefused(list)` | what came in; without `onRefused` a toast says why | |
 
-`dropZone()` returns `{ choose(), take(files), destroy() }`. `attachments(row, { send, maxFiles, onChange })` returns `{ add(files), remove(id), clear(), items, busy }`; an item has `id`, `file`, `state` (`waiting`, `sending`, `done`, `failed`) and `result`. Without `send` the files wait until your form goes out. `fileSize(bytes)` writes a size in the person's language.
+`dropZone()` returns `{ choose(), take(files), disabled, destroy() }`; set `disabled = true` to switch it off for a while. `attachments(row, { send, maxFiles, onChange })` returns `{ add(files), remove(id), clear(), items, busy }`; an item has `id`, `file`, `state` (`waiting`, `sending`, `done`, `failed`) and `result`. Without `send` the files wait until your form goes out. `fileSize(bytes)` writes a size in the person's language.
 
 **Event:** `ui-files` on the zone, `detail.files` and `detail.refused`.
 

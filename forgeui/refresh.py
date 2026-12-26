@@ -227,6 +227,7 @@ def write_all(tree: Path, name: str, origin: Origin, force: bool) -> dict:
     """Everything a refresh writes, in ``tree``. Returns the new lock."""
     path = tree / MANIFEST_NAME
     manifest = vendor.load_manifest(path)
+    name = manifest.name or name
     tree = manifest.root
     lock_path = tree / LOCK_NAME
     lock = json.loads(lock_path.read_text(encoding="utf-8")) if lock_path.is_file() else None

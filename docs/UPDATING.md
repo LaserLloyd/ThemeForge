@@ -272,3 +272,5 @@ vendored code.
 | `HTTP 404` | Wrong `--ref`: no such tag, branch or commit. |
 | `<urlopen error ...>` | No network access to github.com (proxy, firewall, offline). |
 | `could not write ...` | A file is locked (an editor, a running server on Windows). Close it and rerun. |
+
+`"name": "My App"` in `forgeui.json` is what the app is called in the pages a refresh starts (`docs/UI.md`, `README.md`). Without it that is the name of the repository.

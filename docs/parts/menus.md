@@ -46,3 +46,5 @@ UIComponents.commands.add({ id: 'new', label: 'New note', group: 'Notes', icon: 
 **Do not** put a form in a menu, or give a command keys the browser needs (`mod+w`, `mod+t`, `mod+n`).
 
 A `badge` is a small count or word at the end of a line. A menu stays open while the page scrolls under it, as long as its button does not move.
+
+More for a line: `title` (a tooltip), `icon` as an element of your own, `data: { key: value }` for `data-` attributes, and with `href` also `download` (true or a file name). A window that changes its size, such as a phone putting its keyboard away, moves the menu along with its button.
