@@ -1,7 +1,7 @@
 /* GENERATED part ui-menus.js: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: ade823a6c1e75143 */
+   body sha256: 16f45e7916de3709 */
 /* ui-menus.js: menus made from a list, right-click menus, a searchable command palette and
    keyboard shortcuts (optional part of ThemeForge; needs ui-components.js).
    Directions: docs/parts/menus.md
@@ -52,7 +52,7 @@
     item.badge !== undefined && item.badge !== null && item.badge !== '' && node('span', { class: 'ui-badge ui-menu__badge', text: String(item.badge) }),
     item.keys && node('kbd', { class: 'ui-kbd ui-menu__keys', text: show(item.keys) }),
     item.items && UI.icon('chevron-right', { className: 'ui-menu__more' }));
-    if (item.data) Object.keys(item.data).forEach((k) => { el.dataset[k] = String(item.data[k]); });
+    if (item.data) Object.keys(item.data).forEach((k) => { el.setAttribute('data-' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), String(item.data[k])); });
     el.addEventListener('click', (e) => {
       if (off) { e.preventDefault(); return; }
       if (item.items) { drill(item); return; }

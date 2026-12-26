@@ -414,14 +414,15 @@ window.partsKit = async function (env) {
     }
     many.destroy(); let one = UI.sortable(d.getElementById('m'), { onChange: () => { one.destroy(); one = null; } });
     key(by('b'), 'ArrowDown', { altKey: true }); check('lists: taken down while it tells of a change', one, null);
-    const at2 = d.getElementById('bin'); UI.menu([{ label: 'Save', href: 'a.txt', download: 'b.txt', title: 'tip', data: { fileId: 7 }, icon: d.createElement('b') }], { at: at2 });
+    const at2 = d.getElementById('bin'); UI.menu([{ label: 'Save', href: 'a.txt', download: 'b.txt', title: 'tip', data: { fileId: 7, 'a-b': 1 }, icon: d.createElement('b') }], { at: at2 });
     w.dispatchEvent(new w.Event('resize')); const line = d.querySelector('a.ui-menu__item');
     check('menu: stays when the window changes its size, and a line takes more', [!!line, line && line.download, line && line.title, line && line.dataset.fileId, !!(line && line.querySelector('b'))], [true, 'b.txt', 'tip', '7', true]);
     d.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0 }));
     const fr = UI.frames(d.body.appendChild(d.createElement('div')), { size: [800, 600], frames: [{ polygon: [[0, 0], [90, 0], [90, 90], [0, 90]], note: 'x' }] });
     check('frames: own fields are a step', [fr.data(0, { note: 'y', polygon: [] }), fr.value()[0].note, fr.data(0, { note: 'y' }), fr.undo(), fr.value()[0].note], [true, 'y', false, true, 'x']); fr.destroy();
     const v = UI.viewer({ items: [{ src: 'x.png', name: 'x' }] });
-    check('viewer: news for an open item', [v.update(0, { details: [{ label: 'State', value: 'ready' }] }), v.update('no.png', {})], [true, false]); v.close();
+    check('viewer: news for an open item', [v.update(0, { details: [{ label: 'State', value: 'ready' }] }), v.update('no.png', {})], [true, false]);
+    v.update(0, { href: 'javascript:alert(1)', name: 'new.png' }); check('viewer: news is cleaned, and reaches the download', [/^javascript/.test(v.querySelector('.ui-viewer-download').getAttribute('href')), v.querySelector('.ui-viewer-download').getAttribute('download')], [false, 'new.png']); v.close();
   }
   if (env.done) env.done(w);
 };

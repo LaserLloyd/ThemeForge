@@ -1,7 +1,7 @@
 /* GENERATED part ui-files.js: ThemeForge 2.4.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: 0232b164a34002dd */
+   body sha256: 820ef9138504635c */
 /* ui-files.js: files dropped, pasted or chosen, and the row of what waits to be sent
    (optional part of ThemeForge; needs ui-components.js). Directions: docs/parts/files.md
 
@@ -52,7 +52,12 @@
     zone.classList.add('ui-drop');
     let depth = 0, off = false;
     /* Switched off by the app, or behind an open dialog: then a file dropped here goes nowhere, and does not open in place of the page. */
-    const shut = () => off || [...doc.querySelectorAll('dialog[open]')].some((x) => x.matches(':modal') && !x.contains(zone));
+    const shut = (e) => {
+      if (off) return true;
+      const open = [...doc.querySelectorAll('dialog[open]')].filter((x) => x.matches(':modal'));
+      // A zone in a dialog of its own counts, also when that one stands over another; not while something stands over it.
+      return open.some((x) => x.contains(zone)) ? open.some((x) => !x.contains(zone) && x.contains(e.target)) : !!open.length;
+    };
     const target = o.page ? global : zone;
     function take(list) {
       const { files, refused } = sift([...list], o.strict === false ? Object.assign({}, o, { accept: '' }) : o);
@@ -69,12 +74,12 @@
     }
     const has = (e) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
     const clear = () => { depth = 0; zone.removeAttribute('data-ui-over'); };
-    const enter = (e) => { if (!has(e) || shut()) return; e.preventDefault(); depth++; zone.setAttribute('data-ui-over', ''); if (!zone.hasAttribute('data-ui-drop-label')) zone.setAttribute('data-ui-drop-label', t('filesDrop', zone)); };
-    const over = (e) => { if (!has(e)) return; if (shut()) { if (!e.defaultPrevented) { e.preventDefault(); e.dataTransfer.dropEffect = 'none'; } return; } e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; };
+    const enter = (e) => { if (!has(e) || shut(e)) return; e.preventDefault(); depth++; zone.setAttribute('data-ui-over', ''); if (!zone.hasAttribute('data-ui-drop-label')) zone.setAttribute('data-ui-drop-label', t('filesDrop', zone)); };
+    const over = (e) => { if (!has(e)) return; if (shut(e)) { if (!e.defaultPrevented) { e.preventDefault(); e.dataTransfer.dropEffect = 'none'; } return; } e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; };
     const leave = (e) => { if (has(e) && --depth <= 0) clear(); };
     const drop = (e) => {
       if (!has(e)) return;
-      if (shut()) { e.preventDefault(); clear(); return; }
+      if (shut(e)) { e.preventDefault(); clear(); return; }
       e.preventDefault(); clear();
       // A folder comes along as a file that cannot be read.
       const entries = [...(e.dataTransfer.items || [])].filter((i) => i.kind === 'file');
@@ -83,14 +88,14 @@
       if (folder.some(Boolean)) UI.toast(t('filesFolder', zone), { kind: 'warning' });
       take(files.filter((_f, i) => !folder[i]));
     };
-    const paste = (e) => { const files = [...((e.clipboardData && e.clipboardData.files) || [])]; if (!files.length || shut()) return;
+    const paste = (e) => { const files = [...((e.clipboardData && e.clipboardData.files) || [])]; if (!files.length || shut(e)) return;
       // A document or a table puts a picture of itself beside its text: then the text is what was meant.
       const words = e.clipboardData.getData && e.clipboardData.getData('text/plain'); // (a copied file can bring its own name as text)
       const names = words ? words.trim().split(/\s*[\r\n]+\s*/).every((x) => files.some((f) => f.name === x)) : true;
       if (words && words.trim() && !names && files.every((f) => /^image\//.test(f.type))) return;
       e.preventDefault(); take(files); };
-    const picked = () => { const files = [...input.files]; input.value = ''; take(files); };
-    const choose = () => input.click();
+    const picked = () => { const files = [...input.files]; input.value = ''; if (!off) take(files); };
+    const choose = () => { if (!off) input.click(); };
     const button = o.button || zone.querySelector('[data-ui-choose]');
     if (button) button.addEventListener('click', choose);
     const pasteOn = o.paste === true ? doc : o.paste || null;

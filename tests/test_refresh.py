@@ -137,6 +137,14 @@ class Refresh(unittest.TestCase):
         self.assertEqual(check.problems(self.app), [])
         self.assertFalse((self.app / "VERSION").exists())
 
+    def test_the_name_in_the_manifest_is_used(self):
+        self.manifest(name="Robin's Notes")
+        self.commit()
+        self.assertEqual(self.run_it()["state"], "updated")
+        self.assertIn("Robin's Notes", (self.app / "docs/UI.md").read_text(encoding="utf-8").split("\n")[0])
+        self.manifest(name="a\nb")
+        self.assertRaises(vendor.VendorError, vendor.load_manifest, self.app / "forgeui.json")
+
     def test_the_version_asked_for_is_raised(self):
         self.manifest(version="1.0")
         self.commit()

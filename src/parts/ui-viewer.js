@@ -940,10 +940,12 @@
     if (media('(hover: none)')) chrome.pin(); else chrome.open();
     /* News for one item while the viewer is open, such as a status that came late: update(place or src, { details, ... }). */
     lb.update = (which, more) => {
-      const it = typeof which === 'number' ? nav.items[which] : nav.items.find((x) => x.src === which);
+      const it = typeof which === 'number' ? given[which] : list.find((x) => x.src === which || x.src === safeUrl(which));
       if (!it || !more) return false;
-      Object.assign(it, more, { src: it.src });
-      if (nav.current() === it) renderSheet();
+      // Through the same cleaning as at the start. The address and the kind of an item stay what they were.
+      const was = Object.assign({}, it, { details: it.details.map(([label, value]) => ({ label, value })) });
+      Object.assign(it, cleanItem(Object.assign(was, more, { src: it.src, video: it.video })));
+      if (nav.current() === it) { dl.setAttribute('href', it.href); dl.setAttribute('download', it.name); renderSheet(); }
       return true;
     };
     return lb;

@@ -68,8 +68,8 @@
 
     /* The folder, tab or bin under the pointer. One that is a row itself takes things in its middle; at its edges they go beside it. */
     const target = () => {
-      const el = o.onto && o.onDrop && doc.elementFromPoint(pageX, pageY), n = el && el.closest(o.onto); if (!n || band.some((x) => x.contains(n))) return null;
-      if (itemOf(n) === n) { const r = n.getBoundingClientRect(), y = (pageY - r.top) / (r.height || 1); if (y < .25 || y > .75) return null; }
+      const el = o.onto && o.onDrop && doc.elementFromPoint(pageX, pageY), n = el && el.closest(o.onto); if (!n || n.contains(list) || band.some((x) => x.contains(n))) return null;
+      if ([...all].some((l) => (l === self || (o.group && l.group === o.group)) && l.items().includes(n))) { const r = n.getBoundingClientRect(), y = (pageY - r.top) / (r.height || 1); if (y < .25 || y > .75) return null; }
       return !o.filter || band.every((x) => o.filter(x, n)) ? n : null;
     };
     const mark = (n) => { if (aim === n) return; if (aim) aim.removeAttribute('data-ui-onto'); aim = n; if (n) n.setAttribute('data-ui-onto', ''); };
@@ -179,7 +179,7 @@
     const self = {
       list, group: o.group, options: o, items, order: () => items().map(id), get dragging() { return !!held; },
       move: (el, index) => { const it = el && el.nodeType ? el : items().find((x) => id(x) === String(el)); if (it) put(it, list, index); },
-      destroy() { drop(false); stop(); lists.delete(list); all.delete(self); list.removeAttribute('data-ui-sortable'); list.removeEventListener('keydown', key); list.removeEventListener('pointerup', lift); list.removeEventListener('pointercancel', lift); list.removeEventListener('touchmove', block); doc.removeEventListener('keydown', esc, true); }
+      destroy() { drop(false); stop(); lift(); lists.delete(list); all.delete(self); list.removeAttribute('data-ui-sortable'); list.removeEventListener('keydown', key); list.removeEventListener('pointerup', lift); list.removeEventListener('pointercancel', lift); list.removeEventListener('touchmove', block); doc.removeEventListener('keydown', esc, true); }
     };
     lists.set(list, self); all.add(self);
     return self;
