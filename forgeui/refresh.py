@@ -1,7 +1,7 @@
 """``python -m forgeui refresh``: bring the shared parts in other repositories up to this checkout.
 
     python -m forgeui refresh ../app-one ../app-two      from what this checkout has committed
-    python -m forgeui refresh ../app --source v2.2.0     from a release (or any tag, branch, commit)
+    python -m forgeui refresh ../app --source v2.3.0     from a release (or any tag, branch, commit)
     python -m forgeui refresh ../app --check             say what would change; write nothing
     python -m forgeui refresh ../app --json              the same report for a program
 

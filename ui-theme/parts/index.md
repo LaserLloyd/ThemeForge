@@ -8,3 +8,13 @@ An app names the ones it uses under `parts` in its `forgeui.json`; what a part n
 | layers | the phone's Back button, dragging and swiping for your own panels | core |
 | windows | windows people keep open, docked beside the page or minimised to pills | layers |
 | viewer | full-screen pictures and videos with swipe, zoom and details | layers |
+| menus | menus from a list, right-click menus, search and pick, a command palette, shortcuts | core |
+| panes | a divider between two panes, dialogs and panels people can resize | layers |
+| lock | a PIN or password page, locking after a time of quiet | core |
+| lists | lists put in order by dragging, tables that sort and filter | layers |
+| picker | a bar of characters, voices, models or accounts to choose from | layers, menus, lists |
+| files | files dropped, pasted or chosen, with small pictures, progress and retry | core |
+| live | a log that follows, jobs with progress, a lost connection | core |
+| forms | a field for a secret, a form in steps | core |
+| board | a surface to arrange things on: drag, resize, line up, undo | layers, menus |
+| frames | a frame editor on a picture: panels, crops, regions | menus |

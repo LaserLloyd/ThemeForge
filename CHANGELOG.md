@@ -4,6 +4,34 @@ Versions follow [Semantic Versioning](https://semver.org/). A release is a git t
 `ui-theme/VERSION` and `UITheme.version` carry the same number. Token names are the public
 API: removing or renaming one is a major version.
 
+## 2.3.0
+
+A minor change: nothing is renamed or removed, and nothing looks different until an app loads a new part.
+
+- **Ten new parts** (`ui-theme/parts/`), each a script and a stylesheet of its own with a page of directions.
+  An app names the ones it wants under `parts` in `forgeui.json`; what a part needs comes along.
+  - *frames*: a frame editor on a picture, for panels, crops and regions. Drag inside a frame to move it, a
+    side to resize it, a corner to pull that point; double-click or right-click adds a point; Ctrl and drag
+    copies. Cut, merge, even gaps, undo, zoom, touch and keyboard. An Options list switches snapping, gap
+    dragging, drawing, the magnifier, sizes and tips on or off.
+  - *board*: things people arrange by hand, with lines to line up to, copy, layers and undo.
+  - *menus*: menus from a list, right-click menus, search and pick, a command palette, keyboard shortcuts.
+  - *panes*: a divider between two panes, and dialogs people can resize; both remember their size.
+  - *lock*: a page for a PIN or password and locking after a quiet time. The server does the checking;
+    `lock.md` says what it has to do.
+  - *picker*: a bar of characters, voices or models, with faces, states, order and search.
+  - *lists*: lists put in order by hand, within and between lists, and tables that sort and filter.
+  - *files*: drop, paste or choose files, and the row of what waits to be sent.
+  - *live*: a log that follows, jobs with progress, retry with growing pauses, a lost-connection banner.
+  - *forms*: a form in steps, and a field for a secret that hides again.
+- **`python -m forgeui new my-app`** starts an app: a small Python server with a PIN lock that is checked on
+  every request, a page built from the parts, tests, and the copy and lock file that `refresh` keeps up to
+  date. See [docs/NEW_APP.md](docs/NEW_APP.md).
+- **`UIComponents.node`, `safeUrl`, `keep` and `wire`**: the small helpers the parts are made with, for apps
+  that write their own.
+- Eight new icons. 119 new words in all eight languages; the translations are machine drafts.
+- `specimen/kit.html` shows the new parts.
+
 ## 2.2.0
 
 A minor change: nothing is renamed or removed. The one thing that looks different is the switch.

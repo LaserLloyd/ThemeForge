@@ -84,7 +84,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_forgeui.py" -v
 
   screenshots:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -97,12 +97,13 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y fonts-inter fonts-jetbrains-mono fonts-space-grotesk fonts-noto-cjk
           python -m pip install pillow
-      - name: Screenshots of the pull request
+      - name: Screenshots of this commit
         run: |
           python tools/screenshots.py --browser "$(command -v google-chrome)" --out shots/after
           cp docs/images/gallery.png shots/after/gallery.png
           cp docs/images/specimen-*.png shots/after/
       - name: Screenshots of the base branch, with the base's own script
+        if: github.event_name == 'pull_request'
         run: |
           git worktree add ../base "origin/${{ github.base_ref }}"
           python ../base/tools/screenshots.py --browser "$(command -v google-chrome)" --out "$PWD/shots/before"

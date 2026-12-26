@@ -42,6 +42,7 @@ README_SIZE = (1440, 900)
 # The phone view (the conversation section alone), in a dark and a light theme.
 PHONE_THEMES = ("glacier", "daylight")
 PHONE_SIZE = (390, 844)
+PART_SHOTS = [("kit", "glacier", (1200, 5200)), ("kit", "daylight", (1200, 5200)), ("kit", "glacier", (500, 7200))]
 GALLERY_SIZE = (1280, 1150)
 # What the gallery keeps of each GALLERY_SIZE shot. With the header hidden (&shot) the
 # states section starts at the top of <main> in every theme; this box runs from just above
@@ -130,6 +131,13 @@ def main(argv=None) -> int:
             if ok:
                 shots.append(target)
             else:
+                failed.append(target.name)
+        # The parts, only to look at: they go to --out and not into docs/.
+        for page, slug, size in PART_SHOTS:
+            target = out / f"{page}-{slug}-{size[0]}.png"
+            ok = shoot(browser, f"{base.replace('index', page)}?theme={slug}", target, size)
+            print(target.name, "ok" if ok else "FAILED")
+            if not ok:
                 failed.append(target.name)
     finally:
         server.shutdown()

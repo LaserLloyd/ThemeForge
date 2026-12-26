@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More parts: ThemeForge specimen</title>
+<!-- The separate parts in ui-theme/parts/ that parts.html does not show. Demo content; nothing
+     leaves this page. ?theme=<slug> picks a theme. -->
+<script>
+  try {
+    var shot = new URLSearchParams(location.search).get('theme');
+    if (shot) localStorage.setItem('ui-theme-specimen', shot);
+  } catch (e) { /* storage blocked: the default paints */ }
+</script>
+<script src="../ui-theme/ui-theme.js"
+        data-themes="purple,midnight-gold,glacier,forest,paper,daylight,slate,high-contrast,high-contrast-light,electric-yellow,laserlloyd,laserlloyd-light,night-red"
+        data-default="auto"
+        data-default-dark="midnight-gold"
+        data-default-light="daylight"
+        data-families="true"
+        data-storage-key="ui-theme-specimen"></script>
+<link rel="stylesheet" href="../ui-theme/ui-theme-base.css">
+<link rel="stylesheet" href="../ui-theme/ui-components.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-menus.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-panes.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-lock.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-lists.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-picker.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-files.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-live.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-forms.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-board.css">
+<link rel="stylesheet" href="../ui-theme/parts/ui-frames.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="../ui-theme/ui-theme.css">
+<script src="../ui-theme/ui-components.js" defer></script>
+<script src="../ui-theme/parts/ui-layers.js" defer></script>
+<script src="../ui-theme/parts/ui-menus.js" defer></script>
+<script src="../ui-theme/parts/ui-panes.js" defer></script>
+<script src="../ui-theme/parts/ui-lock.js" defer></script>
+<script src="../ui-theme/parts/ui-lists.js" defer></script>
+<script src="../ui-theme/parts/ui-picker.js" defer></script>
+<script src="../ui-theme/parts/ui-files.js" defer></script>
+<script src="../ui-theme/parts/ui-live.js" defer></script>
+<script src="../ui-theme/parts/ui-forms.js" defer></script>
+<script src="../ui-theme/parts/ui-board.js" defer></script>
+<script src="../ui-theme/parts/ui-frames.js" defer></script>
+<script src="kit.js" defer></script>
+</head>
+<body>
+<header class="set-bar">
+  <a class="ui-btn ui-btn--ghost ui-btn--sm" href="index.html"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#arrow-left"/></svg> All parts</a>
+  <span class="set-bar__note">More parts, with made-up content</span>
+</header>
+<main class="set-main ui-stack">
+  <h1 class="ui-title">More parts</h1>
+  <section class="ui-card ui-stack" aria-labelledby="k-frames">
+    <h2 class="ui-heading" id="k-frames">Frames on a picture</h2>
+    <p>Drag inside a frame to move it, a side to resize, a corner to pull that point. Double-click or right-click a side for a new point. Ctrl and drag copies. Options switches each helper on or off.</p>
+    <div id="frames" class="kit-frames"></div>
+  </section>
+  <section class="ui-card ui-stack" aria-labelledby="k-board">
+    <h2 class="ui-heading" id="k-board">Board</h2>
+    <p>Drag, resize, line up, copy and undo.</p>
+    <div id="board" class="kit-board"></div>
+  </section>
+  <section class="ui-card ui-stack" aria-labelledby="k-picker">
+    <h2 class="ui-heading" id="k-picker">Choosing a character</h2>
+    <p>One tap changes it, a drag puts them in order, a right click has more.</p>
+    <div id="picker"></div>
+  </section>
+  <section class="ui-card ui-stack" aria-labelledby="k-menus">
+    <h2 class="ui-heading" id="k-menus">Menus and commands</h2>
+    <p>Menus from a list, a right-click menu, and a palette on Ctrl+K.</p>
+    <div class="ui-row">
+      <button class="ui-btn" type="button" id="menu"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#ellipsis"/></svg> Menu</button>
+      <button class="ui-btn" type="button" id="pick">Choose a model</button>
+      <button class="ui-btn" type="button" id="palette">Commands</button>
+      <button class="ui-btn" type="button" id="keys">Shortcuts</button>
+    </div>
+  </section>
+  <section class="ui-card ui-stack" aria-labelledby="k-panes">
+    <h2 class="ui-heading" id="k-panes">Panes and resizable dialogs</h2>
+    <p>Drag the line, or use the arrow keys on it. A double-click brings the first size back.</p>
+    <div class="kit-split" data-ui-split="kit" data-size="240" data-min="160" data-fold>
+      <nav class="ui-stack" aria-label="Messages"><strong>Inbox</strong><span>Delivery on Friday</span><span>Paint colours</span></nav>
+      <article class="ui-stack"><h3 class="ui-heading">Delivery on Friday</h3><p>The timber arrives between nine and noon.</p></article>
+    </div>
+    <div><button class="ui-btn" type="button" id="dialog">Open a dialog you can resize</button></div>
+    <dialog class="ui-dialog" id="sized" data-ui-resizable="kit" aria-labelledby="sized-t"><h2 class="ui-dialog__title" id="sized-t">Pull an edge</h2>
+      <div class="ui-dialog__body">The size is remembered for next time.</div><form method="dialog" class="ui-dialog__actions"><button class="ui-btn">Close</button></form></dialog>
+  </section>
+  <section class="ui-card ui-stack" aria-labelledby="k-lists">
+    <h2 class="ui-heading" id="k-lists">Lists in order, tables that sort</h2>
+    <p>Drag by the handle, or press Alt and an arrow key.</p>
+    <ul class="ui-list kit-list" data-ui-sortable="handle" id="order">
+      <li data-id="a"><button class="ui-btn ui-btn--ghost ui-btn--icon ui-sort__handle" type="button" aria-label="Move Order the timber"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#grip-vertical"/></svg></button> Order the timber</li>
+      <li data-id="b"><button class="ui-btn ui-btn--ghost ui-btn--icon ui-sort__handle" type="button" aria-label="Move Measure the door"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#grip-vertical"/></svg></button> Measure the door</li>
+      <li data-id="c"><button class="ui-btn ui-btn--ghost ui-btn--icon ui-sort__handle" type="button" aria-label="Move Ask about the roof"><svg class="ui-icon" aria-hidden="true"><use href="../ui-theme/icons.svg#grip-vertical"/></svg></button> Ask about the roof</li>
+    </ul>
+    <input class="ui-input" type="search" id="find" aria-label="Find in the table" placeholder="Find">
+    <table class="ui-table" data-ui-table="kit" data-filter="#find"><thead><tr><th data-sort>Model</th><th data-sort="number" data-first="desc">Size</th><th data-sort="date">Added</th></tr></thead>
+      <tbody><tr><td>Small 9</td><td data-value="5.1">5.1 GB</td><td>2026-11-02</td></tr><tr><td>Small 10</td><td data-value="6.4">6.4 GB</td><td>2026-12-01</td></tr><tr><td>Large 2</td><td data-value="41">41 GB</td><td>2026-09-18</td></tr></tbody></table>
+  </section>
+  <section class="ui-card ui-stack" aria-labelledby="k-files">
+    <h2 class="ui-heading" id="k-files">Files</h2>
+    <p>Drop them, paste them or choose them. Nothing is sent from here.</p>
+    <div class="kit-drop" id="drop"><div id="tray"></div><button class="ui-btn" type="button" data-ui-choose>Add files</button></div>
+  </section>
+  <section class="ui-card ui-stack" aria-labelledby="k-live">
+    <h2 class="ui-heading" id="k-live">What is going on</h2>
+    <p>A log that follows until you scroll up, jobs, and a lost connection.</p>
+    <div id="jobs"></div>
+    <div id="log" class="kit-log"></div>
+    <div><button class="ui-btn" type="button" id="lose">Lose the connection</button></div>
+  </section>
+  <section class="ui-card ui-stack" aria-labelledby="k-forms">
+    <h2 class="ui-heading" id="k-forms">A form in steps, a secret to look at</h2>
+    <p>Each step is checked before the next.</p>
+    <form id="setup">
+      <fieldset data-step="Account"><label class="ui-field"><span class="ui-label">Your name</span><input class="ui-input" name="user" required></label></fieldset>
+      <fieldset data-step="Key"><label class="ui-field"><span class="ui-label">API key</span><input class="ui-input" type="password" name="key" value="demo-key-1234" data-ui-secret data-copy></label></fieldset>
+      <fieldset data-step="Done"><p>That is all.</p></fieldset>
+    </form>
+  </section>
+  <section class="ui-card ui-stack" aria-labelledby="k-lock">
+    <h2 class="ui-heading" id="k-lock">PIN page</h2>
+    <p>The PIN here is 1234. In an app the server checks it, never the page.</p>
+    <div class="kit-lock" id="lock"></div>
+    <div><button class="ui-btn" type="button" id="cover">Lock the whole page</button></div>
+  </section>
+</main>
+</body>
+</html>

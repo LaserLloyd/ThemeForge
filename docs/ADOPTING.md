@@ -1,0 +1,69 @@
+# Replacing code of your own with a part
+
+For an app that already has its own menus, PIN page, resizers or log view. One part at a time: each step ends
+with the app's tests passing and a commit in the app's own repository. ThemeForge never reaches into the app;
+the app holds a copy of the files it uses.
+
+## Before the first part
+
+1. **Name what the app takes** in `forgeui.json`. An app without that file: `python -m forgeui init --dest <folder of the copy>`.
+
+   ```json
+   { "dest": "static/ui-theme", "version": "2.3", "adapters": [], "parts": ["menus", "lock"], "test": ["python -m pytest -q"] }
+   ```
+
+2. **Look first, then update**, from a ThemeForge checkout:
+
+   ```
+   python -m forgeui refresh ../my-app --check     # what would change; writes nothing
+   python -m forgeui refresh ../my-app             # one commit on its dev branch, after its tests pass
+   ```
+
+   A copy that somebody edited is refused by name. Move that edit into the app's own files, then run it again.
+3. **Load the part.** `python -m forgeui head --manifest ../my-app/forgeui.json --prefix /static/ui-theme` prints the tags in
+   the right order: part stylesheets before `ui-theme.css`, part scripts after `ui-components.js`. An app that builds its
+   head with `head_html_from_manifest()` has them already.
+4. **An offline cache list** (service worker) needs the new files too, and a new cache name.
+
+## Which part for what
+
+| What the app has now | Part | What to keep |
+|---|---|---|
+| a PIN or password page, an idle timer | `lock` | the server's check, its sessions and its throttle: compare them with the five points in `lock.md` |
+| hand-built menus, right-click menus, a command palette, key handlers | `menus` | the actions; each becomes one `run` |
+| a draggable divider, dialogs people resize | `panes` | nothing; bring an old size over once (below) |
+| floating or docked panels, minimised pills | `windows` | the content |
+| a lightbox | `viewer` | the list of pictures and your own buttons |
+| a character, voice or model strip | `picker` | the records and what a choice does |
+| drag to reorder, a sortable or filtered table | `lists` | the call that saves the order |
+| drop zones, paste, upload rows | `files` | the upload address; the server's own checks |
+| a log view, download rows, reconnect code | `live` | the socket or the polling |
+| a set-up wizard, API key fields | `forms` | the checks on the server |
+| a page layout people arrange | `board` | the stored items |
+| panels or regions marked on a picture | `frames` | the stored records, see `frames.md` |
+
+## Each part
+
+1. Read the part's one page in the copy (`parts/<name>.md`), not its script.
+2. Put it beside the old code, on the same data. Compare by hand: mouse, keyboard only, a phone width.
+3. Delete the old code **in the same commit**, its styles and its words too. Search for the old class names and ids.
+4. Carry stored choices over once:
+
+   ```js
+   const old = localStorage.getItem('sidebar-width');
+   if (old) { UIComponents.split(root).set(parseInt(old, 10)); localStorage.removeItem('sidebar-width'); }
+   ```
+
+5. Run the app's tests, then `python scripts/themeforge/check.py`. Commit in the app's repository.
+
+Something missing? If two apps would want it, add it to ThemeForge and refresh. If only this app wants it, keep
+it in this app's own files. Never edit the copy.
+
+## An app without `ui-components.js`
+
+Parts stand on it, so load it first. It changes nothing on a page by itself except elements that carry `ui-` classes.
+Check a page that has them, then add the parts.
+
+## Undo
+
+Each refresh is one commit and each part another. `git revert` the one that went wrong; the others stay.

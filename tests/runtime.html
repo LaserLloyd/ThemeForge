@@ -20,6 +20,8 @@
 <p id="summary">running…</p>
 <ol id="results"></ol>
 <script src="parts.js"></script>
+<script src="parts-kit.js"></script>
+<script src="parts-frames.js"></script>
 <script>
 (async function () {
   'use strict';
@@ -1829,7 +1831,7 @@
     d.head.append(node);
   });
   let partFrame = null;
-  await window.partsTests({
+  const partsEnv = {
     check, tick, real: true,
     done: () => { if (partFrame) partFrame.remove(); partFrame = null; },
     async load(body, { parts = [], css = parts.filter((p) => p !== 'layers'), phone = false, width = phone ? 390 : 800, height = phone ? 700 : 600, before }) {
@@ -1848,7 +1850,11 @@
       f.focus();
       return w;
     }
-  });
+  };
+  for (const run of ['partsTests', 'partsKit', 'partsFrames']) {
+    try { await window[run](partsEnv); } catch (e) { check(run + ' ran to its end', String((e && e.stack) || e), ''); }
+    if (partFrame) partsEnv.done();
+  }
 
   // Report.
   const list = document.getElementById('results');

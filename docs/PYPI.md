@@ -2,7 +2,7 @@
 
 ThemeForge is a drop-in CSS theme system for web apps: thirteen colour themes (dark, OLED
 black, light and a high-contrast pair, with automatic dark mode), a theme picker, design tokens,
-a base element layer, ready-made components and 107 outline icons that take the theme's colours.
+a base element layer, ready-made components and 115 outline icons that take the theme's colours.
 Plain CSS and a small script in one folder, `ui-theme/`. No build step, any framework.
 
 This package, the `themeforge` distribution, carries that folder as package data, plus the
@@ -18,7 +18,7 @@ pip install themeforge
 Or straight from a release tag, which is what the repository documents and pins:
 
 ```
-pip install "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.2.0"
+pip install "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.3.0"
 ```
 
 ## Use

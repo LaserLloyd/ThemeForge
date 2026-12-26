@@ -155,7 +155,126 @@
     viewerFile: 'File',
     viewerSize: 'Size',
     viewerCopyText: 'Copy text',
-    viewerPicture: 'Picture'
+    viewerPicture: 'Picture',
+    undo: 'Undo',
+    redo: 'Redo',
+    menu: 'Menu',
+    recent: 'Recent',
+    pickSearch: 'Search',
+    pickNone: 'Nothing matches “{query}”.',
+    commands: 'Commands',
+    commandsHint: 'Type a command',
+    shortcuts: 'Keyboard shortcuts',
+    keysPress: 'Press the keys',
+    keysNone: 'No shortcut',
+    splitBar: 'Divider. Arrows move it, Enter folds a side.',
+    resizeGrip: 'Resize. Arrows change the size.',
+    lockTitle: 'Locked',
+    lockPin: 'PIN',
+    lockPassword: 'Password',
+    lockOpen: 'Unlock',
+    lockKeys: 'Number pad',
+    lockDelete: 'Delete last digit',
+    lockRemember: 'Remember this device',
+    lockWait: 'Too many tries. Try again in {time}.',
+    lockOffline: 'The server does not answer. Check the connection and try again.',
+    lockWrongPin: 'Wrong PIN. Try again.',
+    lockWrong: 'Wrong password. Try again.',
+    sortMoved: '{name}: place {n} of {total}',
+    sortedUp: 'Sorted by {name}, lowest first',
+    sortedDown: 'Sorted by {name}, highest first',
+    tableFound: 'Rows found: {count}',
+    pickerLabel: 'Choose',
+    pickerSearch: 'Search all',
+    pickerAdd: 'Add',
+    filesDrop: 'Drop to add',
+    filesBig: '{name} is larger than {size}.',
+    filesMany: 'Files allowed at once: {count}',
+    filesType: '{name} is not a kind of file that fits here.',
+    filesFolder: 'Folders cannot be added. Choose the files inside.',
+    filesFailed: '{name} could not be sent.',
+    filesNotSent: 'Not sent',
+    filesRetry: 'Send {name} again',
+    filesRemove: 'Remove {name}',
+    logLabel: 'Log',
+    logFind: 'Filter lines',
+    logLevel: 'Level',
+    logAll: 'Everything',
+    logInfo: 'Info and up',
+    logWarnings: 'Warnings and errors',
+    logErrors: 'Errors only',
+    logNew: 'New lines: {count}',
+    logEnd: 'Go to the end',
+    jobDone: 'Done',
+    jobFailed: 'Failed',
+    jobCancelled: 'Cancelled',
+    linkLost: 'Connection lost. Trying again.',
+    linkOffline: 'You are offline.',
+    linkNow: 'Try now',
+    linkBack: 'Connected again.',
+    secretShow: 'Show',
+    stepsNext: 'Next',
+    stepsFinish: 'Finish',
+    stepsAt: 'Step {n} of {total}: {name}',
+    boardLabel: 'Board',
+    boardItem: 'item',
+    boardPicked: '{count} selected',
+    boardAdd: 'Add to the board',
+    boardCopy: 'Duplicate',
+    boardFront: 'Bring to front',
+    boardBack: 'Send to back',
+    boardLock: 'Lock in place',
+    boardUnlock: 'Unlock',
+    boardRemove: 'Remove',
+    boardGone: 'Removed. Ctrl+Z brings it back.',
+    framesLabel: 'Frame editor. Frames: {count}',
+    framesTools: 'Frame tools',
+    framesFrame: 'Frame {n}',
+    framesSide: 'Side {n} of {total}',
+    framesCorner: 'Corner {n} of {total}',
+    framesNew: 'New frame',
+    framesDraw: 'Draw a frame',
+    framesDrawHelp: 'Drag from one corner to the opposite one.',
+    framesLasso: 'Draw around',
+    framesLassoHelp: 'Draw around the shape; it becomes a frame with few corners.',
+    framesCut: 'Cut',
+    framesCutHelp: 'Drag a line across a frame to split it in two.',
+    framesCutMiss: 'The line did not cross a frame from side to side.',
+    framesMerge: 'Merge',
+    framesMergeHelp: 'Click the frame to join with this one.',
+    framesApart: 'These frames do not face each other, so they cannot be merged.',
+    framesEven: 'Even gaps',
+    framesEvenDone: 'Every gap is now {count} pixels.',
+    framesEvenAlready: 'The gaps are already even.',
+    framesNoGap: 'No two frames face each other across a gap.',
+    framesStraight: 'Straighten',
+    framesHalfAcross: 'Split left and right',
+    framesHalfDown: 'Split top and bottom',
+    framesCopy: 'Duplicate',
+    framesRemove: 'Remove frame',
+    framesGone: 'Frame removed. Ctrl+Z brings it back.',
+    framesNothing: 'Select a frame first.',
+    framesBad: 'That shape cannot be used: its sides would cross or it would be too thin.',
+    framesCorners: 'A frame can have {count} corners at most.',
+    framesThree: 'A frame needs at least three corners.',
+    framesNoImage: 'The picture could not be loaded.',
+    framesFind: 'Find the edge',
+    framesFindHelp: 'Click a panel in the picture and its frame is found.',
+    framesFinding: 'Looking for the edge',
+    framesSuggest: 'Suggested frame. Click to add it.',
+    framesOptions: 'Options',
+    framesSnapFrames: 'Snap to other frames',
+    framesSnapEdges: 'Snap to the picture edges',
+    framesSnapGaps: 'Snap to equal gaps',
+    framesGaps: 'Move both sides of a gap',
+    framesSketch: 'Draw by dragging on the picture',
+    framesGlass: 'Magnifier while dragging',
+    framesSizes: 'Show sizes while dragging',
+    framesTips: 'Show tips',
+    framesTipInside: 'Drag to move. Ctrl+drag makes a copy.',
+    framesTipSide: 'Drag to move this side. Double-click or right-click adds a point.',
+    framesTipCorner: 'Drag this corner anywhere. Double-click or right-click removes it.',
+    framesTipGap: 'Drag to move both frames at this gap.'
   };
   // The languages in locales/ besides English (a test compares them with the folder).
   var SHIPPED = ['ar', 'de', 'es', 'fr', 'ja', 'pt', 'zh'];
@@ -2097,6 +2216,66 @@
     if (doc.readyState === 'complete') check(); else global.addEventListener('load', check);
   }
 
+  /* ---- For the parts and for apps ----------------------------------------- */
+
+  // node(tag, props, ...children): builds an element without HTML strings, so text that came
+  // from outside can never become markup. props: class, text, style (an object), on (an object
+  // of listeners), and any attribute; true writes an empty attribute, false and null leave it out.
+  var URLS = /^(?:href|src|action|formaction|xlink:href)$/i;
+  function build(tag, props) {
+    var n = doc.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      var v = props[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = String(v);
+      else if (k === 'style') Object.keys(v).forEach(function (s) { if (s.indexOf('--') === 0) n.style.setProperty(s, v[s]); else n.style[s] = v[s]; });
+      else if (k === 'on') Object.keys(v).forEach(function (e) { n.addEventListener(e, v[e]); });
+      else if (/^on/i.test(k) || k.toLowerCase() === 'srcdoc') throw new Error('UIComponents.node: use on: { ... } for ' + k);
+      else if (URLS.test(k) && !safeUrl(v)) return;
+      else n.setAttribute(k, v === true ? '' : String(v));
+    });
+    (function add(list) {
+      list.forEach(function (c) {
+        if (Array.isArray(c)) add(c);
+        else if (c !== null && c !== undefined && c !== false) n.appendChild(c.nodeType ? c : doc.createTextNode(String(c)));
+      });
+    })([].slice.call(arguments, 2));
+    return n;
+  }
+
+  // An address a link or a picture may use: anything but one that runs script. The browser skips
+  // control characters and blanks in the scheme, so they are taken out before looking.
+  function safeUrl(url) {
+    return !/^(?:javascript|vbscript|data:text\/html|data:application\/xhtml|data:image\/svg)/i.test(String(url).replace(/[\u0000-\u0020\u007f-\u009f]/g, ''));
+  }
+
+  // keep(key): a value kept in this browser as JSON. Every key of ThemeForge starts with "ui-",
+  // so a "forget me on this device" button finds them all. Blocked storage behaves as empty.
+  function keep(key) {
+    return {
+      get: function () { try { return JSON.parse(global.localStorage.getItem(key)); } catch (e) { return null; } },
+      set: function (value) { try { global.localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } },
+      clear: function () { try { global.localStorage.removeItem(key); } catch (e) { /* blocked */ } }
+    };
+  }
+
+  // wire(selector, fn): fn(element) for every match, now and each time init(root) runs. What a
+  // part does with markup (data-ui-split and the like) goes through here; fn must be safe to
+  // call twice on one element.
+  var wired = [];
+  var ready = false;
+  function wireIn(root, w) {
+    if (!root.querySelectorAll) return;
+    if (root.matches && root.matches(w.selector)) w.fn(root);
+    [].forEach.call(root.querySelectorAll(w.selector), w.fn);
+  }
+  function wire(selector, fn) {
+    var w = { selector: selector, fn: function (n) { try { fn(n); } catch (e) { global.console.error('UIComponents: ' + selector, e); } } };
+    wired.push(w);
+    if (ready) wireIn(doc, w);
+  }
+
   /* ---- Page wiring ------------------------------------------------------ */
 
   // init([root]): fills empty copy buttons with the word for "Copy", wires every
@@ -2145,6 +2324,8 @@
     var scrollers = [].slice.call(root.querySelectorAll(SCROLLERS));
     if (root.matches && root.matches(SCROLLERS)) scrollers.unshift(root);
     scrollers.forEach(watchScroll);
+    if (root === doc) ready = true;
+    wired.forEach(function (w) { wireIn(root, w); });
   }
 
   // One delegated handler, so copy buttons added later work too.
@@ -2199,6 +2380,10 @@
     parts: partFiles,
     layers: { push: pushLayer, closeAll: closeLayers, isOpen: layerOpen },
     init: init,
+    wire: wire,
+    node: build,
+    safeUrl: safeUrl,
+    keep: keep,
     t: t,
     strings: strings,
     setStrings: setStrings,

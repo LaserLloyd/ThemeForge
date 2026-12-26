@@ -79,10 +79,32 @@ declare global {
   type UIStringKey = 'cancel' | 'ok' | 'confirm' | 'input' | 'message' | 'value' | 'copy' | 'copied' |
     'copyFailed' | 'reset' | 'resetNamed' | 'basic' | 'advanced' | 'setByEnv' | 'close' | 'dismiss' | 'clear' |
     'notifications' | 'code' | 'table' | 'theme' | 'matchSystem' | 'themesCore' | 'themesOptIn' |
-    'back' | 'save' | 'discard' | 'saving' | 'saved' | 'notSaved' | 'unsaved' | 'settingsFound' | 'settingsNone';
+    'back' | 'save' | 'discard' | 'saving' | 'saved' | 'notSaved' | 'unsaved' | 'settingsFound' | 'settingsNone' |
+    UIPartStringKey;
+
+  /** The words of the optional parts. */
+  type UIPartStringKey =
+    | 'undo' | 'redo' | 'menu' | 'recent' | 'pickSearch' | 'pickNone' | 'commands' | 'commandsHint'
+    | 'shortcuts' | 'keysPress' | 'keysNone' | 'splitBar' | 'resizeGrip' | 'lockTitle' | 'lockPin'
+    | 'lockPassword' | 'lockOpen' | 'lockKeys' | 'lockDelete' | 'lockRemember' | 'lockWait' | 'lockOffline'
+    | 'lockWrongPin' | 'lockWrong' | 'sortMoved' | 'sortedUp' | 'sortedDown' | 'tableFound' | 'pickerLabel'
+    | 'pickerSearch' | 'pickerAdd' | 'filesDrop' | 'filesBig' | 'filesMany' | 'filesType' | 'filesFolder'
+    | 'filesFailed' | 'filesNotSent' | 'filesRetry' | 'filesRemove' | 'logLabel' | 'logFind' | 'logLevel'
+    | 'logAll' | 'logInfo' | 'logWarnings' | 'logErrors' | 'logNew' | 'logEnd' | 'jobDone' | 'jobFailed'
+    | 'jobCancelled' | 'linkLost' | 'linkOffline' | 'linkNow' | 'linkBack' | 'secretShow' | 'stepsNext'
+    | 'stepsFinish' | 'stepsAt' | 'boardLabel' | 'boardItem' | 'boardPicked' | 'boardAdd' | 'boardCopy'
+    | 'boardFront' | 'boardBack' | 'boardLock' | 'boardUnlock' | 'boardRemove' | 'boardGone' | 'framesLabel'
+    | 'framesTools' | 'framesFrame' | 'framesSide' | 'framesCorner' | 'framesNew' | 'framesDraw'
+    | 'framesDrawHelp' | 'framesLasso' | 'framesLassoHelp' | 'framesCut' | 'framesCutHelp' | 'framesCutMiss'
+    | 'framesMerge' | 'framesMergeHelp' | 'framesApart' | 'framesEven' | 'framesEvenDone' | 'framesEvenAlready'
+    | 'framesNoGap' | 'framesStraight' | 'framesHalfAcross' | 'framesHalfDown' | 'framesCopy' | 'framesRemove'
+    | 'framesGone' | 'framesNothing' | 'framesBad' | 'framesCorners' | 'framesThree' | 'framesNoImage'
+    | 'framesFind' | 'framesFindHelp' | 'framesFinding' | 'framesSuggest' | 'framesOptions' | 'framesSnapFrames'
+    | 'framesSnapEdges' | 'framesSnapGaps' | 'framesGaps' | 'framesSketch' | 'framesGlass' | 'framesSizes'
+    | 'framesTips' | 'framesTipInside' | 'framesTipSide' | 'framesTipCorner' | 'framesTipGap';
 
   /** An icon in ui-theme/icons.svg (docs/ICONS.md). */
-  type UIIconName = /*@icon-names*/'plus' | 'x' | 'check' | 'pencil' | 'trash' | 'copy' | 'save' | 'download' | 'upload' | 'refresh-cw' | 'shuffle' | 'undo-2' | 'reply' | 'search' | 'link' | 'unlink' | 'external-link' | 'pin' | 'archive' | 'tag' | 'flag' | 'eraser' | 'eye' | 'eye-off' | 'sliders-horizontal' | 'user-plus' | 'list-checks' | 'menu' | 'ellipsis' | 'ellipsis-vertical' | 'chevron-down' | 'chevron-up' | 'chevron-right' | 'chevron-left' | 'arrow-left' | 'arrow-right' | 'arrow-up' | 'arrow-down' | 'arrow-up-down' | 'grip-vertical' | 'list' | 'maximize-2' | 'info' | 'triangle-alert' | 'circle-check' | 'circle-x' | 'ban' | 'circle-question-mark' | 'bell' | 'clock' | 'history' | 'activity' | 'cloud-off' | 'settings' | 'wrench' | 'palette' | 'sun' | 'moon' | 'folder' | 'file-text' | 'book-open' | 'clipboard-list' | 'paperclip' | 'image' | 'image-off' | 'camera' | 'message-circle' | 'messages-square' | 'mail' | 'mail-open' | 'inbox' | 'send' | 'chart-column' | 'puzzle' | 'code' | 'music' | 'target' | 'user' | 'users' | 'bot' | 'brain' | 'sparkles' | 'life-buoy' | 'lock' | 'lock-open' | 'log-out' | 'key' | 'shield' | 'shield-check' | 'shield-alert' | 'monitor' | 'smartphone' | 'terminal' | 'cpu' | 'database' | 'gauge' | 'power' | 'plug' | 'globe' | 'flask-conical' | 'zap' | 'play' | 'pause' | 'square' | 'mic' | 'thumbs-up' | 'thumbs-down'/*@end-icon-names*/;
+  type UIIconName = /*@icon-names*/'plus' | 'x' | 'check' | 'pencil' | 'trash' | 'copy' | 'save' | 'download' | 'upload' | 'refresh-cw' | 'shuffle' | 'undo-2' | 'minus' | 'redo-2' | 'scissors' | 'crop' | 'combine' | 'lasso' | 'polygon' | 'columns' | 'reply' | 'search' | 'link' | 'unlink' | 'external-link' | 'pin' | 'archive' | 'tag' | 'flag' | 'eraser' | 'eye' | 'eye-off' | 'sliders-horizontal' | 'user-plus' | 'list-checks' | 'menu' | 'ellipsis' | 'ellipsis-vertical' | 'chevron-down' | 'chevron-up' | 'chevron-right' | 'chevron-left' | 'arrow-left' | 'arrow-right' | 'arrow-up' | 'arrow-down' | 'arrow-up-down' | 'grip-vertical' | 'list' | 'maximize-2' | 'info' | 'triangle-alert' | 'circle-check' | 'circle-x' | 'ban' | 'circle-question-mark' | 'bell' | 'clock' | 'history' | 'activity' | 'cloud-off' | 'settings' | 'wrench' | 'palette' | 'sun' | 'moon' | 'folder' | 'file-text' | 'book-open' | 'clipboard-list' | 'paperclip' | 'image' | 'image-off' | 'camera' | 'message-circle' | 'messages-square' | 'mail' | 'mail-open' | 'inbox' | 'send' | 'chart-column' | 'puzzle' | 'code' | 'music' | 'target' | 'user' | 'users' | 'bot' | 'brain' | 'sparkles' | 'life-buoy' | 'lock' | 'lock-open' | 'log-out' | 'key' | 'shield' | 'shield-check' | 'shield-alert' | 'monitor' | 'smartphone' | 'terminal' | 'cpu' | 'database' | 'gauge' | 'power' | 'plug' | 'globe' | 'flask-conical' | 'zap' | 'play' | 'pause' | 'square' | 'mic' | 'thumbs-up' | 'thumbs-down'/*@end-icon-names*/;
 
   /** How emojify() draws emoji: as icons, in the text colour, or in their own colours. */
   type UIEmojiStyle = 'icon' | 'text' | 'color';
@@ -210,6 +232,120 @@ declare global {
     };
     /** Part viewer. */
     viewer?(options: { items: (string | UIViewerItem)[]; index?: number; actions?: { id: string; label: string; icon?: string; danger?: boolean }[]; onAction?: (id: string, data: unknown, item: UIViewerItem) => void }): HTMLDialogElement | null;
+    /** For parts of your own: an element from a tag, attributes (`class`, `text`, `on`), and children; text is never read as HTML. */
+    node?(tag: string, attributes?: Record<string, unknown> | null, ...children: unknown[]): HTMLElement;
+    /** Whether an address may go into a link or a picture (no javascript: and the like). */
+    safeUrl?(address: string): boolean;
+    /** Something remembered in this browser under a name; storage that is blocked is no error. */
+    keep?(name: string): { get(): any; set(value: unknown): void };
+    /** Part menus: a menu made from a list. */
+    menu?(items: (UIMenuItem | '-' | { heading: string })[], options?: { at?: Element | { x: number; y: number }; label?: string; onClose?: () => void }): { node: HTMLElement; close(): void };
+    /** Part menus: right click, long press and the menu key. items gets the event and what was pressed; returns a function that takes it off. */
+    contextMenu?(target: Element, items: UIMenuList | ((event: Event, on: Element) => UIMenuList | null | undefined), options?: { label?: string; native?: string | false }): () => void;
+    /** Part menus: a searchable list; resolves with the item chosen, or null. */
+    pick?(options: { items?: UIPickItem[]; value?: unknown; label?: string; placeholder?: string; source?: (query: string) => UIPickItem[] | Promise<UIPickItem[]> }): Promise<UIPickItem | null>;
+    /** Part menus: the app's commands, their keys and the palette. */
+    commands?: {
+      add(command: UICommand | UICommand[]): () => void;
+      run(id: string): boolean;
+      list(): { id: string; label: string; group?: string; keys: string[] | null }[];
+      keys(id: string, keys: string | string[] | null): boolean;
+      /** Keys as people read them: 'mod+k' is Ctrl+K, or Command+K on a Mac. */
+      show(keys: string): string;
+      open(options?: { source?: (query: string) => UIPickItem[] | Promise<UIPickItem[]>; label?: string; placeholder?: string }): Promise<string | null>;
+      help(): HTMLDialogElement;
+      standard(options?: { palette?: string; help?: string; source?: (query: string) => UIPickItem[] | Promise<UIPickItem[]> }): () => void;
+      field(field: HTMLElement, options?: { value?: string; onChange?: (keys: string) => void }): { value: string; set(keys: string): void };
+    };
+    /** Part panes: two panes and a divider people drag. */
+    split?(root: HTMLElement, options?: { name?: string; size?: number; min?: number; max?: number; side?: 'start' | 'end' | 'top' | 'bottom'; rest?: number; fold?: boolean; narrow?: number }): { readonly size: number; readonly folded: boolean; readonly narrow: boolean; set(px: number): void; fold(on?: boolean): void; reset(): void; show(which: 'start' | 'end'): void; update(): void; destroy(): void };
+    /** Part panes: a dialog or panel people resize, remembered under its name. */
+    resizable?(element: HTMLElement, options?: { name?: string; minWidth?: number; minHeight?: number; centred?: boolean; edges?: string[] }): { readonly size: { width: number; height: number } | null; set(width: number, height: number): void; reset(): void; full(on?: boolean): void; destroy(): void };
+    /** Part lock: the PIN or password page. It only asks: the server has to keep the data back (docs/parts/lock.md). */
+    lock?: {
+      (options: { verify: (secret: string, extra: { remember: boolean }) => UIUnlock | boolean | Promise<UIUnlock | boolean>; kind?: 'pin' | 'password'; length?: number; title?: string; hint?: string; icon?: UIIconName; user?: string; remember?: boolean | string; mount?: Element; onUnlock?: (result: UIUnlock) => void }): { node: HTMLElement; closed: Promise<UIUnlock>; readonly locked: boolean; unlock(): void };
+      server(url: string, options?: { headers?: Record<string, string>; field?: string }): (secret: string, extra: { remember: boolean }) => Promise<UIUnlock>;
+    };
+    /** Part lock: runs onLock when nobody did anything in any tab for that long. */
+    autoLock?(options: { minutes: number; onLock: () => void; busy?: () => boolean; name?: string }): { stop(): void; touch(): void; now(): void };
+    /** Part lists: a list people put in order by dragging or with keys. */
+    sortable?(list: HTMLElement, options?: { items?: string; handle?: string; group?: string; id?: (element: Element) => string; name?: (element: Element) => string; filter?: (element: Element, list: Element) => boolean; onChange?: (change: { item: Element; id: string; from: Element; to: Element; oldIndex: number; index: number; order: string[] }) => void }): { order(): string[]; move(element: Element, index: number): void; destroy(): void };
+    /** Part lists: a table that sorts, filters and hides columns. */
+    table?(table: HTMLTableElement, options?: { filter?: string | HTMLInputElement; name?: string }): { sort(column: string | number, way?: 'asc' | 'desc'): void; update(): number; show(column: string, on: boolean): void; columns(): UIMenuItem[] };
+    /** Part picker: the bar to choose a character, a voice, a model or an account with. */
+    picker?(host: HTMLElement, options: { items: UIPickerItem[]; value?: string | number; label?: string; name?: string; size?: 'sm' | 'md' | 'lg'; order?: boolean | 'keep'; search?: boolean | 'auto'; recent?: number; addLabel?: string; add?: () => void; menu?: (item: UIPickerItem) => UIMenuList; onPick?: (item: UIPickerItem, before: string | number | undefined) => void; onOrder?: (ids: (string | number)[]) => void }): { value: string | number; items: UIPickerItem[]; update(id: string | number, change: Partial<UIPickerItem>): void; next(by?: number): void; search(): Promise<void>; destroy(): void };
+    /** Part files: files dropped, pasted or chosen. */
+    dropZone?(zone: HTMLElement, options?: { accept?: string; multiple?: boolean; maxSize?: number; maxFiles?: number; page?: boolean; paste?: boolean | Element; button?: Element; onFiles?: (files: File[]) => void; onRefused?: (list: { file: File; why: 'type' | 'size' | 'many' }[]) => void }): { choose(): void; take(files: Iterable<File>): void; destroy(): void };
+    /** Part files: what waits to be sent. */
+    attachments?(tray: HTMLElement, options?: { maxFiles?: number; send?: (file: File, on: { progress(part: number): void; signal: AbortSignal }) => unknown; onChange?: (items: UIAttachment[]) => void }): { add(files: Iterable<File>): void; remove(id: number): void; clear(): void; readonly items: UIAttachment[]; readonly busy: boolean };
+    fileSize?(bytes: number): string;
+    /** Part live: a log that follows its end until the person scrolls up. */
+    logView?(host: HTMLElement, options?: { max?: number; label?: string; wrap?: boolean; levels?: boolean }): { add(text: string | { text: string; level?: string }[], level?: 'debug' | 'info' | 'warning' | 'error'): void; clear(): void; text(): string; readonly following: boolean; flush(): void; destroy(): void };
+    /** Part live: running work with its progress. */
+    jobs?(host: HTMLElement, options?: { onCancel?: (id: string) => void; onRetry?: (id: string) => void }): { set(id: string, job: UIJob): void; get(id: string): UIJob | null; remove(id: string): void; clear(): void; readonly running: number };
+    /** Part live: again after 1, 2, 4 and up to 30 seconds. */
+    retry?<T>(run: () => Promise<T>, options?: { tries?: number; signal?: AbortSignal; when?: (error: unknown) => boolean; pause?: (n: number) => number }): Promise<T>;
+    /** Part live: what to do and say when the connection drops. connect resolves true when it stands. */
+    connection?(options: { connect: () => boolean | Promise<boolean>; after?: number; banner?: boolean; host?: Element; onState?: (state: string) => void }): { up(): void; lost(): void; now(): void; readonly state: string; destroy(): void };
+    /** Part forms: a field for a key or password: hidden, shown for a moment, copied. */
+    secret?(input: HTMLInputElement, options?: { copy?: boolean; hideAfter?: number }): { show(): void; hide(): void; destroy(): void };
+    /** Part forms: a form in steps, one fieldset[data-step] at a time. */
+    steps?(form: HTMLFormElement, options?: { check?: (step: string, form: HTMLFormElement) => boolean | Promise<boolean>; skip?: (step: string) => boolean; onStep?: (n: number) => void; finish?: string; onFinish?: (data: FormData, form: HTMLFormElement) => void | Promise<void> }): { go(n: number): void; next(): void; back(): void; readonly step: number; readonly total: number; update(): void };
+    /** Part board: things to arrange by hand. */
+    board?(host: HTMLElement, options: UIBoardOptions): UIBoard;
+    /** Part frames: mark the panels of a page or the parts of a picture. */
+    frames?(host: HTMLElement, options: UIFramesOptions): UIFrames;
+  }
+
+  interface UIMenuItem {
+    label: string; icon?: UIIconName; hint?: string; keys?: string; href?: string; danger?: boolean; disabled?: boolean;
+    /** With stay the menu stays open, and run gets the new state of checked. */
+    checked?: boolean; stay?: boolean; items?: UIMenuList; run?: (value: any) => void;
+  }
+  type UIMenuList = (UIMenuItem | '-' | { heading: string })[];
+  interface UIPickItem { id?: unknown; label: string; hint?: string; icon?: UIIconName; group?: string; keys?: string; words?: string; disabled?: boolean; picture?: () => Node; [more: string]: any }
+  interface UICommand {
+    id: string; label?: string; run: () => void; keys?: string | string[]; group?: string; icon?: UIIconName; hint?: string; words?: string;
+    when?: () => boolean; hidden?: boolean; typing?: boolean; over?: boolean; repeat?: boolean;
+  }
+  interface UIUnlock { ok: boolean; message?: string; retryAfter?: number; [more: string]: any }
+  interface UIPickerItem {
+    id: string | number; name: string; image?: string; emoji?: string; badge?: string | number; group?: string; note?: string; disabled?: boolean;
+    status?: 'live' | 'idle' | 'success' | 'warning' | 'danger' | 'info'; statusText?: string; [more: string]: any;
+  }
+  interface UIAttachment { id: number; file: File; state: 'waiting' | 'sending' | 'done' | 'failed'; result?: any }
+  interface UIJob { label?: string; value?: number | null; detail?: string; state?: 'running' | 'done' | 'failed' | 'cancelled' }
+
+  interface UIBoardItem { id: string; type: string; x: number; y: number; w: number; h: number; title?: string; data?: any; locked?: boolean }
+  interface UIBoardType { label: string; icon?: UIIconName; width?: number; height?: number; minWidth?: number; minHeight?: number; data?: unknown | (() => unknown); render: (item: UIBoardItem, body: HTMLElement) => Node | void }
+  interface UIBoardOptions {
+    types: Record<string, UIBoardType>; items?: Partial<UIBoardItem>[]; grid?: number; snap?: boolean; palette?: boolean; width?: number; height?: number; label?: string;
+    narrow?: number; minWidth?: number; minHeight?: number; readOnly?: boolean; menu?: (items: UIBoardItem[]) => UIMenuList;
+    onChange?: (items: UIBoardItem[], change: { kind: string }) => void; onSelect?: (ids: string[]) => void; onOpen?: (item: UIBoardItem) => void;
+  }
+  interface UIBoard {
+    items: UIBoardItem[]; readonly selected: string[]; select(ids: string | string[] | null): void; add(type: string, more?: Partial<UIBoardItem>): string;
+    remove(): unknown; duplicate(): unknown; front(): unknown; back(): unknown; lock(): unknown; update(id: string, change: Partial<UIBoardItem>): unknown; undo(): unknown; redo(): unknown; destroy(): void;
+  }
+
+  type UIPoint = [number, number];
+  interface UIFrame { key?: string | null; polygon: UIPoint[]; over?: UIPoint[][]; bbox?: [number, number, number, number]; reading_idx?: number; check?: string | null; [more: string]: any }
+  type UIFrameFeature = 'snapFrames' | 'snapEdges' | 'snapGaps' | 'gaps' | 'sketch' | 'glass' | 'sizes' | 'tips';
+  interface UIFramesOptions {
+    image?: string; size?: UIPoint; alt?: string; frames?: Partial<UIFrame>[]; min?: number; corners?: number; snap?: number; gap?: number; gutter?: number; tools?: string[] | null;
+    features?: Partial<Record<UIFrameFeature, boolean>>; hide?: UIFrameFeature[]; remember?: string; suggestions?: ([number, number, number, number] | UIPoint[])[];
+    find?: (point: UIPoint) => UIPoint[] | null | Promise<UIPoint[] | null>;
+    onChange?: (frames: UIFrame[], change: { kind: string }) => void; onSelect?: (places: number[]) => void; onStatus?: (text: string) => void; onBusy?: (on: boolean) => void;
+    onReady?: (editor: UIFrames) => void; onFeatures?: (on: Record<UIFrameFeature, boolean>) => void;
+  }
+  interface UIFrames {
+    readonly node: HTMLElement; value(): UIFrame[]; load(frames: Partial<UIFrame>[]): void; readonly size: UIPoint | null; readonly busy: boolean; readonly tool: string | null; readonly zoom: number;
+    readonly selected: number[]; select(places: number | number[] | null): void; setTool(name: 'draw' | 'lasso' | 'cut' | 'find' | null): void;
+    add(polygon: UIPoint[], data?: Record<string, unknown>): number | null; square(): number | null; remove(): boolean; merge(): boolean; even(width?: number): boolean; straighten(): boolean; duplicate(): boolean;
+    readonly features: Record<UIFrameFeature, boolean>; setFeature(name: UIFrameFeature, on: boolean): void; split(from: UIPoint, to: UIPoint): boolean; halve(way?: 'across' | 'down'): boolean;
+    move(from: number, to: number): boolean; order(way?: 'ltr' | 'rtl' | 'vertical'): boolean; suggest(boxes: UIFramesOptions['suggestions']): void;
+    undo(): boolean; redo(): boolean; zoomTo(zoom: number, around?: { clientX: number; clientY: number }): void; key(event: KeyboardEvent): boolean;
+    crop(place: number, type?: string, quality?: number): Promise<Blob>; destroy(): void;
   }
 
   interface UIDrag { x: number; y: number; dx: number; dy: number; vx: number; vy: number; event: PointerEvent }

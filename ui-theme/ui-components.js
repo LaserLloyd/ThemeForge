@@ -1,7 +1,7 @@
-/* GENERATED component helpers: ThemeForge 2.2.0, drop-in bundle (ui-theme/).
+/* GENERATED component helpers: ThemeForge 2.3.0, drop-in bundle (ui-theme/).
    https://github.com/LaserLloyd/ThemeForge . Do not edit this copy: update the whole
    folder (python ui-theme/update.py) and keep app styles in the app.
-   body sha256: c8782583dd877c82 */
+   body sha256: 299486f63ef3e4d8 */
 /* ============================================================================
    ui-components.js — behaviour for the component layer (optional) · ThemeForge
    ----------------------------------------------------------------------------
@@ -159,7 +159,126 @@
     viewerFile: 'File',
     viewerSize: 'Size',
     viewerCopyText: 'Copy text',
-    viewerPicture: 'Picture'
+    viewerPicture: 'Picture',
+    undo: 'Undo',
+    redo: 'Redo',
+    menu: 'Menu',
+    recent: 'Recent',
+    pickSearch: 'Search',
+    pickNone: 'Nothing matches “{query}”.',
+    commands: 'Commands',
+    commandsHint: 'Type a command',
+    shortcuts: 'Keyboard shortcuts',
+    keysPress: 'Press the keys',
+    keysNone: 'No shortcut',
+    splitBar: 'Divider. Arrows move it, Enter folds a side.',
+    resizeGrip: 'Resize. Arrows change the size.',
+    lockTitle: 'Locked',
+    lockPin: 'PIN',
+    lockPassword: 'Password',
+    lockOpen: 'Unlock',
+    lockKeys: 'Number pad',
+    lockDelete: 'Delete last digit',
+    lockRemember: 'Remember this device',
+    lockWait: 'Too many tries. Try again in {time}.',
+    lockOffline: 'The server does not answer. Check the connection and try again.',
+    lockWrongPin: 'Wrong PIN. Try again.',
+    lockWrong: 'Wrong password. Try again.',
+    sortMoved: '{name}: place {n} of {total}',
+    sortedUp: 'Sorted by {name}, lowest first',
+    sortedDown: 'Sorted by {name}, highest first',
+    tableFound: 'Rows found: {count}',
+    pickerLabel: 'Choose',
+    pickerSearch: 'Search all',
+    pickerAdd: 'Add',
+    filesDrop: 'Drop to add',
+    filesBig: '{name} is larger than {size}.',
+    filesMany: 'Files allowed at once: {count}',
+    filesType: '{name} is not a kind of file that fits here.',
+    filesFolder: 'Folders cannot be added. Choose the files inside.',
+    filesFailed: '{name} could not be sent.',
+    filesNotSent: 'Not sent',
+    filesRetry: 'Send {name} again',
+    filesRemove: 'Remove {name}',
+    logLabel: 'Log',
+    logFind: 'Filter lines',
+    logLevel: 'Level',
+    logAll: 'Everything',
+    logInfo: 'Info and up',
+    logWarnings: 'Warnings and errors',
+    logErrors: 'Errors only',
+    logNew: 'New lines: {count}',
+    logEnd: 'Go to the end',
+    jobDone: 'Done',
+    jobFailed: 'Failed',
+    jobCancelled: 'Cancelled',
+    linkLost: 'Connection lost. Trying again.',
+    linkOffline: 'You are offline.',
+    linkNow: 'Try now',
+    linkBack: 'Connected again.',
+    secretShow: 'Show',
+    stepsNext: 'Next',
+    stepsFinish: 'Finish',
+    stepsAt: 'Step {n} of {total}: {name}',
+    boardLabel: 'Board',
+    boardItem: 'item',
+    boardPicked: '{count} selected',
+    boardAdd: 'Add to the board',
+    boardCopy: 'Duplicate',
+    boardFront: 'Bring to front',
+    boardBack: 'Send to back',
+    boardLock: 'Lock in place',
+    boardUnlock: 'Unlock',
+    boardRemove: 'Remove',
+    boardGone: 'Removed. Ctrl+Z brings it back.',
+    framesLabel: 'Frame editor. Frames: {count}',
+    framesTools: 'Frame tools',
+    framesFrame: 'Frame {n}',
+    framesSide: 'Side {n} of {total}',
+    framesCorner: 'Corner {n} of {total}',
+    framesNew: 'New frame',
+    framesDraw: 'Draw a frame',
+    framesDrawHelp: 'Drag from one corner to the opposite one.',
+    framesLasso: 'Draw around',
+    framesLassoHelp: 'Draw around the shape; it becomes a frame with few corners.',
+    framesCut: 'Cut',
+    framesCutHelp: 'Drag a line across a frame to split it in two.',
+    framesCutMiss: 'The line did not cross a frame from side to side.',
+    framesMerge: 'Merge',
+    framesMergeHelp: 'Click the frame to join with this one.',
+    framesApart: 'These frames do not face each other, so they cannot be merged.',
+    framesEven: 'Even gaps',
+    framesEvenDone: 'Every gap is now {count} pixels.',
+    framesEvenAlready: 'The gaps are already even.',
+    framesNoGap: 'No two frames face each other across a gap.',
+    framesStraight: 'Straighten',
+    framesHalfAcross: 'Split left and right',
+    framesHalfDown: 'Split top and bottom',
+    framesCopy: 'Duplicate',
+    framesRemove: 'Remove frame',
+    framesGone: 'Frame removed. Ctrl+Z brings it back.',
+    framesNothing: 'Select a frame first.',
+    framesBad: 'That shape cannot be used: its sides would cross or it would be too thin.',
+    framesCorners: 'A frame can have {count} corners at most.',
+    framesThree: 'A frame needs at least three corners.',
+    framesNoImage: 'The picture could not be loaded.',
+    framesFind: 'Find the edge',
+    framesFindHelp: 'Click a panel in the picture and its frame is found.',
+    framesFinding: 'Looking for the edge',
+    framesSuggest: 'Suggested frame. Click to add it.',
+    framesOptions: 'Options',
+    framesSnapFrames: 'Snap to other frames',
+    framesSnapEdges: 'Snap to the picture edges',
+    framesSnapGaps: 'Snap to equal gaps',
+    framesGaps: 'Move both sides of a gap',
+    framesSketch: 'Draw by dragging on the picture',
+    framesGlass: 'Magnifier while dragging',
+    framesSizes: 'Show sizes while dragging',
+    framesTips: 'Show tips',
+    framesTipInside: 'Drag to move. Ctrl+drag makes a copy.',
+    framesTipSide: 'Drag to move this side. Double-click or right-click adds a point.',
+    framesTipCorner: 'Drag this corner anywhere. Double-click or right-click removes it.',
+    framesTipGap: 'Drag to move both frames at this gap.'
   };
   // The languages in locales/ besides English (a test compares them with the folder).
   var SHIPPED = ['ar', 'de', 'es', 'fr', 'ja', 'pt', 'zh'];
@@ -1567,7 +1686,7 @@
 
   // icon name -> the emoji and symbols that stand for it (src/icons/icons.json; the
   // build fills this in).
-  var ICONS = /*@icons*/{"plus":["\u2795","\uff0b","\u271a"],"x":["\u2715","\u00d7","\u2716","\u2717","\u2718","\u274e"],"check":["\u2713","\u2714","\u2611"],"pencil":["\u270f","\ud83d\udcdd","\u2712","\ud83d\udd8a","\ud83d\udd8b"],"trash":["\ud83d\uddd1"],"copy":["\u29c9"],"save":["\ud83d\udcbe","\ud83d\udcbf","\ud83d\udcc0"],"download":["\u2913"],"upload":["\ud83d\udce4","\u2912"],"refresh-cw":["\ud83d\udd04","\ud83d\udd03","\ud83d\udd01","\u21bb","\u27f3","\u21ba","\u27f2"],"shuffle":["\ud83d\udd00"],"undo-2":["\u238c","\u21b6"],"reply":["\u21a9"],"search":["\ud83d\udd0d","\ud83d\udd0e"],"link":["\ud83d\udd17"],"unlink":[],"external-link":["\u2197","\u2b08"],"pin":["\ud83d\udccc","\ud83d\udccd"],"archive":["\ud83d\uddc3","\ud83d\udce6"],"tag":["\ud83c\udff7","\ud83d\udd16"],"flag":["\ud83d\udea9","\ud83c\udfc1","\ud83c\udff3","\ud83c\udff4"],"eraser":["\ud83e\uddf9","\ud83e\uddfd"],"eye":["\ud83d\udc41","\ud83d\udc40"],"eye-off":["\ud83d\ude48"],"sliders-horizontal":["\ud83c\udf9b","\ud83c\udf9a"],"user-plus":[],"list-checks":[],"menu":["\u2630","\u2261"],"ellipsis":["\u2026","\u22ef"],"ellipsis-vertical":["\u22ee"],"chevron-down":["\u25be","\u25bc","\u2304","\ud83d\udd3d"],"chevron-up":["\u25b4","\u25b2","\u2303","\ud83d\udd3c"],"chevron-right":["\u25b8","\u25b9","\u203a","\u276f"],"chevron-left":["\u25c2","\u25c0","\u25c3","\u2039","\u276e"],"arrow-left":["\u2190","\u2b05","\ud83d\udd19"],"arrow-right":["\u2192","\u27a1","\u27f6"],"arrow-up":["\u2191","\u2b06"],"arrow-down":["\u2193","\u2b07"],"arrow-up-down":["\u21c5","\u2195"],"grip-vertical":["\u283f","\u22ee\u22ee","\u28ff"],"list":[],"maximize-2":["\u26f6","\u2922"],"info":["\u2139","\u24d8","\ud83d\udca1"],"triangle-alert":["\u26a0","\u2757","\u2755","\u203c","\ud83d\udea8"],"circle-check":["\u2705","\ud83d\udfe2"],"circle-x":["\u274c","\ud83d\uded1","\ud83d\udd34"],"ban":["\ud83d\udeab","\u26d4"],"circle-question-mark":["\u2753","\u2754","\u2049","\ud83e\udd14"],"bell":["\ud83d\udd14","\ud83d\udce3","\ud83d\udce2"],"clock":["\u23f0","\u23f1","\u23f2","\u231a","\u231b","\u23f3","\ud83d\udd50","\ud83d\udd51","\ud83d\udd52","\ud83d\udd53","\ud83d\udd54","\ud83d\udd55","\ud83d\udd56","\ud83d\udd57","\ud83d\udd58","\ud83d\udd59","\ud83d\udd5a","\ud83d\udd5b"],"history":["\ud83d\udd70"],"activity":["\ud83e\ude7a","\ud83d\udc93"],"cloud-off":[],"settings":["\u2699","\ud83d\udd29"],"wrench":["\ud83d\udd27","\ud83d\udee0","\ud83d\udd28","\ud83e\uddf0"],"palette":["\ud83c\udfa8","\ud83d\udd8c"],"sun":["\u2600","\ud83c\udf1e","\ud83d\udd06","\ud83d\udd05"],"moon":["\ud83c\udf19","\ud83c\udf1b","\ud83c\udf1c","\u263e","\u263d"],"folder":["\ud83d\udcc1","\ud83d\udcc2","\ud83d\uddc2"],"file-text":["\ud83d\udcc4","\ud83d\udcc3","\ud83d\udcd1","\ud83d\udcdc","\ud83d\udcf0","\ud83d\udcd5"],"book-open":["\ud83d\udcd6","\ud83d\udcda","\ud83d\udcd8","\ud83d\udcd7","\ud83d\udcd9","\ud83d\udcd3","\ud83d\udcd4","\ud83d\udcd2"],"clipboard-list":["\ud83d\udccb","\ud83d\udcbc","\ud83d\uddd2"],"paperclip":["\ud83d\udcce","\ud83d\udd87"],"image":["\ud83d\uddbc","\ud83c\udf9e"],"image-off":[],"camera":["\ud83d\udcf7","\ud83d\udcf8"],"message-circle":["\ud83d\udcac","\ud83d\udde8","\ud83d\udcad","\ud83d\uddef"],"messages-square":[],"mail":["\u2709","\ud83d\udce7","\ud83d\udce8","\ud83d\udce9","\ud83d\udcee"],"mail-open":[],"inbox":["\ud83d\udce5","\ud83d\udcec","\ud83d\udced","\ud83d\udceb","\ud83d\udcea"],"send":[],"chart-column":["\ud83d\udcca","\ud83d\udcc8","\ud83d\udcc9"],"puzzle":["\ud83e\udde9"],"code":[],"music":["\ud83c\udfb5","\ud83c\udfb6","\ud83c\udfbc"],"target":["\ud83c\udfaf"],"user":["\ud83d\udc64","\ud83e\uddd1","\ud83d\udc68","\ud83d\udc69","\ud83d\ude4b"],"users":["\ud83d\udc65","\ud83d\udc6a"],"bot":["\ud83e\udd16","\ud83d\udc7e"],"brain":["\ud83e\udde0"],"sparkles":["\u2728","\ud83c\udf1f","\ud83d\udcab","\u2b50"],"life-buoy":["\ud83d\udedf","\ud83c\udd98"],"lock":["\ud83d\udd12","\ud83d\udd10","\ud83d\udd0f"],"lock-open":["\ud83d\udd13"],"log-out":["\ud83d\udeaa"],"key":["\ud83d\udd11","\ud83d\udddd"],"shield":["\ud83d\udee1"],"shield-check":[],"shield-alert":[],"monitor":["\ud83d\udda5","\ud83d\udcbb","\ud83d\udcfa"],"smartphone":["\ud83d\udcf1","\ud83d\udcf2"],"terminal":["\u2328"],"cpu":[],"database":["\ud83d\uddc4","\ud83d\udee2"],"gauge":[],"power":["\u23fb","\u23fc","\u2b58"],"plug":["\ud83d\udd0c","\ud83d\udd0b"],"globe":["\ud83c\udf10","\ud83c\udf0d","\ud83c\udf0e","\ud83c\udf0f","\ud83d\uddfa"],"flask-conical":["\ud83e\uddea","\u2697","\ud83d\udd2c"],"zap":["\u26a1","\ud83d\udd25","\ud83d\ude80"],"play":["\u25b6","\u23ef","\u25ba"],"pause":["\u23f8"],"square":["\u23f9","\u25a0","\u25fc","\u2b1b"],"mic":["\ud83c\udfa4","\ud83c\udf99"],"thumbs-up":["\ud83d\udc4d","\ud83d\udc4c"],"thumbs-down":["\ud83d\udc4e"]}/*@end-icons*/;
+  var ICONS = /*@icons*/{"plus":["\u2795","\uff0b","\u271a"],"x":["\u2715","\u00d7","\u2716","\u2717","\u2718","\u274e"],"check":["\u2713","\u2714","\u2611"],"pencil":["\u270f","\ud83d\udcdd","\u2712","\ud83d\udd8a","\ud83d\udd8b"],"trash":["\ud83d\uddd1"],"copy":["\u29c9"],"save":["\ud83d\udcbe","\ud83d\udcbf","\ud83d\udcc0"],"download":["\u2913"],"upload":["\ud83d\udce4","\u2912"],"refresh-cw":["\ud83d\udd04","\ud83d\udd03","\ud83d\udd01","\u21bb","\u27f3","\u21ba","\u27f2"],"shuffle":["\ud83d\udd00"],"undo-2":["\u238c","\u21b6"],"minus":["\u2796"],"redo-2":["\u21b7"],"scissors":["\u2702"],"crop":[],"combine":[],"lasso":[],"polygon":[],"columns":[],"reply":["\u21a9"],"search":["\ud83d\udd0d","\ud83d\udd0e"],"link":["\ud83d\udd17"],"unlink":[],"external-link":["\u2197","\u2b08"],"pin":["\ud83d\udccc","\ud83d\udccd"],"archive":["\ud83d\uddc3","\ud83d\udce6"],"tag":["\ud83c\udff7","\ud83d\udd16"],"flag":["\ud83d\udea9","\ud83c\udfc1","\ud83c\udff3","\ud83c\udff4"],"eraser":["\ud83e\uddf9","\ud83e\uddfd"],"eye":["\ud83d\udc41","\ud83d\udc40"],"eye-off":["\ud83d\ude48"],"sliders-horizontal":["\ud83c\udf9b","\ud83c\udf9a"],"user-plus":[],"list-checks":[],"menu":["\u2630","\u2261"],"ellipsis":["\u2026","\u22ef"],"ellipsis-vertical":["\u22ee"],"chevron-down":["\u25be","\u25bc","\u2304","\ud83d\udd3d"],"chevron-up":["\u25b4","\u25b2","\u2303","\ud83d\udd3c"],"chevron-right":["\u25b8","\u25b9","\u203a","\u276f"],"chevron-left":["\u25c2","\u25c0","\u25c3","\u2039","\u276e"],"arrow-left":["\u2190","\u2b05","\ud83d\udd19"],"arrow-right":["\u2192","\u27a1","\u27f6"],"arrow-up":["\u2191","\u2b06"],"arrow-down":["\u2193","\u2b07"],"arrow-up-down":["\u21c5","\u2195"],"grip-vertical":["\u283f","\u22ee\u22ee","\u28ff"],"list":[],"maximize-2":["\u26f6","\u2922"],"info":["\u2139","\u24d8","\ud83d\udca1"],"triangle-alert":["\u26a0","\u2757","\u2755","\u203c","\ud83d\udea8"],"circle-check":["\u2705","\ud83d\udfe2"],"circle-x":["\u274c","\ud83d\uded1","\ud83d\udd34"],"ban":["\ud83d\udeab","\u26d4"],"circle-question-mark":["\u2753","\u2754","\u2049","\ud83e\udd14"],"bell":["\ud83d\udd14","\ud83d\udce3","\ud83d\udce2"],"clock":["\u23f0","\u23f1","\u23f2","\u231a","\u231b","\u23f3","\ud83d\udd50","\ud83d\udd51","\ud83d\udd52","\ud83d\udd53","\ud83d\udd54","\ud83d\udd55","\ud83d\udd56","\ud83d\udd57","\ud83d\udd58","\ud83d\udd59","\ud83d\udd5a","\ud83d\udd5b"],"history":["\ud83d\udd70"],"activity":["\ud83e\ude7a","\ud83d\udc93"],"cloud-off":[],"settings":["\u2699","\ud83d\udd29"],"wrench":["\ud83d\udd27","\ud83d\udee0","\ud83d\udd28","\ud83e\uddf0"],"palette":["\ud83c\udfa8","\ud83d\udd8c"],"sun":["\u2600","\ud83c\udf1e","\ud83d\udd06","\ud83d\udd05"],"moon":["\ud83c\udf19","\ud83c\udf1b","\ud83c\udf1c","\u263e","\u263d"],"folder":["\ud83d\udcc1","\ud83d\udcc2","\ud83d\uddc2"],"file-text":["\ud83d\udcc4","\ud83d\udcc3","\ud83d\udcd1","\ud83d\udcdc","\ud83d\udcf0","\ud83d\udcd5"],"book-open":["\ud83d\udcd6","\ud83d\udcda","\ud83d\udcd8","\ud83d\udcd7","\ud83d\udcd9","\ud83d\udcd3","\ud83d\udcd4","\ud83d\udcd2"],"clipboard-list":["\ud83d\udccb","\ud83d\udcbc","\ud83d\uddd2"],"paperclip":["\ud83d\udcce","\ud83d\udd87"],"image":["\ud83d\uddbc","\ud83c\udf9e"],"image-off":[],"camera":["\ud83d\udcf7","\ud83d\udcf8"],"message-circle":["\ud83d\udcac","\ud83d\udde8","\ud83d\udcad","\ud83d\uddef"],"messages-square":[],"mail":["\u2709","\ud83d\udce7","\ud83d\udce8","\ud83d\udce9","\ud83d\udcee"],"mail-open":[],"inbox":["\ud83d\udce5","\ud83d\udcec","\ud83d\udced","\ud83d\udceb","\ud83d\udcea"],"send":[],"chart-column":["\ud83d\udcca","\ud83d\udcc8","\ud83d\udcc9"],"puzzle":["\ud83e\udde9"],"code":[],"music":["\ud83c\udfb5","\ud83c\udfb6","\ud83c\udfbc"],"target":["\ud83c\udfaf"],"user":["\ud83d\udc64","\ud83e\uddd1","\ud83d\udc68","\ud83d\udc69","\ud83d\ude4b"],"users":["\ud83d\udc65","\ud83d\udc6a"],"bot":["\ud83e\udd16","\ud83d\udc7e"],"brain":["\ud83e\udde0"],"sparkles":["\u2728","\ud83c\udf1f","\ud83d\udcab","\u2b50"],"life-buoy":["\ud83d\udedf","\ud83c\udd98"],"lock":["\ud83d\udd12","\ud83d\udd10","\ud83d\udd0f"],"lock-open":["\ud83d\udd13"],"log-out":["\ud83d\udeaa"],"key":["\ud83d\udd11","\ud83d\udddd"],"shield":["\ud83d\udee1"],"shield-check":[],"shield-alert":[],"monitor":["\ud83d\udda5","\ud83d\udcbb","\ud83d\udcfa"],"smartphone":["\ud83d\udcf1","\ud83d\udcf2"],"terminal":["\u2328"],"cpu":[],"database":["\ud83d\uddc4","\ud83d\udee2"],"gauge":[],"power":["\u23fb","\u23fc","\u2b58"],"plug":["\ud83d\udd0c","\ud83d\udd0b"],"globe":["\ud83c\udf10","\ud83c\udf0d","\ud83c\udf0e","\ud83c\udf0f","\ud83d\uddfa"],"flask-conical":["\ud83e\uddea","\u2697","\ud83d\udd2c"],"zap":["\u26a1","\ud83d\udd25","\ud83d\ude80"],"play":["\u25b6","\u23ef","\u25ba"],"pause":["\u23f8"],"square":["\u23f9","\u25a0","\u25fc","\u2b1b"],"mic":["\ud83c\udfa4","\ud83c\udf99"],"thumbs-up":["\ud83d\udc4d","\ud83d\udc4c"],"thumbs-down":["\ud83d\udc4e"]}/*@end-icons*/;
   var SVG = 'http://www.w3.org/2000/svg';
   var sprite = (script && script.getAttribute('data-icons')) || base + 'icons.svg';
   var byEmoji = {};
@@ -2065,7 +2184,7 @@
 
   // A browser cache or a half-finished copy can pair this script with stylesheets of another
   // release, and the page then looks broken for no visible reason. Say so once, in the console.
-  var VERSION = /*@version*/'2.2.0';
+  var VERSION = /*@version*/'2.3.0';
   function checkBundle() {
     if (!VERSION || !global.console || !global.getComputedStyle) return;
     var css = global.getComputedStyle(doc.documentElement);
@@ -2099,6 +2218,66 @@
         (css === version ? '' : ' with ' + (css ? 'the stylesheet of ' + css : 'no ui-' + name + '.css')) + '. Copy the parts and the core together.');
     };
     if (doc.readyState === 'complete') check(); else global.addEventListener('load', check);
+  }
+
+  /* ---- For the parts and for apps ----------------------------------------- */
+
+  // node(tag, props, ...children): builds an element without HTML strings, so text that came
+  // from outside can never become markup. props: class, text, style (an object), on (an object
+  // of listeners), and any attribute; true writes an empty attribute, false and null leave it out.
+  var URLS = /^(?:href|src|action|formaction|xlink:href)$/i;
+  function build(tag, props) {
+    var n = doc.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      var v = props[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = String(v);
+      else if (k === 'style') Object.keys(v).forEach(function (s) { if (s.indexOf('--') === 0) n.style.setProperty(s, v[s]); else n.style[s] = v[s]; });
+      else if (k === 'on') Object.keys(v).forEach(function (e) { n.addEventListener(e, v[e]); });
+      else if (/^on/i.test(k) || k.toLowerCase() === 'srcdoc') throw new Error('UIComponents.node: use on: { ... } for ' + k);
+      else if (URLS.test(k) && !safeUrl(v)) return;
+      else n.setAttribute(k, v === true ? '' : String(v));
+    });
+    (function add(list) {
+      list.forEach(function (c) {
+        if (Array.isArray(c)) add(c);
+        else if (c !== null && c !== undefined && c !== false) n.appendChild(c.nodeType ? c : doc.createTextNode(String(c)));
+      });
+    })([].slice.call(arguments, 2));
+    return n;
+  }
+
+  // An address a link or a picture may use: anything but one that runs script. The browser skips
+  // control characters and blanks in the scheme, so they are taken out before looking.
+  function safeUrl(url) {
+    return !/^(?:javascript|vbscript|data:text\/html|data:application\/xhtml|data:image\/svg)/i.test(String(url).replace(/[\u0000-\u0020\u007f-\u009f]/g, ''));
+  }
+
+  // keep(key): a value kept in this browser as JSON. Every key of ThemeForge starts with "ui-",
+  // so a "forget me on this device" button finds them all. Blocked storage behaves as empty.
+  function keep(key) {
+    return {
+      get: function () { try { return JSON.parse(global.localStorage.getItem(key)); } catch (e) { return null; } },
+      set: function (value) { try { global.localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } },
+      clear: function () { try { global.localStorage.removeItem(key); } catch (e) { /* blocked */ } }
+    };
+  }
+
+  // wire(selector, fn): fn(element) for every match, now and each time init(root) runs. What a
+  // part does with markup (data-ui-split and the like) goes through here; fn must be safe to
+  // call twice on one element.
+  var wired = [];
+  var ready = false;
+  function wireIn(root, w) {
+    if (!root.querySelectorAll) return;
+    if (root.matches && root.matches(w.selector)) w.fn(root);
+    [].forEach.call(root.querySelectorAll(w.selector), w.fn);
+  }
+  function wire(selector, fn) {
+    var w = { selector: selector, fn: function (n) { try { fn(n); } catch (e) { global.console.error('UIComponents: ' + selector, e); } } };
+    wired.push(w);
+    if (ready) wireIn(doc, w);
   }
 
   /* ---- Page wiring ------------------------------------------------------ */
@@ -2149,6 +2328,8 @@
     var scrollers = [].slice.call(root.querySelectorAll(SCROLLERS));
     if (root.matches && root.matches(SCROLLERS)) scrollers.unshift(root);
     scrollers.forEach(watchScroll);
+    if (root === doc) ready = true;
+    wired.forEach(function (w) { wireIn(root, w); });
   }
 
   // One delegated handler, so copy buttons added later work too.
@@ -2203,6 +2384,10 @@
     parts: partFiles,
     layers: { push: pushLayer, closeAll: closeLayers, isOpen: layerOpen },
     init: init,
+    wire: wire,
+    node: build,
+    safeUrl: safeUrl,
+    keep: keep,
     t: t,
     strings: strings,
     setStrings: setStrings,

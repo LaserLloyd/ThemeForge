@@ -1,0 +1,11 @@
+/* kit.css: sizes for the demo boxes of kit.html. The parts bring their own look. */
+.kit-frames { block-size: 560px; }
+.kit-board { block-size: 420px; }
+.kit-log { block-size: 220px; }
+.kit-list { max-inline-size: 420px; }
+.kit-split { block-size: 200px; border: 1px solid var(--border); border-radius: var(--radius-container); overflow: hidden; }
+.kit-split > nav, .kit-split > article { padding: var(--space-4); overflow: auto; }
+.kit-split > nav { background: var(--surface-2); }
+.kit-lock { max-inline-size: 420px; margin-inline: auto; }
+#setup fieldset { border: 0; padding: 0; margin: 0; }
+.kit-drop { padding: var(--space-4); border: 1px dashed var(--border-strong); border-radius: var(--radius-container); }

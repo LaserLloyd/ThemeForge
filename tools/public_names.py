@@ -37,7 +37,7 @@ def collect(files: dict[str, str]) -> dict[str, set[str]]:
     return {
         "attribute": set(re.findall(r"\[(data-[a-z][\w-]*)", css + js)),
         "class": set(re.findall(r"\.(ui-[a-zA-Z][\w-]*)", css)),
-        "event": set(re.findall(r"(?:emit\(\w+, |EVENT = )'(ui-[\w-]+)'", js)),
+        "event": set(re.findall(r"(?:emit\(\w+, |EVENT = |CustomEvent\()'(ui-[\w-]+)'", js)),
         "file": set(files),
         "icon": set(re.findall(r'<symbol id="([\w-]+)"', files.get("icons.svg", ""))),
         "script": script,

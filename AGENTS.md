@@ -16,7 +16,7 @@ and the versioning policy are in `docs/THEME_SYSTEM.md`.
 spacing, radii, shadows, motion); an element base layer (body text, links, focus ring,
 scrollbars); text tiers and a markdown style; component classes (buttons, form fields,
 switches, cards, badges, callouts, tabs, tables, dialogs, menus, toasts, an app shell, a settings page with search and a save bar);
-themed `confirm()`/`alert()`/`prompt()`; 107 outline icons that follow the theme, with a map
+themed `confirm()`/`alert()`/`prompt()`; 115 outline icons that follow the theme, with a map
 from the emoji and Material Icons names apps use for them; adapters for NiceGUI/Quasar and Tailwind.
 **What you do not get:** fonts (stacks fall back to system fonts; see
 `docs/INTEGRATIONS.md` to load them), illustrations or a large icon library, or framework
@@ -45,11 +45,11 @@ Run from the app's root folder (Python 3.9 or newer; change `static/ui-theme` to
 you chose):
 
 ```
-python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.2.0/ui-theme/update.py').read())"
+python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.3.0/ui-theme/update.py').read())"
 ```
 
 On Windows use `python` (or `py`) instead of `python3`; the line is the same in PowerShell,
-cmd and bash. It runs the installer from the tagged release v2.2.0, which fetches the latest
+cmd and bash. It runs the installer from the tagged release v2.3.0, which fetches the latest
 release from GitHub, checks every file against its checksum list and writes the folder. Later updates are
 `python3 static/ui-theme/update.py`. Offline: download a release archive (`.tar.gz`) elsewhere,
 then run `python3 update.py --source <archive> --dest static/ui-theme` with the `update.py` from
@@ -60,7 +60,7 @@ its `ui-theme/` folder. If you were handed `ThemeForge.zip` (the release zip), u
 
 Other ways (pip for Python apps; the rest when Python is not available):
 
-- **pip (Python apps):** `pip install "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.2.0"`
+- **pip (Python apps):** `pip install "themeforge @ git+https://github.com/LaserLloyd/ThemeForge@v2.3.0"`
   (from the release tag until the package is published on PyPI; the module it installs is `forgeui`), then
   `python -m forgeui init --dest static/ui-theme`,
   edit the `forgeui.json` it writes (themes, default, storage key), and `python -m forgeui vendor`.
@@ -69,9 +69,9 @@ Other ways (pip for Python apps; the rest when Python is not available):
   and write the head block for FastAPI and NiceGUI. Details: `docs/THEME_SYSTEM.md`.
 - **git:** `git clone --depth 1 https://github.com/LaserLloyd/ThemeForge.git ut-tmp`, copy
   `ut-tmp/ui-theme` into the app, delete `ut-tmp`.
-- **Node:** `npx degit LaserLloyd/ThemeForge/ui-theme#v2.2.0 static/ui-theme`.
+- **Node:** `npx degit LaserLloyd/ThemeForge/ui-theme#v2.3.0 static/ui-theme`.
 - **No install (prototypes, single HTML files):** load the files from jsDelivr, pinned to a
-  release: `https://cdn.jsdelivr.net/gh/LaserLloyd/ThemeForge@v2.2.0/ui-theme/ui-theme.js`
+  release: `https://cdn.jsdelivr.net/gh/LaserLloyd/ThemeForge@v2.3.0/ui-theme/ui-theme.js`
   (and the same path for each CSS file). Never pin `@main`; the CDN caches it for up to
   12 hours. A CDN page updates by changing the pinned version and has no `update.py`, so skip
   section 8 steps 5 and 6, the `update.py` line in section 9, and section 10.
@@ -251,7 +251,7 @@ reset-to-default button, `.ui-progress-row` with a cancel slot, and `.ui-empty__
 it shows comes from a string table that follows `<html lang>` in eight languages; change words with
 `UIComponents.setStrings`, or the language with `loadLocale('ja')`; see `docs/COMPONENTS.md`.
 
-Icons: never an emoji in a button, tab, menu, nav item or status line. Use one of the 107 icons
+Icons: never an emoji in a button, tab, menu, nav item or status line. Use one of the 115 icons
 in `icons.svg` (names, and the emoji and Material Icons names each replaces: `docs/ICONS.md`, or
 `ui-theme/icons.json`). NiceGUI/Quasar: `icon=forgeui.quasar_icon('trash')` (it also takes the
 Material name the app uses now, e.g. `'delete_forever'`).
@@ -344,7 +344,7 @@ Add this line to the app's own `AGENTS.md` or `CLAUDE.md` (create one if missing
 agent working on the app keeps using the theme:
 
 ```
-UI styling uses ThemeForge 2.2.0 in static/ui-theme/ (read static/ui-theme/README.md before
+UI styling uses ThemeForge 2.3.0 in static/ui-theme/ (read static/ui-theme/README.md before
 writing CSS). Every page head carries the theme block from the base template: ui-theme.js first
 and blocking, ui-theme-base.css + ui-components.css before the app's CSS, ui-theme.css after it.
 Build from its tokens and ui-* classes, never write colour literals, never edit that folder;
@@ -357,7 +357,7 @@ never emoji; update it with `python3 static/ui-theme/update.py`.
 ## 10. Updating later
 
 `python3 static/ui-theme/update.py` installs the latest release (`--check` only reports;
-`--verify` checks the copy without the network; `--ref v2.2.0` pins a version). From 2.0 it stops before a major release unless you pass `--ref`
+`--verify` checks the copy without the network; `--ref v2.3.0` pins a version). From 2.0 it stops before a major release unless you pass `--ref`
 or `--source`, which is the deliberate yes. An app with a `forgeui.json` raises `"version"` there and, for a
 major, renames its requirement to `themeforge` in the same edit (the old name with the new tag
 fails), then runs `python -m forgeui vendor` instead. It replaces only the files it owns, leaves
@@ -367,14 +367,14 @@ repeat section 8. More in `docs/UPDATING.md`.
 
 An app with a `forgeui.lock.json` is updated from a ThemeForge checkout with `python -m forgeui refresh <app>`, and
 its `docs/UI.md` replaces the lines in section 9. Windows, a picture viewer and touch gestures are separate
-parts: `ui-theme/parts/index.md` lists them.
+parts: `ui-theme/parts/index.md` lists them. Replacing an app's own code with a part: `docs/ADOPTING.md`. A new app: `python -m forgeui new` and `docs/NEW_APP.md`.
 
 **An app already on 1.x**, on its first 2.0 update:
 
 1. `forgeui.json` apps: on pip, run `pip uninstall forgeui` first. Then install the `themeforge`
-   line from section 2, set `"version"` to `"2.2"`, and run `python -m forgeui vendor`. Why the
+   line from section 2, set `"version"` to `"2.3"`, and run `python -m forgeui vendor`. Why the
    order matters, and the errors you may see: [`docs/UPDATING.md`](docs/UPDATING.md#moving-from-1x-to-20).
-   `update.py` apps: `python3 static/ui-theme/update.py --ref v2.2.0`.
+   `update.py` apps: `python3 static/ui-theme/update.py --ref v2.3.0`.
 2. A service worker or offline cache list: add `icons.svg` and the `locales/` files to it.
 3. Swap the UI emoji for icons (section 8, step 5): `<svg class="ui-icon"><use href=".../icons.svg#name"/></svg>`.
 4. Where the app picks its language, set `<html lang>`: the words follow it. An app that keeps the

@@ -1,0 +1,265 @@
+/* Checks of the parts menus, panes, lock, lists, picker, files, live, forms and board.
+   tests/runtime.html runs them after tests/parts.js, with the same env. */
+window.partsKit = async function (env) {
+  'use strict';
+  const { check, tick, load, real } = env;
+  const at = (n) => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  let w, d, UI;
+  const point = (node, type, x, y, more = {}) => node.dispatchEvent(new w.PointerEvent(type, Object.assign({ bubbles: true, composed: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, clientX: x, clientY: y }, more)));
+  const drag = (node, from, to, more) => { point(node, 'pointerdown', from[0], from[1], more); point(node, 'pointermove', (from[0] + to[0]) / 2, (from[1] + to[1]) / 2, more); point(node, 'pointermove', to[0], to[1], more); point(node, 'pointerup', to[0], to[1], more); };
+  const key = (node, k, more = {}) => node.dispatchEvent(new w.KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true, composed: true, cancelable: true }, more)));
+  const type = (field, value) => { field.value = value; field.dispatchEvent(new w.Event('input', { bubbles: true })); };
+  const open = async (body, parts, more = {}) => {
+    if (w && env.done) env.done(w);
+    const clean = more.keep ? undefined : (win) => { try { win.localStorage.clear(); } catch (e) { /* none */ } };
+    w = await load(body, Object.assign({ parts, before: clean }, more)); d = w.document; UI = w.UIComponents;
+  };
+
+  /* ---- Lock ---- */
+  await open('<main><button id="b">app</button></main>', ['lock']);
+  const L = () => d.querySelector('.ui-lock');
+  const F = () => L().querySelector('.ui-lock__field');
+  const note = () => L().querySelector('.ui-lock__note').textContent;
+  let asked = [], reply = () => ({ ok: false }), opened = 0;
+  let lock = UI.lock({ length: 4, remember: true, verify: async (secret, more) => { asked.push([secret, more.remember]); return reply(secret); }, onUnlock: () => { opened++; } });
+  check('lock: it covers the page', [L().open, lock.locked, d.documentElement.hasAttribute('data-ui-locked')], [true, true, true]);
+  check('lock: a second call gives the same one', UI.lock({ verify: () => true }) === lock, true);
+  [...L().querySelectorAll('.ui-lock__key')].slice(0, 4).forEach((b) => b.click());
+  await tick(20);
+  check('lock: the last digit sends it, a wrong one is said and cleared', [asked, note() !== '', F().value], [[['1234', false]], true, '']);
+  L().close(); await tick(20);
+  check('lock: closing it from elsewhere opens it again', L().open, true);
+  const gone = new w.Event('cancel', { cancelable: true }); L().dispatchEvent(gone);
+  check('lock: Escape and Back do not close it', gone.defaultPrevented, true);
+  reply = () => ({ ok: false, retryAfter: 1 });
+  type(F(), '９９９９'); await tick(20);
+  check('lock: full-width digits count; after too many tries it waits', [asked[1][0], F().disabled, /0:01/.test(note())], ['9999', true, true]);
+  await tick(1300);
+  check('lock: ... and lets go again', [F().disabled, note()], [false, '']);
+  reply = () => { throw new Error('no'); };
+  const hush = w.console.error; w.console.error = () => {};
+  type(F(), '1111'); await tick(20); w.console.error = hush;
+  check('lock: a server that does not answer is not a wrong PIN', [note() !== '', F().value], [true, '1111']);
+  L().querySelector('[name="remember"]').checked = true;
+  reply = (secret) => secret === '4321';
+  type(F(), '4321'); await tick(20);
+  check('lock: the right one opens it', [asked[asked.length - 1], L(), lock.locked, opened, d.documentElement.hasAttribute('data-ui-locked')], [['4321', true], null, false, 1, false]);
+  check('lock: the PIN is nowhere in the page or its storage', [d.documentElement.outerHTML.includes('4321'), JSON.stringify(w.localStorage).includes('4321')], [false, false]);
+  const answer = (status, body, after) => { w.fetch = async (url, o) => { asked = [url, o.method, JSON.parse(o.body)]; return { ok: status < 300, status, headers: { get: (h) => (h === 'Retry-After' ? after : null) }, json: async () => body }; }; };
+  const verify = UI.lock.server('/api/unlock');
+  answer(200, { ok: true });
+  check('lock: 200 opens', [(await verify('1', { remember: true })).ok, asked], [true, ['/api/unlock', 'POST', { pin: '1', remember: true }]]);
+  answer(401, {}); check('lock: 401 does not', (await verify('1', {})).ok, false);
+  answer(429, {}, '30'); check('lock: 429 says how long', (await verify('1', {})).retryAfter, 30);
+  answer(200, { ok: false }); check('lock: nor 200 with ok: false', (await verify('1', {})).ok, false);
+  answer(500, {}); check('lock: another answer is a fault, not a wrong PIN', await verify('1', {}).then(() => 'answer', () => 'fault'), 'fault');
+  let locked = 0;
+  const auto = UI.autoLock({ minutes: 60, onLock: () => { locked++; } });
+  auto.now(); auto.now();
+  check('lock: locks once', locked, 1);
+  if (real) {
+    const page = d.createElement('div'); d.body.append(page);
+    UI.lock({ mount: page, kind: 'password', verify: () => true });
+    check('lock: as a page of its own, for a password', [!!page.querySelector('.ui-lock--page input[type=password]'), !!page.querySelector('.ui-lock__keys')], [true, false]);
+  }
+
+  /* ---- Menus ---- */
+  await open('<button id="b">menu</button><ul id="l"><li data-id="1">one</li></ul><input id="f">', ['menus']);
+  const rows = () => [...d.querySelectorAll('.ui-menu--made [role^="menuitem"]')].filter((n) => !n.closest('[hidden]'));
+  const text = (n) => (n.querySelector('.ui-menu__label') || n).textContent.trim();
+  let ran = [];
+  const items = [{ label: 'Rename', run: () => ran.push('rename') }, '-', { label: 'Move', items: [{ label: 'Here', run: () => ran.push('here') }] }, { label: 'Shown', checked: true, stay: true, run: (on) => ran.push('shown ' + on) }, { label: 'Off', disabled: true, run: () => ran.push('off') }];
+  UI.menu(items, { at: d.getElementById('b') });
+  await tick(30);
+  check('menus: one row for each item', rows().map(text).filter((s) => ['Rename', 'Shown', 'Off'].includes(s)), ['Rename', 'Shown', 'Off']);
+  const row = (name) => rows().find((n) => n.textContent.includes(name));
+  row('Shown').click();
+  check('menus: a tick changes and the menu stays', [ran, row('Shown') && row('Shown').getAttribute('aria-checked')], [['shown false'], 'false']);
+  row('Move').click(); await tick(30);
+  check('menus: a second level opens in place', !!row('Here'), true);
+  row('Here').click(); await tick(50);
+  check('menus: a press runs it and closes the menu', [ran.pop(), rows().length], ['here', 0]);
+  const off = UI.contextMenu(d.getElementById('l'), (e, el) => (el.closest('[data-id]') ? [{ label: 'Open ' + el.closest('[data-id]').dataset.id, run: () => ran.push('open') }] : null));
+  const ask = (node) => { const e = new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 20, clientY: 40 }); node.dispatchEvent(e); return e.defaultPrevented; };
+  check('menus: a right click opens it for the row', [ask(d.querySelector('li')), (await tick(30), rows().map(text))], [true, ['Open 1']]);
+  key(rows()[0], 'Escape'); await tick(50);
+  if (real) check('menus: Escape closes it', rows().length, 0);
+  check('menus: where there is nothing to offer the browser keeps its own', ask(d.getElementById('l')), false);
+  off(); check('menus: taken off again', ask(d.querySelector('li')), false);
+
+  const C = UI.commands;
+  C.add({ id: 'new', label: 'New note', keys: 'mod+shift+y', run: () => ran.push('new') });
+  C.add({ id: 'go', label: 'Go inbox', keys: 'g i', run: () => ran.push('inbox') });
+  C.add({ id: 'hid', label: 'Never', keys: 'x', when: () => false, run: () => ran.push('never') });
+  ran = [];
+  key(d.body, 'y', { ctrlKey: true, shiftKey: true, code: 'KeyY' }); key(d.body, 'Y', { metaKey: true, shiftKey: true, code: 'KeyY' });
+  check('menus: a shortcut runs its command, on this system only once', ran, ['new']);
+  key(d.body, 'g', { code: 'KeyG' }); key(d.body, 'i', { code: 'KeyI' });
+  check('menus: two keys one after the other', ran, ['new', 'inbox']);
+  key(d.getElementById('f'), 'g', { code: 'KeyG' }); key(d.getElementById('f'), 'i', { code: 'KeyI' }); key(d.body, 'x', { code: 'KeyX' });
+  check('menus: not while typing, and not when it does not apply', ran.length, 2);
+  let chosen;
+  UI.pick({ label: 'Model', items: [{ id: 'a', label: 'Alpha' }, { id: 'b', label: 'Beta', words: 'second' }] }).then((i) => { chosen = i; });
+  await tick(50);
+  const box = d.querySelector('.ui-palette input, .ui-pick input, dialog input');
+  type(box, 'second'); await tick(50);
+  key(box, 'Enter'); await tick(50);
+  check('menus: search and choose with the keyboard', chosen && chosen.id, 'b');
+
+  /* ---- Panes ---- */
+  await open('<div id="s" data-ui-split="mail" data-size="300" data-min="200" data-fold style="height:300px"><nav>list</nav><main><h2>mail</h2></main></div><dialog id="g" class="ui-dialog" data-ui-resizable="set"><p>x</p></dialog>', ['layers', 'panes'], { width: 1000 });
+  const P = UI.split.sums;
+  const O = { min: 200, max: 0, rest: 240, fold: true };
+  check('panes: the size stays between its least and what the other needs', [P.splitSize(50, 1000, O), P.splitSize(150, 1000, O), P.splitSize(400, 1000, O), P.splitSize(2000, 1000, O)], [0, 200, 400, 760]);
+  check('panes: an edge pulled', [P.pull({ w: 400, h: 300 }, 'se', 50, 20, { minWidth: 200, minHeight: 200, maxW: 900, maxH: 900 }), P.pull({ w: 400, h: 300 }, 'nw', 50, 20, { centred: true, minWidth: 200, minHeight: 200, maxW: 900, maxH: 900 })], [{ w: 450, h: 320 }, { w: 300, h: 260 }]);
+  let sp = UI.split(d.getElementById('s')), bar = d.querySelector('#s [role="separator"]');
+  key(bar, 'ArrowRight');
+  check('panes: arrows move the divider', [sp.size, bar.getAttribute('aria-valuenow')], [316, '316']);
+  key(bar, 'Enter'); check('panes: Enter folds it away', [sp.folded, d.querySelector('nav').hasAttribute('data-ui-off')], [true, true]);
+  key(bar, 'Enter'); check('panes: ... and brings it back as it was', [sp.folded, sp.size], [false, 316]);
+  sp.set(420);
+  if (real) {
+    const [x, y] = at(bar);
+    drag(bar, [x, y], [x + 40, y]);
+    check('panes: dragged', sp.size, 460);
+    check('panes: the pane is as wide as it says', Math.abs(d.querySelector('nav').getBoundingClientRect().width - 460) < 2, true);
+    const g = d.getElementById('g'); g.showModal(); await tick(50);
+    const rs = UI.resizable(g); rs.set(500, 420); await tick(30);
+    check('panes: a dialog takes a size', Math.round(g.getBoundingClientRect().width), 500);
+    rs.set(9000, 9000); await tick(30);
+    check('panes: ... and never leaves the page', g.getBoundingClientRect().right <= 1000 && g.getBoundingClientRect().bottom <= 600, true);
+    g.close();
+    await open('<div id="s" data-ui-split="mail" data-size="300" data-min="200" style="height:300px"><nav>list</nav><main><h2>mail</h2></main></div>', ['layers', 'panes'], { width: 1000, keep: true });
+    check('panes: the size is remembered', UI.split(d.getElementById('s')).size, 460);
+    await open('<div id="s" data-ui-split="mail" style="height:300px"><nav>list</nav><main><h2>mail</h2></main></div>', ['layers', 'panes'], { phone: true });
+    sp = UI.split(d.getElementById('s')); await tick(50);
+    const seen = () => [...d.querySelectorAll('#s > nav, #s > main')].filter((n) => n.getBoundingClientRect().width > 0 && w.getComputedStyle(n).display !== 'none').map((n) => n.tagName);
+    check('panes: a phone shows one at a time', seen(), ['NAV']);
+    sp.show('second'); check('panes: the other when asked', seen(), ['MAIN']);
+    w.history.back(); await tick(200);
+    check('panes: Back returns to the list', seen(), ['NAV']);
+  }
+
+  /* ---- Lists and tables ---- */
+  await open('<ul id="a" data-ui-sortable data-group="g">' + ['one', 'two', 'three'].map((n) => '<li data-id="' + n + '" tabindex="0" style="height:40px">' + n + '</li>').join('') + '</ul><ul id="z" data-group="g" style="min-height:40px"></ul>' +
+    '<input id="q" type="search"><table data-ui-table="t" data-filter="#q"><thead><tr><th data-sort>Name</th><th data-sort="number" data-first="desc">Size</th><th>Note</th></tr></thead><tbody><tr><td>b10</td><td>5</td><td>x</td></tr><tr><td>b9</td><td></td><td>y</td></tr><tr><td>a</td><td>1,200</td><td>x</td></tr></tbody></table>', ['layers', 'lists']);
+  const S = UI.sortable.sums, boxes = [0, 1, 2].map((n) => ({ left: 0, top: n * 40, width: 100, height: 40 }));
+  check('lists: the place between two rows', [S.slot(boxes, 50, 5), S.slot(boxes, 50, 30), S.slot(boxes, 50, 75), S.slot(boxes, 50, 500), S.slot([], 0, 0)], [0, 1, 2, 3, 0]);
+  const list = d.getElementById('a'), so = UI.sortable(list);
+  UI.sortable(d.getElementById('z'), { group: 'g' });
+  const li = (id) => d.querySelector('[data-id="' + id + '"]');
+  let heard = 0; list.addEventListener('ui-sort', () => heard++);
+  li('three').focus(); key(li('three'), 'ArrowUp', { altKey: true });
+  check('lists: Alt and an arrow moves a row, which keeps the focus', [so.order(), heard, d.activeElement === li('three')], [['one', 'three', 'two'], 1, true]);
+  key(li('three'), 'ArrowUp'); check('lists: an arrow alone does not', so.order(), ['one', 'three', 'two']);
+  if (real) {
+    drag(li('one'), at(li('one')), [at(li('two'))[0], at(li('two'))[1] + 12]);
+    check('lists: dragged to the end', so.order(), ['three', 'two', 'one']);
+    drag(li('one'), at(li('one')), at(d.getElementById('z')));
+    check('lists: and into the other list', [so.order(), li('one').parentNode.id, d.querySelectorAll('.ui-sort__ghost').length], [['three', 'two'], 'z', 0]);
+    point(li('two'), 'pointerdown', ...at(li('two'))); point(li('two'), 'pointermove', at(li('two'))[0], at(li('two'))[1] - 60);
+    key(d.body, 'Escape'); point(li('two'), 'pointerup', at(li('two'))[0], at(li('two'))[1] - 60);
+    check('lists: Escape gives it up', so.order(), ['three', 'two']);
+  }
+  const names = () => [...d.querySelectorAll('tbody tr')].filter((r) => !r.hidden).map((r) => r.cells[0].textContent).join();
+  const heads = d.querySelectorAll('th .ui-table__sort');
+  heads[0].click(); check('lists: a column sorts as people count', names(), 'a,b9,b10');
+  heads[0].click(); check('lists: and the other way', [names(), d.querySelector('th').getAttribute('aria-sort')], ['b10,b9,a', 'descending']);
+  heads[1].click(); check('lists: numbers, largest first, empty ones last', names(), 'a,b10,b9');
+  heads[1].click(); check('lists: ... empty ones last again', names(), 'b10,a,b9');
+  type(d.getElementById('q'), 'X b'); check('lists: every word has to be there', names(), 'b10');
+  type(d.getElementById('q'), '');
+  UI.table(d.querySelector('table')).show('Note', false);
+  check('lists: a column put away', [...d.querySelectorAll('tr')].every((r) => r.cells[2].hidden), true);
+
+  /* ---- Picker ---- */
+  await open('<div id="p"></div>', ['layers', 'menus', 'lists', 'picker']);
+  let picked = [];
+  const pk = UI.picker(d.getElementById('p'), { label: 'Cast', value: 'b', items: [{ id: 'a', name: 'Ann Lee' }, { id: 'b', name: 'Bo', badge: 3 }, { id: 'c', name: 'Cy', disabled: true }], onPick: (i) => picked.push(i.id) });
+  check('picker: letters for a face, and always the same tint', [UI.picker.sums.letters('Ann Lee'), UI.picker.sums.letters('  '), UI.picker.sums.tone('a') === UI.picker.sums.tone('a')], ['AL', '?', true]);
+  pk.next(1);
+  check('picker: the next one, past what cannot be chosen', [pk.value, picked], ['a', ['a']]);
+  pk.update('b', { badge: 9 });
+  check('picker: one item changes', d.getElementById('p').textContent.includes('9'), true);
+  pk.value = 'b'; check('picker: set from outside is not a choice of the person', [pk.value, picked.length], ['b', 1]);
+
+  /* ---- Files ---- */
+  await open('<div id="z"><div id="t"></div><button data-ui-choose>add</button></div>', ['files']);
+  const X = UI.dropZone.sums, file = (name, mime, size = 3) => new w.File(['x'.repeat(size)], name, { type: mime });
+  check('files: the rules of accept', [X.accepts('image/*,.pdf', file('a.PNG', 'image/png')), X.accepts('image/*,.pdf', file('a.PDF', '')), X.accepts('.pdf', file('a.pdf.exe', '')), X.accepts('', file('a', ''))], [true, true, false, true]);
+  check('files: what stays out, and why', X.sift([file('a.png', 'image/png'), file('b.txt', 'text/plain'), file('c.png', 'image/png', 50), file('d.png', 'image/png')], { accept: 'image/*', maxSize: 10, maxFiles: 1 }).refused.map((r) => r.why), ['type', 'size', 'count']);
+  let tries = 0;
+  const tray = UI.attachments(d.getElementById('t'), { send: async (f, { signal }) => { tries++; if (f.name === 'bad' && tries < 3) throw new Error('no'); if (f.name === 'slow') await new Promise((_ok, no) => signal.addEventListener('abort', () => { ran.push('stopped'); no(new Error('stopped')); })); return f.name + '!'; } });
+  const zone = UI.dropZone(d.getElementById('z'), { onFiles: tray.add });
+  const quiet = w.console.error; w.console.error = () => {};
+  zone.take([file('good', ''), file('bad', '')]); await tick(50);
+  check('files: sent, and one that failed can be sent again', [tray.items.map((i) => i.state), tray.items[0].result], [['done', 'failed'], 'good!']);
+  ran = [];
+  tray.add([file('slow', '')]); await tick(20);
+  check('files: busy while one is on its way', tray.busy, true);
+  tray.remove(tray.items[2].id); await tick(20);
+  check('files: taking it off stops it', [ran, tray.items.length, tray.busy], [['stopped'], 2, false]);
+  w.console.error = quiet;
+
+  /* ---- Live ---- */
+  await open('<div id="l" style="height:200px"></div><div id="j"></div>', ['live']);
+  const V = UI.connection.sums;
+  check('live: longer and longer, and never all pages at once', [V.pause(0, 0), V.pause(0, 1), V.pause(3, 0.5), V.pause(30, 0.5)], [800, 1200, 8000, 30000]);
+  check('live: the level is in the words', ['Traceback (most recent', 'WARNING: low', 'debug x', 'terror is no error?'.slice(0, 6), 'ok'].map(V.levelOf), ['error', 'warning', 'debug', 'info', 'info']);
+  const log = UI.logView(d.getElementById('l'), { max: 3 });
+  log.add('\u001b[31mred\u001b[0m\n<b>two</b>\n'); log.add(['three', { text: 'four', level: 'error' }]); log.flush();
+  check('live: no colour codes, no markup, only the last lines', [log.text(), !!d.querySelector('#l b')], ['<b>two</b>\nthree\nfour', false]);
+  let stopped = [];
+  const jobs = UI.jobs(d.getElementById('j'), { onCancel: (id) => stopped.push(id), onRetry: (id) => stopped.push('again ' + id) });
+  jobs.set('a', { label: 'Model', value: 0.5 });
+  const act = () => d.querySelector('#j button');
+  act().click(); jobs.set('a', { state: 'failed', detail: 'no room' }); act().click(); jobs.set('a', { state: 'done' }); act().click();
+  check('live: a job is stopped, tried again, and put away', [stopped, d.querySelectorAll('#j progress').length], [['a', 'again a'], 0]);
+  let n = 0;
+  check('live: tried until it works', [await UI.retry(async () => { if (++n < 3) throw new Error('x'); return n; }, { pause: () => 1 }), await UI.retry(() => Promise.reject(new Error('gone')), { when: () => false }).catch((e) => e.message)], [3, 'gone']);
+  let states = [], good = false;
+  const link = UI.connection({ after: 10, connect: async () => good, onState: (s) => states.push(s) });
+  link.lost(); link.lost(); await tick(40);
+  check('live: a lost connection shows after a moment', [link.state, !!d.querySelector('.ui-link')], ['lost', true]);
+  good = true; link.now(); await tick(20);
+  check('live: back, the banner goes', [link.state, !!d.querySelector('.ui-link'), states], ['up', false, ['lost', 'up']]);
+  link.destroy();
+
+  /* ---- Forms ---- */
+  await open('<form id="f"><fieldset data-step="One"><input id="u" name="u" required></fieldset><fieldset data-step="Two" data-key="two"><input name="v" value="2"></fieldset><fieldset data-step="Three"><input id="k" type="password" name="k" value="s3cret" data-ui-secret data-copy></fieldset></form>', ['forms']);
+  let sent = null, may = false;
+  const st = UI.steps(d.getElementById('f'), { check: async (s) => s !== 'two' || may, onFinish: (data) => { sent = Object.fromEntries(data); } });
+  await st.next(); check('forms: an empty field keeps the step', st.step, 0);
+  d.getElementById('u').value = 'jo'; await st.next(); await st.next();
+  check('forms: so does the app\'s own check', st.step, 1);
+  may = true; await st.next();
+  const eye = d.querySelector('.ui-secret__eye'), k = d.getElementById('k');
+  eye.click(); const looked = k.type; eye.click();
+  check('forms: a secret is looked at and hidden', [looked, k.type], ['text', 'password']);
+  eye.click(); d.getElementById('f').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await tick(30);
+  check('forms: at the end everything is handed over, the secret hidden again', [sent, k.type], [{ u: 'jo', v: '2', k: 's3cret' }, 'password']);
+
+  /* ---- Board ---- */
+  await open('<div id="h" style="height:500px"></div>', ['layers', 'menus', 'board'], { width: 900 });
+  const B = UI.board.sums;
+  check('board: a free place', [B.free([{ x: 0, y: 0, w: 100, h: 100 }], 100, 100, 400, 10), B.free([], 50, 50, 400, 10)], [{ x: 100, y: 0 }, { x: 0, y: 0 }]);
+  check('board: edges that nearly meet', [B.align([98, 148, 198], [100, 300], 6), B.align([50], [100], 6)], [{ d: 2, at: 100 }, null]);
+  let kinds = [];
+  const bo = UI.board(d.getElementById('h'), { width: 800, narrow: 0, snap: false, types: { note: { label: 'Note', width: 100, height: 80, minWidth: 40, minHeight: 40, data: () => ({ text: '' }), render: (i) => { const p = d.createElement('p'); p.textContent = i.id; return p; } } }, items: [{ id: 'a', type: 'note', x: 0, y: 0, w: 100, h: 80, title: 'A' }, { id: 'b', type: 'note', x: 200, y: 0, w: 100, h: 80, title: 'B' }], onChange: (_i, c) => kinds.push(c.kind) });
+  const it = (id) => bo.items.find((i) => i.id === id), el = (id) => d.querySelector('#h [data-id="' + id + '"]');
+  bo.select(['a']); el('a').focus(); key(el('a'), 'ArrowRight'); key(el('a'), 'ArrowRight', { shiftKey: true });
+  check('board: arrows move, with Shift they resize', [it('a').x, it('a').w], [8, 108]);
+  const fresh = bo.add('note'); check('board: a new one covers nothing', [bo.items.length, bo.items.filter((i) => i.id !== fresh).some((i) => B.touching(i, it(fresh)))], [3, false]);
+  bo.undo(); bo.undo(); check('board: undo', [bo.items.length, it('a').x, it('a').w], [2, 8, 100]);
+  bo.redo(); check('board: redo', it('a').w, 108);
+  bo.select(['a']); bo.lock(); key(el('a'), 'ArrowRight'); check('board: a locked one stays', it('a').x, 8);
+  if (real) {
+    const b = el('b'), [x, y] = at(b);
+    drag(b, [x, y], [x + 80, y + 40]);
+    check('board: dragged', [it('b').x, it('b').y], [280, 40]);
+    const [x2, y2] = at(el('b'));
+    drag(el('b'), [x2, y2], [x2 + 160, y2], { ctrlKey: true });
+    check('board: Ctrl and a drag copies', [bo.items.length, it('b').x], [3, 280]);
+  }
+  if (env.done) env.done(w);
+};

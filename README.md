@@ -1,6 +1,6 @@
 # ThemeForge
 
-A CSS theme system for web apps: thirteen themes, a theme picker, design tokens, ready-made components and 107 icons, in one folder you copy into your app.
+A CSS theme system for web apps: thirteen themes, a theme picker, design tokens, ready-made components and 115 icons, in one folder you copy into your app.
 
 <p align="center">
   <img src="docs/images/specimen-glacier.png" width="900" alt="ThemeForge specimen board in the Glacier theme: switches, checkboxes, buttons, form fields and surface tokens">
@@ -24,12 +24,14 @@ A CSS theme system for web apps: thirteen themes, a theme picker, design tokens,
 
 **Tokens and components.** Colours, surfaces and text tiers are CSS variables (`var(--surface-2)`). Buttons, fields, switches, cards, tabs, tables, dialogs, menus, toasts and an app shell are classes (`ui-btn ui-btn--primary`). Adapters cover NiceGUI and Tailwind CSS v3 and v4.
 
-**Bigger parts, each in its own file.** Windows people can move, resize, dock and minimise to pills, a full-screen picture viewer with zoom and swipe, and the gestures under them. An app takes only the ones it uses, and each comes with a page of directions short enough to hand to a coding assistant: [parts](ui-theme/parts/index.md).
+**Bigger parts, each in its own file.** Windows people can move, resize, dock and minimise to pills, a full-screen picture viewer with zoom and swipe, a frame editor for panels and crops, a PIN page, menus and a command palette, a character bar, split panes, sortable lists, file drop, live logs and more. An app takes only the ones it uses, and each comes with a page of directions short enough to hand to a coding assistant: [parts](ui-theme/parts/index.md).
+
+**A new app starts complete.** `python -m forgeui new ../my-app` writes a small server with a PIN lock, a page made of parts, tests and the files that keep its copy up to date: [starting a new app](docs/NEW_APP.md). An app that already has its own menus or PIN page: [replacing it with a part](docs/ADOPTING.md).
 
 **One verified copy per app.** `python -m forgeui vendor` writes the folder from a `forgeui.json` manifest and `vendor --check` exits 1 on drift, so CI can fail when a copy is edited or stale. Apps without pip use `update.py`, which checks every file against a checksum list; `update.py --verify` checks a copy without the network. With several apps, `python -m forgeui refresh` updates them all from one checkout and keeps an update only where the app's own tests pass: [updating](docs/UPDATING.md#many-repositories-at-once-refresh).
 
 **Additionally:**
-- 107 outline icons in one sprite that follow the theme colours: [icons](docs/ICONS.md)
+- 115 outline icons in one sprite that follow the theme colours: [icons](docs/ICONS.md)
 - Themed `confirm()`, `alert()`, `prompt()` and toasts that speak the page's language, eight of them built in: [components](docs/COMPONENTS.md)
 - Every theme as W3C design tokens for design tools: [`tokens/`](tokens/)
 - TypeScript declarations for `window.UITheme` and `window.UIComponents`
@@ -47,11 +49,11 @@ Run from the app's root folder (Python 3.9 or newer; change `static/ui-theme` to
 you chose):
 
 ```
-python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.2.0/ui-theme/update.py').read())"
+python3 -c "import urllib.request as u,sys;sys.argv=['update.py','--dest','static/ui-theme'];exec(u.urlopen('https://raw.githubusercontent.com/LaserLloyd/ThemeForge/v2.3.0/ui-theme/update.py').read())"
 ```
 
 On Windows use `python` (or `py`) instead of `python3`; the line is the same in PowerShell,
-cmd and bash. It runs the installer from the tagged release v2.2.0, which fetches the latest
+cmd and bash. It runs the installer from the tagged release v2.3.0, which fetches the latest
 release from GitHub, checks every file against its checksum list and writes the folder. Later updates are
 `python3 static/ui-theme/update.py`. Offline: download a release archive (`.tar.gz`) elsewhere,
 then run `python3 update.py --source <archive> --dest static/ui-theme` with the `update.py` from
@@ -92,6 +94,7 @@ Python 3.9 or newer to install (the theme itself needs none). Works in current C
 | [Tokens](docs/TOKENS.md), [Components](docs/COMPONENTS.md), [Text](docs/TEXT.md) | Every token, class and text style |
 | [Themes](docs/THEMES.md), [Icons](docs/ICONS.md) | Design notes, adding a theme, the icon set |
 | [Integrations](docs/INTEGRATIONS.md), [Updating](docs/UPDATING.md) | Frameworks, pinning, checksums |
+| [New app](docs/NEW_APP.md), [Adopting a part](docs/ADOPTING.md) | A starter that is easy to update; swapping your own code for a part |
 | [Docker preview](docs/deploy/docker.md), [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md) | |
 
 ## How it compares
@@ -115,6 +118,7 @@ Bootstrap is the better pick when you want dozens of components with their JavaS
 
 ## Recent updates
 
+- **2.3.0:** Ten more parts (frame editor, board, menus and command palette, panes, PIN page, character bar, sortable lists, file drop, live logs, forms in steps) and `python -m forgeui new` to start an app. Nothing is renamed: [upgrade notes](docs/UPDATING.md#moving-from-22-to-23).
 - **2.2.0:** Switches that show a tick or a cross, a ready-made settings page, windows and a picture viewer as separate parts, and one command that updates several apps. Nothing is renamed: [upgrade notes](docs/UPDATING.md#moving-from-21-to-22).
 - **2026-12-23 (2.1.0):** Taller controls that suit touch screens, menus that open beside their button, toasts with Undo, and ready-made chat and list parts. Built-in words follow the page's language, code diffs are readable in every theme, and the updater says plainly when a copy is damaged or already newer than the latest release. Some values move, so read [the upgrade notes](docs/UPDATING.md#moving-from-20-to-21).
 - **2026-10-22 (2.0.1):** The licence holder's name in the licence files. No code change.

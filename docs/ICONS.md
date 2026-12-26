@@ -1,8 +1,8 @@
 # Icons
 
-Generated from `src/icons/icons.json` by `tools/sync_theme.py build` (ThemeForge 2.2.0).
+Generated from `src/icons/icons.json` by `tools/sync_theme.py build` (ThemeForge 2.3.0).
 
-107 outline icons for app chrome, one sprite (`ui-theme/icons.svg`). They draw in
+115 outline icons for app chrome, one sprite (`ui-theme/icons.svg`). They draw in
 `currentColor` with the theme's `--icon-stroke`, so every theme colours them and the
 high-contrast pair draws them heavier. They are not decoration: use them where an app
 would otherwise put an emoji in a button, tab, menu or status line. The set is what the
@@ -112,6 +112,14 @@ ui.label('Done ✅')  # forgeui: allow-icons
 | `refresh-cw` | Refresh | refresh, retry, sync, regenerate, restart | 🔄 🔃 🔁 ↻ ⟳ ↺ ⟲ | `refresh`, `sync`, `autorenew`, `restart_alt`, `replay` |
 | `shuffle` | Shuffle | shuffle, random order, surprise me | 🔀 | `shuffle` |
 | `undo-2` | Undo | undo, restore | ⎌ ↶ | `undo`, `restore` |
+| `minus` | Less | zoom out, collapse, less | ➖ | `remove` |
+| `redo-2` | Redo | redo, do again | ↷ | `redo` |
+| `scissors` | Cut | cut, split in two | ✂ | `content_cut` |
+| `crop` | Crop | crop, trim a picture |  | `crop` |
+| `combine` | Merge | merge, join two into one |  | `merge` |
+| `lasso` | Draw around | freehand selection |  | `gesture` |
+| `polygon` | Frame | a frame or shape with free corners |  | `polyline`, `format_shapes` |
+| `columns` | Even gaps | columns, even spacing, split view |  | `view_column`, `splitscreen` |
 | `reply` | Reply | reply, quote in a reply | ↩ | `reply` |
 | `search` | Search | search, find, filter | 🔍 🔎 | `search`, `search_off`, `troubleshoot` |
 | `link` | Link | link, URL, connect two things | 🔗 | `link` |
