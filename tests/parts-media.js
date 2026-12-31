@@ -70,7 +70,7 @@ window.partsMedia = async function (env) {
   const asked = []; let fail = true;
   g = UI.gallery($('#g'), { size: 150, page: 20, group: 'day', source: async ({ offset, limit, cursor }) => {
     asked.push([offset, cursor]); if (offset === 20 && fail) { fail = false; throw new Error('gone'); }
-    return { items: many(limit, (i) => ({ id: offset + i, date: new Date(2026, 4, 20 - Math.floor((offset + i) / 15)) })), total: 45, next: 'c' + offset };
+    return { items: many(limit, (i) => ({ id: offset + i, date: new Date(new Date().getFullYear(), (new Date().getMonth() + 6) % 12, 20 - Math.floor((offset + i) / 15)) })), total: 45, next: 'c' + offset };
   } });
   check('gallery: waiting is drawn', [$('.ui-gallery').getAttribute('aria-busy'), $$('.ui-gallery__wait .ui-skeleton').length], ['true', 12]);
   await until(() => g.items.length); w.scrollTo(0, 400); await until(() => $('.ui-gallery__tail button'));
@@ -78,7 +78,7 @@ window.partsMedia = async function (env) {
   $('.ui-gallery__tail button').click(); await until(() => g.items.length >= 40); w.scrollTo(0, 5000); await until(() => g.items.length >= 45);
   check('gallery: page after page to the end, with the cursor', [asked, g.items.length, $('.ui-gallery__tail').children.length], [[[0, null], [20, 'c0'], [20, 'c0'], [40, 'c20']], g.items.length, 0]);
   w.scrollTo(0, 0); await tick(80);
-  check('gallery: days have headings', $$('.ui-gallery__title').slice(0, 2).map((n) => /May/.test(n.textContent) && n.textContent), [UI.formatDate(new Date(2026, 4, 20), { weekday: 'long', day: 'numeric', month: 'long' }), UI.formatDate(new Date(2026, 4, 19), { weekday: 'long', day: 'numeric', month: 'long' })]);
+  check('gallery: days have headings', $$('.ui-gallery__title').slice(0, 2).map((n) => n.textContent), [UI.formatDate(new Date(new Date().getFullYear(), (new Date().getMonth() + 6) % 12, 20), { weekday: 'long', day: 'numeric', month: 'long' }), UI.formatDate(new Date(new Date().getFullYear(), (new Date().getMonth() + 6) % 12, 19), { weekday: 'long', day: 'numeric', month: 'long' })]);
   g.destroy();
   g = UI.gallery($('#g'), { items: async () => { throw new Error('no'); } }); await tick();
   check('gallery: nothing came', !!$('.ui-gallery .ui-fault button'), true); g.destroy();

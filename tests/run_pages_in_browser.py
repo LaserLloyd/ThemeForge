@@ -416,6 +416,7 @@ def use_dashboard(page: Page, where: str) -> None:
         check("dashboard: a service starts again, and the warning goes", page.until("!document.querySelector('#trouble > *') && !document.querySelector('[data-to=services] .ui-count')"))
     page.js("Shell.go('jobs')")
     time.sleep(0.6)
+    page.until("document.querySelector('#jobs tbody tr:nth-child(4) td:nth-child(2)')")  # a busy machine fills the table later
     page.click("document.querySelector('#jobs tbody tr:nth-child(4) td:nth-child(2)')")
     check(f"dashboard, {where}: a row opens", page.until("document.querySelector('#jobs .job .ui-btn')"))
     rows = page.js("Shell.api('/api/jobs').then((all) => all.length)")
