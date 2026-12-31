@@ -33,5 +33,11 @@
     const one = springOf(how), two = springOf(Object.assign({}, how, { hz: how.hz * softer }));
     return { get rests() { return one.rests && two.rests; }, reset() { one.reset(); two.reset(); }, step(dt, goal, pull) { const a = one.step(dt, goal, pull), b = two.step(dt, [goal[0] + a[0], goal[1] + a[1]]); return [a, b]; } };
   }
+  /* Whether things still swing so that it is seen: step(dt, their places) at every picture. Turns in radians and ways in heights of the head: the slow ways
+     of a character at rest stay below `least` a second. At its far end a swing stands for a moment and is not over yet: so it counts for `lasts` longer. */
+  function stirsOf(least = .16, lasts = .3) {
+    let was = null, left = 0;
+    return { get on() { return left > 0; }, reset() { was = null; left = 0; }, step(dt, now) { if (dt > 0) left = was && now.some((n, i) => abs(n - num(was[i])) > least * dt) ? lasts : max(0, left - dt); was = now; } };
+  }
   /* Near its most it goes on ever more slowly, and never beyond. */
   const nearing = (n, most) => (most > 0 ? most * Math.tanh(n / most) : 0);

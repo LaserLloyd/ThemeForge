@@ -100,7 +100,7 @@
     const spotOf = (p) => { const q = turnBy([p[0] - held[0] - seen[0], p[1] - held[1] - seen[1]], -seen[2]); return inGrid(q[0] + held[0], q[1] + held[1]); }, on = (p) => { const x = round(p[0]), y = round(p[1]); return x >= 0 && y >= 0 && x < w && y < h && window1[y * w + x] > .25; };
 
     return {
-      load, restart, get there() { return !!B; }, get held() { return held || s.at; }, get moved() { return moved; }, get half() { return half; }, get most() { return T ? T.far * half : 0; }, get flesh() { return B; }, get now() { const [x, y] = turnBy(middle, lies); return [[x, y], [middle[2], turn]]; },
+      load, restart, get there() { return !!B; }, get held() { return held || s.at; }, get moved() { return moved; }, get ripples() { return waves.length > 0; }, get half() { return half; }, get most() { return T ? T.far * half : 0; }, get flesh() { return B; }, get now() { const [x, y] = turnBy(middle, lies); return [[x, y], [middle[2], turn]]; },
       /* place: how far what carries it has come and turned; pull: which way weight pulls now. seenAt: the share of it that is drawn by the picture itself. */
       step(dt, place = [0, 0, 0], pull = drawn, seenAt = place) {
         if (!B) return; seen = seenAt; const to = [num(place[0]) / g, num(place[1]) / g, num(place[2])]; if (dt > .4) restart(); if (!was || !(dt > 0)) { was = was || to; if (!(dt > 0)) return; }

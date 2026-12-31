@@ -487,6 +487,12 @@ window.partsStage = async function (env) {
       each.push(drawn > fps && drawn / 2 <= fps + 1); s.destroy(); if (feed) { const f = feed; feed = null; f(from + 121 * step2); }        // the clock lets go of its last frame
     }
     w.requestAnimationFrame = raf; check('stage: fps is the most it draws', each, [true, true, true]);
+    /* At rest it draws seldom because it wants to, and that is no sign of a slow page: it must not step down for it, also where one drawing takes a while. */
+    {
+      const clear = w.CanvasRenderingContext2D.prototype.clearRect, drawn7 = []; w.CanvasRenderingContext2D.prototype.clearRect = function (...a) { if (this.canvas.isConnected) { const t7 = w.performance.now(); drawn7.push(t7); while (w.performance.now() < t7 + 4.5); } return clear.apply(this, a); };
+      s = make({ clock: 'page' }); await s.ready; await tick(5500); drawn7.length = 0; await tick(1500); w.CanvasRenderingContext2D.prototype.clearRect = clear;
+      const gaps7 = drawn7.slice(1).map((t7, i) => t7 - drawn7[i]).sort((a, b) => a - b); check('stage: a character at rest is not taken for a slow one', gaps7[gaps7.length >> 1] < 62, true); s.destroy();
+    }
     /* At a low rate a timer draws, and nothing asks for frames in between; at rest there is not even a timer. */
     {
       const late = w.setTimeout, wakes = { frames: 0, timers: 0 }; w.requestAnimationFrame = (f) => { wakes.frames++; return raf.call(w, f); }; w.setTimeout = (...a) => { wakes.timers++; return late.apply(w, a); };

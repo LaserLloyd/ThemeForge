@@ -49,7 +49,7 @@
     const join = o.clock && clocks.get(o.clock);
     let following = null, held = false, soft = false, flash = 0;                 // a wait followed: it set the state; words may override it; when an error pose ends
     let prompt = null, onTap = null, asked = false, turn = 0, heldFor = 0, sounding = false;     // sound held back: the button; what a tap runs; whether the app said so; the app expects to be heard
-    let tier = 0, spent = 0, frames = 0, tierAt = 0, risen = false, still = lessMotion();
+    let tier = 0, gap = 0, spent = 0, late = 0, frames = 0, tierAt = 0, risen = false, still = lessMotion();
     let ctx = null; try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
 
     const label = () => { const s = el.dataset.uiState, w = WORDS[s]; el.setAttribute('aria-label', (name || '') + (w ? (name ? ', ' : '') + t(w, el) : '') || t('viewerPicture', el)); };
@@ -279,14 +279,15 @@
       const began = global.performance.now();
       for (; dt > .5; dt -= .5) step(.5);
       step(dt); if (still && !hold) return;
-      const gap = rig && rig.style === 'stepped' ? 1000 / rig.rate : tier > 1 ? 66 : brain.out.calm ? 45 : tier ? 33 : 0;
-      if (at < due) return; due = at + gap - 4;
+      if (at < due) return;
       const d = hold; hold = 0; paint(d); if (!cap) watch(dt, global.performance.now() - began, at);
+      /* Asked after it is drawn: only then the character knows what is still on its way. */
+      gap = rig && rig.style === 'stepped' ? 1000 / rig.rate : tier > 1 ? 66 : brain.out.calm && !(doll && doll.moves) ? 45 : tier ? 33 : 0; due = at + gap - 4;
     }
-    /* Too slow for two seconds: draw less. It tries the better way once more, later. */
+    /* Too slow for two seconds, beside what was asked for: draw less. It tries the better way once more, later. */
     function watch(dt, cost, at) {
-      if (dt <= 0 || dt > .25) return; spent += dt * 1000; frames++;
-      if (spent < 2000) return; const mean = spent / frames; spent = frames = 0;
+      if (dt <= 0 || dt > .25) return; spent += dt * 1000; late += max(0, dt * 1000 - gap); frames++;
+      if (spent < 2000) return; const mean = late / frames; spent = late = frames = 0;
       if (mean > 24 && tier < 2 && !(rig && rig.style === 'stepped') && cost > 3) { tier++; tierAt = at; size(); }
       else if (tier && !risen && at - tierAt > 20000) { risen = true; tier--; size(); }
     }
