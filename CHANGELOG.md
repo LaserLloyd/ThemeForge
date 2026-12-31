@@ -11,6 +11,8 @@ Characters: a second round of the maker and the stage, and the first soft parts.
 addition is off until an app turns it on. No app uses the character additions yet: they were tried on the kit's own pages and in its
 checks, in Chromium on Linux and on Windows.
 
+- **Ready characters:** `pip` and `yuki` are plainly grown people now: a man in his early thirties and a woman in her late thirties, drawn
+  anew with Qwen-Image-Edit-2511 (Apache-2.0). The old pictures showed a boy and a girl in a school uniform. Same ids, names and keys.
 - **`maker`:** builds a character in steps an app can follow (`maker.build.md`), from drawn pictures of the same face (`maker.drawn.md`),
   and from a picture with a place in it: the place stands still, the figure lies on it, a tail or other loose piece hangs on a part of
   its own (`maker.layers.md`). One line asks what is special about the face, and the marks of a mouth go into every mouth and mood.

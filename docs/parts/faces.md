@@ -1,8 +1,8 @@
 # faces
 
 Eleven ready characters made from pictures, for [stage](stage.md): `mira` `tomas` `amara` (people in photos), `yuki` (a drawn woman), `pip`
-(an animated boy), `ember` (a fox), `grumble` (a monster), `kiwi` (a parrot), `mochi` (a cat), `biscuit` (a dog), `bolt` (a robot).
-File: `ui-faces.js` (330 KB). Needs: stage.
+(an animated man), `ember` (a fox), `grumble` (a monster), `kiwi` (a parrot), `mochi` (a cat), `biscuit` (a dog), `bolt` (a robot).
+File: `ui-faces.js` (365 KB). Needs: stage.
 
 ```js
 UIComponents.stage(host, { avatar: UIComponents.stage.rigs.mira });

@@ -24,4 +24,4 @@ trained networks that [`forgeui between`](docs/BETWEEN.md) uses, RIFE's (MIT) an
 are fetched by whoever uses it, after their licenses were shown.
 
 The pictures of the characters in the part [faces](docs/parts/faces.md) were drawn for ThemeForge with MiniMax-H3-Image, whose terms
-leave what it draws to the person who asked for it. They show nobody who exists.
+leave what it draws to the person who asked for it; `pip` and `yuki` with Qwen-Image-Edit-2511 (Apache-2.0). They show nobody who exists.

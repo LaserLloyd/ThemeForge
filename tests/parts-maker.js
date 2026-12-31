@@ -50,7 +50,7 @@ window.partsMaker = async function (env) {
 
   /* ---- The finder: the real models on a picture ---- */
   const finder = UI.finder({ from: '../vendor/face-finder/' }), pip = await new Promise((ok) => { const i = new w.Image(); i.onload = () => ok(i); i.src = UI.stage.rigs.pip.images.picture; }), got = await finder.face(pip), known = UI.stage.rigs.pip.parts[0].art.face;
-  check('finder: it finds the eyes and the mouth of a drawn boy', got && [near(got.eyeL.iris, known.eyes[0].iris, 8), near(got.mouth.from, known.mouth.from, 10), near(got.chin, known.mouth.chin, 12)], [true, true, true]);
+  check('finder: it finds the eyes and the mouth of a drawn man', got && [near(got.eyeL.iris, known.eyes[0].iris, 8), near(got.mouth.from, known.mouth.from, 10), near(got.chin, known.mouth.chin, 12)], [true, true, true]);
   check('finder: a plain field is no face', await finder.face((() => { const c = d.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').fillRect(0, 0, 64, 64); return c; })()), null);
   /* Success must not drop: the ready people are found by themselves, where their maker set the points; two in one picture are two. */
   const cast = ['tomas', 'amara', 'mira', 'pip'], shots = {}, lost = []; for (const name of cast) {
