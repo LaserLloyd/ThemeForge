@@ -63,6 +63,17 @@ window.partsStrips = async function (env) {
     /* It rests as somebody rests, with a small slow sway and a breath; then the head turns quickly, stops, and rests again. */
     const idle = (t) => ({ 'head.turn': .05 * Math.sin(t * .9), 'head.tilt': .04 * Math.sin(t * .7), breath: .5 - .5 * Math.cos(t * 1.6) }), before = await moves(to, 180, idle), jerk = await moves(to, 12, (t) => ({ 'head.turn': t * 5 })), after = await moves(to, 300, { 'head.turn': 1 }); return [before.slice(30).some(Boolean), jerk.slice(-4).every(Boolean), after.slice(0, 15).every(Boolean), after[299]]; };
   check('strips: what swings on after the head has stopped moves, at rest it does not: a piece with a spring, one without, a soft part, a loose part', await Promise.all([swings({ bones: [{ at: [60, 60], tip: [45, 190], how: 'hangs', spring: 'pigtail' }] }), swings({ bones: [{ at: [60, 60], tip: [45, 190], how: 'sways' }] }), swings({ soft: [{ kind: 'hair', at: [60, 130], size: [30, 60], hold: [60, 60] }] }), swings({}, { lag: { hz: 1.6, damp: .3 } })]), Array(4).fill([false, true, true, false]));
+  {
+    /* An app with its own clock reads `calm` with step(0) to choose its rate: it has to hear of all that is seen to move, also where the stage's own rate is right. */
+    const host = d.getElementById('host'), old = host.style.width; host.style.width = '16px';
+    const s = S(host, { avatar: sided, seed: 5, clock: 'manual', audio: () => 0 }); await s.ready; const go = async (n, each) => { for (let i = 0; i < n; i++) { if (i % 20 === 0) await tick(); s.step(1000 / 60); each(s.step(0)); } };
+    /* The same turn drawn once more beside it, by a drawing that is asked itself: from its first picture to its arrival. */
+    const twin = sums.puppet(S.check(sided).rig, pictures), wrong7 = []; let turning = 0, calms = 0, apart = 0; twin.reset();
+    const look = (out) => { twin.draw(g, 16, Object.assign({}, out, { ch: Object.assign({}, out.ch) }), 1 / 60); if (twin.moves) { turning++; if (out.calm) wrong7.push(turning); } if (out.calm) calms++; if (out.calm !== s.now.calm) apart++; };
+    await go(120, look); const rested = calms; turning = 0; s.state('thinking'); await go(150, look);
+    check('strips: an app that asks with step(0) hears of a turn from its first picture until it is there, and of the rest after it', [wrong7, turning > 20, rested > 20, calms - rested > 20, apart], [[], true, true, true, 0]);
+    s.destroy(); host.style.width = old;
+  }
   if (env.real) {
     /* On a clock that is fed by hand, sixty pictures a second: how many of them are drawn while the head goes to a side. */
     const raf = w.requestAnimationFrame, clear = w.CanvasRenderingContext2D.prototype.clearRect; let feed = null, drawn = 0; w.requestAnimationFrame = (f) => { feed = f; return 1; }; w.CanvasRenderingContext2D.prototype.clearRect = function (...a) { if (this.canvas.isConnected) drawn++; return clear.apply(this, a); };

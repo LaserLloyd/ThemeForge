@@ -23,6 +23,8 @@ checks, in Chromium on Linux and on Windows.
   leaves lashes and hair; laughs, nods and turns hand over more softly.
 - **`stage`:** a turning head, a swinging spring and a moving soft part are no longer drawn at the resting rate (a turn showed about 6 of
   its 15 frames), and a resting character is no longer taken for a slow page: the check counted the pause the stage had asked for itself.
+  An app with its own clock reads the same: `calm` from `step()`, and now `now.calm`, is false until the turn has arrived. `step(0)` only asks:
+  it draws nothing and no longer makes a turn jump to its end.
   Still open: one gap of 0.2 to 0.3 s at the first turn, probably while its pictures load.
 - **`stage` (experimental):** soft parts of a figure move with weight, any way up: bust, buttocks, belly, thigh, cheek, hair, ears, with
   coverings and touches (`stage.soft.md`). A character without `soft` plays exactly as before. The motion was reviewed and passed; the

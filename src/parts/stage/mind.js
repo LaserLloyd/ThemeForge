@@ -246,9 +246,11 @@
       }
       Object.keys(ch).forEach((k) => { ch[k] = clamp(num(ch[k]), k === 'lids' || k === 'breath' || k === 'voice' ? 0 : -1.25, k === 'lids' || k === 'breath' || k === 'voice' ? 1 : 1.25); });
       out.mouth = art.mouth || mouth; out.still = !w;
-      out.calm = !head.busy && !body.busy && blinkT < 0 && !speaks && !playing.size && abs(dip) < .01 && abs(eyes.tx - eyes.x) < .02 && !flicks.some((f) => f.t >= 0);
+      rests = !head.busy && !body.busy && blinkT < 0 && !speaks && !playing.size && abs(dip) < .01 && abs(eyes.tx - eyes.x) < .02 && !flicks.some((f) => f.t >= 0);
     }
-    const out = { ch, art, hide, order, mask, mouth, calm: false };
+    /* Whether nothing moves that is seen: what the mind does, and what the drawing still has on its way (a drawn turn, a swing). The stage and an app
+       both read it here, at the moment they ask, so they cannot differ. */
+    let rests = false; const out = { ch, art, hide, order, mask, mouth, get calm() { return rests && !(o.moves && o.moves()); } };
     if (still()) rest(); else { repose(true); [head, body].forEach((l) => { l.at = -1; run(l); l.busy = false; }); }
 
     return {
@@ -273,6 +275,6 @@
       /* What was going on, for the mind of the next character. */
       get talk() { return { much, live: live && now - liveAt < FEEL.voiceLost ? live : null, script: script && { keys: script.keys, from: (now - script.at) * 1000 + script.from, clock: scriptClock, read: script.read, words: script.words, word: script.word, first: script.first } }; },
       take(t) { much = t.much; if (t.live) { live = t.live; liveAt = now; } if (t.script) { script = { keys: t.script.keys, at: now, from: t.script.from, seen: -1, stuck: 0, read: t.script.read, words: t.script.words, word: t.script.word, first: t.script.first }; scriptClock = t.script.clock; } },
-      get now() { return { state, idle: state === 'idle' ? idle : null, mood, mouth: out.mouth, time: now }; }
+      get now() { return { state, idle: state === 'idle' ? idle : null, mood, mouth: out.mouth, time: now, calm: out.calm }; }
     };
   }
