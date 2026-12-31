@@ -21,6 +21,9 @@ checks, in Chromium on Linux and on Windows.
   `vendor/viseme-model/`, MIT, listed in THIRD_PARTY_NOTICES).
 - **`stage`:** a head drawn from several sides turns while it listens and thinks and speaks from the front; a glance moves the iris and
   leaves lashes and hair; laughs, nods and turns hand over more softly.
+- **`stage`:** a turning head, a swinging spring and a moving soft part are no longer drawn at the resting rate (a turn showed about 6 of
+  its 15 frames), and a resting character is no longer taken for a slow page: the check counted the pause the stage had asked for itself.
+  Still open: one gap of 0.2 to 0.3 s at the first turn, probably while its pictures load.
 - **`stage` (experimental):** soft parts of a figure move with weight, any way up: bust, buttocks, belly, thigh, cheek, hair, ears, with
   coverings and touches (`stage.soft.md`). A character without `soft` plays exactly as before. The motion was reviewed and passed; the
   look of a touch and of the edges was not, so the format may still change. In a file made now, use `kind`, place, size and `material`;
