@@ -5,6 +5,22 @@ Versions follow [Semantic Versioning](https://semver.org/). A release is a git t
 API: removing or renaming one is a major version. From 2.6.1 on, each round of additions and fixes raises
 the last number; the middle one is kept for a round that asks something of an app.
 
+## 3.0.0
+
+In work. **ThemeForge is the look alone from here.** The parts, the templates, the character engine, the tools and `forgeui` are
+[CoreForge](https://github.com/LaserLloyd/CoreForge), which carries this look inside it. A major release because of what leaves the
+folder, not because of any name: every theme, every token and the four files a page loads for the look are as they were in 2.6.3.
+
+- **In `ui-theme/` now:** `ui-theme.js`, `ui-theme.css`, `ui-theme-base.css`, `themes.json`, `adapters/`, `update.py`, `README.md`,
+  `VERSION`, `files.json`. Gone from here, and in CoreForge: `ui-components.js`, `ui-components.css`, `ui-layered*.css`,
+  `ui-icon-masks.css`, `icons.*`, `locales/`, `parts/`, `ui-theme.d.ts`, `changes.json`.
+- **An app that uses parts** moves to CoreForge and keeps its folder and every path in it. `update.py` stops before this release
+  by itself; passing `--ref v3.0.0` to it would take the parts away.
+- **An app that uses only the colours** updates as before.
+- This repository no longer holds sources, tests or the Python package. `ui-theme/`, `tokens/` and the pages in `docs/` are written
+  by CoreForge's build (`python tools/sync_theme.py theme --out <checkout>`), from the one source of the themes.
+- The changes of 2.6.3 below were made here before the split and are in CoreForge 3.0.0.
+
 ## 2.6.3
 
 Characters: a second round of the maker and the stage, and the first soft parts. Fixes for Windows. Nothing is renamed or removed; every

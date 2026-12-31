@@ -1,5 +1,7 @@
 name: ci
 
+# This repository is written by CoreForge's build. CI only makes sure that what was committed is one whole bundle.
+
 on:
   push:
     branches: [main, dev]
@@ -17,57 +19,20 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Generated files are current
+      - name: The bundle is whole and says what its files are
+        run: python ui-theme/update.py --verify
+      - name: The scripts parse
+        run: for f in ui-theme/*.js ui-theme/adapters/*.js; do node --check "$f" || exit 1; done
+      - name: One version everywhere
         run: |
-          python tools/sync_theme.py build --quiet
-          git diff --exit-code -- ui-theme tokens docs forgeui
-          python tools/sync_theme.py check
-      - name: Contrast
-        run: python tools/check_contrast.py --fail-on any > /dev/null
-      - name: Shipped JavaScript parses
-        run: for f in ui-theme/*.js ui-theme/adapters/*.js ui-theme/parts/*.js; do node --check "$f" || exit 1; done
-      - name: Unit tests
-        run: python -m unittest discover -s tests -v
-      - name: Runtime tests in headless Chrome
-        run: python tests/run_browser_tests.py
-      - name: The kit page and a new app, by mouse and keyboard in headless Chrome
-        run: python tests/run_pages_in_browser.py
-      - name: Build the wheel and the sdist
-        run: |
-          python -m pip install --upgrade build twine
-          python -m build
-          python -m twine check dist/*
-          ls -l dist
-      - name: forgeui vendor self-test on the examples (the built wheel, in a clean venv)
-        run: python tools/selftest_forgeui.py --wheel dist/themeforge-*-py3-none-any.whl
-      - uses: actions/upload-artifact@v7
-        with:
-          name: themeforge-dist
-          path: dist/
-          if-no-files-found: error
-      - name: No CRLF in committed text files
+          v=$(cut -d' ' -f2 ui-theme/VERSION)
+          grep -q "^## $v" CHANGELOG.md || { echo "CHANGELOG.md has no section for $v"; exit 1; }
+          python -c "import json,sys; v=sys.argv[1]; assert json.load(open('ui-theme/themes.json'))['version']==v; assert json.load(open('ui-theme/files.json'))['version']==v" "$v"
+      - name: No file committed with CRLF line ends
         run: |
           if git ls-files --eol | grep -E '^i/crlf'; then
             echo "files committed with CRLF line endings"; exit 1
           fi
-
-  tools-on-windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.11"
-      - name: Check and unit tests
-        run: |
-          python tools/sync_theme.py check
-          python -m unittest discover -s tests
-      - name: Build the wheel and run the forgeui vendor self-test on it
-        run: |
-          python -m pip install build
-          python -m build
-          $wheel = (Get-ChildItem dist -Filter "themeforge-*.whl").FullName
-          python tools/selftest_forgeui.py --wheel $wheel
 
   updater-on-oldest-python:
     # Python 3.9 is not offered on the newest runner image; this job exists to test the oldest supported Python.
@@ -77,43 +42,4 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.9"
-      - name: update.py installs from a local archive
-        run: |
-          git archive --format=tar.gz --prefix=ThemeForge-test/ -o /tmp/repo.tar.gz HEAD
-          python ui-theme/update.py --source /tmp/repo.tar.gz --dest /tmp/app/static/ui-theme
-          python ui-theme/update.py --source /tmp/repo.tar.gz --dest /tmp/app/static/ui-theme | grep "already up to date"
-      - name: forgeui (vendor, head_html, mount) on the oldest supported Python
-        run: python -m unittest discover -s tests -p "test_forgeui.py" -v
-
-  screenshots:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - name: Install the fonts the specimen uses, and Pillow for the gallery
-        run: |
-          sudo apt-get update && sudo apt-get install -y fonts-inter fonts-jetbrains-mono fonts-space-grotesk fonts-noto-cjk
-          python -m pip install pillow
-      - name: Screenshots of this commit
-        run: |
-          python tools/screenshots.py --browser "$(command -v google-chrome)" --out shots/after
-          cp docs/images/gallery.png shots/after/gallery.png
-          cp docs/images/specimen-*.png shots/after/
-      - name: Screenshots of the base branch, with the base's own script
-        if: github.event_name == 'pull_request'
-        run: |
-          git worktree add ../base "origin/${{ github.base_ref }}"
-          python ../base/tools/screenshots.py --browser "$(command -v google-chrome)" --out "$PWD/shots/before"
-          cp ../base/docs/images/gallery.png shots/before/gallery.png
-          cp ../base/docs/images/specimen-*.png shots/before/ 2>/dev/null || true
-      - uses: actions/upload-artifact@v7
-        with:
-          name: specimen-screenshots
-          path: shots/
-          if-no-files-found: error
-          retention-days: 14
+      - run: python ui-theme/update.py --verify

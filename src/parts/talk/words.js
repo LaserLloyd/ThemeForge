@@ -1,5 +1,0 @@
-  const WORDS = {
-    play: 'Play', pause: 'Pause', again: 'From the start', line: 'Line {n} of {all}', script: 'The script', hint: 'Begin a line with a name and a colon. What stands in *stars* is done, not said.', plays: '{name} is played by', empty: 'Write something for them to say.',
-    save: 'Save as a video', saving: 'Recording the video: {now} of {all} s', keep: 'It is recorded as it plays. Leave this page and it waits for you.', stop: 'Stop', saved: 'Your video is ready', facts: '{seconds} s · {kind} · {size}', silent: 'It has captions but no sound: a browser does not let the voice of the device be recorded. Read it in your own voice, then save again.', download: 'Download', close: 'Close', fileName: 'talk',
-    mine: 'Read it in my voice', reading: 'Read this aloud', next: 'Next line', done: 'Done', recorded: 'In your voice', forget: 'Use the device\'s voice', noMic: 'No microphone here. It needs https (or localhost) and your yes.', noVoice: 'This device has no voice, so they talk without sound.', cannot: 'This browser cannot record video.', failed: 'That did not work: {why}'
-  };

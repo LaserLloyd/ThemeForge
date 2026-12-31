@@ -1,7 +1,0 @@
-{
-  "chat": { "parts": ["chat", "composer", "voice", "approvals", "diff", "markdown", "waits", "menus", "viewer", "files"], "use": "an app people talk with: replies, the message box, speaking instead of typing, questions to allow a tool, waiting lines, menus, files in and out, full screen" },
-  "files": { "parts": ["gallery", "compare", "crop", "viewer", "files", "lists"], "use": "an app full of files: drop, sort, a grid of pictures, look at anything" },
-  "data": { "parts": ["tables", "select", "dates", "live", "panes", "charts", "lanes"], "use": "tables, charts, drop-downs, dates, logs, jobs and boards of cards side by side" },
-  "characters": { "parts": ["stage", "faces", "rigs", "animals", "scenes", "talk", "maker", "finder", "painter", "files"], "use": "characters that talk, and making one from any picture" },
-  "look": { "parts": ["themes", "colour", "comfort", "pages"], "use": "how the app looks, reads and moves: themes, text, motion, pages that slide" }
-}

@@ -1,7 +1,0 @@
-/* charts.css: how the page of the part charts is laid out. The charts are all ui-charts.css. */
-.ch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: var(--space-4); }
-.ch-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: var(--space-4); }
-.ch-grid > *, .ch-tiles > * { min-width: 0; }
-.ch-theme { width: auto; margin-inline-start: auto; }
-.ch-trend { width: 130px; }
-@media (max-width: 480px) { .set-main { padding-inline: var(--space-3); } .ch-trend { width: 90px; } }
